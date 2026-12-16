@@ -30,7 +30,8 @@ coll = scene.collection
 COLORS = {
     # people
     'Skin': 'f2c49b', 'Shirt': 'e8573f', 'Pants': '3b5fa8', 'Hair': '4a2e1c', 'Cap': '2f74d0',
-    'Shoe': '3a2a20', 'Eye': '222222', 'Mouth': '9c4a3a', 'Apron': 'ffffff',
+    'Shoe': '3a2a20', 'Eye': '2a1d17', 'Mouth': 'a8473c', 'Apron': 'ffffff', 'EyeWhite': 'ffffff',
+    'Cheek': 'f4a08f', 'Sole': 'efe6d8',
     # animals
     'White': 'fafafa', 'WhiteShade': 'ececec', 'Red': 'e53935', 'Orange': 'f5a623', 'Black': '2b2b2b',
     'Pink': 'f4b6b6', 'DarkPink': 'c97a7a', 'Horn': 'f1e6c8', 'Hoof': '4a3a30',
@@ -158,6 +159,19 @@ class Part:
         bmesh.ops.transform(self.bm, matrix=self._matrix(pos, rot, (sx, sz, sy)), verts=verts)
         return self._finish(verts, mat)
 
+    def capsule(self, rb, rt, length, pos, mat, seg=16, depth=1.0, width=1.0, rot=(0, 0, 0)):
+        """Smooth tapered capsule along local up: bottom radius rb, top radius rt."""
+        res = bmesh.ops.create_uvsphere(self.bm, u_segments=seg, v_segments=max(8, seg // 2 + 2), radius=1.0)
+        verts = res['verts']
+        for v in verts:
+            top = v.co.z > 1e-6
+            r = rt if top else rb
+            v.co.x *= r * width
+            v.co.y *= r * depth
+            v.co.z = v.co.z * r + (length / 2 if top else -length / 2)
+        bmesh.ops.transform(self.bm, matrix=self._matrix(pos, rot, (1, 1, 1)), verts=verts)
+        return self._finish(verts, mat)
+
     def ico(self, r, pos, mat, sub=1, scale=(1, 1, 1)):
         res = bmesh.ops.create_icosphere(self.bm, subdivisions=sub, radius=r)
         sx, sy, sz = scale
@@ -211,10 +225,10 @@ def asset(name):
 # ---------------------------------------------------------------- people
 BONES = []  # (name, head, tail, parent) in game coords; L = character's left (+x)
 for _s, _x in (('L', 1), ('R', -1)):
-    BONES += [('UpperArm.' + _s, (0.31 * _x, 1.04, 0), (0.31 * _x, 0.8, 0), 'Spine'),
-              ('LowerArm.' + _s, (0.31 * _x, 0.8, 0), (0.31 * _x, 0.53, 0), 'UpperArm.' + _s),
-              ('UpperLeg.' + _s, (0.11 * _x, 0.55, 0), (0.11 * _x, 0.29, 0), 'Hips'),
-              ('LowerLeg.' + _s, (0.11 * _x, 0.29, 0), (0.11 * _x, 0.03, 0), 'UpperLeg.' + _s)]
+    BONES += [('UpperArm.' + _s, (0.25 * _x, 1.03, 0), (0.265 * _x, 0.8, 0), 'Spine'),
+              ('LowerArm.' + _s, (0.265 * _x, 0.8, 0), (0.275 * _x, 0.56, 0), 'UpperArm.' + _s),
+              ('UpperLeg.' + _s, (0.1 * _x, 0.58, 0), (0.1 * _x, 0.31, 0), 'Hips'),
+              ('LowerLeg.' + _s, (0.1 * _x, 0.31, 0), (0.1 * _x, 0.06, 0), 'UpperLeg.' + _s)]
 BONES = [('Hips', (0, 0.55, 0), (0, 0.75, 0), None),
          ('Spine', (0, 0.75, 0), (0, 1.1, 0), 'Hips'),
          ('Head', (0, 1.1, 0), (0, 1.55, 0), 'Spine')] + BONES
@@ -244,43 +258,59 @@ def build_person():
             b.parent = eb[parent]
     bpy.ops.object.mode_set(mode='OBJECT')
 
-    body = Part('PersonBody')
+    body = Part('PersonBody', sharp=60)
     body.bone('Hips')
-    body.box((0.44, 0.16, 0.28), (0, 0.61, 0), 'Pants', bevel=0.04)
-    body.box((0.49, 0.07, 0.31), (0, 0.57, 0), 'Pants', bevel=0.02)
+    body.capsule(0.165, 0.175, 0.06, (0, 0.6, 0), 'Pants', depth=0.72)
     body.bone('Spine')
-    body.box((0.48, 0.48, 0.3), (0, 0.86, 0), 'Shirt', bevel=0.06)
-    body.cyl(0.08, 0.08, 0.1, (0, 1.12, 0), 'Skin', seg=10)
+    body.capsule(0.17, 0.2, 0.3, (0, 0.84, 0), 'Shirt', depth=0.7)
+    body.capsule(0.058, 0.062, 0.08, (0, 1.09, 0), 'Skin', seg=12)
     body.bone('Head')
-    body.sphere(0.23, (0, 1.33, 0), 'Skin', seg=18, scale=(1, 1.04, 1))
-    body.sphere(0.045, (0, 1.3, 0.225), 'Skin', seg=8)
-    body.sphere(0.034, (-0.085, 1.37, 0.205), 'Eye', seg=8)
-    body.sphere(0.034, (0.085, 1.37, 0.205), 'Eye', seg=8)
-    body.box((0.1, 0.025, 0.02), (0, 1.235, 0.218), 'Mouth')
-    body.sphere(0.248, (0, 1.35, -0.015), 'Hair', seg=18, cut=0.05)
+    body.sphere(0.21, (0, 1.3, 0), 'Skin', seg=24, scale=(1, 1.08, 1))
+    for x in (-1, 1):
+        body.sphere(0.05, (0.205 * x, 1.3, -0.005), 'Skin', seg=12, scale=(0.45, 1, 0.75))
+        body.sphere(0.045, (0.075 * x, 1.335, 0.182), 'EyeWhite', seg=14, scale=(1, 1.2, 0.6))
+        body.sphere(0.027, (0.075 * x, 1.33, 0.205), 'Eye', seg=12, scale=(1, 1.15, 0.6))
+        body.capsule(0.013, 0.013, 0.06, (0.077 * x, 1.405, 0.196), 'Hair', seg=8, rot=(0, math.pi / 2 + 0.15 * x, 0))
+        body.sphere(0.036, (0.12 * x, 1.255, 0.17), 'Cheek', seg=10, scale=(1, 0.7, 0.4))
+    body.sphere(0.038, (0, 1.29, 0.215), 'Skin', seg=12, scale=(0.9, 1, 0.9))
+    body.capsule(0.012, 0.012, 0.055, (0, 1.215, 0.198), 'Mouth', seg=8, rot=(0, math.pi / 2, 0))
+    body.sphere(0.226, (0, 1.325, -0.012), 'Hair', seg=24, scale=(1, 1.06, 1.03), cut=0.05)
+    body.sphere(0.2, (0, 1.27, -0.07), 'Hair', seg=20, scale=(1.02, 0.9, 0.85))
+    for x, y in ((-0.1, 1.4), (0, 1.415), (0.1, 1.4)):
+        body.sphere(0.08, (x, y, 0.15), 'Hair', seg=14, scale=(1, 0.5, 0.6))
     for s_, x in (('L', 1), ('R', -1)):
         body.bone('UpperArm.' + s_)
-        body.box((0.14, 0.3, 0.16), (0.31 * x, 0.92, 0), 'Shirt', bevel=0.04)
+        body.sphere(0.075, (0.245 * x, 1.0, 0), 'Shirt', seg=14)                          # shoulder
+        body.capsule(0.066, 0.072, 0.12, (0.255 * x, 0.94, 0), 'Shirt', seg=14)          # sleeve
+        body.capsule(0.05, 0.055, 0.12, (0.263 * x, 0.83, 0), 'Skin', seg=12)            # upper arm
         body.bone('LowerArm.' + s_)
-        body.box((0.11, 0.24, 0.12), (0.31 * x, 0.68, 0), 'Skin', bevel=0.035)
-        body.sphere(0.075, (0.31 * x, 0.54, 0), 'Skin', seg=10)
+        body.capsule(0.043, 0.052, 0.17, (0.27 * x, 0.69, 0), 'Skin', seg=12)            # forearm
+        body.sphere(0.058, (0.277 * x, 0.55, 0.005), 'Skin', seg=14, scale=(0.75, 1.15, 0.95))  # hand
+        body.sphere(0.024, (0.262 * x, 0.565, 0.045), 'Skin', seg=8)                       # thumb
         body.bone('UpperLeg.' + s_)
-        body.box((0.18, 0.3, 0.2), (0.11 * x, 0.42, 0), 'Pants', bevel=0.03)
+        body.capsule(0.072, 0.088, 0.2, (0.1 * x, 0.45, 0), 'Pants', seg=16)
         body.bone('LowerLeg.' + s_)
-        body.box((0.16, 0.24, 0.18), (0.11 * x, 0.17, 0), 'Pants', bevel=0.03)
-        body.box((0.19, 0.09, 0.27), (0.11 * x, 0.045, 0.035), 'Shoe', bevel=0.03)
+        body.capsule(0.06, 0.07, 0.17, (0.1 * x, 0.2, 0), 'Pants', seg=16)
+        body.capsule(0.055, 0.06, 0.13, (0.1 * x, 0.055, 0.04), 'Shoe', seg=16, width=1.25, rot=ALONG_Z)
+        body.box((0.12, 0.02, 0.25), (0.1 * x, 0.01, 0.04), 'Sole', bevel=0.008)
     skinned(body, rig)
 
     # optional pieces the game shows or hides
-    skinned(Part('LongHair').bone('Head').box((0.42, 0.36, 0.13), (0, 1.18, -0.15), 'Hair', bevel=0.05), rig)
-    cap = Part('Cap').bone('Head')
-    cap.cyl(0.25, 0.235, 0.14, (0, 1.51, -0.01), 'Cap', seg=16)
-    cap.sphere(0.235, (0, 1.58, -0.01), 'Cap', seg=16, scale=(1, 0.35, 1), cut=0.0)
-    cap.box((0.32, 0.035, 0.22), (0, 1.46, 0.25), 'Cap', bevel=0.015)
+    lh = Part('LongHair', sharp=60).bone('Head')
+    lh.capsule(0.15, 0.19, 0.14, (0, 1.17, -0.1), 'Hair', seg=18, depth=0.55)
+    lh.sphere(0.09, (0, 1.06, -0.13), 'Hair', seg=14, scale=(1, 1.3, 0.8))
+    skinned(lh, rig)
+    cap = Part('Cap', sharp=60).bone('Head')
+    cap.sphere(0.232, (0, 1.385, -0.01), 'Cap', seg=24, scale=(1, 0.7, 1.02), cut=0.0)
+    cap.cyl(0.234, 0.232, 0.05, (0, 1.4, -0.01), 'Cap', seg=24)
+    cap.sphere(0.15, (0, 1.41, 0.2), 'Cap', seg=20, scale=(1.05, 0.12, 0.85))
+    cap.sphere(0.03, (0, 1.545, -0.01), 'Cap', seg=10, scale=(1, 0.5, 1))
     skinned(cap, rig)
     ap = Part('Apron').bone('Spine')
-    ap.box((0.42, 0.5, 0.035), (0, 0.76, 0.165), 'Apron', bevel=0.01)
-    ap.box((0.36, 0.12, 0.04), (0, 0.66, 0.18), 'Apron', bevel=0.01)
+    ap.box((0.34, 0.4, 0.025), (0, 0.76, 0.148), 'Apron', bevel=0.012)
+    ap.box((0.2, 0.08, 0.03), (0, 0.7, 0.16), 'Apron', bevel=0.01)
+    for x in (-1, 1):
+        ap.box((0.035, 0.24, 0.02), (0.11 * x, 1.02, 0.12), 'Apron', rot=(0.35, 0, 0))
     skinned(ap, rig)
 
     build_person_actions(rig)

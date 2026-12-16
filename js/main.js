@@ -648,7 +648,7 @@ const player = {
   speed: SPEEDS[0], vel: 0, sway: 0,
 };
 scene.add(player.person.root);
-player.stack = new Stack(player.person.root, new V3(0, 0.62, -0.42), BAG_CAPS[0]);
+player.stack = new Stack(player.person.root, new V3(0, 0.66, -0.3), BAG_CAPS[0]);
 const maxLabel = makeLabel('max', 'PENUH');
 
 // ================= Coop / pasture =================
@@ -730,7 +730,7 @@ class Worker {
     this.pos = kind === 'field' ? new V3(-3.2, 0, 4) : kind === 'coop' ? new V3(5.5, 0, 5.2) : new V3(3, 0, -3);
     this.person.root.position.copy(this.pos);
     scene.add(this.person.root);
-    this.stack = new Stack(this.person.root, new V3(0, 0.62, -0.42), WORKER_CAP);
+    this.stack = new Stack(this.person.root, new V3(0, 0.66, -0.3), WORKER_CAP);
     this.state = 'collect'; this.timer = 0; this.target = null;
     popIn(this.person.root, 0.5);
   }
@@ -802,7 +802,7 @@ class Customer {
     const u = unlockedCount();
     this.want = randInt(1, Math.min(5, 2 + Math.floor(u / 3)));
     this.got = 0; this.value = 0; this.waitT = 0; this.buyT = 0;
-    this.stack = new Stack(this.person.root, new V3(0, 0.72, 0.36), 8);
+    this.stack = new Stack(this.person.root, new V3(0, 0.76, 0.32), 8);
     this.badge = makeLabel('badge', '');
     this.person.root.position.copy(this.pos);
     scene.add(this.person.root);
