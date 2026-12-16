@@ -24,31 +24,50 @@ const WORKER_CAP = 6;
 // Unlockable things. pos = pad centre, w/d = pad size.
 const DEFS = [
   { id: 'field2', name: 'Perluas Sawah', icon: '🌾', price: 20, req: [], x: -6, z: 4.5, w: 4, d: 3, toast: 'Sawah makin luas! 🌾' },
-  { id: 'coop', name: 'Kandang Ayam', icon: '🐔', price: 45, req: ['field2'], x: 7, z: 2, w: 3.8, d: 3.4, toast: 'Kandang ayam dibuka! 🐔' },
+  { id: 'up_rice', name: 'Meja Padi', icon: '🏪', prices: [50, 150, 400], req: ['field2'], x: -1.7, z: 3.1, w: 1.9, d: 1.25, stall: 'rice' },
+  { id: 'coop', name: 'Kandang Ayam', icon: '🐔', price: 45, req: ['field2'], x: 7.4, z: 2, w: 3.8, d: 3.4, toast: 'Kandang ayam dibuka! Telur dijual di meja sendiri 🥚' },
+  { id: 'up_egg', name: 'Meja Telur', icon: '🏪', prices: [140, 320, 700], req: ['coop'], x: 0.85, z: 3.1, w: 1.9, d: 1.25, stall: 'egg' },
   { id: 'bag', name: 'Tas Besar', icon: '🎒', prices: [35, 90, 200, 400], req: ['field2'], x: -3.8, z: -1.4, w: 2.2, d: 1.7, toast: 'Bawaan makin banyak! 🎒' },
-  { id: 'cashier', name: 'Kasir', icon: '💁', price: 80, req: ['coop'], x: 2.3, z: -0.15, w: 1.3, d: 1.2, toast: 'Kasir siap melayani! 💁' },
+  { id: 'cashier', name: 'Kasir', icon: '💁', price: 80, req: ['coop'], x: 3.4, z: 3.1, w: 1.9, d: 1.25, toast: 'Kasir siap melayani di setiap meja! 💁' },
   { id: 'worker_field', name: 'Pegawai Sawah', icon: '👨‍🌾', price: 120, req: ['cashier'], x: -3.8, z: -3.6, w: 2.2, d: 1.7, toast: 'Pegawai sawah mulai kerja! 👨‍🌾' },
   { id: 'shoes', name: 'Sepatu Cepat', icon: '👟', prices: [60, 150, 320], req: ['cashier'], x: -6.2, z: -1.4, w: 2.2, d: 1.7, toast: 'Jalan makin cepat! 👟' },
   { id: 'fert', name: 'Pupuk', icon: '🧪', prices: [70, 180, 380], req: ['worker_field'], x: -8.6, z: -1.4, w: 2.2, d: 1.7, toast: 'Padi tumbuh lebih cepat! 🧪' },
   { id: 'worker_coop', name: 'Pegawai Kandang', icon: '👷', price: 200, req: ['worker_field'], x: -6.2, z: -3.6, w: 2.2, d: 1.7, toast: 'Pegawai kandang mulai kerja! 👷' },
-  { id: 'cow', name: 'Peternakan Sapi', icon: '🐄', price: 300, req: ['worker_coop'], x: 7, z: -4.5, w: 4.6, d: 3.6, toast: 'Peternakan sapi dibuka! 🐄' },
+  { id: 'cow', name: 'Peternakan Sapi', icon: '🐄', price: 300, req: ['worker_coop'], x: 7.4, z: -4.5, w: 4.6, d: 3.6, toast: 'Peternakan sapi dibuka! Ada meja susu juga 🥛' },
+  { id: 'up_milk', name: 'Meja Susu', icon: '🏪', prices: [350, 750, 1500], req: ['cow'], x: 3.4, z: 3.1, w: 1.9, d: 1.25, stall: 'milk' },
   { id: 'worker_cow', name: 'Pegawai Sapi', icon: '🧑‍🌾', price: 450, req: ['cow'], x: -8.6, z: -3.6, w: 2.2, d: 1.7, toast: 'Pegawai sapi mulai kerja! 🧑‍🌾' },
 ];
 
-const TABLE_POS = new V3(0, 0, 0);
-const SELL_PAD = { x: 0, z: 1.6, w: 2.4, d: 1.2 };
-const MONEY_PAD = { x: 3.0, z: 1.6, w: 1.8, d: 1.8 };
-const DROP_SPOT = new V3(-2.1, 0, 0.1);
 const BOUNDS = { x0: -10.4, x1: 10.4, z0: -7.4, z1: 7.4 };
-const queueSlot = (i) => new V3(0, 0, -1.25 - i * 1.1);
+
+// Market stalls: one per product, side by side; the player sells from the front (+z),
+// buyers queue behind (-z). Each upgrade level has its own Blender model (stall_1..4).
+const STALL_LEVELS = [
+  { cap: 12, queue: 3, mult: 1, rate: 1 },
+  { cap: 20, queue: 4, mult: 1.3, rate: 0.8 },
+  { cap: 30, queue: 5, mult: 1.6, rate: 0.65 },
+  { cap: 42, queue: 6, mult: 2, rate: 0.52 },
+];
+// layout = [columns, rows, dx, dz] of the items on the counter; side = which way buyers leave
+const STALL_TYPES = {
+  rice: { x: -1.7, name: 'PADI', icon: '🌾', color: 0xd84a3c, layout: [3, 3, 0.62, 0.3], side: 1 },
+  egg: { x: 0.85, name: 'TELUR', icon: '🥚', color: 0xf0a030, layout: [4, 3, 0.33, 0.3], side: 1 },
+  milk: { x: 3.4, name: 'SUSU', icon: '🥛', color: 0x3f8fe0, layout: [5, 3, 0.29, 0.29], side: -1 },
+};
 
 // ================= Save state =================
 const SAVE_KEY = 'panen-jaya-v1';
-let state = { money: 0, levels: {}, paid: {}, table: [], stack: [], pile: 0, tray: 0, crate: 0, pos: [0, 3.5], seenIntro: false };
+let state = { money: 0, levels: {}, paid: {}, tables: {}, piles: {}, stack: [], tray: 0, crate: 0, pos: [0, 3.5], seenIntro: false };
 try {
   const s = JSON.parse(localStorage.getItem(SAVE_KEY));
   if (s && typeof s === 'object') state = Object.assign(state, s);
 } catch (e) { /* ignore */ }
+// saves from before the stalls were split: one table with mixed items and one money pile
+if (Array.isArray(state.table)) {
+  for (const t of state.table) state.tables[t] = (state.tables[t] || 0) + 1;
+  delete state.table;
+}
+if (typeof state.pile === 'number') { state.piles.rice = (state.piles.rice || 0) + state.pile; delete state.pile; }
 let resetting = false;
 
 // ================= Renderer / scene =================
@@ -234,14 +253,26 @@ class Stack {
     this.items.push(obj);
   }
   receive(obj) { this.incoming = Math.max(0, this.incoming - 1); this.place(obj); }
-  takeTop() {
-    const o = this.items.pop();
-    if (!o) return null;
+  detach(o) {
     o.getWorldPosition(_tmp);
     this.anchor.remove(o);
     scene.add(o);
     o.position.copy(_tmp);
     return o;
+  }
+  // the topmost item of a type; the items above it drop down into the gap
+  takeType(type) {
+    let i = this.items.length - 1;
+    while (i >= 0 && this.items[i].userData.type !== type) i--;
+    if (i < 0) return null;
+    const o = this.items.splice(i, 1)[0];
+    for (let k = i; k < this.items.length; k++) this.items[k].position.copy(this.slotLocal(k, this.items[k].userData.type));
+    return this.detach(o);
+  }
+  has(type) { return this.items.some((o) => o.userData.type === type); }
+  takeTop() {
+    const o = this.items.pop();
+    return o ? this.detach(o) : null;
   }
   // send an object (already in the world) flying into this stack
   catch(obj, opts = {}) {
@@ -254,6 +285,11 @@ class Stack {
 function transfer(from, to, opts) {
   if (!from.count || to.space <= 0) return false;
   to.catch(from.takeTop(), opts);
+  return true;
+}
+function transferType(from, to, type, opts) {
+  if (to.space <= 0 || !from.has(type)) return false;
+  to.catch(from.takeType(type), opts);
   return true;
 }
 
@@ -386,9 +422,11 @@ class Pad {
       if (this.text || this.icon) {
         g.fillStyle = '#ffffff'; g.textAlign = 'center'; g.textBaseline = 'middle';
         const big = Math.min(W, H);
-        g.font = `bold ${Math.round(big * 0.42)}px "Trebuchet MS", sans-serif`;
+        const label = this.icon ? this.icon + ' ' + this.text : this.text;
+        let fs = Math.round(big * 0.42);
+        do { g.font = `bold ${fs}px "Trebuchet MS", sans-serif`; fs -= 2; } while (fs > 10 && g.measureText(label).width > W * 0.82);
         g.shadowColor = 'rgba(0,0,0,.35)'; g.shadowOffsetY = 4;
-        g.fillText(this.icon ? this.icon + ' ' + this.text : this.text, W / 2, H / 2 + 2);
+        g.fillText(label, W / 2, H / 2 + 2);
         g.shadowColor = 'transparent';
       }
     }
@@ -401,12 +439,16 @@ class Pad {
 // ================= People =================
 const SKINS = [0xf2c49b, 0xe0a878, 0xc68650, 0x9c6b43];
 const HAIRS = [0x3b2a1e, 0x5a3a22, 0x1e1a18, 0xb8752e, 0x7a4a2a];
-const SHIRTS = [0xe85d5d, 0x5d9ee8, 0xf2b84b, 0x8ad16b, 0xc77ae0, 0xf27fb0, 0x4fc7b6];// Skinned character from Blender (armature + Idle/Walk/CarryIdle/CarryWalk clips)
+const SHIRTS = [0xe85d5d, 0x5d9ee8, 0xf2b84b, 0x8ad16b, 0xc77ae0, 0xf27fb0, 0x4fc7b6];
+const BACK_STACK = new V3(0, 0.62, -0.33); // items carried on the back (player, workers)
+const FRONT_STACK = new V3(0, 0.78, 0.36); // items held in front (customers)
+// Cartoon character from Blender (armature + Idle/Walk/CarryIdle/CarryWalk clips)
 function makePerson({ shirt, pants = 0x3d5a9c, skin = SKINS[0], hair = HAIRS[0], cap = null, apron = null, longHair = false } = {}) {
   const root = cloneSkinned(ASSETS.person);
   const get = (n) => root.getObjectByName(n);
   recolor(root, 'Shirt', shirt); recolor(root, 'Pants', pants); recolor(root, 'Skin', skin); recolor(root, 'Hair', hair);
   get('Cap').visible = !!cap; if (cap) recolor(root, 'Cap', cap);
+  get('Fringe').visible = !cap;
   get('Apron').visible = !!apron; if (apron) recolor(root, 'Apron', apron);
   get('LongHair').visible = longHair;
   root.traverse((o) => { if (o.isSkinnedMesh) o.frustumCulled = false; });
@@ -527,12 +569,12 @@ function buildWorld() {
 
   // dirt paths
   const dirt = 0xe3b877;
-  groundPatch(0.6, 0.8, 8.4, 4.8, dirt);
+  groundPatch(0.9, 1.3, 8.8, 5.8, dirt); // in front of the stalls
   groundPatch(-2.6, 2.6, 2.2, 6.4, dirt);
   groundPatch(-6.2, -2.7, 7.8, 5.0, dirt);
-  groundPatch(-0.9, -5.4, 2.8, 5.6, dirt);
-  groundPatch(4.4, 3.6, 4.0, 2.2, dirt);
-  groundPatch(3.2, -3.2, 2.4, 3.4, dirt);
+  groundPatch(0.85, -4.55, 7.6, 6.5, dirt); // queue lanes behind the stalls
+  groundPatch(5.0, 3.9, 6.0, 2.0, dirt);
+  groundPatch(6.9, -1.25, 4.4, 2.2, dirt);
 
   // road
   groundPatch(0, -10.2, 140, 3, 0x6b6f78, 0.006);
@@ -551,10 +593,6 @@ function buildWorld() {
 
   for (const [x, z] of [[-10.3, 2], [10.3, 5.5], [-10.2, 6.6], [4.2, 6.8], [-2.4, 6.9], [10.2, -1.2]]) bush(x, z, rand(0.9, 1.3));
   hayBale(-9.6, -6.6, 0.3); hayBale(-8.6, -6.9, 1.2); hayBale(9.7, 6.6, 0.2); hayBale(8.5, 6.8, 1.7);
-
-  // table (sell counter)
-  const t = asset('stall'); t.position.copy(TABLE_POS); scene.add(t);
-  colliders.push({ x0: -1.65, x1: 1.65, z0: -0.6, z1: 0.6 });
 
   // village hall ("kota")
   const hall = asset('hall'); hall.position.set(-6.2, 0, -6.6); scene.add(hall);
@@ -611,23 +649,97 @@ function harvest(p, stack) {
   sfx('pop');
 }
 
-// ================= Table, money pile =================
-const table = new Stack(scene, new V3(0, 0.9, 0), 36, gridLayout(6, 2, 0.5, 0.48, 0.3));
-const pile = new Stack(scene, new V3(MONEY_PAD.x, 0.05, MONEY_PAD.z), 9999, gridLayout(2, 4, 0.56, 0.32, 0.085));
-let pileExtra = 0;
-let sellPad, moneyPad;
-function pileValue() { return pile.items.reduce((s, b) => s + b.userData.value, 0) + pileExtra; }
-function addBillsToPile(value, from) {
+// ================= Market stalls =================
+const stalls = {};
+const stallList = () => Object.values(stalls);
+const signTex = new Map();
+function stallSign(def, lvl, w, h) {
+  const key = `${def.name}${lvl}${w}`;
+  let t = signTex.get(key);
+  if (!t) {
+    const c = document.createElement('canvas'); c.width = 512; c.height = Math.round(512 * h / w);
+    const g = c.getContext('2d'), H = c.height;
+    g.fillStyle = '#' + def.color.toString(16).padStart(6, '0'); roundRect(g, 0, 0, 512, H, H * 0.22); g.fill();
+    g.strokeStyle = '#fff'; g.lineWidth = 10; roundRect(g, 9, 9, 494, H - 18, H * 0.18); g.stroke();
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillStyle = '#fff'; g.font = `bold ${Math.round(H * 0.46)}px "Trebuchet MS", sans-serif`;
+    g.shadowColor = 'rgba(0,0,0,.3)'; g.shadowOffsetY = 4;
+    g.fillText(`${def.icon} ${def.name}`, 256, H * 0.4);
+    g.font = `bold ${Math.round(H * 0.26)}px sans-serif`; g.fillStyle = '#ffe14a';
+    g.fillText('★'.repeat(lvl) + '☆'.repeat(STALL_LEVELS.length - lvl), 256, H * 0.78);
+    t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+    signTex.set(key, t);
+  }
+  const m = new THREE.Mesh(geo('sign', () => new THREE.PlaneGeometry(1, 1)), new THREE.MeshBasicMaterial({ map: t }));
+  m.position.z = 0.012;
+  return m;
+}
+function addBillsTo(stack, value, from) {
   const n = clamp(Math.ceil(value / 3), 1, 8);
   let left = value;
   for (let i = 0; i < n; i++) {
     const v = i === n - 1 ? left : Math.floor(value / n);
     left -= v;
-    if (pile.count + pile.incoming >= 160) { pileExtra += v; continue; }
+    if (stack.count + stack.incoming >= 120) { stack.extra += v; continue; }
     const b = makeBill(v);
     b.position.copy(from).add(new V3(rand(-0.2, 0.2), 1.2, rand(-0.2, 0.2)));
     scene.add(b);
-    setTimeout(() => pile.catch(b, { dur: 0.4, arc: 1.4 }), i * 40);
+    setTimeout(() => stack.catch(b, { dur: 0.4, arc: 1.4 }), i * 40);
+  }
+}
+class Stall {
+  constructor(type, animate) {
+    const def = STALL_TYPES[type];
+    Object.assign(this, { type, def, x: def.x, level: 0, model: null, queue: [], spawnT: rand(0.5, 1.5), sellT: 0, playerOn: false, cashier: null });
+    this.group = new THREE.Group(); this.group.position.set(def.x, 0, 0); scene.add(this.group);
+    const [cols, rows, dx, dz] = def.layout;
+    this.table = new Stack(scene, new V3(def.x, 0.9, 0), 12, gridLayout(cols, rows, dx, dz, ITEMS[type].h));
+    this.pile = new Stack(scene, new V3(def.x + 0.8, 0.05, 1.7), 9999, gridLayout(2, 3, 0.5, 0.3, 0.085));
+    this.pile.extra = 0;
+    this.sellPad = new Pad({ x: def.x - 0.45, z: 1.6, w: 1.4, d: 1.2, text: 'JUAL' });
+    this.moneyPad = new Pad({ x: def.x + 0.8, z: 1.7, w: 1.0, d: 1.1 });
+    colliders.push({ x0: def.x - 1.05, x1: def.x + 1.05, z0: -0.56, z1: 0.56 });
+    this.setLevel(1 + levelOf('up_' + type), false);
+    if (levelOf('cashier') > 0) this.addCashier(false);
+    if (animate) { popIn(this.group, 0.6); popIn(this.sellPad.group, 0.5, 0.3); popIn(this.moneyPad.group, 0.5, 0.35); }
+  }
+  get stats() { return STALL_LEVELS[this.level - 1]; }
+  get price() { return Math.round(ITEMS[this.type].value * this.stats.mult); }
+  setLevel(lvl, animate) {
+    if (lvl === this.level) return;
+    this.level = lvl;
+    this.table.cap = this.stats.cap;
+    if (this.model) this.group.remove(this.model);
+    const m = asset('stall_' + lvl);
+    recolor(m, 'StallPaint', this.def.color); recolor(m, 'Awning', this.def.color);
+    let anchor = null;
+    m.traverse((o) => { if (!anchor && o.name.startsWith('SignAnchor')) anchor = o; });
+    if (anchor) anchor.add(stallSign(this.def, lvl, anchor.scale.x, anchor.scale.y));
+    this.group.add(m); this.model = m;
+    if (animate) popIn(m, 0.6);
+  }
+  addCashier(animate) {
+    if (this.cashier) return;
+    const long = Math.random() < 0.6;
+    const p = makePerson({ shirt: this.def.color, pants: 0x444466, skin: SKINS[randInt(0, 3)], hair: HAIRS[randInt(0, 4)], longHair: long, cap: long ? null : 0xffffff, apron: 0xffffff });
+    p.root.position.set(this.x + 0.78, 0, 0.88);
+    p.root.rotation.y = Math.PI + 1.0; // side-on to the counter, face still in view
+    scene.add(p.root);
+    this.cashier = { person: p, t: 0 };
+    if (animate) popIn(p.root, 0.5);
+  }
+  slot(i) { return new V3(this.x, 0, -1.25 - i); }
+  pileValue() { return this.pile.items.reduce((s, b) => s + b.userData.value, 0) + this.pile.extra; }
+  update(dt, u) {
+    this.spawnT -= dt;
+    if (this.spawnT <= 0 && this.queue.length < this.stats.queue) {
+      this.spawnT = Math.max(1.1, 3.4 - u * 0.12) * this.stats.rate * rand(0.8, 1.2);
+      customers.push(new Customer(this));
+    }
+    if (this.cashier) {
+      this.cashier.t -= dt;
+      animatePerson(this.cashier.person, 0, dt, this.cashier.t > 0);
+    }
   }
 }
 
@@ -648,7 +760,7 @@ const player = {
   speed: SPEEDS[0], vel: 0, sway: 0,
 };
 scene.add(player.person.root);
-player.stack = new Stack(player.person.root, new V3(0, 0.95, -0.17), BAG_CAPS[0]);
+player.stack = new Stack(player.person.root, BACK_STACK, BAG_CAPS[0]);
 const maxLabel = makeLabel('max', 'PENUH');
 
 // ================= Coop / pasture =================
@@ -694,7 +806,7 @@ function updateAnimals(dt) {
   }
 }
 function buildCoop(animate) {
-  const g = new THREE.Group(); g.position.set(7, 0, 2); scene.add(g);
+  const g = new THREE.Group(); g.position.set(7.4, 0, 2); scene.add(g);
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(3.9, 3.5), mat(0xe8cf7a)); floor.rotation.x = -Math.PI / 2; floor.position.y = 0.01; floor.receiveShadow = true; g.add(floor);
   fenceRect(g, 0, 0, 4, 3.6);
   // hen house
@@ -702,49 +814,65 @@ function buildCoop(animate) {
   const cr = asset('egg_crate'); cr.position.set(0, 0, 1.25); g.add(cr);
   tray = new Stack(cr, new V3(0, 0.24, 0), 30, gridLayout(5, 2, 0.33, 0.3, 0.3));
   for (let i = 0; i < 4; i++) addAnimal('chicken', g, { x0: -1.6, x1: 1.4, z0: -0.6, z1: 0.7 }, 'egg', tray);
-  colliders.push({ x0: 5, x1: 9, z0: 0.2, z1: 3.8 });
-  trayPad = new Pad({ x: 7, z: 4.55, w: 2, d: 1.1, icon: '🥚', text: '' });
+  colliders.push({ x0: 5.4, x1: 9.4, z0: 0.2, z1: 3.8 });
+  trayPad = new Pad({ x: 7.4, z: 4.55, w: 2, d: 1.1, icon: '🥚', text: '' });
   if (animate) { popIn(g, 0.6); popIn(trayPad.group, 0.5, 0.3); }
 }
 function buildPasture(animate) {
-  const g = new THREE.Group(); g.position.set(7, 0, -4.5); scene.add(g);
+  const g = new THREE.Group(); g.position.set(7.4, 0, -4.5); scene.add(g);
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(4.9, 3.9), mat(0x9ad46e)); floor.rotation.x = -Math.PI / 2; floor.position.y = 0.012; floor.receiveShadow = true; g.add(floor);
   fenceRect(g, 0, 0, 5, 4, 0xffffff);
   const trough = asset('trough'); trough.position.set(1.2, 0, -1.6); g.add(trough);
-  const mc = asset('milk_crate'); mc.position.set(-2.05, 0, 0); g.add(mc);
+  // milk crate along the front fence, picked up from the path between coop and pasture
+  const mc = asset('milk_crate'); mc.position.set(0, 0, 1.55); mc.rotation.y = Math.PI / 2; g.add(mc);
   crate = new Stack(mc, new V3(0, 0.22, 0), 20, gridLayout(2, 4, 0.28, 0.32, 0.36));
-  for (let i = 0; i < 2; i++) addAnimal('cow', g, { x0: -1.1, x1: 1.8, z0: -1.2, z1: 1.3 }, 'milk', crate);
-  colliders.push({ x0: 4.5, x1: 9.5, z0: -6.5, z1: -2.5 });
-  cratePad = new Pad({ x: 3.75, z: -4.5, w: 1.2, d: 2, icon: '🥛', text: '' });
+  for (let i = 0; i < 2; i++) addAnimal('cow', g, { x0: -1.6, x1: 1.8, z0: -1.2, z1: 0.8 }, 'milk', crate);
+  colliders.push({ x0: 4.9, x1: 9.9, z0: -6.5, z1: -2.5 });
+  cratePad = new Pad({ x: 7.4, z: -1.85, w: 2, d: 0.9, icon: '🥛', text: '' });
   if (animate) { popIn(g, 0.6); popIn(cratePad.group, 0.5, 0.3); }
 }
 
-// ================= Workers & cashier =================
+// ================= Workers =================
+// Each worker brings one product to its own stall; `via` keeps them clear of fences.
+const WORKER_JOBS = {
+  field: { type: 'rice', color: 0xf28c28, start: new V3(-3.2, 0, 4), via: [] },
+  coop: { type: 'egg', color: 0x7cb342, start: new V3(5.5, 0, 5.2), spot: new V3(7.4, 0, 4.4), via: [new V3(5.0, 0, 4.45)] },
+  cow: { type: 'milk', color: 0x8e6bd6, start: new V3(4.95, 0, 1.3), spot: new V3(7.4, 0, -1.85), via: [new V3(4.95, 0, -1.6), new V3(4.95, 0, 1.25)] },
+};
 const workers = [];
-let cashier = null;
 class Worker {
   constructor(kind) {
     this.kind = kind;
-    const colors = { field: 0xf28c28, coop: 0x7cb342, cow: 0x8e6bd6 };
-    this.person = makePerson({ shirt: 0xffffff, pants: colors[kind], apron: colors[kind], cap: colors[kind], skin: SKINS[randInt(0, 3)], hair: HAIRS[randInt(0, 4)] });
-    this.pos = kind === 'field' ? new V3(-3.2, 0, 4) : kind === 'coop' ? new V3(5.5, 0, 5.2) : new V3(3, 0, -3);
+    this.job = WORKER_JOBS[kind];
+    const c = this.job.color;
+    this.person = makePerson({ shirt: 0xffffff, pants: c, apron: c, cap: c, skin: SKINS[randInt(0, 3)], hair: HAIRS[randInt(0, 4)] });
+    this.pos = this.job.start.clone();
     this.person.root.position.copy(this.pos);
     scene.add(this.person.root);
-    this.stack = new Stack(this.person.root, new V3(0, 0.95, -0.17), WORKER_CAP);
-    this.state = 'collect'; this.timer = 0; this.target = null;
+    this.stack = new Stack(this.person.root, BACK_STACK, WORKER_CAP);
+    this.timer = 0; this.target = null;
+    this.setState('collect');
     popIn(this.person.root, 0.5);
   }
   source() {
-    if (this.kind === 'coop') return { stack: tray, spot: new V3(7, 0, 4.4) };
-    if (this.kind === 'cow') return { stack: crate, spot: new V3(3.75, 0, -4.5) };
+    if (this.kind === 'coop') return tray;
+    if (this.kind === 'cow') return crate;
     return null;
+  }
+  setState(st) {
+    this.state = st;
+    this.path = st === 'deliver' ? [...this.job.via] : [...this.job.via].reverse();
   }
   update(dt) {
     let r = { speed: 0, dx: 0, dz: 0 };
     const spd = 3.3;
     this.timer -= dt;
-    if (this.state === 'collect') {
-      if (this.stack.space <= 0) this.state = 'deliver';
+    const stall = stalls[this.job.type];
+    if (this.path.length) {
+      r = moveTowards(this.pos, this.path[0], spd, dt, true);
+      if (r.arrived || this.pos.distanceTo(this.path[0]) < 0.3) this.path.shift();
+    } else if (this.state === 'collect') {
+      if (this.stack.space <= 0) this.setState('deliver');
       else if (this.kind === 'field') {
         if (this.target && !this.target.ripe) { this.target.reserved = null; this.target = null; }
         if (!this.target) {
@@ -755,22 +883,23 @@ class Worker {
         if (this.target) {
           r = moveTowards(this.pos, new V3(this.target.x, 0, this.target.z), spd, dt);
           if (Math.hypot(this.target.x - this.pos.x, this.target.z - this.pos.z) < 0.45) { harvest(this.target, this.stack); this.target = null; }
-        } else if (this.stack.count > 0) this.state = 'deliver';
+        } else if (this.stack.count > 0) this.setState('deliver');
       } else {
         const src = this.source();
-        r = moveTowards(this.pos, src.spot, spd, dt, true);
-        if (r.arrived || this.pos.distanceTo(src.spot) < 0.3) {
-          if (!src.stack.count && this.stack.count > 0) this.state = 'deliver';
-          else if (this.timer <= 0 && transfer(src.stack, this.stack, { dur: 0.25, arc: 0.8 })) { this.timer = 0.12; sfx('pop'); }
+        r = moveTowards(this.pos, this.job.spot, spd, dt, true);
+        if (r.arrived || this.pos.distanceTo(this.job.spot) < 0.3) {
+          if (!src.count && this.stack.count > 0) this.setState('deliver');
+          else if (this.timer <= 0 && transfer(src, this.stack, { dur: 0.25, arc: 0.8 })) { this.timer = 0.12; sfx('pop'); }
         }
       }
     } else {
-      r = moveTowards(this.pos, DROP_SPOT, spd, dt, true);
-      if (this.pos.distanceTo(DROP_SPOT) < 0.35) {
+      const drop = new V3(stall.x - 0.45, 0, 1.15);
+      r = moveTowards(this.pos, drop, spd, dt, true);
+      if (this.pos.distanceTo(drop) < 0.35) {
         r.speed = 0;
-        faceTowards(this.person.root, 1, 0, dt);
-        if (this.timer <= 0 && transfer(this.stack, table, { dur: 0.3, arc: 0.9 })) { this.timer = 0.1; sfx('drop'); }
-        if (!this.stack.count && !this.stack.incoming) this.state = 'collect';
+        faceTowards(this.person.root, 0, -1, dt);
+        if (this.timer <= 0 && transfer(this.stack, stall.table, { dur: 0.3, arc: 0.9 })) { this.timer = 0.1; sfx('drop'); }
+        if (!this.stack.count && !this.stack.incoming) this.setState('collect');
       }
     }
     this.person.root.position.copy(this.pos);
@@ -779,44 +908,35 @@ class Worker {
     swayStack(this.stack, r.speed > 0 ? 0.25 : 0, dt);
   }
 }
-function spawnCashier(animate) {
-  const p = makePerson({ shirt: 0xf27fb0, pants: 0x444466, hair: 0x3b2a1e, longHair: true, apron: 0xffffff });
-  p.root.position.set(2.2, 0, -0.2);
-  p.root.rotation.y = Math.atan2(-2.2, -1.05);
-  scene.add(p.root);
-  cashier = { person: p, t: 0 };
-  if (animate) popIn(p.root, 0.5);
-}
 
 // ================= Customers =================
+// Each customer goes to one stall, queues in its lane and buys only that product.
 const customers = [];
-const queue = [];
-let spawnT = 1;
 function unlockedCount() { return DEFS.reduce((s, d) => s + (state.levels[d.id] || 0), 0); }
 class Customer {
-  constructor() {
+  constructor(stall) {
+    this.stall = stall;
     this.person = makePerson({ shirt: SHIRTS[randInt(0, SHIRTS.length - 1)], pants: [0x3d5a9c, 0x4a4a4a, 0x6b4a2e, 0x2e6b5a][randInt(0, 3)], skin: SKINS[randInt(0, 3)], hair: HAIRS[randInt(0, 4)], longHair: Math.random() < 0.45 });
     this.pos = new V3(-16, 0, -10.2);
-    this.path = [new V3(-1.2, 0, -9.4), new V3(0, 0, -7.6)];
+    this.path = [new V3(-1.2, 0, -9.4), new V3(-1.0, 0, -7.7), new V3(stall.x, 0, -7.1)];
     this.state = 'enter';
-    const u = unlockedCount();
-    this.want = randInt(1, Math.min(5, 2 + Math.floor(u / 3)));
+    this.want = randInt(1, Math.min(8, 2 + Math.floor(unlockedCount() / 4) + stall.level - 1));
     this.got = 0; this.value = 0; this.waitT = 0; this.buyT = 0;
-    this.stack = new Stack(this.person.root, new V3(0, 1.02, 0.3), 8);
+    this.stack = new Stack(this.person.root, FRONT_STACK, 8);
     this.badge = makeLabel('badge', '');
     this.person.root.position.copy(this.pos);
     scene.add(this.person.root);
-    queue.push(this);
+    stall.queue.push(this);
   }
   update(dt) {
     let r = { speed: 0, dx: 0, dz: 0 };
     if (this.state === 'enter' || this.state === 'queue') {
-      const qi = queue.indexOf(this);
+      const qi = this.stall.queue.indexOf(this);
       if (this.path.length) {
         r = moveTowards(this.pos, this.path[0], 3.4, dt);
         if (r.arrived) this.path.shift();
       } else {
-        const slot = queueSlot(qi);
+        const slot = this.stall.slot(qi);
         r = moveTowards(this.pos, slot, 3.0, dt);
         if (r.arrived) { this.state = 'queue'; faceTowards(this.person.root, 0, 1, dt); }
         if (qi === 0 && this.pos.distanceTo(slot) < 0.1) this.buy(dt);
@@ -829,34 +949,37 @@ class Customer {
     if (r.speed > 0) faceTowards(this.person.root, r.dx, r.dz, dt);
     animatePerson(this.person, r.speed, dt, this.stack.count > 0);
     if (this.state !== 'leave') {
-      this.badge.textContent = `${this.got}/${this.want}`;
-      placeLabel(this.badge, _tmp.copy(this.pos).setY(2.2));
+      this.badge.textContent = `${this.stall.def.icon} ${this.got}/${this.want}`;
+      placeLabel(this.badge, _tmp.copy(this.pos).setY(1.95));
     } else this.badge.style.display = 'none';
   }
   buy(dt) {
-    const served = playerOnSell || !!cashier;
+    const st = this.stall;
+    const served = st.playerOn || !!st.cashier;
     this.buyT -= dt;
-    if (served && table.count > 0 && this.buyT <= 0 && this.got < this.want) {
-      const it = table.takeTop();
-      this.value += ITEMS[it.userData.type].value;
+    if (served && st.table.count > 0 && this.buyT <= 0 && this.got < this.want) {
+      const it = st.table.takeTop();
+      this.value += st.price;
       this.got++;
       this.stack.catch(it, { dur: 0.28, arc: 0.7 });
-      this.buyT = cashier ? 0.18 : 0.22;
+      this.buyT = st.cashier ? 0.18 : 0.22;
       this.waitT = 0;
       sfx('pop');
-      if (cashier) cashier.t = 0.6;
+      if (st.cashier) st.cashier.t = 0.6;
     }
-    if (this.got > 0 && !table.count) this.waitT += dt;
+    if (this.got > 0 && !st.table.count) this.waitT += dt;
     if (this.got >= this.want || this.waitT > 3.5) this.pay();
   }
   pay() {
     if (this.stack.incoming) return;
-    addBillsToPile(this.value, this.pos);
-    popup('+' + this.value, _tmp.copy(this.pos).setY(2.3));
+    const st = this.stall;
+    addBillsTo(st.pile, this.value, this.pos);
+    popup('+' + this.value, _tmp.copy(this.pos).setY(2.1));
     sfx('cash');
-    queue.splice(queue.indexOf(this), 1);
+    st.queue.splice(st.queue.indexOf(this), 1);
     this.state = 'leave';
-    this.path = [new V3(-1.7, 0, -1.6), new V3(-2.1, 0, -8.6), new V3(-16, 0, -10.2)];
+    const mx = st.x + st.def.side * 1.27; // walk out between the lanes
+    this.path = [new V3(mx, 0, -1.3), new V3(mx, 0, -7.4), new V3(-1.0, 0, -8.4), new V3(-1.6, 0, -9.6), new V3(-16, 0, -10.2)];
   }
   remove() {
     scene.remove(this.person.root);
@@ -866,10 +989,7 @@ class Customer {
 }
 function updateCustomers(dt) {
   const u = unlockedCount();
-  const interval = Math.max(0.9, 2.6 - u * 0.15);
-  const maxQ = 5;
-  spawnT -= dt;
-  if (spawnT <= 0 && queue.length < maxQ) { spawnT = interval * rand(0.8, 1.2); customers.push(new Customer()); }
+  for (const st of stallList()) st.update(dt, u);
   for (let i = customers.length - 1; i >= 0; i--) customers[i].update(dt);
 }
 
@@ -879,7 +999,10 @@ const levelOf = (id) => state.levels[id] || 0;
 const maxLevel = (d) => (d.prices ? d.prices.length : 1);
 const priceOf = (d) => (d.prices ? d.prices[levelOf(d.id)] : d.price);
 const isVisible = (d) => levelOf(d.id) < maxLevel(d) && d.req.every((r) => levelOf(r) > 0);
-function padLabel(d) { return d.prices ? `${d.name} ${levelOf(d.id) + 1}` : d.name; }
+function padLabel(d) {
+  if (d.stall) return `${d.name} Lv${levelOf(d.id) + 2}`;
+  return d.prices ? `${d.name} ${levelOf(d.id) + 1}` : d.name;
+}
 function refreshPads(animate) {
   for (const d of DEFS) {
     const vis = isVisible(d);
@@ -902,9 +1025,14 @@ function applyStats() {
 function applyUnlock(id, animate) {
   switch (id) {
     case 'field2': buildField([3.5, 4.5, 5.5], animate); break;
-    case 'coop': buildCoop(animate); break;
-    case 'cow': buildPasture(animate); break;
-    case 'cashier': spawnCashier(animate); break;
+    case 'coop': buildCoop(animate); stalls.egg = new Stall('egg', animate); break;
+    case 'cow': buildPasture(animate); stalls.milk = new Stall('milk', animate); break;
+    case 'cashier': for (const st of stallList()) st.addCashier(animate); break;
+    case 'up_rice': case 'up_egg': case 'up_milk': {
+      const st = stalls[id.slice(3)];
+      if (st) { st.setLevel(1 + levelOf(id), animate); if (animate) burst(new V3(st.x, 1.2, 0)); }
+      break;
+    }
     case 'worker_field': workers.push(new Worker('field')); break;
     case 'worker_coop': workers.push(new Worker('coop')); break;
     case 'worker_cow': workers.push(new Worker('cow')); break;
@@ -921,7 +1049,10 @@ function completeUnlock(d) {
   refreshPads(true);
   sfx('unlock');
   burst(new V3(d.x, 0.5, d.z));
-  toast(d.toast);
+  if (d.stall) {
+    const L = STALL_LEVELS[levelOf(d.id)];
+    toast(`${d.name} Lv${levelOf(d.id) + 1}! Muat ${L.cap}, harga ×${L.mult}, pembeli makin ramai ⭐`, 3);
+  } else toast(d.toast);
   if (DEFS.every((x) => levelOf(x.id) >= maxLevel(x))) setTimeout(() => toast('Semua sudah terbuka! Kebunmu jaya! 🎉', 4), 2500);
   save();
 }
@@ -963,21 +1094,33 @@ const groundArrow = new THREE.Group();
   m.rotation.x = -Math.PI / 2; groundArrow.add(m);
 }
 scene.add(groundArrow);
+function allPiles() { return stallList().reduce((s, st) => s + st.pileValue(), 0); }
 function guideTarget() {
   const pp = player.pos;
   // affordable pad?
   let best = null, bd = 1e9;
   for (const pad of buyPads.values()) {
     const remain = priceOf(pad.def) - (state.paid[pad.def.id] || 0);
-    if (state.money >= remain || (state.money > 0 && state.money >= remain * 0.6 && pileValue() + state.money >= remain)) {
+    if (state.money >= remain || (state.money > 0 && state.money >= remain * 0.6 && allPiles() + state.money >= remain)) {
       const d = Math.hypot(pad.x - pp.x, pad.z - pp.z);
       if (d < bd) { bd = d; best = pad; }
     }
   }
   if (best) return { pos: new V3(best.x, 0, best.z), pad: best };
   const st = player.stack;
-  if (st.count > 0 && (st.space <= 0 || !plots.some((p) => p.ripe))) return { pos: new V3(SELL_PAD.x, 0, SELL_PAD.z), pad: sellPad };
-  if (st.count === 0 && pile.count > 0) return { pos: new V3(MONEY_PAD.x, 0, MONEY_PAD.z), pad: moneyPad };
+  const nearest = (pads) => {
+    let b = null, d0 = 1e9;
+    for (const pad of pads) { const d = Math.hypot(pad.x - pp.x, pad.z - pp.z); if (d < d0) { d0 = d; b = pad; } }
+    return b && { pos: new V3(b.x, 0, b.z), pad: b };
+  };
+  if (st.count > 0 && (st.space <= 0 || !plots.some((p) => p.ripe))) {
+    const g = nearest(stallList().filter((s) => st.has(s.type) && s.table.space > 0).map((s) => s.sellPad));
+    if (g) return g;
+  }
+  if (st.count === 0) {
+    const g = nearest(stallList().filter((s) => s.pile.count > 0).map((s) => s.moneyPad));
+    if (g) return g;
+  }
   if (st.count > 0 && levelOf('worker_field') === 0) {
     // keep harvesting until full
     let p = null; bd = 1e9;
@@ -1054,8 +1197,7 @@ function readInput() {
 }
 
 // ================= Player update =================
-let playerOnSell = false;
-let sellT = 0, collectT = 0, payT = 0, payDelay = 0, pickT = 0;
+let collectT = 0, payT = 0, payDelay = 0, pickT = 0;
 let hintShown = true;
 function swayStack(stack, target, dt) {
   stack.sway = (stack.sway || 0) + (target - (stack.sway || 0)) * Math.min(1, dt * 6);
@@ -1102,26 +1244,28 @@ function updatePlayer(dt) {
     pad.setActive(inside);
     if (inside && pickT <= 0 && transfer(src, st, { dur: 0.25, arc: 0.9 })) { pickT = 0.07; sfx('pop'); }
   }
-  // sell
-  playerOnSell = sellPad.contains(p);
-  sellPad.setActive(playerOnSell);
-  sellT -= dt;
-  if (playerOnSell && sellT <= 0 && transfer(st, table, { dur: 0.28, arc: 1.0 })) { sellT = 0.06; sfx('drop'); }
-  // collect money
-  const onMoney = moneyPad.contains(p, 0.2);
-  moneyPad.setActive(onMoney);
+  // sell: each stall only takes its own product
   collectT -= dt;
-  if (onMoney && collectT <= 0) {
-    collectT = 0.02;
-    for (let n = 0; n < 3; n++) {
-      const b = pile.takeTop();
-      if (!b) break;
-      fly(b, () => _tmp.copy(player.pos).setY(1.2), {
-        dur: 0.25, arc: 0.8,
-        onDone: (o) => { scene.remove(o); state.money += o.userData.value; bumpMoney(); sfx('coin'); },
-      });
+  for (const s of stallList()) {
+    s.playerOn = s.sellPad.contains(p);
+    s.sellPad.setActive(s.playerOn);
+    s.sellT -= dt;
+    if (s.playerOn && s.sellT <= 0 && transferType(st, s.table, s.type, { dur: 0.28, arc: 1.0 })) { s.sellT = 0.06; sfx('drop'); }
+    // collect money
+    const onMoney = s.moneyPad.contains(p, 0.15);
+    s.moneyPad.setActive(onMoney);
+    if (onMoney && collectT <= 0) {
+      collectT = 0.02;
+      for (let n = 0; n < 3; n++) {
+        const b = s.pile.takeTop();
+        if (!b) break;
+        fly(b, () => _tmp.copy(player.pos).setY(1.2), {
+          dur: 0.25, arc: 0.8,
+          onDone: (o) => { scene.remove(o); state.money += o.userData.value; bumpMoney(); sfx('coin'); },
+        });
+      }
+      if (!s.pile.count && s.pile.extra > 0) { state.money += s.pile.extra; s.pile.extra = 0; bumpMoney(); }
     }
-    if (!pile.count && pileExtra > 0) { state.money += pileExtra; pileExtra = 0; bumpMoney(); }
   }
   // pay into unlock pads
   let onPad = null;
@@ -1143,7 +1287,7 @@ function updatePlayer(dt) {
   } else payDelay = 0;
 
   maxLabel.style.display = st.space <= 0 && st.count > 0 ? '' : 'none';
-  if (st.space <= 0 && st.count > 0) placeLabel(maxLabel, _tmp.copy(p).setY(1.3 + st.slotLocal(st.count).y + 0.5));
+  if (st.space <= 0 && st.count > 0) placeLabel(maxLabel, _tmp.copy(p).setY(BACK_STACK.y + st.slotLocal(st.count).y + 0.5));
 }
 
 // pulse affordable pads
@@ -1180,9 +1324,8 @@ function updateCamera(dt) {
 // ================= Save / load =================
 function save() {
   if (resetting) return;
-  state.table = table.items.map((o) => o.userData.type);
+  for (const s of stallList()) { state.tables[s.type] = s.table.count; state.piles[s.type] = s.pileValue(); }
   state.stack = player.stack.items.map((o) => o.userData.type);
-  state.pile = pileValue();
   state.tray = tray ? tray.count : 0;
   state.crate = crate ? crate.count : 0;
   state.pos = [+player.pos.x.toFixed(2), +player.pos.z.toFixed(2)];
@@ -1211,24 +1354,23 @@ $('btnReset').addEventListener('click', (e) => {
 // ================= Init =================
 buildWorld();
 buildField([0.5, 1.5, 2.5], false);
-sellPad = new Pad({ ...SELL_PAD, text: 'JUAL' });
-moneyPad = new Pad({ ...MONEY_PAD });
+stalls.rice = new Stall('rice', false);
 // restore unlocks
 for (const d of DEFS) if (levelOf(d.id) > 0) applyUnlock(d.id, false);
 applyStats();
 refreshPads(false);
 // restore contents
-for (const t of state.table || []) if (ITEMS[t] && table.space > 0) table.place(makeItem(t));
-for (const t of state.stack || []) if (ITEMS[t] && player.stack.space > 0) player.stack.place(makeItem(t));
-if (state.pile > 0) {
-  let v = state.pile;
-  while (v > 0 && pile.count < 160) { const b = Math.min(v, 4); pile.place(makeBill(b)); v -= b; }
-  pileExtra = v;
+for (const s of stallList()) {
+  for (let i = 0; i < Math.min(state.tables[s.type] || 0, s.table.cap); i++) s.table.place(makeItem(s.type));
+  let v = state.piles[s.type] || 0;
+  while (v > 0 && s.pile.count < 120) { const b = Math.min(v, 4); s.pile.place(makeBill(b)); v -= b; }
+  s.pile.extra = v;
 }
+for (const t of state.stack || []) if (ITEMS[t] && player.stack.space > 0) player.stack.place(makeItem(t));
 if (tray) for (let i = 0; i < Math.min(state.tray || 0, tray.cap); i++) tray.place(makeItem('egg'));
 if (crate) for (let i = 0; i < Math.min(state.crate || 0, crate.cap); i++) crate.place(makeItem('milk'));
 player.person.root.position.copy(player.pos);
-player.person.root.rotation.y = Math.PI;
+player.person.root.rotation.y = 0; // facing the camera
 resize();
 if (!state.seenIntro) {
   state.seenIntro = true;
@@ -1245,10 +1387,6 @@ function frame(now) {
   updatePlayer(dt);
   updateAnimals(dt);
   for (const w of workers) w.update(dt);
-  if (cashier) {
-    cashier.t -= dt;
-    animatePerson(cashier.person, 0, dt, cashier.t > 0);
-  }
   updateCustomers(dt);
   updateFlyers(dt);
   updateTweens(dt);

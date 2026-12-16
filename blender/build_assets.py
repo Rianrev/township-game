@@ -30,8 +30,8 @@ coll = scene.collection
 COLORS = {
     # people
     'Skin': 'f2c49b', 'Shirt': 'e8573f', 'Pants': '3b5fa8', 'Hair': '4a2e1c', 'Cap': '2f74d0',
-    'Shoe': '3a2a20', 'Eye': '2a1d17', 'Mouth': 'a8473c', 'Apron': 'ffffff', 'EyeWhite': 'ffffff',
-    'Cheek': 'f4a08f', 'Sole': 'efe6d8', 'ApronShade': 'e6e2da', 'Iris': '5a3b22', 'Lips': 'c98276',
+    'Shoe': '6a4028', 'Eye': '2a1d17', 'Mouth': '6e2626', 'Apron': 'ffffff', 'EyeWhite': 'ffffff',
+    'Cheek': 'ff9c8c', 'Sole': 'f4ece0', 'ApronShade': 'e6e2da', 'Tongue': 'f07a7a',
     # animals
     'White': 'fafafa', 'WhiteShade': 'ececec', 'Red': 'e53935', 'Orange': 'f5a623', 'Black': '2b2b2b',
     'Pink': 'f4b6b6', 'DarkPink': 'c97a7a', 'Horn': 'f1e6c8', 'Hoof': '4a3a30',
@@ -47,7 +47,8 @@ COLORS = {
     'Wall': 'fff0d2', 'Stone': 'b9a88f', 'Roof': 'd9534f', 'RoofDark': 'b23f3b', 'Brick': 'b5654a',
     'Glass': '8fd3ff', 'Door': '8a5a33', 'Sign': '7a4a24', 'Trunk': '8a5a33', 'Leaf': '5cb845',
     'LeafDark': '3f9a34', 'Flower1': 'ff6b8a', 'Flower2': 'ffd84a', 'Tire': '2b2b2b', 'Hub': 'c9ced6',
-    'Light': 'fff6c2', 'TruckRed': 'd2463c',
+    'Light': 'fff6c2', 'TruckRed': 'd2463c', 'StallPaint': 'd2463c', 'Awning': 'd2463c',
+    'Gold': 'f2c230',
 }
 MATS = {}
 
@@ -255,15 +256,54 @@ def asset(name):
 
 
 # ---------------------------------------------------------------- people
+# Cartoon proportions: a big round head (about a third of the height), a short
+# chubby body, short limbs, big shoes and mitten hands. About 1.55 tall.
+SHOULDER, ELBOW, WRIST = (0.2, 0.93, 0), (0.29, 0.72, 0), (0.32, 0.54, 0.01)
+HIP, KNEE, ANKLE = (0.1, 0.58, 0), (0.11, 0.33, 0), (0.11, 0.11, 0)
+
+
+def mirror(p, x):
+    return (p[0] * x, p[1], p[2])
+
+
 BONES = []  # (name, head, tail, parent) in game coords; L = character's left (+x)
 for _s, _x in (('L', 1), ('R', -1)):
-    BONES += [('UpperArm.' + _s, (0.19 * _x, 1.42, 0), (0.215 * _x, 1.16, 0), 'Spine'),
-              ('LowerArm.' + _s, (0.215 * _x, 1.16, 0), (0.235 * _x, 0.91, 0.01), 'UpperArm.' + _s),
-              ('UpperLeg.' + _s, (0.095 * _x, 0.92, 0), (0.1 * _x, 0.5, 0), 'Hips'),
-              ('LowerLeg.' + _s, (0.1 * _x, 0.5, 0), (0.1 * _x, 0.09, -0.01), 'UpperLeg.' + _s)]
-BONES = [('Hips', (0, 0.92, 0), (0, 1.1, 0), None),
-         ('Spine', (0, 1.1, 0), (0, 1.48, 0), 'Hips'),
-         ('Head', (0, 1.48, 0), (0, 1.8, 0), 'Spine')] + BONES
+    BONES += [('UpperArm.' + _s, mirror(SHOULDER, _x), mirror(ELBOW, _x), 'Spine'),
+              ('LowerArm.' + _s, mirror(ELBOW, _x), mirror(WRIST, _x), 'UpperArm.' + _s),
+              ('UpperLeg.' + _s, mirror(HIP, _x), mirror(KNEE, _x), 'Hips'),
+              ('LowerLeg.' + _s, mirror(KNEE, _x), mirror(ANKLE, _x), 'UpperLeg.' + _s)]
+BONES = [('Hips', (0, 0.58, 0), (0, 0.72, 0), None),
+         ('Spine', (0, 0.72, 0), (0, 0.98, 0), 'Hips'),
+         ('Head', (0, 0.98, 0), (0, 1.4, 0), 'Spine')] + BONES
+
+# torso stick figure: (game pos, (radius x, radius depth)); a round belly
+TORSO = [((0, 0.6, 0), (0.19, 0.15)), ((0, 0.72, 0.01), (0.215, 0.175)), ((0, 0.86, 0), (0.2, 0.15)),
+         ((0, 0.94, -0.005), (0.17, 0.125)), ((0, 1.0, 0), (0.07, 0.07)), ((0, 1.07, 0), (0.065, 0.065))]
+WAIST_Y, COLLAR_Y = 0.645, 0.975
+
+HEAD_C = (0, 1.25, 0.01)
+HEAD_R = (0.265, 0.25, 0.242)  # radii in game x, y (up), z (depth)
+
+
+def torso_rx(y):
+    pts = [(p[1], r[0]) for p, r in TORSO]
+    if y <= pts[0][0]:
+        return pts[0][1]
+    for (y0, r0), (y1, r1) in zip(pts, pts[1:]):
+        if y <= y1:
+            return r0 + (r1 - r0) * (y - y0) / (y1 - y0)
+    return pts[-1][1]
+
+
+def head_surf(x, y, out=0.0):
+    """Point on the front of the head at game (x, y), pushed `out` along the surface
+    normal, and the rotation that turns a feature's forward axis to that normal."""
+    rx, ry, rz = HEAD_R
+    u, v = x / rx, (y - HEAD_C[1]) / ry
+    w = math.sqrt(max(0.0, 1 - u * u - v * v))
+    n = Vector((u / rx, v / ry, w / rz)).normalized()  # game coords
+    p = Vector((x, y, HEAD_C[2] + rz * w)) + n * out
+    return (p.x, p.y, p.z), (-math.asin(n.y), 0, math.atan2(n.x, n.z))
 
 
 def seg_dist(p, a, b):
@@ -279,42 +319,30 @@ def auto_weights(obj, only=None):
     for v in obj.data.vertices:
         p = Vector((v.co.x, v.co.z, -v.co.y))  # blender -> game
         d = sorted((seg_dist(p, h, t), n) for n, h, t in segs)
-        picks = [d[0]] + [x for x in d[1:2] if x[0] < d[0][0] + 0.045]
+        picks = [d[0]] + [x for x in d[1:2] if x[0] < d[0][0] + 0.04]
         ws = [(1.0 / (x[0] + 0.004) ** 4, x[1]) for x in picks]
         tot = sum(w for w, _ in ws)
         for w, n in ws:
             groups[n].add([v.index], w / tot, 'REPLACE')
 
 
-def dominant_bone(p, torso_only=False):
-    return min((seg_dist(p, Vector(h), Vector(t)), n) for n, h, t, _ in BONES
-               if not (torso_only and n.startswith(('UpperArm', 'LowerArm'))))[1]
-
-
-def skinned(part, rig):
-    obj = part.done()
-    obj.parent = rig
-    mod = obj.modifiers.new('Armature', 'ARMATURE')
-    mod.object = rig
-    return obj
+def dominant_bone(p):
+    return min((seg_dist(p, Vector(h), Vector(t)), n) for n, h, t, _ in BONES)[1]
 
 
 def build_body_mesh():
     """One continuous body: skin modifier on a stick figure, smoothed with subdivision."""
-    nodes = [  # (game pos, (radius x, radius depth))
-        ((0, 0.97, 0), (0.15, 0.1)), ((0, 1.1, 0), (0.125, 0.085)), ((0, 1.3, 0.01), (0.16, 0.1)),
-        ((0, 1.42, 0), (0.15, 0.085)), ((0, 1.49, 0), (0.052, 0.052)), ((0, 1.6, 0.005), (0.046, 0.046)),
-    ]
-    edges = [(0, 1), (1, 2), (2, 3), (3, 4), (4, 5)]
+    nodes = list(TORSO)
+    edges = [(i, i + 1) for i in range(len(nodes) - 1)]
     for x in (1, -1):
         i = len(nodes)
-        nodes += [((0.19 * x, 1.42, 0), (0.06, 0.06)), ((0.215 * x, 1.16, 0), (0.045, 0.046)),
-                  ((0.235 * x, 0.91, 0.01), (0.03, 0.026)), ((0.24 * x, 0.82, 0.015), (0.016, 0.038))]
-        edges += [(3, i), (i, i + 1), (i + 1, i + 2), (i + 2, i + 3)]
+        nodes += [(mirror(SHOULDER, x), (0.066, 0.066)), (mirror(ELBOW, x), (0.056, 0.056)),
+                  (mirror(WRIST, x), (0.046, 0.046))]
+        edges += [(3, i), (i, i + 1), (i + 1, i + 2)]
         j = len(nodes)
-        nodes += [((0.095 * x, 0.9, 0), (0.095, 0.095)), ((0.1 * x, 0.5, 0), (0.062, 0.064)),
-                  ((0.1 * x, 0.09, -0.01), (0.036, 0.04)), ((0.1 * x, 0.04, 0.12), (0.042, 0.026))]
-        edges += [(0, j), (j, j + 1), (j + 1, j + 2), (j + 2, j + 3)]
+        nodes += [(mirror(HIP, x), (0.1, 0.1)), (mirror(KNEE, x), (0.08, 0.08)),
+                  (mirror(ANKLE, x), (0.066, 0.066))]
+        edges += [(0, j), (j, j + 1), (j + 1, j + 2)]
     me = bpy.data.meshes.new('PersonBody')
     me.from_pydata([g2b(*p) for p, _ in nodes], edges, [])
     obj = bpy.data.objects.new('PersonBody', me)
@@ -331,15 +359,12 @@ def build_body_mesh():
     for m in ('Skin', 'Subsurf'):
         bpy.ops.object.modifier_apply(modifier=m)
     # cut straight seams first so the clothes have clean edges
-    arm_a, arm_b = Vector((0.19, 1.42, 0)), Vector((0.215, 1.16, 0))
+    arm_a, arm_b = Vector(SHOULDER), Vector(ELBOW)
     arm_dir = (arm_b - arm_a).normalized()
-    sleeve = {x: Vector((arm_a.x * x, 1.0, 0)) for x in (1, -1)}
-    for x in (1, -1):
-        t = (1.42 - 1.27) / (1.42 - 1.16)
-        sleeve[x] = Vector(((arm_a.x + (arm_b.x - arm_a.x) * t) * x, 1.27, 0))
-    planes = [(Vector((0, 0.13, 0)), Vector((0, 1, 0))), (Vector((0, 1.0, 0)), Vector((0, 1, 0))),
-              (Vector((0, 1.475, 0)), Vector((0, 1, 0)))]
-    planes += [(sleeve[x], Vector((arm_dir.x * x, arm_dir.y, 0))) for x in (1, -1)]
+    sleeve = {x: Vector(mirror(arm_a.lerp(arm_b, 0.5), x)) for x in (1, -1)}
+    sleeve_no = {x: Vector((arm_dir.x * x, arm_dir.y, 0)) for x in (1, -1)}
+    planes = [(Vector((0, WAIST_Y, 0)), Vector((0, 1, 0))), (Vector((0, COLLAR_Y, 0)), Vector((0, 1, 0)))]
+    planes += [(sleeve[x], sleeve_no[x]) for x in (1, -1)]
     bm = bmesh.new()
     bm.from_mesh(me)
     for co, no in planes:
@@ -350,25 +375,25 @@ def build_body_mesh():
 
     def above_sleeve(p):
         x = 1 if p.x > 0 else -1
-        return (p - sleeve[x]).dot(Vector((arm_dir.x * x, arm_dir.y, 0))) < 0
+        return (p - sleeve[x]).dot(sleeve_no[x]) < 0
 
     # paint clothes by region, like a texture on a sim
-    names = ['Skin', 'Shirt', 'Pants', 'Shoe']
-    for n in names:
+    for n in ('Skin', 'Shirt', 'Pants'):
         mat_index(obj, n)
     order = {m.name: i for i, m in enumerate(obj.data.materials)}
     for f in obj.data.polygons:
         c = f.center
         p = Vector((c.x, c.z, -c.y))
-        b = dominant_bone(p, torso_only=abs(p.x) < 0.15)  # torso sides never count as arm skin
-        if b.startswith('LowerLeg') and p.y < 0.13:
-            m = 'Shoe'
-        elif b.startswith(('UpperLeg', 'LowerLeg', 'Hips')):
-            m = 'Pants' if p.y < 1.0 else 'Shirt'
-        elif b == 'Hips' or (b == 'Spine' and p.y < 1.475) or (b.startswith('UpperArm') and above_sleeve(p)):
-            m = 'Shirt'
+        if p.y > 0.6 and abs(p.x) <= torso_rx(p.y) + 0.01:  # torso (arms hang outside it)
+            m = 'Pants' if p.y < WAIST_Y else 'Shirt' if p.y < COLLAR_Y else 'Skin'
         else:
-            m = 'Skin'
+            b = dominant_bone(p)
+            if b.startswith(('UpperLeg', 'LowerLeg', 'Hips')):
+                m = 'Pants' if p.y < WAIST_Y else 'Shirt'
+            elif (b == 'Spine' and p.y < COLLAR_Y) or (b.startswith('UpperArm') and above_sleeve(p)):
+                m = 'Shirt'
+            else:
+                m = 'Skin'
         f.material_index = order[m]
         f.use_smooth = True
     return obj
@@ -425,55 +450,88 @@ def build_person():
 
     body = build_body_mesh()
 
-    # head: realistic proportions, small features
+    # hands, shoes and collar, each rigid on one bone
+    bits = Part('PersonBits', sharp=70)
+    bits.bone('Spine').cyl(0.092, 0.08, 0.045, (0, COLLAR_Y + 0.008, -0.003), 'Shirt', seg=24, depth=0.95)
+    for s, x in (('L', 1), ('R', -1)):
+        bits.bone('LowerArm.' + s)
+        bits.sphere(0.064, (0.33 * x, 0.49, 0.015), 'Skin', seg=16, scale=(0.9, 1.0, 1.0))
+        bits.sphere(0.027, (0.305 * x, 0.515, 0.065), 'Skin', seg=10)  # thumb
+        bits.bone('LowerLeg.' + s)
+        bits.sphere(0.092, (0.115 * x, 0.065, 0.035), 'Shoe', seg=18, scale=(0.92, 0.75, 1.4), cut=-0.5)
+        bits.sphere(0.094, (0.115 * x, 0.026, 0.036), 'Sole', seg=18, scale=(0.94, 0.28, 1.42))
+    bobj = bits.done()
+
+    # big round head with a friendly face
     h = Part('PersonHead', sharp=70).bone('Head')
-    h.sphere(0.1, (0, 1.67, -0.005), 'Skin', seg=28, scale=(1, 1.18, 1.1))
-    h.sphere(0.074, (0, 1.6, 0.022), 'Skin', seg=24, scale=(1, 0.95, 1.08))      # jaw and chin
+    h.sphere(1.0, HEAD_C, 'Skin', seg=32, scale=HEAD_R)
     for x in (-1, 1):
-        h.sphere(0.026, (0.1 * x, 1.665, -0.005), 'Skin', seg=12, scale=(0.35, 1, 0.7))   # ear
-        h.sphere(0.016, (0.037 * x, 1.678, 0.099), 'EyeWhite', seg=14, scale=(1.35, 0.85, 0.55))
-        h.sphere(0.0095, (0.037 * x, 1.678, 0.106), 'Iris', seg=12, scale=(1, 1, 0.45))
-        h.sphere(0.0045, (0.037 * x, 1.678, 0.1095), 'Eye', seg=8, scale=(1, 1, 0.4))
-        h.between((0.016 * x, 1.703, 0.106), (0.062 * x, 1.7, 0.092), 0.0055, 'Hair', seg=8)  # brow
-    h.between((0, 1.672, 0.106), (0, 1.627, 0.124), 0.011, 'Skin', seg=12, r2=0.016)  # nose
-    h.sphere(0.012, (0, 1.624, 0.118), 'Skin', seg=10, scale=(1.5, 0.8, 1))
-    h.between((-0.02, 1.601, 0.1), (0.02, 1.601, 0.1), 0.005, 'Lips', seg=8)
-    h.between((-0.016, 1.593, 0.099), (0.016, 1.593, 0.099), 0.006, 'Lips', seg=8)
-    # short hair hugging the skull, side-parted hairline
-    h.sphere(0.108, (0, 1.673, -0.006), 'Hair', seg=28, scale=(1, 1.17, 1.11),
-             keep=lambda x, y, z: (z > 0.38 + 0.16 * x or (y < 0.3 and z > -0.1) or (y < -0.15 and z > -0.6))
-             and not (abs(x) > 0.8 and -0.5 < y < 0.45 and z < 0.25))
-    h.sphere(0.094, (0.008, 1.74, -0.004), 'Hair', seg=20, scale=(1.0, 0.45, 1.06), cut=0.0)
+        h.sphere(0.055, (0.258 * x, 1.235, 0.0), 'Skin', seg=14, scale=(0.5, 0.95, 0.75))  # ear
+        pos, rot = head_surf(0.09 * x, 1.275, -0.012)
+        h.sphere(0.058, pos, 'EyeWhite', seg=18, scale=(0.8, 1.12, 0.45), rot=rot)
+        pos, rot = head_surf(0.093 * x, 1.268, 0.004)
+        h.sphere(0.04, pos, 'Eye', seg=16, scale=(0.82, 1.08, 0.4), rot=rot)
+        pos, rot = head_surf(0.093 * x + 0.014, 1.288, 0.017)
+        h.sphere(0.012, pos, 'EyeWhite', seg=8, scale=(1, 1, 0.5), rot=rot)  # sparkle
+        a, _ = head_surf(0.05 * x, 1.353, 0.008)
+        b, _ = head_surf(0.128 * x, 1.343, 0.008)
+        h.between(a, b, 0.013, 'Hair', seg=8)  # brow
+        pos, rot = head_surf(0.158 * x, 1.195, -0.008)
+        h.sphere(0.046, pos, 'Cheek', seg=12, scale=(1, 0.65, 0.3), rot=rot)  # blush
+    pos, rot = head_surf(0, 1.212, 0.01)
+    h.sphere(0.03, pos, 'Skin', seg=12, scale=(1.15, 0.85, 0.8), rot=rot)  # nose
+    pos, rot = head_surf(0, 1.155, -0.006)
+    h.sphere(0.058, pos, 'Mouth', seg=16, scale=(1.15, 0.75, 0.3), rot=rot, keep=lambda x, y, z: z < 0.15)
+    pos, rot = head_surf(0, 1.137, 0.001)
+    h.sphere(0.03, pos, 'Tongue', seg=12, scale=(1.1, 0.55, 0.35), rot=rot)
+
+    # short hair hugging the skull: hairline high on the forehead, low at the back
+    def hairline(x, y, z):
+        if abs(x) > 0.85 and -0.3 < y < 0.35 and z < 0.3:  # leave the ears out
+            return False
+        return z > (0.5 * y if y > 0 else 0.55 * y)
+    hr = tuple(r + 0.02 for r in HEAD_R)
+    h.sphere(1.0, (0, HEAD_C[1] + 0.005, HEAD_C[2] - 0.006), 'Hair', seg=32, scale=hr, keep=hairline)
     hobj = h.done()
 
+    # fringe and tuft (the game hides this under a cap)
+    fr = Part('Fringe', sharp=70).bone('Head')
+    for x, y, s in ((-0.115, 1.415, 0.95), (-0.01, 1.44, 1.1), (0.105, 1.42, 1.0)):
+        pos, rot = head_surf(x, y, 0.005)
+        fr.sphere(0.085 * s, pos, 'Hair', seg=16, scale=(1.3, 0.72, 0.5), rot=(rot[0], 0.35 * x / 0.11, rot[2]))
+    fr.between((0.0, 1.49, 0.02), (0.05, 1.57, -0.02), 0.034, 'Hair', seg=10, r2=0.012)
+    fobj = fr.done()
+
+    # bob haircut with locks framing the face
     lh = Part('LongHair', sharp=60).bone('Head')
-    lh.capsule(0.112, 0.124, 0.17, (0, 1.6, -0.025), 'Hair', seg=24, depth=0.9,
-               keep=lambda x, y, z: y < 0.0 and z > -0.8)
+    lh.sphere(1.0, (0, 1.24, -0.012), 'Hair', seg=28, scale=(0.3, 0.31, 0.27),
+              keep=lambda x, y, z: y < 0.1 and z > -0.78)
     for x in (-1, 1):
-        lh.between((0.104 * x, 1.7, 0.025), (0.1 * x, 1.5, 0.02), 0.016, 'Hair', seg=12, r2=0.024)
+        lh.between((0.235 * x, 1.36, 0.07), (0.245 * x, 1.06, 0.085), 0.05, 'Hair', seg=12, r2=0.062)
+        lh.between((0.2 * x, 1.4, 0.13), (0.24 * x, 1.12, 0.14), 0.04, 'Hair', seg=12, r2=0.045)
     lobj = lh.done()
 
     cap = Part('Cap', sharp=60).bone('Head')
-    cap.sphere(0.122, (0, 1.675, -0.006), 'Cap', seg=28, scale=(1, 1.05, 1.1), cut=0.0)
-    cap.sphere(0.085, (0, 1.68, 0.118), 'Cap', seg=24, scale=(1.0, 0.09, 0.85), rot=(0.14, 0, 0))
-    cap.sphere(0.012, (0, 1.804, -0.006), 'Cap', seg=10, scale=(1, 0.5, 1))
+    cap.sphere(1.0, (0, 1.27, -0.005), 'Cap', seg=32, scale=(0.29, 0.275, 0.27), cut=0.2)
+    cap.sphere(0.17, (0, 1.34, 0.255), 'Cap', seg=20, scale=(1.05, 0.12, 0.85), rot=(0.1, 0, 0))
+    cap.sphere(0.022, (0, 1.545, -0.005), 'Cap', seg=10, scale=(1, 0.5, 1))
     cobj = cap.done()
 
     # apron: a layer of the body's own front surface, so it fits like printed cloth
     def apron_pick(p):
-        if p.z < 0.03:
+        if p.z < 0.04:
             return False
-        return 0.97 <= p.y <= 1.34 and abs(p.x) < 0.125 - 0.12 * max(0.0, p.y - 1.15)
-    aobj = shell_from(body, 'Apron', 'Apron', apron_pick, offset=0.006)
+        return WAIST_Y <= p.y <= 0.93 and abs(p.x) < 0.16 - 0.3 * max(0.0, p.y - 0.82)
+    aobj = shell_from(body, 'Apron', 'Apron', apron_pick, offset=0.008)
     skirt = Part('ApronSkirt', sharp=70).bone('Hips')
-    skirt.cyl(0.2, 0.15, 0.37, (0, 0.8, 0.004), 'Apron', seg=40, caps=False, depth=0.7,
+    skirt.cyl(0.235, 0.205, 0.28, (0, 0.505, 0.012), 'Apron', seg=40, caps=False, depth=0.8,
               keep=lambda x, y, z: y > 0.2 and abs(x) < 0.9)
-    skirt.cyl(0.158, 0.158, 0.03, (0, 0.975, 0.004), 'ApronShade', seg=40, caps=False, depth=0.72)  # waist tie
+    skirt.cyl(0.203, 0.203, 0.03, (0, WAIST_Y, 0.01), 'ApronShade', seg=40, caps=False, depth=0.82)  # waist tie
     sobj = skirt.done()
 
     attach(body)
     attach(aobj)
-    for o in (hobj, lobj, cobj, sobj):  # already weighted to one bone by Part.bone()
+    for o in (bobj, hobj, fobj, lobj, cobj, sobj):  # already weighted to one bone by Part.bone()
         attach(o, weights=False)
     bpy.ops.object.select_all(action='DESELECT')
     sobj.select_set(True)
@@ -649,27 +707,6 @@ def build_farm():
         p.box((0.84, 0.03, 0.1), (0, 0.125, z), 'SoilDark', bevel=0.01)
     p.done()
 
-    stall = asset('stall')
-    p = Part('StallMesh', stall)
-    p.box((3.2, 0.62, 1.05), (0, 0.47, 0), 'StallRed', bevel=0.03)
-    p.box((3.3, 0.12, 1.2), (0, 0.84, 0), 'WoodLight', bevel=0.02)
-    p.box((3.25, 0.1, 1.1), (0, 0.12, 0), 'StallRedDark', bevel=0.02)
-    for x in (-1.2, -0.4, 0.4, 1.2):
-        p.box((0.06, 0.5, 0.02), (x, 0.47, 0.53), 'StallRedDark')
-    for x in (-1.55, 1.55):
-        p.cyl(0.05, 0.05, 1.75, (x, 1.77, -0.5), 'Apron', seg=8)
-    for i in range(6):
-        col = 'StallRed' if i % 2 == 0 else 'Apron'
-        x = -1.375 + i * 0.55
-        p.box((0.55, 0.07, 1.45), (x, 2.6, -0.15), col, rot=(-0.12, 0, 0))
-        p.cyl(0.14, 0.14, 0.55, (x, 2.5, 0.58), col, seg=10, rot=ALONG_X)
-    p.done()
-    reg = Part('Register', stall)
-    reg.box((0.5, 0.25, 0.4), (1.3, 1.025, -0.1), 'Metal', bevel=0.03)
-    reg.box((0.42, 0.18, 0.05), (1.3, 1.25, -0.22), 'Screen', bevel=0.01)
-    reg.box((0.4, 0.03, 0.16), (1.3, 1.16, 0.03), 'Keys')
-    reg.done()
-
     hh = asset('hen_house')
     p = Part('HenHouseMesh', hh)
     p.box((1.2, 0.9, 0.9), (0, 0.45, 0), 'StallRed', bevel=0.03)
@@ -712,6 +749,123 @@ def build_farm():
     for x in (-0.25, 0.25):
         p.cyl(0.46, 0.46, 0.06, (x, 0.45, 0), 'HayBand', seg=16, rot=ALONG_X)
     p.done()
+
+
+# ---------------------------------------------------------------- market stalls
+def sign_anchor(root, pos, w, h):
+    """Where the game hangs the stall's name sign; the empty's scale is the sign's size."""
+    o = empty('SignAnchor', root, pos)
+    o.scale = (w, 1, h)  # blender (x, y, z) = game (w, depth, h)
+    return o
+
+
+def stall_awning(p, n, width, y, depth, tilt, poles_z, scallops=False):
+    sw = width / n
+    for i in range(n):
+        x = -width / 2 + sw / 2 + i * sw
+        col = 'Awning' if i % 2 == 0 else 'White'
+        p.box((sw, 0.06, depth), (x, y, 0.0), col, rot=(tilt, 0, 0))
+        fy = y - math.sin(tilt) * depth / 2
+        fz = math.cos(tilt) * depth / 2
+        if scallops:
+            p.sphere(sw * 0.5, (x, fy - 0.05, fz + 0.01), col, seg=14, scale=(1.0, 0.75, 0.2))
+        else:
+            p.cyl(0.11, 0.11, sw, (x, fy - 0.02, fz), col, seg=12, rot=ALONG_X)
+
+
+def flower_box(p, x, z):
+    p.box((0.4, 0.28, 0.4), (x, 0.14, z), 'WoodDark', bevel=0.02)
+    p.ico(0.17, (x, 0.36, z), 'Leaf', sub=1)
+    for k, (dx, dz) in enumerate(((-0.1, 0.08), (0.09, 0.1), (0.0, -0.08), (0.11, -0.06))):
+        p.sphere(0.06, (x + dx, 0.47, z + dz), 'Flower1' if k % 2 == 0 else 'Flower2', seg=8)
+
+
+def build_stalls():
+    """Four looks for a market stall, one per upgrade level. Counter top at y 0.9,
+    2 wide; the seller (player) stands in front (+z), buyers queue behind (-z).
+    The game recolours 'StallPaint' and 'Awning' per product."""
+    # level 1: a plain wooden table under a market umbrella
+    r = asset('stall_1')
+    p = Part('Stall1Mesh', r)
+    p.box((2.0, 0.08, 1.0), (0, 0.86, 0), 'WoodLight', bevel=0.02)
+    for x in (-0.9, 0.9):
+        for z in (-0.4, 0.4):
+            p.box((0.09, 0.82, 0.09), (x, 0.41, z), 'WoodDark', bevel=0.012)
+    p.box((1.9, 0.38, 0.04), (0, 0.66, 0.47), 'Wood', bevel=0.012)
+    p.box((1.8, 0.05, 0.82), (0, 0.2, 0), 'WoodDark')
+    p.box((0.55, 0.32, 0.42), (-0.45, 0.39, -0.05), 'Crate', bevel=0.02)
+    p.box((0.45, 0.26, 0.38), (0.5, 0.36, -0.03), 'Crate', bevel=0.02)
+    p.cyl(0.03, 0.03, 2.0, (1.08, 1.0, -0.45), 'WoodDark', seg=8)
+    p.cyl(0.9, 0.06, 0.38, (1.08, 2.0, -0.45), 'Awning', seg=8)
+    p.cyl(0.92, 0.92, 0.05, (1.08, 1.8, -0.45), 'White', seg=8)
+    p.sphere(0.05, (1.08, 2.2, -0.45), 'White', seg=8)
+    p.done()
+    sign_anchor(r, (0, 0.66, 0.5), 1.45, 0.34)
+
+    # level 2: painted counter with a striped awning on two poles
+    r = asset('stall_2')
+    p = Part('Stall2Mesh', r)
+    p.box((2.0, 0.66, 0.95), (0, 0.47, 0), 'StallPaint', bevel=0.03)
+    p.box((2.12, 0.1, 1.08), (0, 0.85, 0), 'WoodLight', bevel=0.02)
+    p.box((2.06, 0.12, 1.0), (0, 0.08, 0), 'WoodDark', bevel=0.02)
+    for x in (-0.86, 0.86):
+        p.box((0.07, 0.5, 0.02), (x, 0.47, 0.48), 'White')
+    for x in (-0.98, 0.98):
+        p.cyl(0.045, 0.045, 1.5, (x, 1.65, -0.46), 'White', seg=8)
+    stall_awning(p, 4, 2.24, 2.42, 1.35, 0.15, -0.46)
+    p.done()
+    sign_anchor(r, (0, 0.5, 0.49), 1.35, 0.4)
+
+    # level 3: bigger counter, four poles, scalloped awning, sign board, flower boxes
+    r = asset('stall_3')
+    p = Part('Stall3Mesh', r)
+    p.box((2.04, 0.66, 0.98), (0, 0.47, 0), 'StallPaint', bevel=0.04)
+    p.box((2.18, 0.1, 1.12), (0, 0.85, 0), 'WoodLight', bevel=0.025)
+    p.box((2.1, 0.12, 1.04), (0, 0.08, 0), 'Stone', bevel=0.02)
+    p.box((1.7, 0.44, 0.02), (0, 0.48, 0.5), 'White', bevel=0.005)
+    for x in (-1.0, 1.0):
+        for z in (-0.48, 0.48):
+            p.cyl(0.05, 0.05, 1.5, (x, 1.65, z), 'White', seg=10)
+    stall_awning(p, 6, 2.34, 2.45, 1.4, 0.1, -0.48, scallops=True)
+    p.box((1.5, 0.52, 0.06), (0, 2.85, 0.2), 'Sign', bevel=0.02)
+    for x in (-0.55, 0.55):
+        p.box((0.05, 0.3, 0.05), (x, 2.55, 0.2), 'WoodDark')
+    flower_box(p, -1.32, 0.3)
+    flower_box(p, 1.32, 0.3)
+    p.done()
+    sign_anchor(r, (0, 2.85, 0.24), 1.38, 0.42)
+
+    # level 4: a little shop with a tiled roof, lights, bunting, gold trim and plants
+    r = asset('stall_4')
+    p = Part('Stall4Mesh', r)
+    p.box((2.08, 0.66, 1.0), (0, 0.47, 0), 'StallPaint', bevel=0.04)
+    p.box((2.1, 0.05, 1.02), (0, 0.76, 0), 'Gold')
+    p.box((2.22, 0.1, 1.14), (0, 0.85, 0), 'Wood', bevel=0.025)
+    p.box((2.14, 0.12, 1.06), (0, 0.08, 0), 'Stone', bevel=0.02)
+    p.box((1.76, 0.46, 0.02), (0, 0.46, 0.51), 'Gold', bevel=0.005)
+    p.box((1.66, 0.38, 0.03), (0, 0.46, 0.515), 'White', bevel=0.005)
+    for x in (-1.04, 1.04):
+        for z in (-0.5, 0.5):
+            p.box((0.11, 1.75, 0.11), (x, 1.77, z), 'Wood', bevel=0.015)
+    p.prism(2.7, 1.7, 0.6, (0, 2.62, 0), 'Roof')
+    p.box((2.8, 0.1, 0.14), (0, 3.22, 0), 'RoofDark', bevel=0.02)
+    p.box((2.72, 0.1, 0.08), (0, 2.6, 0.85), 'RoofDark', bevel=0.02)
+    p.box((2.72, 0.1, 0.08), (0, 2.6, -0.85), 'RoofDark', bevel=0.02)
+    for i in range(9):
+        p.sphere(0.045, (-1.2 + i * 0.3, 2.52, 0.88), 'Light', seg=8)
+    flags = ('Flower1', 'Flower2', 'Label', 'Leaf')
+    for i in range(7):
+        p.cyl(0.075, 0.0, 0.16, (-0.9 + i * 0.3, 2.36, 0.55), flags[i % 4], seg=3, rot=(math.pi, 0, 0))
+    p.box((1.72, 0.6, 0.07), (0, 2.98, 0.86), 'Sign', bevel=0.025, rot=(-0.25, 0, 0))
+    p.box((1.82, 0.7, 0.04), (0, 2.98, 0.83), 'Gold', bevel=0.02, rot=(-0.25, 0, 0))
+    for x in (-1.36, 1.36):
+        p.cyl(0.2, 0.15, 0.32, (x, 0.16, 0.3), 'Brick', seg=12)
+        p.ico(0.27, (x, 0.5, 0.3), 'Leaf', sub=2)
+        p.sphere(0.06, (x + 0.1, 0.66, 0.42), 'Flower1', seg=8)
+        p.sphere(0.06, (x - 0.12, 0.58, 0.45), 'Flower2', seg=8)
+    p.done()
+    o = sign_anchor(r, (0, 2.98, 0.91), 1.56, 0.48)
+    o.rotation_euler = (0.25, 0, 0)  # leans back like the board
 
 
 # ---------------------------------------------------------------- buildings / nature
@@ -776,6 +930,7 @@ build_chicken()
 build_cow()
 build_items()
 build_farm()
+build_stalls()
 build_world()
 
 models_dir = os.path.join(ROOT, 'assets', 'models')
@@ -794,7 +949,7 @@ bpy.ops.export_scene.gltf(
 print('exported', glb, os.path.getsize(glb), 'bytes')
 
 # lay the assets out in a grid for viewing/editing in Blender, then save the .blend
-spacing = {'hall': 9, 'stall': 4.5, 'truck': 4, 'hen_house': 2.5, 'cow': 2.5, 'tree': 3}
+spacing = {'hall': 9, 'stall_1': 3, 'stall_2': 3, 'stall_3': 3.4, 'stall_4': 3.4, 'truck': 4, 'hen_house': 2.5, 'cow': 2.5, 'tree': 3}
 x = 0.0
 for r in ROOTS:
     s = spacing.get(r.name, 1.6)

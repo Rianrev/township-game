@@ -3,17 +3,24 @@
 ## Status sekarang
 - Game: `index.html`, `style.css`, `js/main.js` (three.js 0.187, lokal di `lib/`).
 - Model: `blender/build_assets.py` → `blender/panen_jaya_assets.blend` + `assets/models/assets.glb`.
-  Jalankan: `blender -b -P blender/build_assets.py -- .` (atau pip `bpy`, impor `bpy` sebelum `bmesh`).
-- Karakter: mesh badan menyambung (Skin + Subdivision), armature `PersonRig` (11 tulang),
+  Jalankan: `blender -b -P blender/build_assets.py -- .` atau `pip install bpy` lalu
+  `python3 blender/build_assets.py .` (impor `bpy` sebelum `bmesh`).
+- Karakter kartun: kepala bulat besar (`PersonHead`, wajah ada di sini), badan gempal satu mesh
+  (Skin + Subdivision), tangan/sepatu/kerah di `PersonBits`. Armature `PersonRig` (11 tulang),
   animasi `Idle`, `Walk`, `CarryIdle`, `CarryWalk`. Game mewarnai ulang lewat nama material
-  (`Shirt`, `Pants`, `Skin`, `Hair`, `Cap`, `Apron`) dan menampilkan/menyembunyikan `Cap`, `Apron`, `LongHair`.
+  (`Shirt`, `Pants`, `Skin`, `Hair`, `Cap`, `Apron`) dan menampilkan/menyembunyikan `Cap`, `Fringe`
+  (poni, disembunyikan saat pakai topi), `Apron`, `LongHair`.
+- Meja jual: kelas `Stall` di `js/main.js`, satu per barang (`STALL_TYPES`: padi, telur, susu),
+  masing-masing dengan petak JUAL, tumpukan uang, antrean, dan kasir sendiri. Meja telur dibuat saat
+  kandang ayam dibuka, meja susu saat peternakan sapi dibuka. Petak JUAL hanya menerima barangnya
+  sendiri (diambil dari mana pun di tumpukan pemain).
+- Upgrade meja: `up_rice`, `up_egg`, `up_milk` di `DEFS`; efek per level di `STALL_LEVELS`
+  (kapasitas, panjang antrean, kecepatan pembeli datang, pengali harga). Model `stall_1`..`stall_4`.
+- Save: `state.tables` dan `state.piles` per barang. Save lama (`table`, `pile`) dipindahkan otomatis.
 - Versi online (artifact claude.ai) memakai three.js dari jsDelivr dan model sebagai
   `assets/models/assets.json` (GLB base64), karena `.glb` tidak bisa dilayani di sana.
+  Versi online belum diperbarui dengan perubahan ini.
 
-## Permintaan pemilik yang belum dikerjakan
-1. Karakter bergaya kartun seperti iklan Township (orisinal, bukan salinan): kepala lebih besar,
-   badan agak gempal, wajah ramah, baju berwarna. Skeleton dan animasi tetap dipakai.
-2. Pisahkan tempat jual: meja padi dan meja telur (dan susu setelah peternakan sapi dibuka),
-   masing-masing dengan petak JUAL sendiri; pembeli antre per meja.
-3. Tempat jual bisa di-upgrade: kapasitas lebih besar, lebih banyak pembeli, harga lebih tinggi,
-   tampilan meja berubah per level.
+## Ide berikutnya (belum diminta)
+- Kasir menghadap pembeli dari samping meja; sekarang berdiri di depan meja agak menyamping.
+- Tumpukan barang di punggung tertutup badan saat pemain menghadap kamera.
