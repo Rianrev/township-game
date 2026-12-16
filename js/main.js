@@ -648,7 +648,7 @@ const player = {
   speed: SPEEDS[0], vel: 0, sway: 0,
 };
 scene.add(player.person.root);
-player.stack = new Stack(player.person.root, new V3(0, 0.66, -0.3), BAG_CAPS[0]);
+player.stack = new Stack(player.person.root, new V3(0, 0.95, -0.17), BAG_CAPS[0]);
 const maxLabel = makeLabel('max', 'PENUH');
 
 // ================= Coop / pasture =================
@@ -730,7 +730,7 @@ class Worker {
     this.pos = kind === 'field' ? new V3(-3.2, 0, 4) : kind === 'coop' ? new V3(5.5, 0, 5.2) : new V3(3, 0, -3);
     this.person.root.position.copy(this.pos);
     scene.add(this.person.root);
-    this.stack = new Stack(this.person.root, new V3(0, 0.66, -0.3), WORKER_CAP);
+    this.stack = new Stack(this.person.root, new V3(0, 0.95, -0.17), WORKER_CAP);
     this.state = 'collect'; this.timer = 0; this.target = null;
     popIn(this.person.root, 0.5);
   }
@@ -802,7 +802,7 @@ class Customer {
     const u = unlockedCount();
     this.want = randInt(1, Math.min(5, 2 + Math.floor(u / 3)));
     this.got = 0; this.value = 0; this.waitT = 0; this.buyT = 0;
-    this.stack = new Stack(this.person.root, new V3(0, 0.76, 0.32), 8);
+    this.stack = new Stack(this.person.root, new V3(0, 1.02, 0.3), 8);
     this.badge = makeLabel('badge', '');
     this.person.root.position.copy(this.pos);
     scene.add(this.person.root);
@@ -830,7 +830,7 @@ class Customer {
     animatePerson(this.person, r.speed, dt, this.stack.count > 0);
     if (this.state !== 'leave') {
       this.badge.textContent = `${this.got}/${this.want}`;
-      placeLabel(this.badge, _tmp.copy(this.pos).setY(2.05));
+      placeLabel(this.badge, _tmp.copy(this.pos).setY(2.2));
     } else this.badge.style.display = 'none';
   }
   buy(dt) {
@@ -1143,7 +1143,7 @@ function updatePlayer(dt) {
   } else payDelay = 0;
 
   maxLabel.style.display = st.space <= 0 && st.count > 0 ? '' : 'none';
-  if (st.space <= 0 && st.count > 0) placeLabel(maxLabel, _tmp.copy(p).setY(1.0 + st.slotLocal(st.count).y + 0.6));
+  if (st.space <= 0 && st.count > 0) placeLabel(maxLabel, _tmp.copy(p).setY(1.3 + st.slotLocal(st.count).y + 0.5));
 }
 
 // pulse affordable pads

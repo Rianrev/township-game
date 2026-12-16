@@ -31,7 +31,7 @@ COLORS = {
     # people
     'Skin': 'f2c49b', 'Shirt': 'e8573f', 'Pants': '3b5fa8', 'Hair': '4a2e1c', 'Cap': '2f74d0',
     'Shoe': '3a2a20', 'Eye': '2a1d17', 'Mouth': 'a8473c', 'Apron': 'ffffff', 'EyeWhite': 'ffffff',
-    'Cheek': 'f4a08f', 'Sole': 'efe6d8',
+    'Cheek': 'f4a08f', 'Sole': 'efe6d8', 'ApronShade': 'e6e2da', 'Iris': '5a3b22', 'Lips': 'c98276',
     # animals
     'White': 'fafafa', 'WhiteShade': 'ececec', 'Red': 'e53935', 'Orange': 'f5a623', 'Black': '2b2b2b',
     'Pink': 'f4b6b6', 'DarkPink': 'c97a7a', 'Horn': 'f1e6c8', 'Hoof': '4a3a30',
@@ -141,28 +141,60 @@ class Part:
         r = bmesh.ops.create_cube(self.bm, size=1, matrix=self._matrix(pos, rot, (w, d, h)))
         return self._finish(r['verts'], mat, bevel, 2)
 
-    def cyl(self, r_bottom, r_top, h, pos, mat, seg=12, rot=(0, 0, 0)):
-        res = bmesh.ops.create_cone(self.bm, cap_ends=True, cap_tris=False, segments=seg,
-                                    radius1=r_bottom, radius2=r_top, depth=h,
-                                    matrix=self._matrix(pos, rot, (1, 1, 1)))
-        return self._finish(res['verts'], mat)
+    def cyl(self, r_bottom, r_top, h, pos, mat, seg=12, rot=(0, 0, 0), keep=None, caps=True, depth=1.0):
+        res = bmesh.ops.create_cone(self.bm, cap_ends=caps, cap_tris=False, segments=seg,
+                                    radius1=r_bottom, radius2=r_top, depth=h)
+        rm = max(r_bottom, r_top)
+        verts = self._keep(res['verts'], keep, (rm, rm, h / 2))
+        bmesh.ops.transform(self.bm, matrix=self._matrix(pos, rot, (1, depth, 1)), verts=verts)
+        return self._finish(verts, mat)
 
-    def sphere(self, r, pos, mat, seg=14, scale=(1, 1, 1), rot=(0, 0, 0), cut=None):
+    def between(self, a, b, r, mat, seg=10, r2=None):
+        """Capsule from game point a to game point b."""
+        pa, pb = g2b(*a), g2b(*b)
+        d = pb - pa
+        q = Vector((0, 0, 1)).rotation_difference(d)
+        mid = (pa + pb) / 2
+        res = bmesh.ops.create_uvsphere(self.bm, u_segments=seg, v_segments=max(8, seg // 2 + 2), radius=1.0)
+        verts = res['verts']
+        r2 = r if r2 is None else r2
+        L = d.length
+        for v in verts:
+            top = v.co.z > 1e-6
+            rr = r2 if top else r
+            v.co.x *= rr
+            v.co.y *= rr
+            v.co.z = v.co.z * rr + (L / 2 if top else -L / 2)
+        m = Matrix.Translation(mid) @ q.to_matrix().to_4x4()
+        bmesh.ops.transform(self.bm, matrix=m, verts=verts)
+        return self._finish(verts, mat)
+
+    def _keep(self, verts, keep, norm):
+        """Delete verts for which keep(x, y, z) is false; coords are divided by norm first.
+        Axes: x = character's left, y = forward, z = up."""
+        if keep is None:
+            return verts
+        drop = [v for v in verts if not keep(v.co.x / norm[0], -v.co.y / norm[1], v.co.z / norm[2])]
+        bmesh.ops.delete(self.bm, geom=drop, context='VERTS')
+        return [v for v in verts if v.is_valid]
+
+    def sphere(self, r, pos, mat, seg=14, scale=(1, 1, 1), rot=(0, 0, 0), cut=None, keep=None):
         """scale is in game axes (x, y, z). cut: drop vertices below cut*r (local up)."""
         res = bmesh.ops.create_uvsphere(self.bm, u_segments=seg, v_segments=max(6, int(seg * 0.6)), radius=r)
         verts = res['verts']
         if cut is not None:
-            low = [v for v in verts if v.co.z < cut * r - 1e-6]
-            bmesh.ops.delete(self.bm, geom=low, context='VERTS')
-            verts = [v for v in verts if v.is_valid]
+            keep0, c = keep, cut
+            keep = lambda x, y, z: z >= c - 1e-6 and (keep0 is None or keep0(x, y, z))
+        verts = self._keep(verts, keep, (r, r, r))
         sx, sy, sz = scale
         bmesh.ops.transform(self.bm, matrix=self._matrix(pos, rot, (sx, sz, sy)), verts=verts)
         return self._finish(verts, mat)
 
-    def capsule(self, rb, rt, length, pos, mat, seg=16, depth=1.0, width=1.0, rot=(0, 0, 0)):
-        """Smooth tapered capsule along local up: bottom radius rb, top radius rt."""
+    def capsule(self, rb, rt, length, pos, mat, seg=16, depth=1.0, width=1.0, rot=(0, 0, 0), keep=None):
+        """Smooth tapered capsule along local up: bottom radius rb, top radius rt.
+        keep(x, y, z) filters on the unit sphere before stretching (open shells)."""
         res = bmesh.ops.create_uvsphere(self.bm, u_segments=seg, v_segments=max(8, seg // 2 + 2), radius=1.0)
-        verts = res['verts']
+        verts = self._keep(res['verts'], keep, (1, 1, 1))
         for v in verts:
             top = v.co.z > 1e-6
             r = rt if top else rb
@@ -225,13 +257,38 @@ def asset(name):
 # ---------------------------------------------------------------- people
 BONES = []  # (name, head, tail, parent) in game coords; L = character's left (+x)
 for _s, _x in (('L', 1), ('R', -1)):
-    BONES += [('UpperArm.' + _s, (0.25 * _x, 1.03, 0), (0.265 * _x, 0.8, 0), 'Spine'),
-              ('LowerArm.' + _s, (0.265 * _x, 0.8, 0), (0.275 * _x, 0.56, 0), 'UpperArm.' + _s),
-              ('UpperLeg.' + _s, (0.1 * _x, 0.58, 0), (0.1 * _x, 0.31, 0), 'Hips'),
-              ('LowerLeg.' + _s, (0.1 * _x, 0.31, 0), (0.1 * _x, 0.06, 0), 'UpperLeg.' + _s)]
-BONES = [('Hips', (0, 0.55, 0), (0, 0.75, 0), None),
-         ('Spine', (0, 0.75, 0), (0, 1.1, 0), 'Hips'),
-         ('Head', (0, 1.1, 0), (0, 1.55, 0), 'Spine')] + BONES
+    BONES += [('UpperArm.' + _s, (0.19 * _x, 1.42, 0), (0.215 * _x, 1.16, 0), 'Spine'),
+              ('LowerArm.' + _s, (0.215 * _x, 1.16, 0), (0.235 * _x, 0.91, 0.01), 'UpperArm.' + _s),
+              ('UpperLeg.' + _s, (0.095 * _x, 0.92, 0), (0.1 * _x, 0.5, 0), 'Hips'),
+              ('LowerLeg.' + _s, (0.1 * _x, 0.5, 0), (0.1 * _x, 0.09, -0.01), 'UpperLeg.' + _s)]
+BONES = [('Hips', (0, 0.92, 0), (0, 1.1, 0), None),
+         ('Spine', (0, 1.1, 0), (0, 1.48, 0), 'Hips'),
+         ('Head', (0, 1.48, 0), (0, 1.8, 0), 'Spine')] + BONES
+
+
+def seg_dist(p, a, b):
+    ab, ap = b - a, p - a
+    t = max(0.0, min(1.0, ap.dot(ab) / ab.length_squared))
+    return (ap - ab * t).length
+
+
+def auto_weights(obj, only=None):
+    """Smooth skin weights from distance to bone segments (two nearest bones blend at joints)."""
+    segs = [(n, Vector(h), Vector(t)) for n, h, t, _ in BONES if only is None or n in only]
+    groups = {n: obj.vertex_groups.new(name=n) for n, _, _ in segs}
+    for v in obj.data.vertices:
+        p = Vector((v.co.x, v.co.z, -v.co.y))  # blender -> game
+        d = sorted((seg_dist(p, h, t), n) for n, h, t in segs)
+        picks = [d[0]] + [x for x in d[1:2] if x[0] < d[0][0] + 0.045]
+        ws = [(1.0 / (x[0] + 0.004) ** 4, x[1]) for x in picks]
+        tot = sum(w for w, _ in ws)
+        for w, n in ws:
+            groups[n].add([v.index], w / tot, 'REPLACE')
+
+
+def dominant_bone(p, torso_only=False):
+    return min((seg_dist(p, Vector(h), Vector(t)), n) for n, h, t, _ in BONES
+               if not (torso_only and n.startswith(('UpperArm', 'LowerArm'))))[1]
 
 
 def skinned(part, rig):
@@ -239,6 +296,107 @@ def skinned(part, rig):
     obj.parent = rig
     mod = obj.modifiers.new('Armature', 'ARMATURE')
     mod.object = rig
+    return obj
+
+
+def build_body_mesh():
+    """One continuous body: skin modifier on a stick figure, smoothed with subdivision."""
+    nodes = [  # (game pos, (radius x, radius depth))
+        ((0, 0.97, 0), (0.15, 0.1)), ((0, 1.1, 0), (0.125, 0.085)), ((0, 1.3, 0.01), (0.16, 0.1)),
+        ((0, 1.42, 0), (0.15, 0.085)), ((0, 1.49, 0), (0.052, 0.052)), ((0, 1.6, 0.005), (0.046, 0.046)),
+    ]
+    edges = [(0, 1), (1, 2), (2, 3), (3, 4), (4, 5)]
+    for x in (1, -1):
+        i = len(nodes)
+        nodes += [((0.19 * x, 1.42, 0), (0.06, 0.06)), ((0.215 * x, 1.16, 0), (0.045, 0.046)),
+                  ((0.235 * x, 0.91, 0.01), (0.03, 0.026)), ((0.24 * x, 0.82, 0.015), (0.016, 0.038))]
+        edges += [(3, i), (i, i + 1), (i + 1, i + 2), (i + 2, i + 3)]
+        j = len(nodes)
+        nodes += [((0.095 * x, 0.9, 0), (0.095, 0.095)), ((0.1 * x, 0.5, 0), (0.062, 0.064)),
+                  ((0.1 * x, 0.09, -0.01), (0.036, 0.04)), ((0.1 * x, 0.04, 0.12), (0.042, 0.026))]
+        edges += [(0, j), (j, j + 1), (j + 1, j + 2), (j + 2, j + 3)]
+    me = bpy.data.meshes.new('PersonBody')
+    me.from_pydata([g2b(*p) for p, _ in nodes], edges, [])
+    obj = bpy.data.objects.new('PersonBody', me)
+    coll.objects.link(obj)
+    skin = obj.modifiers.new('Skin', 'SKIN')
+    skin.use_smooth_shade = True
+    sv = me.skin_vertices[0].data
+    for i, (_, r) in enumerate(nodes):
+        sv[i].radius = r
+    sv[0].use_root = True
+    sub = obj.modifiers.new('Subsurf', 'SUBSURF')
+    sub.levels = 2
+    bpy.context.view_layer.objects.active = obj
+    for m in ('Skin', 'Subsurf'):
+        bpy.ops.object.modifier_apply(modifier=m)
+    # cut straight seams first so the clothes have clean edges
+    arm_a, arm_b = Vector((0.19, 1.42, 0)), Vector((0.215, 1.16, 0))
+    arm_dir = (arm_b - arm_a).normalized()
+    sleeve = {x: Vector((arm_a.x * x, 1.0, 0)) for x in (1, -1)}
+    for x in (1, -1):
+        t = (1.42 - 1.27) / (1.42 - 1.16)
+        sleeve[x] = Vector(((arm_a.x + (arm_b.x - arm_a.x) * t) * x, 1.27, 0))
+    planes = [(Vector((0, 0.13, 0)), Vector((0, 1, 0))), (Vector((0, 1.0, 0)), Vector((0, 1, 0))),
+              (Vector((0, 1.475, 0)), Vector((0, 1, 0)))]
+    planes += [(sleeve[x], Vector((arm_dir.x * x, arm_dir.y, 0))) for x in (1, -1)]
+    bm = bmesh.new()
+    bm.from_mesh(me)
+    for co, no in planes:
+        bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], dist=1e-5,
+                               plane_co=g2b(*co), plane_no=g2b(*no))
+    bm.to_mesh(me)
+    bm.free()
+
+    def above_sleeve(p):
+        x = 1 if p.x > 0 else -1
+        return (p - sleeve[x]).dot(Vector((arm_dir.x * x, arm_dir.y, 0))) < 0
+
+    # paint clothes by region, like a texture on a sim
+    names = ['Skin', 'Shirt', 'Pants', 'Shoe']
+    for n in names:
+        mat_index(obj, n)
+    order = {m.name: i for i, m in enumerate(obj.data.materials)}
+    for f in obj.data.polygons:
+        c = f.center
+        p = Vector((c.x, c.z, -c.y))
+        b = dominant_bone(p, torso_only=abs(p.x) < 0.15)  # torso sides never count as arm skin
+        if b.startswith('LowerLeg') and p.y < 0.13:
+            m = 'Shoe'
+        elif b.startswith(('UpperLeg', 'LowerLeg', 'Hips')):
+            m = 'Pants' if p.y < 1.0 else 'Shirt'
+        elif b == 'Hips' or (b == 'Spine' and p.y < 1.475) or (b.startswith('UpperArm') and above_sleeve(p)):
+            m = 'Shirt'
+        else:
+            m = 'Skin'
+        f.material_index = order[m]
+        f.use_smooth = True
+    return obj
+
+
+def shell_from(src, name, mat, pick, offset=0.007):
+    """Copy the faces of src chosen by pick(center) and push them out along normals."""
+    bm = bmesh.new()
+    bm.from_mesh(src.data)
+    drop = []
+    for f in bm.faces:
+        c = f.calc_center_median()
+        if not pick(Vector((c.x, c.z, -c.y))):
+            drop.append(f)
+    bmesh.ops.delete(bm, geom=drop, context='FACES')
+    bm.normal_update()
+    for v in bm.verts:
+        v.co += v.normal * offset
+    me = bpy.data.meshes.new(name)
+    bm.to_mesh(me)
+    bm.free()
+    me.materials.clear()
+    obj = bpy.data.objects.new(name, me)
+    coll.objects.link(obj)
+    mi = mat_index(obj, mat)
+    for f in me.polygons:
+        f.material_index = mi
+        f.use_smooth = True
     return obj
 
 
@@ -258,60 +416,70 @@ def build_person():
             b.parent = eb[parent]
     bpy.ops.object.mode_set(mode='OBJECT')
 
-    body = Part('PersonBody', sharp=60)
-    body.bone('Hips')
-    body.capsule(0.165, 0.175, 0.06, (0, 0.6, 0), 'Pants', depth=0.72)
-    body.bone('Spine')
-    body.capsule(0.17, 0.2, 0.3, (0, 0.84, 0), 'Shirt', depth=0.7)
-    body.capsule(0.058, 0.062, 0.08, (0, 1.09, 0), 'Skin', seg=12)
-    body.bone('Head')
-    body.sphere(0.21, (0, 1.3, 0), 'Skin', seg=24, scale=(1, 1.08, 1))
-    for x in (-1, 1):
-        body.sphere(0.05, (0.205 * x, 1.3, -0.005), 'Skin', seg=12, scale=(0.45, 1, 0.75))
-        body.sphere(0.045, (0.075 * x, 1.335, 0.182), 'EyeWhite', seg=14, scale=(1, 1.2, 0.6))
-        body.sphere(0.027, (0.075 * x, 1.33, 0.205), 'Eye', seg=12, scale=(1, 1.15, 0.6))
-        body.capsule(0.013, 0.013, 0.06, (0.077 * x, 1.405, 0.196), 'Hair', seg=8, rot=(0, math.pi / 2 + 0.15 * x, 0))
-        body.sphere(0.036, (0.12 * x, 1.255, 0.17), 'Cheek', seg=10, scale=(1, 0.7, 0.4))
-    body.sphere(0.038, (0, 1.29, 0.215), 'Skin', seg=12, scale=(0.9, 1, 0.9))
-    body.capsule(0.012, 0.012, 0.055, (0, 1.215, 0.198), 'Mouth', seg=8, rot=(0, math.pi / 2, 0))
-    body.sphere(0.226, (0, 1.325, -0.012), 'Hair', seg=24, scale=(1, 1.06, 1.03), cut=0.05)
-    body.sphere(0.2, (0, 1.27, -0.07), 'Hair', seg=20, scale=(1.02, 0.9, 0.85))
-    for x, y in ((-0.1, 1.4), (0, 1.415), (0.1, 1.4)):
-        body.sphere(0.08, (x, y, 0.15), 'Hair', seg=14, scale=(1, 0.5, 0.6))
-    for s_, x in (('L', 1), ('R', -1)):
-        body.bone('UpperArm.' + s_)
-        body.sphere(0.075, (0.245 * x, 1.0, 0), 'Shirt', seg=14)                          # shoulder
-        body.capsule(0.066, 0.072, 0.12, (0.255 * x, 0.94, 0), 'Shirt', seg=14)          # sleeve
-        body.capsule(0.05, 0.055, 0.12, (0.263 * x, 0.83, 0), 'Skin', seg=12)            # upper arm
-        body.bone('LowerArm.' + s_)
-        body.capsule(0.043, 0.052, 0.17, (0.27 * x, 0.69, 0), 'Skin', seg=12)            # forearm
-        body.sphere(0.058, (0.277 * x, 0.55, 0.005), 'Skin', seg=14, scale=(0.75, 1.15, 0.95))  # hand
-        body.sphere(0.024, (0.262 * x, 0.565, 0.045), 'Skin', seg=8)                       # thumb
-        body.bone('UpperLeg.' + s_)
-        body.capsule(0.072, 0.088, 0.2, (0.1 * x, 0.45, 0), 'Pants', seg=16)
-        body.bone('LowerLeg.' + s_)
-        body.capsule(0.06, 0.07, 0.17, (0.1 * x, 0.2, 0), 'Pants', seg=16)
-        body.capsule(0.055, 0.06, 0.13, (0.1 * x, 0.055, 0.04), 'Shoe', seg=16, width=1.25, rot=ALONG_Z)
-        body.box((0.12, 0.02, 0.25), (0.1 * x, 0.01, 0.04), 'Sole', bevel=0.008)
-    skinned(body, rig)
+    def attach(obj, weights=True):
+        obj.parent = rig
+        obj.modifiers.new('Armature', 'ARMATURE').object = rig
+        if weights:
+            auto_weights(obj)
+        return obj
 
-    # optional pieces the game shows or hides
-    lh = Part('LongHair', sharp=60).bone('Head')
-    lh.capsule(0.15, 0.19, 0.14, (0, 1.17, -0.1), 'Hair', seg=18, depth=0.55)
-    lh.sphere(0.09, (0, 1.06, -0.13), 'Hair', seg=14, scale=(1, 1.3, 0.8))
-    skinned(lh, rig)
-    cap = Part('Cap', sharp=60).bone('Head')
-    cap.sphere(0.232, (0, 1.385, -0.01), 'Cap', seg=24, scale=(1, 0.7, 1.02), cut=0.0)
-    cap.cyl(0.234, 0.232, 0.05, (0, 1.4, -0.01), 'Cap', seg=24)
-    cap.sphere(0.15, (0, 1.41, 0.2), 'Cap', seg=20, scale=(1.05, 0.12, 0.85))
-    cap.sphere(0.03, (0, 1.545, -0.01), 'Cap', seg=10, scale=(1, 0.5, 1))
-    skinned(cap, rig)
-    ap = Part('Apron').bone('Spine')
-    ap.box((0.34, 0.4, 0.025), (0, 0.76, 0.148), 'Apron', bevel=0.012)
-    ap.box((0.2, 0.08, 0.03), (0, 0.7, 0.16), 'Apron', bevel=0.01)
+    body = build_body_mesh()
+
+    # head: realistic proportions, small features
+    h = Part('PersonHead', sharp=70).bone('Head')
+    h.sphere(0.1, (0, 1.67, -0.005), 'Skin', seg=28, scale=(1, 1.18, 1.1))
+    h.sphere(0.074, (0, 1.6, 0.022), 'Skin', seg=24, scale=(1, 0.95, 1.08))      # jaw and chin
     for x in (-1, 1):
-        ap.box((0.035, 0.24, 0.02), (0.11 * x, 1.02, 0.12), 'Apron', rot=(0.35, 0, 0))
-    skinned(ap, rig)
+        h.sphere(0.026, (0.1 * x, 1.665, -0.005), 'Skin', seg=12, scale=(0.35, 1, 0.7))   # ear
+        h.sphere(0.016, (0.037 * x, 1.678, 0.099), 'EyeWhite', seg=14, scale=(1.35, 0.85, 0.55))
+        h.sphere(0.0095, (0.037 * x, 1.678, 0.106), 'Iris', seg=12, scale=(1, 1, 0.45))
+        h.sphere(0.0045, (0.037 * x, 1.678, 0.1095), 'Eye', seg=8, scale=(1, 1, 0.4))
+        h.between((0.016 * x, 1.703, 0.106), (0.062 * x, 1.7, 0.092), 0.0055, 'Hair', seg=8)  # brow
+    h.between((0, 1.672, 0.106), (0, 1.627, 0.124), 0.011, 'Skin', seg=12, r2=0.016)  # nose
+    h.sphere(0.012, (0, 1.624, 0.118), 'Skin', seg=10, scale=(1.5, 0.8, 1))
+    h.between((-0.02, 1.601, 0.1), (0.02, 1.601, 0.1), 0.005, 'Lips', seg=8)
+    h.between((-0.016, 1.593, 0.099), (0.016, 1.593, 0.099), 0.006, 'Lips', seg=8)
+    # short hair hugging the skull, side-parted hairline
+    h.sphere(0.108, (0, 1.673, -0.006), 'Hair', seg=28, scale=(1, 1.17, 1.11),
+             keep=lambda x, y, z: (z > 0.38 + 0.16 * x or (y < 0.3 and z > -0.1) or (y < -0.15 and z > -0.6))
+             and not (abs(x) > 0.8 and -0.5 < y < 0.45 and z < 0.25))
+    h.sphere(0.094, (0.008, 1.74, -0.004), 'Hair', seg=20, scale=(1.0, 0.45, 1.06), cut=0.0)
+    hobj = h.done()
+
+    lh = Part('LongHair', sharp=60).bone('Head')
+    lh.capsule(0.112, 0.124, 0.17, (0, 1.6, -0.025), 'Hair', seg=24, depth=0.9,
+               keep=lambda x, y, z: y < 0.0 and z > -0.8)
+    for x in (-1, 1):
+        lh.between((0.104 * x, 1.7, 0.025), (0.1 * x, 1.5, 0.02), 0.016, 'Hair', seg=12, r2=0.024)
+    lobj = lh.done()
+
+    cap = Part('Cap', sharp=60).bone('Head')
+    cap.sphere(0.122, (0, 1.675, -0.006), 'Cap', seg=28, scale=(1, 1.05, 1.1), cut=0.0)
+    cap.sphere(0.085, (0, 1.68, 0.118), 'Cap', seg=24, scale=(1.0, 0.09, 0.85), rot=(0.14, 0, 0))
+    cap.sphere(0.012, (0, 1.804, -0.006), 'Cap', seg=10, scale=(1, 0.5, 1))
+    cobj = cap.done()
+
+    # apron: a layer of the body's own front surface, so it fits like printed cloth
+    def apron_pick(p):
+        if p.z < 0.03:
+            return False
+        return 0.97 <= p.y <= 1.34 and abs(p.x) < 0.125 - 0.12 * max(0.0, p.y - 1.15)
+    aobj = shell_from(body, 'Apron', 'Apron', apron_pick, offset=0.006)
+    skirt = Part('ApronSkirt', sharp=70).bone('Hips')
+    skirt.cyl(0.2, 0.15, 0.37, (0, 0.8, 0.004), 'Apron', seg=40, caps=False, depth=0.7,
+              keep=lambda x, y, z: y > 0.2 and abs(x) < 0.9)
+    skirt.cyl(0.158, 0.158, 0.03, (0, 0.975, 0.004), 'ApronShade', seg=40, caps=False, depth=0.72)  # waist tie
+    sobj = skirt.done()
+
+    attach(body)
+    attach(aobj)
+    for o in (hobj, lobj, cobj, sobj):  # already weighted to one bone by Part.bone()
+        attach(o, weights=False)
+    bpy.ops.object.select_all(action='DESELECT')
+    sobj.select_set(True)
+    aobj.select_set(True)
+    bpy.context.view_layer.objects.active = aobj
+    bpy.ops.object.join()
 
     build_person_actions(rig)
 
