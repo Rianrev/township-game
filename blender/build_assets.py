@@ -104,8 +104,17 @@ class Part:
     def __init__(self, name, parent=None, pos=(0, 0, 0), sharp=40):
         self.name, self.parent, self.pos, self.sharp = name, parent, pos, sharp
         self.bm = bmesh.new()
+        self.dl = self.bm.verts.layers.deform.verify()
+        self.groups, self.cur = [], None
         self.obj = bpy.data.objects.new(name, bpy.data.meshes.new(name))
         coll.objects.link(self.obj)
+
+    def bone(self, name):
+        """Following primitives are skinned 100% to this bone."""
+        if name not in self.groups:
+            self.groups.append(name)
+        self.cur = self.groups.index(name)
+        return self
 
     def _matrix(self, pos, rot, scale):
         return Matrix.Translation(g2b(*pos)) @ Euler(rot).to_matrix().to_4x4() @ Matrix.Diagonal((*scale, 1))
@@ -115,11 +124,15 @@ class Part:
         if bevel > 0:
             edges = list({e for f in faces for e in f.edges})
             res = bmesh.ops.bevel(self.bm, geom=edges, offset=bevel, segments=segs, affect='EDGES', profile=0.5)
-            faces |= set(res['faces'])
-            faces = {f for f in faces if f.is_valid}
+            # the primitive is an island: every face touching its verts belongs to it
+            allv = [v for v in verts if v.is_valid] + list(res['verts'])
+            faces = {f for v in allv for f in v.link_faces}
         mi = mat_index(self.obj, mat)
         for f in faces:
             f.material_index = mi
+        if self.cur is not None:
+            for v in {v for f in faces for v in f.verts}:
+                v[self.dl][self.cur] = 1.0
         return self
 
     def box(self, size, pos, mat, bevel=0.0, rot=(0, 0, 0)):
@@ -168,6 +181,8 @@ class Part:
 
     def done(self):
         me = self.obj.data
+        for g in self.groups:
+            self.obj.vertex_groups.new(name=g)
         self.bm.normal_update()
         self.bm.to_mesh(me)
         self.bm.free()
@@ -194,44 +209,156 @@ def asset(name):
 
 
 # ---------------------------------------------------------------- people
+BONES = []  # (name, head, tail, parent) in game coords; L = character's left (+x)
+for _s, _x in (('L', 1), ('R', -1)):
+    BONES += [('UpperArm.' + _s, (0.31 * _x, 1.04, 0), (0.31 * _x, 0.8, 0), 'Spine'),
+              ('LowerArm.' + _s, (0.31 * _x, 0.8, 0), (0.31 * _x, 0.53, 0), 'UpperArm.' + _s),
+              ('UpperLeg.' + _s, (0.11 * _x, 0.55, 0), (0.11 * _x, 0.29, 0), 'Hips'),
+              ('LowerLeg.' + _s, (0.11 * _x, 0.29, 0), (0.11 * _x, 0.03, 0), 'UpperLeg.' + _s)]
+BONES = [('Hips', (0, 0.55, 0), (0, 0.75, 0), None),
+         ('Spine', (0, 0.75, 0), (0, 1.1, 0), 'Hips'),
+         ('Head', (0, 1.1, 0), (0, 1.55, 0), 'Spine')] + BONES
+
+
+def skinned(part, rig):
+    obj = part.done()
+    obj.parent = rig
+    mod = obj.modifiers.new('Armature', 'ARMATURE')
+    mod.object = rig
+    return obj
+
+
 def build_person():
     root = asset('person')
-    body = empty('Body', root)
-    for side, x in (('L', -0.11), ('R', 0.11)):
-        piv = empty('Leg' + side, body, (x, 0.55, 0))
-        p = Part('LegMesh' + side, piv)
-        p.box((0.17, 0.5, 0.2), (0, -0.25, 0), 'Pants', bevel=0.03)
-        p.box((0.19, 0.09, 0.27), (0, -0.505, 0.035), 'Shoe', bevel=0.03)
-        p.done()
-    t = Part('Torso', body)
-    t.box((0.48, 0.55, 0.3), (0, 0.82, 0), 'Shirt', bevel=0.06)
-    t.box((0.49, 0.08, 0.31), (0, 0.57, 0), 'Pants', bevel=0.02)
-    t.cyl(0.08, 0.08, 0.1, (0, 1.12, 0), 'Skin', seg=10)
-    t.done()
-    for side, x in (('L', -0.31), ('R', 0.31)):
-        piv = empty('Arm' + side, body, (x, 1.04, 0))
-        p = Part('ArmMesh' + side, piv)
-        p.box((0.13, 0.44, 0.15), (0, -0.2, 0), 'Shirt', bevel=0.04)
-        p.sphere(0.075, (0, -0.46, 0), 'Skin', seg=10)
-        p.done()
-    h = Part('Head', body)
-    h.sphere(0.23, (0, 1.33, 0), 'Skin', seg=18, scale=(1, 1.04, 1))
-    h.sphere(0.045, (0, 1.3, 0.225), 'Skin', seg=8)
-    h.sphere(0.034, (-0.085, 1.37, 0.205), 'Eye', seg=8)
-    h.sphere(0.034, (0.085, 1.37, 0.205), 'Eye', seg=8)
-    h.box((0.1, 0.025, 0.02), (0, 1.235, 0.218), 'Mouth')
-    h.done()
-    Part('Hair', body).sphere(0.248, (0, 1.35, -0.015), 'Hair', seg=18, cut=0.05).done()
-    Part('LongHair', body).box((0.42, 0.36, 0.13), (0, 1.18, -0.15), 'Hair', bevel=0.05).done()
-    cap = Part('Cap', body)
+    rig = bpy.data.objects.new('PersonRig', bpy.data.armatures.new('PersonRig'))
+    coll.objects.link(rig)
+    rig.parent = root
+    bpy.context.view_layer.objects.active = rig
+    rig.select_set(True)
+    bpy.ops.object.mode_set(mode='EDIT')
+    eb = rig.data.edit_bones
+    for name, head, tail, parent in BONES:
+        b = eb.new(name)
+        b.head, b.tail, b.roll = g2b(*head), g2b(*tail), 0
+        if parent:
+            b.parent = eb[parent]
+    bpy.ops.object.mode_set(mode='OBJECT')
+
+    body = Part('PersonBody')
+    body.bone('Hips')
+    body.box((0.44, 0.16, 0.28), (0, 0.61, 0), 'Pants', bevel=0.04)
+    body.box((0.49, 0.07, 0.31), (0, 0.57, 0), 'Pants', bevel=0.02)
+    body.bone('Spine')
+    body.box((0.48, 0.48, 0.3), (0, 0.86, 0), 'Shirt', bevel=0.06)
+    body.cyl(0.08, 0.08, 0.1, (0, 1.12, 0), 'Skin', seg=10)
+    body.bone('Head')
+    body.sphere(0.23, (0, 1.33, 0), 'Skin', seg=18, scale=(1, 1.04, 1))
+    body.sphere(0.045, (0, 1.3, 0.225), 'Skin', seg=8)
+    body.sphere(0.034, (-0.085, 1.37, 0.205), 'Eye', seg=8)
+    body.sphere(0.034, (0.085, 1.37, 0.205), 'Eye', seg=8)
+    body.box((0.1, 0.025, 0.02), (0, 1.235, 0.218), 'Mouth')
+    body.sphere(0.248, (0, 1.35, -0.015), 'Hair', seg=18, cut=0.05)
+    for s_, x in (('L', 1), ('R', -1)):
+        body.bone('UpperArm.' + s_)
+        body.box((0.14, 0.3, 0.16), (0.31 * x, 0.92, 0), 'Shirt', bevel=0.04)
+        body.bone('LowerArm.' + s_)
+        body.box((0.11, 0.24, 0.12), (0.31 * x, 0.68, 0), 'Skin', bevel=0.035)
+        body.sphere(0.075, (0.31 * x, 0.54, 0), 'Skin', seg=10)
+        body.bone('UpperLeg.' + s_)
+        body.box((0.18, 0.3, 0.2), (0.11 * x, 0.42, 0), 'Pants', bevel=0.03)
+        body.bone('LowerLeg.' + s_)
+        body.box((0.16, 0.24, 0.18), (0.11 * x, 0.17, 0), 'Pants', bevel=0.03)
+        body.box((0.19, 0.09, 0.27), (0.11 * x, 0.045, 0.035), 'Shoe', bevel=0.03)
+    skinned(body, rig)
+
+    # optional pieces the game shows or hides
+    skinned(Part('LongHair').bone('Head').box((0.42, 0.36, 0.13), (0, 1.18, -0.15), 'Hair', bevel=0.05), rig)
+    cap = Part('Cap').bone('Head')
     cap.cyl(0.25, 0.235, 0.14, (0, 1.51, -0.01), 'Cap', seg=16)
     cap.sphere(0.235, (0, 1.58, -0.01), 'Cap', seg=16, scale=(1, 0.35, 1), cut=0.0)
     cap.box((0.32, 0.035, 0.22), (0, 1.46, 0.25), 'Cap', bevel=0.015)
-    cap.done()
-    ap = Part('Apron', body)
+    skinned(cap, rig)
+    ap = Part('Apron').bone('Spine')
     ap.box((0.42, 0.5, 0.035), (0, 0.76, 0.165), 'Apron', bevel=0.01)
     ap.box((0.36, 0.12, 0.04), (0, 0.66, 0.18), 'Apron', bevel=0.01)
-    ap.done()
+    skinned(ap, rig)
+
+    build_person_actions(rig)
+
+
+def build_person_actions(rig):
+    """Idle, Walk, CarryIdle, CarryWalk. Angles are 'forward swing' in radians."""
+    scene.render.fps = 30
+    pbs = rig.pose.bones
+    for pb in pbs:
+        pb.rotation_mode = 'XYZ'
+    # find, per bone, which sign of X rotation swings its tail forward (game +z = blender -y)
+    sign = {}
+    for pb in pbs:
+        rest = (rig.matrix_world @ pb.tail).y
+        pb.rotation_euler = (0.5, 0, 0)
+        bpy.context.view_layer.update()
+        sign[pb.name] = 1 if (rig.matrix_world @ pb.tail).y < rest else -1
+        pb.rotation_euler = (0, 0, 0)
+        bpy.context.view_layer.update()
+
+    def legs_walk():
+        return {
+            'UpperLeg.L': [(0, 0.55), (5, 0), (10, -0.55), (15, 0), (20, 0.55)],
+            'UpperLeg.R': [(0, -0.55), (5, 0), (10, 0.55), (15, 0), (20, -0.55)],
+            'LowerLeg.L': [(0, -0.1), (5, -0.15), (10, -0.25), (15, -0.9), (20, -0.1)],
+            'LowerLeg.R': [(0, -0.25), (5, -0.9), (10, -0.1), (15, -0.15), (20, -0.25)],
+        }
+
+    def carry_arms(n):
+        return {'UpperArm.L': [(0, 1.05), (n, 1.05)], 'UpperArm.R': [(0, 1.05), (n, 1.05)],
+                'LowerArm.L': [(0, 0.65), (n, 0.65)], 'LowerArm.R': [(0, 0.65), (n, 0.65)]}
+
+    walk = legs_walk()
+    walk.update({
+        'UpperArm.L': [(0, -0.5), (5, 0), (10, 0.5), (15, 0), (20, -0.5)],
+        'UpperArm.R': [(0, 0.5), (5, 0), (10, -0.5), (15, 0), (20, 0.5)],
+        'LowerArm.L': [(0, 0.35), (20, 0.35)], 'LowerArm.R': [(0, 0.35), (20, 0.35)],
+        'Spine': [(0, 0.07), (20, 0.07)], 'Head': [(0, -0.05), (20, -0.05)],
+    })
+    bob_walk = [(0, 0), (5, 0.045), (10, 0), (15, 0.045), (20, 0)]
+    idle = {
+        'Spine': [(0, 0), (30, 0.035), (60, 0)], 'Head': [(0, 0), (30, -0.04), (60, 0)],
+        'UpperArm.L': [(0, 0.04), (30, 0.1), (60, 0.04)], 'UpperArm.R': [(0, 0.04), (30, 0.1), (60, 0.04)],
+        'LowerArm.L': [(0, 0.15), (60, 0.15)], 'LowerArm.R': [(0, 0.15), (60, 0.15)],
+    }
+    bob_idle = [(0, 0), (30, -0.012), (60, 0)]
+    carry_walk = legs_walk()
+    carry_walk.update(carry_arms(20))
+    carry_walk['Spine'] = [(0, 0.03), (20, 0.03)]
+    carry_idle = dict(idle)
+    carry_idle.update(carry_arms(60))
+
+    for name, keys, bob, length in (('Idle', idle, bob_idle, 60), ('Walk', walk, bob_walk, 20),
+                                    ('CarryIdle', carry_idle, bob_idle, 60), ('CarryWalk', carry_walk, bob_walk, 20)):
+        act = bpy.data.actions.new(name)
+        act.use_fake_user = True
+        rig.animation_data_create()
+        rig.animation_data.action = act
+        for pb in pbs:
+            pb.rotation_euler = (0, 0, 0)
+            pb.location = (0, 0, 0)
+            for f in (0, length):  # every bone keyed so blending never leaves a stale pose
+                pb.keyframe_insert('rotation_euler', frame=f)
+        for bname, kl in keys.items():
+            pb = pbs[bname]
+            for f, a in kl:
+                pb.rotation_euler = (sign[bname] * a, 0, 0)
+                pb.keyframe_insert('rotation_euler', frame=f)
+        hips = pbs['Hips']  # Hips points up, so its local Y is up
+        for f, up in bob:
+            hips.location = (0, up, 0)
+            hips.keyframe_insert('location', frame=f)
+        act.frame_range = (0, length)
+    rig.animation_data.action = None
+    for pb in pbs:
+        pb.rotation_euler = (0, 0, 0)
+        pb.location = (0, 0, 0)
 
 
 # ---------------------------------------------------------------- animals
@@ -462,7 +589,9 @@ for o in scene.objects:
     o.select_set(True)
 bpy.ops.export_scene.gltf(
     filepath=glb, export_format='GLB', use_selection=True, export_apply=True,
-    export_yup=True, export_animations=False, export_cameras=False, export_lights=False,
+    export_yup=True, export_cameras=False, export_lights=False,
+    export_animations=True, export_animation_mode='ACTIONS', export_skins=True, export_def_bones=False,
+    export_force_sampling=True, export_frame_range=False,
 )
 print('exported', glb, os.path.getsize(glb), 'bytes')
 

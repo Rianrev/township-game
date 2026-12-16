@@ -1,6 +1,7 @@
 // Panen Jaya: idle arcade farm game (three.js)
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
 
 const V3 = THREE.Vector3;
 const $ = (id) => document.getElementById(id);
@@ -97,6 +98,7 @@ function at(obj, x, y, z) { obj.position.set(x, y, z); return obj; }
 
 // ================= Blender assets (assets/models/assets.glb) =================
 const ASSETS = {};
+const CLIPS = {};
 const namedMats = new Map();
 {
   const gltf = await new GLTFLoader().loadAsync('assets/models/assets.glb');
@@ -111,6 +113,7 @@ const namedMats = new Map();
     });
     ASSETS[root.name] = root;
   }
+  for (const clip of gltf.animations) CLIPS[clip.name] = clip;
 }
 function asset(name) { return ASSETS[name].clone(); }
 // give every mesh using material `name` a new colour
@@ -389,27 +392,33 @@ class Pad {
 // ================= People =================
 const SKINS = [0xf2c49b, 0xe0a878, 0xc68650, 0x9c6b43];
 const HAIRS = [0x3b2a1e, 0x5a3a22, 0x1e1a18, 0xb8752e, 0x7a4a2a];
-const SHIRTS = [0xe85d5d, 0x5d9ee8, 0xf2b84b, 0x8ad16b, 0xc77ae0, 0xf27fb0, 0x4fc7b6];
+const SHIRTS = [0xe85d5d, 0x5d9ee8, 0xf2b84b, 0x8ad16b, 0xc77ae0, 0xf27fb0, 0x4fc7b6];// Skinned character from Blender (armature + Idle/Walk/CarryIdle/CarryWalk clips)
 function makePerson({ shirt, pants = 0x3d5a9c, skin = SKINS[0], hair = HAIRS[0], cap = null, apron = null, longHair = false } = {}) {
-  const root = asset('person');
+  const root = cloneSkinned(ASSETS.person);
   const get = (n) => root.getObjectByName(n);
   recolor(root, 'Shirt', shirt); recolor(root, 'Pants', pants); recolor(root, 'Skin', skin); recolor(root, 'Hair', hair);
   get('Cap').visible = !!cap; if (cap) recolor(root, 'Cap', cap);
   get('Apron').visible = !!apron; if (apron) recolor(root, 'Apron', apron);
   get('LongHair').visible = longHair;
-  return { root, body: get('Body'), legL: get('LegL'), legR: get('LegR'), armL: get('ArmL'), armR: get('ArmR'), walk: 0 };
+  root.traverse((o) => { if (o.isSkinnedMesh) o.frustumCulled = false; });
+  const mixer = new THREE.AnimationMixer(root);
+  const actions = {};
+  for (const n of ['Idle', 'Walk', 'CarryIdle', 'CarryWalk']) actions[n] = mixer.clipAction(CLIPS[n]);
+  actions.Idle.play();
+  actions.Idle.time = rand(0, 2);
+  return { root, mixer, actions, cur: 'Idle' };
 }
 function animatePerson(p, speed, dt, carrying = false) {
   const moving = speed > 0.2;
-  p.walk += dt * (moving ? 9 + speed * 1.2 : 0);
-  const sw = moving ? Math.sin(p.walk) * 0.7 : 0;
-  const k = 1 - Math.exp(-dt * 14);
-  p.legL.rotation.x += (sw - p.legL.rotation.x) * k;
-  p.legR.rotation.x += (-sw - p.legR.rotation.x) * k;
-  const armTarget = carrying ? -0.9 : 0;
-  p.armL.rotation.x += ((carrying ? armTarget : -sw) - p.armL.rotation.x) * k;
-  p.armR.rotation.x += ((carrying ? armTarget : sw) - p.armR.rotation.x) * k;
-  p.body.position.y = moving ? Math.abs(Math.sin(p.walk)) * 0.06 : 0;
+  const want = moving ? (carrying ? 'CarryWalk' : 'Walk') : (carrying ? 'CarryIdle' : 'Idle');
+  if (want !== p.cur) {
+    const next = p.actions[want];
+    next.reset().play();
+    p.actions[p.cur].crossFadeTo(next, 0.18, false);
+    p.cur = want;
+  }
+  if (moving) p.actions[want].timeScale = clamp(speed / 3.6, 0.6, 2.2);
+  p.mixer.update(dt);
 }
 function faceTowards(obj, dx, dz, dt, rate = 12) {
   if (Math.abs(dx) + Math.abs(dz) < 1e-4) return;
@@ -826,7 +835,7 @@ class Customer {
       this.buyT = cashier ? 0.18 : 0.22;
       this.waitT = 0;
       sfx('pop');
-      if (cashier) cashier.t = 0.3;
+      if (cashier) cashier.t = 0.6;
     }
     if (this.got > 0 && !table.count) this.waitT += dt;
     if (this.got >= this.want || this.waitT > 3.5) this.pay();
@@ -1181,8 +1190,10 @@ syncSoundBtn();
 btnSound.addEventListener('click', () => { muted = !muted; localStorage.setItem(SAVE_KEY + '-mute', muted ? '1' : '0'); syncSoundBtn(); unlockAudio(); });
 $('btnMenu').addEventListener('click', () => $('menu').classList.remove('hidden'));
 $('btnResume').addEventListener('click', () => $('menu').classList.add('hidden'));
-$('btnReset').addEventListener('click', () => {
-  if (!confirm('Hapus semua progres dan mulai dari awal?')) return;
+$('btnResume').addEventListener('click', () => { $('btnReset').textContent = 'Mulai Ulang'; });
+$('btnReset').addEventListener('click', (e) => {
+  const btn = e.currentTarget;
+  if (!btn.dataset.armed) { btn.dataset.armed = '1'; btn.textContent = 'Yakin? Tekan lagi untuk hapus'; setTimeout(() => { delete btn.dataset.armed; btn.textContent = 'Mulai Ulang'; }, 3000); return; }
   resetting = true;
   localStorage.removeItem(SAVE_KEY);
   location.reload();
@@ -1227,9 +1238,7 @@ function frame(now) {
   for (const w of workers) w.update(dt);
   if (cashier) {
     cashier.t -= dt;
-    const k = cashier.t > 0 ? Math.sin(now / 60) * 0.5 - 0.6 : 0;
-    cashier.person.armR.rotation.x = k;
-    cashier.person.body.position.y = Math.sin(now / 400) * 0.02;
+    animatePerson(cashier.person, 0, dt, cashier.t > 0);
   }
   updateCustomers(dt);
   updateFlyers(dt);
@@ -1246,4 +1255,3 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
-window.__game = { player, plots, state, table, pile, customers };
