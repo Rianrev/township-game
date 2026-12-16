@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#7cc95a">
+<title>Panen Jaya</title>
+<link rel="stylesheet" href="style.css">
+<script type="importmap">
+{ "imports": { "three": "./lib/three.module.js" } }
+</script>
+</head>
+<body>
+<canvas id="game"></canvas>
+
+<div id="hud">
+  <div id="title">Panen <span>Jaya</span></div>
+  <div id="money"><span class="bill"></span><b id="moneyText">0</b></div>
+  <div id="buttons">
+    <button id="btnSound" title="Suara">🔊</button>
+    <button id="btnMenu" title="Menu">☰</button>
+  </div>
+</div>
+
+<div id="labels"></div>
+
+<div id="joy"><div id="joyKnob"></div></div>
+
+<div id="hint">Geser layar untuk berjalan</div>
+
+<div id="toast"></div>
+
+<div id="menu" class="hidden">
+  <div class="panel">
+    <h2>Menu</h2>
+    <p class="small">Progres tersimpan otomatis di perangkat ini.</p>
+    <button id="btnResume" class="big">Lanjut Main</button>
+    <button id="btnReset" class="big danger">Mulai Ulang</button>
+    <p class="small">Kontrol: geser layar (HP) atau WASD / panah (komputer).</p>
+  </div>
+</div>
+
+<div id="loading">Memuat...</div>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
