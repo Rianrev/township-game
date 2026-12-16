@@ -101,7 +101,16 @@ const ASSETS = {};
 const CLIPS = {};
 const namedMats = new Map();
 {
-  const gltf = await new GLTFLoader().loadAsync('assets/models/assets.glb');
+  const loader = new GLTFLoader();
+  let gltf;
+  try {
+    gltf = await loader.loadAsync('assets/models/assets.glb');
+  } catch (e) {
+    // hosts that can't serve .glb get the same file base64-encoded in JSON
+    const { glb } = await (await fetch('assets/models/assets.json')).json();
+    const bytes = Uint8Array.from(atob(glb), (c) => c.charCodeAt(0));
+    gltf = await loader.parseAsync(bytes.buffer, '');
+  }
   for (const root of [...gltf.scene.children]) {
     root.traverse((o) => {
       if (!o.isMesh) return;
