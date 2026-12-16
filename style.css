@@ -13,7 +13,7 @@ html, body {
   pointer-events: none;
 }
 #title {
-  font-weight: 900; font-size: 20px; color: #fff; letter-spacing: .5px;
+  white-space: nowrap; font-weight: 900; font-size: clamp(14px, 4.2vw, 20px); color: #fff; letter-spacing: .5px;
   text-shadow: 0 2px 0 #2f6f1e, 0 0 6px rgba(0,0,0,.25);
   padding: 4px 12px; border-radius: 12px;
   background: linear-gradient(#58b0ff, #2c7fd6); border: 3px solid #fff;

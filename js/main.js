@@ -1,5 +1,6 @@
 // Panen Jaya: idle arcade farm game (three.js)
 import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
 const V3 = THREE.Vector3;
 const $ = (id) => document.getElementById(id);
@@ -94,6 +95,30 @@ const sphM = (r, c, seg = 14, s) => mesh(geo(`s${r},${seg}`, () => new THREE.Sph
 const coneM = (r, h, c, seg = 8, s) => mesh(geo(`k${r},${h},${seg}`, () => new THREE.ConeGeometry(r, h, seg)), c, s);
 function at(obj, x, y, z) { obj.position.set(x, y, z); return obj; }
 
+// ================= Blender assets (assets/models/assets.glb) =================
+const ASSETS = {};
+const namedMats = new Map();
+{
+  const gltf = await new GLTFLoader().loadAsync('assets/models/assets.glb');
+  for (const root of [...gltf.scene.children]) {
+    root.traverse((o) => {
+      if (!o.isMesh) return;
+      o.castShadow = true; o.receiveShadow = true;
+      const src = o.material;
+      let m = namedMats.get(src.name);
+      if (!m) { m = new THREE.MeshLambertMaterial({ color: src.color, name: src.name }); namedMats.set(src.name, m); }
+      o.material = m;
+    });
+    ASSETS[root.name] = root;
+  }
+}
+function asset(name) { return ASSETS[name].clone(); }
+// give every mesh using material `name` a new colour
+function recolor(obj, name, color) {
+  obj.traverse((o) => { if (o.isMesh && o.material.name === name) { o.material = mat(color); } });
+  return obj;
+}
+
 // ================= Tweens / flying objects =================
 const tweens = [];
 function popIn(obj, dur = 0.5, delay = 0) {
@@ -154,19 +179,8 @@ function makeBill(value) {
 }
 
 function makeItem(type) {
-  const g = new THREE.Group();
+  const g = asset(type);
   g.userData.type = type;
-  if (type === 'rice') {
-    const b = cylM(0.13, 0.13, 0.46, 0xf2c94c, 10); b.rotation.z = Math.PI / 2; b.position.y = 0.13; g.add(b);
-    const band = cylM(0.14, 0.14, 0.08, 0x9b6a2f, 10); band.rotation.z = Math.PI / 2; band.position.y = 0.13; g.add(band);
-    const tip = coneM(0.13, 0.12, 0xe0b23a, 10); tip.rotation.z = -Math.PI / 2; tip.position.set(0.29, 0.13, 0); g.add(tip);
-  } else if (type === 'egg') {
-    const e = sphM(0.14, 0xfff3dc, 12); e.scale.set(1, 1.15, 1); e.position.y = 0.16; g.add(e);
-  } else {
-    const bottle = boxM(0.22, 0.28, 0.22, 0xf7f7f7); bottle.position.y = 0.14; g.add(bottle);
-    const lbl = boxM(0.23, 0.1, 0.23, 0x4aa3e8); lbl.position.y = 0.13; g.add(lbl);
-    const cap = cylM(0.06, 0.06, 0.07, 0x2f6fc4, 8); cap.position.y = 0.32; g.add(cap);
-  }
   return g;
 }
 
@@ -377,36 +391,13 @@ const SKINS = [0xf2c49b, 0xe0a878, 0xc68650, 0x9c6b43];
 const HAIRS = [0x3b2a1e, 0x5a3a22, 0x1e1a18, 0xb8752e, 0x7a4a2a];
 const SHIRTS = [0xe85d5d, 0x5d9ee8, 0xf2b84b, 0x8ad16b, 0xc77ae0, 0xf27fb0, 0x4fc7b6];
 function makePerson({ shirt, pants = 0x3d5a9c, skin = SKINS[0], hair = HAIRS[0], cap = null, apron = null, longHair = false } = {}) {
-  const root = new THREE.Group();
-  const body = new THREE.Group(); root.add(body);
-  const legPivot = (x) => {
-    const p = new THREE.Group(); p.position.set(x, 0.55, 0);
-    const leg = boxM(0.17, 0.5, 0.2, pants); leg.position.y = -0.25; p.add(leg);
-    const shoe = boxM(0.19, 0.08, 0.26, 0x3a2a20); shoe.position.set(0, -0.5, 0.03); p.add(shoe);
-    body.add(p); return p;
-  };
-  const legL = legPivot(-0.11), legR = legPivot(0.11);
-  const torso = boxM(0.48, 0.55, 0.3, shirt); torso.position.y = 0.82; body.add(torso);
-  if (apron) { const a = boxM(0.42, 0.5, 0.04, apron); a.position.set(0, 0.76, 0.16); body.add(a); }
-  else { const belt = boxM(0.49, 0.08, 0.31, pants); belt.position.y = 0.57; body.add(belt); }
-  const armPivot = (x) => {
-    const p = new THREE.Group(); p.position.set(x, 1.04, 0);
-    const arm = boxM(0.13, 0.46, 0.15, shirt); arm.position.y = -0.21; p.add(arm);
-    const hand = sphM(0.075, skin, 8); hand.position.y = -0.47; p.add(hand);
-    body.add(p); return p;
-  };
-  const armL = armPivot(-0.31), armR = armPivot(0.31);
-  const head = sphM(0.23, skin, 16); head.position.y = 1.32; body.add(head);
-  const hairM = mesh(geo('hairCap', () => new THREE.SphereGeometry(0.245, 16, 8, 0, Math.PI * 2, 0, Math.PI * 0.55)), hair);
-  hairM.position.y = 1.34; hairM.rotation.x = -0.25; body.add(hairM);
-  if (longHair) { const lh = boxM(0.4, 0.34, 0.12, hair); lh.position.set(0, 1.18, -0.16); body.add(lh); }
-  if (cap) {
-    const c = cylM(0.24, 0.25, 0.14, cap, 14); c.position.y = 1.5; body.add(c);
-    const brim = boxM(0.3, 0.04, 0.2, cap); brim.position.set(0, 1.45, 0.24); body.add(brim);
-  }
-  const eyeL = sphM(0.03, 0x222222, 6, false); eyeL.position.set(-0.08, 1.35, 0.21); body.add(eyeL);
-  const eyeR = sphM(0.03, 0x222222, 6, false); eyeR.position.set(0.08, 1.35, 0.21); body.add(eyeR);
-  return { root, body, legL, legR, armL, armR, walk: 0 };
+  const root = asset('person');
+  const get = (n) => root.getObjectByName(n);
+  recolor(root, 'Shirt', shirt); recolor(root, 'Pants', pants); recolor(root, 'Skin', skin); recolor(root, 'Hair', hair);
+  get('Cap').visible = !!cap; if (cap) recolor(root, 'Cap', cap);
+  get('Apron').visible = !!apron; if (apron) recolor(root, 'Apron', apron);
+  get('LongHair').visible = longHair;
+  return { root, body: get('Body'), legL: get('LegL'), legR: get('LegR'), armL: get('ArmL'), armR: get('ArmR'), walk: 0 };
 }
 function animatePerson(p, speed, dt, carrying = false) {
   const moving = speed > 0.2;
@@ -456,17 +447,18 @@ function moveTowards(pos, target, speed, dt, collide = false) {
 }
 
 // ================= World =================
-function fenceLine(parent, x1, z1, x2, z2, color = 0xc08a52) {
+function fenceLine(parent, x1, z1, x2, z2, color = null) {
   const len = Math.hypot(x2 - x1, z2 - z1);
   const n = Math.max(1, Math.round(len / 1.0));
+  const paint = (o) => (color ? recolor(o, 'Wood', color) : o);
   for (let i = 0; i <= n; i++) {
     const t = i / n;
-    parent.add(at(boxM(0.14, 0.75, 0.14, color), x1 + (x2 - x1) * t, 0.375, z1 + (z2 - z1) * t));
+    parent.add(at(paint(asset('fence_post')), x1 + (x2 - x1) * t, 0, z1 + (z2 - z1) * t));
   }
   const ang = -Math.atan2(z2 - z1, x2 - x1);
   for (const y of [0.32, 0.6]) {
-    const rail = mesh(new THREE.BoxGeometry(len, 0.09, 0.06), color);
-    rail.position.set((x1 + x2) / 2, y, (z1 + z2) / 2); rail.rotation.y = ang;
+    const rail = paint(asset('fence_rail'));
+    rail.position.set((x1 + x2) / 2, y, (z1 + z2) / 2); rail.rotation.y = ang; rail.scale.x = len;
     parent.add(rail);
   }
 }
@@ -484,18 +476,18 @@ function groundPatch(x, z, w, d, color, y = 0.005) {
   scene.add(m); return m;
 }
 function tree(x, z, s = 1) {
-  const g = new THREE.Group();
-  g.add(at(cylM(0.18, 0.24, 1.2, 0x8a5a33, 8), 0, 0.6, 0));
-  const leaf = [0x4fa83a, 0x5cb845, 0x3f9a34][randInt(0, 2)];
-  g.add(at(sphM(0.95, leaf, 10), 0, 1.75, 0));
-  g.add(at(sphM(0.7, leaf, 10), 0.45, 2.3, 0.1));
-  g.add(at(sphM(0.6, leaf, 10), -0.4, 2.2, -0.2));
+  const g = asset('tree');
+  recolor(g, 'Leaf', [0x4fa83a, 0x5cb845, 0x3f9a34][randInt(0, 2)]);
+  g.position.set(x, 0, z); g.scale.setScalar(s); g.rotation.y = rand(0, 6);
+  scene.add(g);
+}
+function bush(x, z, s = 1) {
+  const g = asset('bush');
   g.position.set(x, 0, z); g.scale.setScalar(s); g.rotation.y = rand(0, 6);
   scene.add(g);
 }
 function hayBale(x, z, rot = 0) {
-  const g = new THREE.Group();
-  const b = cylM(0.45, 0.45, 0.9, 0xe8c25a, 14); b.rotation.z = Math.PI / 2; b.position.y = 0.45; g.add(b);
+  const g = asset('hay');
   g.position.set(x, 0, z); g.rotation.y = rot; scene.add(g);
 }
 function textSign(text, w, h, bg = '#7a4a24', fg = '#fff') {
@@ -539,62 +531,40 @@ function buildWorld() {
   for (let i = 0; i < 12; i++) tree(-22 + i * 4 + rand(-1, 1), -13.5 - rand(0, 3), rand(0.9, 1.3));
   for (let i = 0; i < 9; i++) tree(-17 + i * 4.3, 10 + rand(0, 3), rand(0.9, 1.2));
 
+  for (const [x, z] of [[-10.3, 2], [10.3, 5.5], [-10.2, 6.6], [4.2, 6.8], [-2.4, 6.9], [10.2, -1.2]]) bush(x, z, rand(0.9, 1.3));
   hayBale(-9.6, -6.6, 0.3); hayBale(-8.6, -6.9, 1.2); hayBale(9.7, 6.6, 0.2); hayBale(8.5, 6.8, 1.7);
 
   // table (sell counter)
-  const t = new THREE.Group(); t.position.copy(TABLE_POS); scene.add(t);
-  t.add(at(boxM(3.3, 0.12, 1.2, 0xc98a4b), 0, 0.84, 0));
-  t.add(at(boxM(3.2, 0.62, 1.05, 0xd2463c), 0, 0.47, 0));
-  t.add(at(boxM(3.25, 0.1, 1.1, 0xa8342c), 0, 0.12, 0));
-  // awning posts + roof stripes
-  for (const x of [-1.55, 1.55]) t.add(at(boxM(0.1, 1.6, 0.1, 0xffffff), x, 1.7, -0.5));
-  for (let i = 0; i < 6; i++) t.add(at(boxM(0.56, 0.08, 1.4, i % 2 ? 0xffffff : 0xe74c3c), -1.4 + i * 0.56, 2.5, -0.15));
-  // cash register
-  const reg = new THREE.Group(); reg.position.set(1.3, 0.9, -0.1); t.add(reg);
-  reg.add(at(boxM(0.5, 0.25, 0.4, 0x8d97a6), 0, 0.12, 0));
-  reg.add(at(boxM(0.42, 0.18, 0.05, 0x3a3f48), 0, 0.33, -0.1));
+  const t = asset('stall'); t.position.copy(TABLE_POS); scene.add(t);
   colliders.push({ x0: -1.65, x1: 1.65, z0: -0.6, z1: 0.6 });
 
   // village hall ("kota")
-  const hall = new THREE.Group(); hall.position.set(-6.2, 0, -6.6); scene.add(hall);
-  hall.add(at(boxM(7, 2.4, 2.2, 0xfff0d2), 0, 1.2, 0));
-  const roof = mesh(new THREE.CylinderGeometry(1.6, 1.6, 7.4, 3), 0xd9534f);
-  roof.rotation.z = Math.PI / 2; roof.rotation.x = -Math.PI / 2; roof.position.y = 3.2; hall.add(roof);
-  hall.add(at(boxM(1.0, 1.5, 0.08, 0x8a5a33), 0, 0.75, 1.12));
-  for (const x of [-2.4, -1.3, 1.3, 2.4]) hall.add(at(boxM(0.8, 0.7, 0.08, 0x8fd3ff), x, 1.4, 1.12));
-  const sign = textSign('BALAI DESA', 3.2, 0.66); sign.position.set(0, 2.0, 1.15); hall.add(sign);
+  const hall = asset('hall'); hall.position.set(-6.2, 0, -6.6); scene.add(hall);
+  const sign = textSign('BALAI DESA', 3.1, 0.62); sign.position.set(0, 2.0, 1.17); hall.add(sign);
   colliders.push({ x0: -9.7, x1: -2.7, z0: -7.7, z1: -5.5 });
 
   // decorative truck by the road
-  const truck = new THREE.Group(); truck.position.set(-7, 0, -10.4); scene.add(truck);
-  truck.add(at(boxM(2.6, 0.5, 1.3, 0xd2463c), 0, 0.65, 0));
-  truck.add(at(boxM(1.0, 0.75, 1.25, 0xd2463c), 0.85, 1.25, 0));
-  truck.add(at(boxM(0.06, 0.45, 1.0, 0x8fd3ff), 1.36, 1.3, 0));
-  for (const [x, z] of [[-0.8, 0.65], [0.85, 0.65], [-0.8, -0.65], [0.85, -0.65]]) {
-    const w = cylM(0.3, 0.3, 0.2, 0x2b2b2b, 12); w.rotation.x = Math.PI / 2; w.position.set(x, 0.3, z); truck.add(w);
-  }
-  for (let i = 0; i < 3; i++) truck.add(at(makeItem('rice'), -0.6 + i * 0.4, 0.9, 0));
+  const truck = asset('truck'); truck.position.set(-7, 0, -10.4); scene.add(truck);
+  for (let i = 0; i < 3; i++) truck.add(at(makeItem('rice'), -0.9 + i * 0.4, 0.96, 0));
 }
 
 // ================= Field (rice) =================
 const plots = [];
 let growTime = GROW_TIMES[0];
-const stalkOffsets = [[0, 0], [0.22, 0.2], [-0.22, 0.2], [0.22, -0.2], [-0.22, -0.2]];
 function addPlot(x, z, animate, delay = 0) {
   const g = new THREE.Group(); g.position.set(x, 0, z); scene.add(g);
-  g.add(at(boxM(0.92, 0.12, 0.92, 0x8a5a33), 0, 0.06, 0));
-  const plant = new THREE.Group(); plant.position.y = 0.12; g.add(plant);
-  const stalks = stalkOffsets.map(([ox, oz]) => {
-    const s = coneM(0.1, 0.62, 0x5fbf3a, 6); s.position.set(ox, 0.31, oz); plant.add(s); return s;
-  });
-  const plot = { x, z, g, plant, stalks, ripe: false, t: rand(0, growTime * 0.9), reserved: null };
+  g.add(asset('soil'));
+  const plant = asset('rice_plant'); plant.position.y = 0.12; plant.rotation.y = rand(0, 6); g.add(plant);
+  const plot = { x, z, g, plant, stalks: plant.getObjectByName('Stalks'), grains: plant.getObjectByName('Grains'), ripe: false, t: rand(0, growTime * 0.9), reserved: null };
+  plot.grains.visible = false;
   plots.push(plot);
   if (animate) popIn(g, 0.45, delay);
   return plot;
 }
 function setPlotRipe(p, ripe) {
   p.ripe = ripe;
-  for (const s of p.stalks) s.material = mat(ripe ? 0xf2c94c : 0x5fbf3a);
+  p.grains.visible = ripe;
+  p.stalks.traverse((o) => { if (o.isMesh) o.material = mat(ripe ? 0xc9c24a : 0x5fbf3a); });
 }
 function buildField(rows, animate) {
   const have = new Set(plots.map((p) => `${p.x},${p.z}`));
@@ -666,30 +636,8 @@ const maxLabel = makeLabel('max', 'PENUH');
 // ================= Coop / pasture =================
 let tray = null, trayPad = null, crate = null, cratePad = null;
 const animals = [];
-function makeChicken() {
-  const g = new THREE.Group();
-  const body = sphM(0.24, 0xffffff, 12); body.scale.set(1, 0.85, 1.15); body.position.y = 0.32; g.add(body);
-  const tail = coneM(0.12, 0.22, 0xf2f2f2, 6); tail.rotation.x = -2.2; tail.position.set(0, 0.42, -0.25); g.add(tail);
-  g.add(at(sphM(0.13, 0xffffff, 10), 0, 0.58, 0.18));
-  g.add(at(boxM(0.04, 0.1, 0.12, 0xe53935), 0, 0.72, 0.17));
-  const beak = coneM(0.04, 0.1, 0xf5a623, 6); beak.rotation.x = Math.PI / 2; beak.position.set(0, 0.57, 0.32); g.add(beak);
-  g.add(at(boxM(0.04, 0.14, 0.04, 0xf5a623), -0.08, 0.07, 0));
-  g.add(at(boxM(0.04, 0.14, 0.04, 0xf5a623), 0.08, 0.07, 0));
-  return g;
-}
-function makeCow() {
-  const g = new THREE.Group();
-  g.add(at(boxM(0.7, 0.6, 1.2, 0xfafafa), 0, 0.75, 0));
-  g.add(at(boxM(0.72, 0.3, 0.4, 0x2b2b2b), 0, 0.85, 0.15));
-  g.add(at(boxM(0.5, 0.25, 0.3, 0x2b2b2b), 0.12, 0.95, -0.35));
-  g.add(at(boxM(0.42, 0.42, 0.42, 0xfafafa), 0, 1.0, 0.75));
-  g.add(at(boxM(0.36, 0.2, 0.15, 0xf4b6b6), 0, 0.88, 0.98));
-  g.add(at(boxM(0.06, 0.14, 0.06, 0xeeeeee), -0.16, 1.27, 0.72));
-  g.add(at(boxM(0.06, 0.14, 0.06, 0xeeeeee), 0.16, 1.27, 0.72));
-  for (const [x, z] of [[-0.25, 0.42], [0.25, 0.42], [-0.25, -0.42], [0.25, -0.42]]) g.add(at(boxM(0.14, 0.45, 0.14, 0xe8e8e8), x, 0.23, z));
-  g.add(at(boxM(0.25, 0.12, 0.2, 0xf4b6b6), 0, 0.42, -0.2));
-  return g;
-}
+function makeChicken() { return asset('chicken'); }
+function makeCow() { return asset('cow'); }
 function addAnimal(kind, parent, bounds, product, stack) {
   const obj = kind === 'chicken' ? makeChicken() : makeCow();
   const a = {
@@ -730,15 +678,10 @@ function updateAnimals(dt) {
 function buildCoop(animate) {
   const g = new THREE.Group(); g.position.set(7, 0, 2); scene.add(g);
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(3.9, 3.5), mat(0xe8cf7a)); floor.rotation.x = -Math.PI / 2; floor.position.y = 0.01; floor.receiveShadow = true; g.add(floor);
-  fenceRect(g, 0, 0, 4, 3.6, 0xc08a52);
+  fenceRect(g, 0, 0, 4, 3.6);
   // hen house
-  const house = new THREE.Group(); house.position.set(1.2, 0, -1.1); g.add(house);
-  house.add(at(boxM(1.2, 0.9, 0.9, 0xd2463c), 0, 0.45, 0));
-  const roof = mesh(new THREE.CylinderGeometry(0.75, 0.75, 1.4, 3), 0x8a5a33); roof.rotation.z = Math.PI / 2; roof.rotation.x = -Math.PI / 2; roof.position.y = 1.27; house.add(roof);
-  house.add(at(boxM(0.35, 0.4, 0.05, 0x5a3a22), 0, 0.3, 0.46));
-  // egg crate
-  const cr = new THREE.Group(); cr.position.set(0, 0, 1.25); g.add(cr);
-  cr.add(at(boxM(1.8, 0.24, 0.72, 0xa8743f), 0, 0.12, 0));
+  const house = asset('hen_house'); house.position.set(1.2, 0, -1.1); g.add(house);
+  const cr = asset('egg_crate'); cr.position.set(0, 0, 1.25); g.add(cr);
   tray = new Stack(cr, new V3(0, 0.24, 0), 30, gridLayout(5, 2, 0.33, 0.3, 0.3));
   for (let i = 0; i < 4; i++) addAnimal('chicken', g, { x0: -1.6, x1: 1.4, z0: -0.6, z1: 0.7 }, 'egg', tray);
   colliders.push({ x0: 5, x1: 9, z0: 0.2, z1: 3.8 });
@@ -749,9 +692,8 @@ function buildPasture(animate) {
   const g = new THREE.Group(); g.position.set(7, 0, -4.5); scene.add(g);
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(4.9, 3.9), mat(0x9ad46e)); floor.rotation.x = -Math.PI / 2; floor.position.y = 0.012; floor.receiveShadow = true; g.add(floor);
   fenceRect(g, 0, 0, 5, 4, 0xffffff);
-  const trough = boxM(1.4, 0.3, 0.4, 0x8a5a33); trough.position.set(1.2, 0.15, -1.6); g.add(trough);
-  const mc = new THREE.Group(); mc.position.set(-2.05, 0, 0); g.add(mc);
-  mc.add(at(boxM(0.7, 0.22, 1.5, 0x5d8fd6), 0, 0.11, 0));
+  const trough = asset('trough'); trough.position.set(1.2, 0, -1.6); g.add(trough);
+  const mc = asset('milk_crate'); mc.position.set(-2.05, 0, 0); g.add(mc);
   crate = new Stack(mc, new V3(0, 0.22, 0), 20, gridLayout(2, 4, 0.28, 0.32, 0.36));
   for (let i = 0; i < 2; i++) addAnimal('cow', g, { x0: -1.1, x1: 1.8, z0: -1.2, z1: 1.3 }, 'milk', crate);
   colliders.push({ x0: 4.5, x1: 9.5, z0: -6.5, z1: -2.5 });

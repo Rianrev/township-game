@@ -7,3 +7,19 @@ Game idle arcade 3D di browser: panen padi, jual di meja, kumpulkan uang, lalu b
 - Jalankan: buka `index.html` lewat server lokal, misalnya `python3 -m http.server`, lalu buka `http://localhost:8000`.
 
 Dibuat dengan [three.js](https://threejs.org) (lisensi MIT, ada di `lib/`).
+
+## Model 3D (Blender)
+
+Semua model dibuat di Blender lewat script `blender/build_assets.py`:
+
+- `blender/panen_jaya_assets.blend`: file Blender yang bisa dibuka dan diedit.
+- `assets/models/assets.glb`: hasil ekspor yang dipakai game.
+
+Membuat ulang model setelah script diubah:
+
+```
+blender -b -P blender/build_assets.py -- .
+```
+
+Nama objek seperti `LegL`, `ArmR`, `Cap`, `Stalks`, `Grains` dipakai oleh game. Jangan diganti namanya.
+Warna baju, celana, kulit, rambut, dan topi diatur ulang oleh game lewat nama material (`Shirt`, `Pants`, `Skin`, `Hair`, `Cap`).
