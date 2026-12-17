@@ -20,12 +20,16 @@ const BAG_CAPS = [8, 12, 16, 22, 30];
 const SPEEDS = [4.2, 5.0, 5.8, 6.6];
 const GROW_TIMES = [7, 5.5, 4.2, 3.2];
 const WORKER_CAP = 6;
+// coop and pasture upgrades, per level: animal count, crate capacity, time between eggs / milk
+const HENS = [4, 6, 8, 10], TRAY_CAPS = [30, 40, 50, 60];
+const COWS = [2, 3, 4, 5], CRATE_CAPS = [20, 28, 36, 44];
+const FEED_MULTS = [1, 0.8, 0.65, 0.5];
 
 // Farm layout. The fence runs x -15.5..15.5, z -11..8.5; customers come in from the road at the top (-z).
 // Stalls stand in a row at z = 0 with their queue lanes behind them; the rice field is to the west,
 // the upgrade pads north-west, the coop and the pasture to the east.
 const COOP = { x: 10.5, z: 2.2 };
-const PASTURE = { x: 10.5, z: -5.5 };
+const PASTURE = { x: 11, z: -5.5 };
 const FIELD_COLS = [-10.5, -9.5, -8.5, -7.5];
 const GATE = { x0: -3, x1: 1 }; // gap in the top fence
 const FENCE = { x0: -15.5, x1: 15.5, z0: -11, z1: 8.5 };
@@ -46,6 +50,10 @@ const DEFS = [
   { id: 'worker_coop', name: 'Pegawai Kandang', icon: '👷', price: 200, req: ['worker_field'], x: -8.4, z: -5, w: 2.2, d: 1.7, toast: 'Pegawai kandang mulai kerja! 👷' },
   { id: 'cow', name: 'Peternakan Sapi', icon: '🐄', price: 300, req: ['worker_coop'], x: PASTURE.x, z: PASTURE.z, w: 4.6, d: 3.6, toast: 'Peternakan sapi dibuka! Ada meja susu juga 🥛' },
   { id: 'up_milk', name: 'Meja Susu', icon: '🏪', prices: [350, 750, 1500], req: ['cow'], x: 4.8, z: 3.3, w: 1.9, d: 1.25, stall: 'milk' },
+  { id: 'more_hen', name: 'Tambah Ayam', icon: '🐔', prices: [100, 250, 500], req: ['coop'], x: COOP.x - 1.5, z: COOP.z + 4.4, w: 2.2, d: 1.7, toast: 'Ayam bertambah! Telur makin banyak 🐔' },
+  { id: 'hen_feed', name: 'Pakan Ayam', icon: '🌽', prices: [120, 280, 560], req: ['more_hen'], x: COOP.x + 1.5, z: COOP.z + 4.4, w: 2.2, d: 1.7, toast: 'Ayam bertelur lebih cepat! 🌽' },
+  { id: 'more_cow', name: 'Tambah Sapi', icon: '🐄', prices: [450, 900, 1700], req: ['cow'], x: PASTURE.x - 1.5, z: PASTURE.z - 3.4, w: 2.2, d: 1.7, toast: 'Sapi bertambah! Susu makin banyak 🐄' },
+  { id: 'cow_feed', name: 'Pakan Sapi', icon: '🌾', prices: [500, 1000, 1900], req: ['more_cow'], x: PASTURE.x + 1.5, z: PASTURE.z - 3.4, w: 2.2, d: 1.7, toast: 'Sapi menghasilkan susu lebih cepat! 🌾' },
   { id: 'worker_cow', name: 'Pegawai Sapi', icon: '🧑‍🌾', price: 450, req: ['cow'], x: -11.4, z: -5, w: 2.2, d: 1.7, toast: 'Pegawai sapi mulai kerja! 🧑‍🌾' },
 ];
 
@@ -589,8 +597,10 @@ function buildWorld() {
   groundPatch(1.2, -5.7, 9.8, 10.6, dirt); // queue lanes behind the stalls, up to the gate
   groundPatch((GATE.x0 + GATE.x1) / 2, F.z0 - 0.4, GATE.x1 - GATE.x0, 1.6, dirt);
   groundPatch(9.4, COOP.z + 2.6, 7.2, 2.0, dirt); // in front of the coop
-  groundPatch(9.8, PASTURE.z + 3.1, 6.6, 2.0, dirt); // between coop and pasture
+  groundPatch(10.4, PASTURE.z + 3.2, 7.4, 1.8, dirt); // between coop and pasture
   groundPatch(7.0, -0.6, 1.8, 4.4, dirt);
+  groundPatch(COOP.x, COOP.z + 4.4, 6.6, 2.2, dirt); // coop upgrades
+  groundPatch(PASTURE.x, PASTURE.z - 3.4, 6.6, 2.2, dirt); // pasture upgrades
 
   // road
   groundPatch(0, ROAD_Z, 140, 3, 0x6b6f78, 0.006);
@@ -609,9 +619,9 @@ function buildWorld() {
   // a few inside the fence, in the corners
   for (const [x, z, sc] of [[-14.2, 7.3, 1.0], [-12.6, 7.7, 0.85], [14.1, 7.2, 1.05], [14.3, -9.6, 0.95], [-14.3, -0.3, 0.9]]) tree(x, z, sc);
 
-  for (const [x, z] of [[-14.6, 3], [14.6, 1.2], [-11, 7.8], [5.5, 7.7], [-3, 7.8], [14.6, -1.5], [1.5, 7.9], [9.5, 7.7], [-6.5, 7.7], [14.6, 5.5]]) bush(x, z, rand(0.9, 1.3));
-  hayBale(-14.4, -9.9, 0.3); hayBale(-13.3, -10.2, 1.2); hayBale(12.4, 7.5, 0.2); hayBale(11.2, 7.8, 1.7);
-  hayBale(13.9, -8.4, 0.9); hayBale(-14.4, 6.2, 1.4);
+  for (const [x, z] of [[-14.6, 3], [14.6, 1.2], [-11, 7.8], [5.5, 7.7], [-3, 7.8], [14.6, -1.5], [1.5, 7.9], [-6.5, 7.7], [14.6, 3.6]]) bush(x, z, rand(0.9, 1.3));
+  hayBale(-14.4, -9.9, 0.3); hayBale(-13.3, -10.2, 1.2); hayBale(14.3, 5.4, 0.2); hayBale(13.9, 6.4, 1.7);
+  hayBale(-14.4, 6.2, 1.4);
 
   // village hall ("kota")
   const hall = asset('hall'); hall.position.set(-8.5, 0, F.z0 + 1.4); scene.add(hall);
@@ -783,7 +793,7 @@ player.stack = new Stack(player.person.root, BACK_STACK, BAG_CAPS[0]);
 const maxLabel = makeLabel('max', 'PENUH');
 
 // ================= Coop / pasture =================
-let tray = null, trayPad = null, crate = null, cratePad = null;
+let tray = null, trayPad = null, crate = null, cratePad = null, coopGroup = null, pastureGroup = null;
 const animals = [];
 function makeChicken() { return asset('chicken'); }
 function makeCow() { return asset('cow'); }
@@ -802,18 +812,33 @@ function addAnimal(kind, parent, bounds, product, stack) {
   animals.push(a);
 }
 function updateAnimals(dt) {
+  // keep animals of the same pen from walking through each other
+  for (let i = 0; i < animals.length; i++) {
+    const a = animals[i];
+    for (let j = i + 1; j < animals.length; j++) {
+      const b = animals[j];
+      if (b.kind !== a.kind) continue;
+      const min = a.kind === 'cow' ? 1.2 : 0.36;
+      const dx = b.pos.x - a.pos.x, dz = b.pos.z - a.pos.z, d = Math.hypot(dx, dz);
+      if (d >= min) continue;
+      const nx = d > 1e-4 ? dx / d : 1, nz = d > 1e-4 ? dz / d : 0, push = (min - d) / 2;
+      a.pos.x -= nx * push; a.pos.z -= nz * push; b.pos.x += nx * push; b.pos.z += nz * push;
+    }
+  }
   for (const a of animals) {
+    a.pos.x = clamp(a.pos.x, a.bounds.x0, a.bounds.x1); a.pos.z = clamp(a.pos.z, a.bounds.z0, a.bounds.z1);
     if (a.wait > 0) a.wait -= dt;
     else {
       const r = moveTowards(a.pos, a.target, a.speed, dt);
-      if (r.arrived) { a.wait = rand(0.5, 2.5); a.target.set(rand(a.bounds.x0, a.bounds.x1), 0, rand(a.bounds.z0, a.bounds.z1)); }
+      a.walkT = (a.walkT || 0) + dt; // another animal may be standing on the target
+      if (r.arrived || a.walkT > 5) { a.walkT = 0; a.wait = rand(0.5, 2.5); a.target.set(rand(a.bounds.x0, a.bounds.x1), 0, rand(a.bounds.z0, a.bounds.z1)); }
       else faceTowards(a.obj, r.dx, r.dz, dt, 6);
     }
     a.obj.position.copy(a.pos);
     a.obj.position.y = a.wait <= 0 && a.kind === 'chicken' ? Math.abs(Math.sin(performance.now() / 90)) * 0.05 : 0;
     a.layT -= dt;
     if (a.layT <= 0) {
-      a.layT = a.layEvery * rand(0.85, 1.15);
+      a.layT = a.layEvery * FEED_MULTS[levelOf(a.kind === 'chicken' ? 'hen_feed' : 'cow_feed')] * rand(0.85, 1.15);
       if (a.stack.space > 0) {
         const it = makeItem(a.product);
         a.obj.getWorldPosition(it.position); it.position.y += 0.3;
@@ -824,6 +849,17 @@ function updateAnimals(dt) {
     }
   }
 }
+// add animals until the coop / pasture holds as many as its upgrade level allows
+function syncAnimals(kind, animate) {
+  const hen = kind === 'chicken';
+  const want = hen ? HENS[levelOf('more_hen')] : COWS[levelOf('more_cow')];
+  let have = animals.filter((a) => a.kind === kind).length;
+  for (; have < want; have++) {
+    if (hen) addAnimal('chicken', coopGroup, { x0: -1.6, x1: 1.4, z0: -0.6, z1: 0.7 }, 'egg', tray);
+    else addAnimal('cow', pastureGroup, { x0: -2.2, x1: 2.3, z0: -1.4, z1: 0.9 }, 'milk', crate);
+    if (animate) popIn(animals[animals.length - 1].obj, 0.5, (want - have) * 0.1);
+  }
+}
 function buildCoop(animate) {
   const g = new THREE.Group(); g.position.set(COOP.x, 0, COOP.z); scene.add(g);
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(3.9, 3.5), mat(0xe8cf7a)); floor.rotation.x = -Math.PI / 2; floor.position.y = 0.01; floor.receiveShadow = true; g.add(floor);
@@ -832,22 +868,24 @@ function buildCoop(animate) {
   const house = asset('hen_house'); house.position.set(1.2, 0, -1.1); g.add(house);
   const cr = asset('egg_crate'); cr.position.set(0, 0, 1.25); g.add(cr);
   tray = new Stack(cr, new V3(0, 0.24, 0), 30, gridLayout(5, 2, 0.33, 0.3, 0.3));
-  for (let i = 0; i < 4; i++) addAnimal('chicken', g, { x0: -1.6, x1: 1.4, z0: -0.6, z1: 0.7 }, 'egg', tray);
+  coopGroup = g;
+  syncAnimals('chicken', false);
   colliders.push({ x0: COOP.x - 2, x1: COOP.x + 2, z0: COOP.z - 1.8, z1: COOP.z + 1.8 });
   trayPad = new Pad({ x: COOP.x, z: COOP.z + 2.55, w: 2, d: 1.1, icon: '🥚', text: '' });
   if (animate) { popIn(g, 0.6); popIn(trayPad.group, 0.5, 0.3); }
 }
 function buildPasture(animate) {
   const g = new THREE.Group(); g.position.set(PASTURE.x, 0, PASTURE.z); scene.add(g);
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(4.9, 3.9), mat(0x9ad46e)); floor.rotation.x = -Math.PI / 2; floor.position.y = 0.012; floor.receiveShadow = true; g.add(floor);
-  fenceRect(g, 0, 0, 5, 4, 0xffffff);
-  const trough = asset('trough'); trough.position.set(1.2, 0, -1.6); g.add(trough);
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(5.9, 4.3), mat(0x9ad46e)); floor.rotation.x = -Math.PI / 2; floor.position.y = 0.012; floor.receiveShadow = true; g.add(floor);
+  fenceRect(g, 0, 0, 6, 4.4, 0xffffff);
+  const trough = asset('trough'); trough.position.set(1.7, 0, -1.75); g.add(trough);
   // milk crate along the front fence, picked up from the path between coop and pasture
-  const mc = asset('milk_crate'); mc.position.set(0, 0, 1.55); mc.rotation.y = Math.PI / 2; g.add(mc);
+  const mc = asset('milk_crate'); mc.position.set(0, 0, 1.75); mc.rotation.y = Math.PI / 2; g.add(mc);
   crate = new Stack(mc, new V3(0, 0.22, 0), 20, gridLayout(2, 4, 0.28, 0.32, 0.36));
-  for (let i = 0; i < 2; i++) addAnimal('cow', g, { x0: -1.6, x1: 1.8, z0: -1.2, z1: 0.8 }, 'milk', crate);
-  colliders.push({ x0: PASTURE.x - 2.5, x1: PASTURE.x + 2.5, z0: PASTURE.z - 2, z1: PASTURE.z + 2 });
-  cratePad = new Pad({ x: PASTURE.x, z: PASTURE.z + 2.65, w: 2, d: 0.9, icon: '🥛', text: '' });
+  pastureGroup = g;
+  syncAnimals('cow', false);
+  colliders.push({ x0: PASTURE.x - 3, x1: PASTURE.x + 3, z0: PASTURE.z - 2.2, z1: PASTURE.z + 2.2 });
+  cratePad = new Pad({ x: PASTURE.x, z: PASTURE.z + 2.85, w: 2, d: 0.9, icon: '🥛', text: '' });
   if (animate) { popIn(g, 0.6); popIn(cratePad.group, 0.5, 0.3); }
 }
 
@@ -856,7 +894,7 @@ function buildPasture(animate) {
 const WORKER_JOBS = {
   field: { type: 'rice', color: 0xf28c28, start: new V3(-6, 0, 3.4), via: [] },
   coop: { type: 'egg', color: 0x7cb342, start: new V3(7.6, 0, COOP.z + 3.4), spot: new V3(COOP.x, 0, COOP.z + 2.45), via: [new V3(7.6, 0, COOP.z + 2.55)] },
-  cow: { type: 'milk', color: 0x8e6bd6, start: new V3(7, 0, 1.3), spot: new V3(PASTURE.x, 0, PASTURE.z + 2.65), via: [new V3(7, 0, PASTURE.z + 2.9), new V3(7, 0, 1.3)] },
+  cow: { type: 'milk', color: 0x8e6bd6, start: new V3(7, 0, 1.3), spot: new V3(PASTURE.x, 0, PASTURE.z + 2.85), via: [new V3(7, 0, PASTURE.z + 3.05), new V3(7, 0, 1.3)] },
 };
 const workers = [];
 class Worker {
@@ -1042,6 +1080,8 @@ function applyStats() {
   player.stack.cap = BAG_CAPS[levelOf('bag')];
   player.speed = SPEEDS[levelOf('shoes')];
   growTime = GROW_TIMES[levelOf('fert')];
+  if (tray) tray.cap = TRAY_CAPS[levelOf('more_hen')];
+  if (crate) crate.cap = CRATE_CAPS[levelOf('more_cow')];
 }
 function applyUnlock(id, animate) {
   switch (id) {
@@ -1054,6 +1094,8 @@ function applyUnlock(id, animate) {
       if (st) { st.setLevel(1 + levelOf(id), animate); if (animate) burst(new V3(st.x, 1.2, 0)); }
       break;
     }
+    case 'more_hen': if (coopGroup) syncAnimals('chicken', animate); break;
+    case 'more_cow': if (pastureGroup) syncAnimals('cow', animate); break;
     case 'worker_field': workers.push(new Worker('field')); break;
     case 'worker_coop': workers.push(new Worker('coop')); break;
     case 'worker_cow': workers.push(new Worker('cow')); break;

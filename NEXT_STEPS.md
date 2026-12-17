@@ -16,6 +16,10 @@
   sendiri (diambil dari mana pun di tumpukan pemain).
 - Upgrade meja: `up_rice`, `up_egg`, `up_milk` di `DEFS`; efek per level di `STALL_LEVELS`
   (kapasitas, panjang antrean, kecepatan pembeli datang, pengali harga). Model `stall_1`..`stall_4`.
+- Upgrade kandang/peternakan: `more_hen`, `hen_feed`, `more_cow`, `cow_feed` di `DEFS`; efek per level di
+  `HENS`, `TRAY_CAPS`, `COWS`, `CRATE_CAPS`, `FEED_MULTS`. `syncAnimals()` menambah hewan sampai jumlahnya
+  sesuai level. Hewan di kandang yang sama saling menjaga jarak (`updateAnimals`).
+  Petak upgrade ayam di selatan kandang, petak upgrade sapi di utara peternakan.
 - Save: `state.tables` dan `state.piles` per barang. Save lama (`table`, `pile`) dipindahkan otomatis.
 - Versi online (artifact claude.ai) memakai three.js dari jsDelivr dan model sebagai
   `assets/models/assets.json` (GLB base64), karena `.glb` tidak bisa dilayani di sana.

@@ -3,6 +3,7 @@
 Game idle arcade 3D di browser: panen padi, jual di meja, kumpulkan uang, lalu buka kandang, peternakan, dan rekrut pegawai.
 
 - Tiap barang punya meja jual sendiri: meja padi, meja telur (setelah kandang ayam dibuka), dan meja susu (setelah peternakan sapi dibuka). Tiap meja punya petak JUAL, tumpukan uang, dan antrean pembeli sendiri.
+- Kandang ayam dan peternakan sapi punya upgrade sendiri: Tambah Ayam / Tambah Sapi (hewan bertambah, peti lebih muat) dan Pakan Ayam / Pakan Sapi (telur dan susu keluar lebih cepat), masing-masing 3 level.
 - Meja bisa di-upgrade sampai Lv4 lewat petak di depannya: muat lebih banyak, antrean lebih panjang, pembeli datang lebih sering, harga lebih tinggi, dan bentuk meja berubah (lapak payung, tenda garis, kios dengan papan nama, toko beratap).
 
 - Kontrol: geser layar (HP) atau WASD / tombol panah (komputer).
