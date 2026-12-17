@@ -107,6 +107,29 @@ sistem incremental. Awalnya terasa arcade, lama-lama otomatis. Kerjakan bertahap
 - Papan angka di atas bangunan: "🐔 ×128". Produk keluar dari pintu bangunan (ban berjalan/seluncuran) ke peti.
 - Pola yang sama untuk sapi dan hewan ternak baru nanti (kambing, ikan, dan lain-lain).
 
+### Tahap 2b: Perluas Farm (DISEPAKATI dengan pemilik, BELUM dikerjakan)
+Area permainan (lahan di dalam pagar luar) ikut tumbuh. Kesepakatan:
+1. Awal game: area main **lebih kecil dari sekarang**. Pagar hanya mengelilingi sawah, meja padi, dan sedikit lahan
+   kosong. Kandang ayam dan sapi belum muat.
+2. Upgrade **Perluas Farm**, **8 level**, satu level untuk seluruh area (tidak per kandang). Tiap level memundurkan
+   pagar dan membuka lahan baru: Lv2 membuka lahan kandang ayam, Lv3 lahan kandang sapi, Lv4–8 ruang untuk kandang
+   yang lebih besar dan untuk konten baru nanti (sayuran lain, hewan lain). Di level maksimal area main
+   **lebih besar dari sekarang**.
+3. **Upgrade Kandang** (`coop_lv` / `barn_lv`) butuh level farm tertentu. Kalau belum cukup, petaknya terkunci:
+   "🔒 Farm terlalu kecil / Perluas farm dulu" (mirip `isFull` / `pad.locked` yang sudah ada).
+4. Petak Perluas Farm ada di dekat Balai Desa. Saat naik level, pagar bergeser dengan animasi dan confetti.
+5. Arah perluasan: **ke timur dan ke selatan**. Pagar utara, jalan, dan gerbang pembeli tidak bergeser
+   (pagar utara hanya memanjang ke timur).
+6. Meja jual yang ada **tidak dipindah**. Meja untuk barang baru nanti ditaruh di barisan utara yang makin panjang ke
+   timur, dekat ladang atau kandangnya (bisa ditambah gerbang kedua). Kalau jalan kaki terasa terlalu jauh, nanti
+   bisa ditambah meja atau gerbang kedua di dekat kandang.
+7. Kamera: **saat animasi Perluas Farm** kamera menjauh cukup jauh supaya pagar yang bergeser dan lahan barunya
+   kelihatan, lalu kembali ke pemain. **Saat bermain biasa** kamera hanya sedikit lebih jauh dari sekarang, dengan
+   jarak tetap (tidak terus menjauh walau farm makin luas).
+- Yang perlu disesuaikan: `FENCE` / `BOUNDS` menjadi dinamis, pohon dan semak di luar pagar ikut bergeser, petak
+  dan lahan yang belum terbuka disembunyikan, save lama (sudah punya kandang) diberi level farm yang cukup.
+- Ingat aturan di `CLAUDE.md`: kalau ada yang belum jelas, tanyakan dulu ke pemilik sebelum mengubah kode.
+
 ### Tahap 3: penghasilan offline dan prestise
 - Penghasilan offline saat game dibuka lagi (batas awal 2 jam, bisa di-upgrade), tampil di panel "Selama kamu pergi...".
 - Prestise "Panen Raya": reset desa untuk mendapat **Bibit Emas** (+10% semua produksi per bibit) dan pohon skill.
@@ -129,6 +152,7 @@ Main harus terasa memuaskan. Terapkan di semua tahap, bukan di akhir saja:
 - Truk pesanan, event, hadiah harian, misi.
 
 ## Ide berikutnya (belum diminta)
+- Model pintu kandang sudah diperbaiki (pintu geser terbuka, rolling door) dan disetujui pemilik.
 - Bangunan kandang Lv5 yang tinggi bisa menutupi pemain yang berjalan di belakangnya; bisa dibuat transparan saat itu.
 - Kandang yang bisa di-upgrade bisa berkilau (Tahap 4).
 - Kasir menghadap pembeli dari samping meja; sekarang berdiri di depan meja agak menyamping.
