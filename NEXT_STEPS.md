@@ -19,7 +19,9 @@
 - Save: `state.tables` dan `state.piles` per barang. Save lama (`table`, `pile`) dipindahkan otomatis.
 - Versi online (artifact claude.ai) memakai three.js dari jsDelivr dan model sebagai
   `assets/models/assets.json` (GLB base64), karena `.glb` tidak bisa dilayani di sana.
-  Versi online belum diperbarui dengan perubahan meja per barang dan tata letak yang diperbesar.
+  Versi online sudah diperbarui (meja per barang + tata letak diperbesar). Untuk memperbaruinya lagi:
+  salin `index.html` (ganti importmap ke jsDelivr three@0.187.0), `style.css`, `js/main.js`, dan buat
+  `assets/models/assets.json` = `{"glb": "<base64 dari assets.glb>"}`.
 
 ## Tata letak (diperbesar)
 - Konstanta di awal `js/main.js`: `FENCE` (pagar x -15,5..15,5, z -11..8,5), `GATE` (celah pagar atas
