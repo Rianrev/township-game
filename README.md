@@ -3,7 +3,8 @@
 Game idle arcade 3D di browser: panen padi, jual di meja, kumpulkan uang, lalu buka kandang, peternakan, dan rekrut pegawai.
 
 - Tiap barang punya meja jual sendiri: meja padi, meja telur (setelah kandang ayam dibuka), dan meja susu (setelah peternakan sapi dibuka). Tiap meja punya petak JUAL, tumpukan uang, dan antrean pembeli sendiri.
-- Kandang ayam dan peternakan sapi punya upgrade sendiri: Tambah Ayam / Tambah Sapi (hewan bertambah, peti lebih muat) dan Pakan Ayam / Pakan Sapi (telur dan susu keluar lebih cepat).
+- Kandang ayam dan peternakan sapi punya upgrade sendiri: Tambah Ayam / Tambah Sapi (hewan bertambah, peti lebih muat), Pakan Ayam / Pakan Sapi (telur dan susu keluar lebih cepat), dan Upgrade Kandang (5 level: bangunan baru yang muat lebih banyak hewan, sampai 250 ayam / 100 sapi). Kalau kandang penuh, Tambah Ayam/Sapi menunggu Upgrade Kandang.
+- Hewan tinggal di bangunan yang makin besar tiap ada hewan baru. Papan di atasnya menunjukkan jumlahnya ("🐔 ×128"); hanya beberapa hewan berkeliaran di halaman. Telur dan susu keluar dari pintu bangunan lewat ban berjalan ke peti.
 - Meja bisa di-upgrade lewat petak di depannya: sampai Lv4 muat lebih banyak, antrean lebih panjang, pembeli datang lebih sering, dan bentuk meja berubah (lapak payung, tenda garis, kios dengan papan nama, toko beratap); harga terus naik tanpa batas.
 - Upgrade produksi (Perluas Sawah, Pupuk, Tambah Ayam/Sapi, Pakan Ayam/Sapi, meja) tidak punya batas level. Harga naik tiap level, produksi ×2 di level 10, 25, 50, 100, lalu tiap 100 level. Produksi per detik tampil di bawah uang dan di atas tiap bangunan; angka besar ditulis 1,2 rb / 3,4 jt / 5,6 M / 7,8 T / aa, ab, ...
 
@@ -27,6 +28,8 @@ blender -b -P blender/build_assets.py -- .
 ```
 
 Karakter manusia bergaya kartun (kepala besar, badan gempal, mata besar, pipi merah, senyum): satu mesh badan menyambung (Skin + Subdivision) dengan bobot tulang halus, memakai armature `PersonRig` (11 tulang: Hips, Spine, Head, UpperArm/LowerArm/UpperLeg/LowerLeg .L/.R) dengan animasi `Idle`, `Walk`, `CarryIdle`, `CarryWalk`.
+
+Kandang punya 5 model per hewan: `coop_1`..`coop_5` (kandang kecil, kandang besar, lumbung ayam, lumbung dengan silo, peternakan modern) dan `barn_1`..`barn_5` (gubuk sapi sampai peternakan susu modern), plus `conveyor` (ban berjalan, panjang 1, direntangkan oleh game). Titik asal tiap kandang ada di pintunya (depan tengah), bangunan memanjang ke belakang.
 
 Meja jual punya 4 model, `stall_1` sampai `stall_4`; tiap model punya empty `SignAnchor` (skalanya = ukuran papan nama). Game mewarnai ulang material `StallPaint` dan `Awning` per barang.
 

@@ -17,10 +17,7 @@
 - Upgrade meja: `up_rice`, `up_egg`, `up_milk` di `DEFS` (tanpa batas). Lv1–4 punya model sendiri
   (`stall_1`..`stall_4`) dan isi `STALL_LEVELS` (kapasitas, antrean, kecepatan pembeli); di atas Lv4 hanya
   harga yang naik (`stallMult`). Papan nama menampilkan bintang sampai Lv4, lalu "★ Lv N ★".
-- Upgrade kandang/peternakan: `more_hen`, `hen_feed`, `more_cow`, `cow_feed` di `DEFS` (tanpa batas).
-  `syncAnimals()` menambah hewan sampai jumlah yang ditampilkan (`PRODUCERS.egg().shown`, maks 10 ayam /
-  5 sapi). Hewan di kandang yang sama saling menjaga jarak (`updateAnimals`).
-  Petak upgrade ayam di selatan kandang, petak upgrade sapi di utara peternakan.
+- Kandang (Tahap 2, selesai): lihat "Hewan sebagai bangunan bertingkat" di bawah.
 
 ## Ekonomi incremental (Tahap 1, selesai)
 - Bagian "Incremental economy" di awal `js/main.js`:
@@ -44,13 +41,37 @@
 - Save: `state.tables` dan `state.piles` per barang. Save lama (`table`, `pile`) dipindahkan otomatis.
 - Versi online (artifact claude.ai) memakai three.js dari jsDelivr dan model sebagai
   `assets/models/assets.json` (GLB base64), karena `.glb` tidak bisa dilayani di sana.
-  Versi online belum memuat Tahap 1 (masih meja per barang + tata letak diperbesar). Untuk memperbaruinya lagi:
+  Versi online belum memuat Tahap 1 dan Tahap 2 (masih meja per barang + tata letak diperbesar). Untuk memperbaruinya lagi:
   salin `index.html` (ganti importmap ke jsDelivr three@0.187.0), `style.css`, `js/main.js`, dan buat
   `assets/models/assets.json` = `{"glb": "<base64 dari assets.glb>"}`.
 
+## Hewan sebagai bangunan bertingkat (Tahap 2, selesai)
+- `BARNS` di awal `js/main.js` (bagian "Animal buildings"): per produk (`egg`, `milk`) jenis hewan, jumlah awal
+  (`start` 4 ayam / 2 sapi), hewan yang berkeliaran (`roam` 6 / 3), dan 5 `tiers` {cap, w, d, name}.
+  Daya tampung ayam 10 / 25 / 50 / 100 / 250, sapi 5 / 12 / 25 / 50 / 100. `w × d` = ukuran pagar per level.
+- Upgrade baru `coop_lv` dan `barn_lv` (`tier: 'egg' | 'milk'`, 4 harga = level 2..5): ayam 600 / 6 rb / 200 rb / 200 jt,
+  sapi 1,8 rb / 6 rb / 40 rb / 1,2 jt. Petak menampilkan "Upgrade Kandang · Lv N · muat X ayam".
+- `more_hen` / `more_cow` punya `capBy`: `animalCount(type)` = min(awal + level, daya tampung). Kalau penuh (`isFull`),
+  petaknya jadi abu-abu "🔒 Kandang penuh / Upgrade kandang dulu" dan tidak bisa dibayar (`pad.locked`). Di level 5
+  yang penuh, petaknya hilang (`maxLevel`). `redrawPad()` menggambar ulang semua petak setelah tiap pembelian.
+- Kelas `Barn` (menggantikan `buildCoop` / `buildPasture` / `addAnimal`): koordinat lokal z = 0 di pagar depan, pagar ke
+  belakang sampai -d. Bangunan (`home`) berasal di pintunya (z = -`yard`) dan diskalakan di sekitar pintu, jadi ban
+  berjalan, peti, dan petak ambil tidak pernah pindah; pagar, lantai, dan collider ikut ukuran level.
+  - Skala bangunan 0,82 → 1 dalam satu level, mengikuti log jumlah hewan (`targetScale`), dengan efek membengkak
+    berpegas saat hewan bertambah (`swellT`).
+  - Naik level: model baru pop-in, pagar baru, confetti dua kali, getar layar kecil (`shake`), toast nama kandang.
+  - Produk keluar dari pintu dengan laju `every / shown` (sama seperti dulu 10 ayam / 5 sapi bertelur), meluncur di ban
+    berjalan (slat bergerak), lalu melompat ke peti. Hewan yang berkeliaran hanya hiasan; mereka menghindari
+    bangunan, ban berjalan, dan peti (`blocked`, `pushOut`).
+  - Papan jumlah "🐔 ×128" (`.lbl.count`) di atas bangunan, label "+X/detik" di bawahnya.
+- Save lama: kalau `coop_lv` / `barn_lv` belum ada, diberi level terkecil yang memuat hewan yang sudah dibeli
+  (lebih dari 250 ayam / 100 sapi dipotong). `LAYOUT_VERSION` = 3 (posisi pemain dikembalikan ke awal).
+
 ## Tata letak (diperbesar)
 - Konstanta di awal `js/main.js`: `FENCE` (pagar x -15,5..15,5, z -11..8,5), `GATE` (celah pagar atas
-  untuk pembeli), `ROAD_Z`, `COOP`, `PASTURE`, `FIELD_COLS`. Kandang, peternakan, petak ambil telur/susu,
+  untuk pembeli), `ROAD_Z`, `COOP` / `PASTURE` (x tengah dan z pagar depan kandang: 11,2 / 4 dan 11,2 / -3,2),
+  `FIELD_COLS`. Sisi timur dikosongkan untuk kandang terbesar (7 × 4,8 dan 7 × 4,7). Petak upgrade ayam di
+  z 6,6, petak upgrade sapi di z -9,2 (tiga petak berjajar: Tambah, Pakan, Upgrade Kandang). Kandang, peternakan, petak ambil telur/susu,
   jalur pegawai, dan jalur pembeli dihitung dari konstanta ini.
 - Meja di z = 0, x = -2,4 / 1,2 / 4,8 (jarak 3,6). Sawah di barat (x -10,5..-7,5), petak upgrade di
   barat laut, balai desa di pojok kiri atas, kandang dan peternakan di timur.
@@ -67,7 +88,7 @@ sistem incremental. Awalnya terasa arcade, lama-lama otomatis. Kerjakan bertahap
 - Tiap bangunan punya angka produksi "+X/detik"; total produksi per detik tampil di HUD di bawah uang.
 - Milestone ×2 produksi di level 10, 25, 50, 100, 200, ...
 
-### Tahap 2: hewan sebagai bangunan bertingkat (permintaan khusus pemilik)
+### Tahap 2: hewan sebagai bangunan bertingkat (SELESAI, lihat bagian di atas)
 - Jangan menampilkan ratusan hewan. **Kandang menjadi bangunan yang besarnya ditentukan oleh jumlah hewan**
   (permintaan pemilik): makin banyak hewan, makin besar bangunannya.
   - Pertumbuhan halus: tiap tambah hewan, bangunan sedikit membesar (skala mengikuti log jumlah hewan, supaya
@@ -108,5 +129,7 @@ Main harus terasa memuaskan. Terapkan di semua tahap, bukan di akhir saja:
 - Truk pesanan, event, hadiah harian, misi.
 
 ## Ide berikutnya (belum diminta)
+- Bangunan kandang Lv5 yang tinggi bisa menutupi pemain yang berjalan di belakangnya; bisa dibuat transparan saat itu.
+- Kandang yang bisa di-upgrade bisa berkilau (Tahap 4).
 - Kasir menghadap pembeli dari samping meja; sekarang berdiri di depan meja agak menyamping.
 - Tumpukan barang di punggung tertutup badan saat pemain menghadap kamera.

@@ -26,13 +26,15 @@ const CRATE_CAPS = [20, 28, 36, 44];
 // Farm layout. The fence runs x -15.5..15.5, z -11..8.5; customers come in from the road at the top (-z).
 // Stalls stand in a row at z = 0 with their queue lanes behind them; the rice field is to the west,
 // the upgrade pads north-west, the coop and the pasture to the east.
-const COOP = { x: 10.5, z: 2.2 };
-const PASTURE = { x: 11, z: -5.5 };
+// Animal buildings: each pen keeps its front edge (+z, where the crate is) and its centre x; it grows
+// backwards and sideways with the building level (see BARNS).
+const COOP = { x: 11.2, front: 4.0 };
+const PASTURE = { x: 11.2, front: -3.2 };
 const FIELD_COLS = [-10.5, -9.5, -8.5, -7.5];
 const GATE = { x0: -3, x1: 1 }; // gap in the top fence
 const FENCE = { x0: -15.5, x1: 15.5, z0: -11, z1: 8.5 };
 const ROAD_Z = -13.2;
-const LAYOUT_VERSION = 2;
+const LAYOUT_VERSION = 3;
 
 // Unlockable things. pos = pad centre, w/d = pad size.
 const DEFS = [
@@ -41,7 +43,7 @@ const DEFS = [
 // `next` = where the pad moves after the first purchase.
   { id: 'field2', name: 'Perluas Sawah', icon: '🌾', first: 20, base: 60, growth: 1.15, inf: true, prod: 'rice', off: 1, req: [], x: -9, z: 4.5, w: 4, d: 3, next: { x: -9, z: 7.15, w: 2.6, d: 1.5 }, toast: 'Sawah makin luas! 🌾' },
   { id: 'up_rice', name: 'Meja Padi', icon: '🏪', base: 50, growth: 2, inf: true, prod: 'rice', off: 1, req: ['field2'], x: -2.4, z: 3.3, w: 1.9, d: 1.25, stall: 'rice' },
-  { id: 'coop', name: 'Kandang Ayam', icon: '🐔', price: 45, req: ['field2'], x: COOP.x, z: COOP.z, w: 3.8, d: 3.4, toast: 'Kandang ayam dibuka! Telur dijual di meja sendiri 🥚' },
+  { id: 'coop', name: 'Kandang Ayam', icon: '🐔', price: 45, req: ['field2'], x: COOP.x, z: COOP.front - 1.7, w: 3.8, d: 3.4, toast: 'Kandang ayam dibuka! Telur dijual di meja sendiri 🥚' },
   { id: 'up_egg', name: 'Meja Telur', icon: '🏪', base: 140, growth: 2, inf: true, prod: 'egg', off: 1, req: ['coop'], x: 1.2, z: 3.3, w: 1.9, d: 1.25, stall: 'egg' },
   { id: 'bag', name: 'Tas Besar', icon: '🎒', prices: [35, 90, 200, 400], req: ['field2'], x: -5.4, z: -2.4, w: 2.2, d: 1.7, toast: 'Bawaan makin banyak! 🎒' },
   { id: 'cashier', name: 'Kasir', icon: '💁', price: 80, req: ['coop'], x: 4.8, z: 3.3, w: 1.9, d: 1.25, toast: 'Kasir siap melayani di setiap meja! 💁' },
@@ -49,12 +51,15 @@ const DEFS = [
   { id: 'shoes', name: 'Sepatu Cepat', icon: '👟', prices: [60, 150, 320], req: ['cashier'], x: -8.4, z: -2.4, w: 2.2, d: 1.7, toast: 'Jalan makin cepat! 👟' },
   { id: 'fert', name: 'Pupuk', icon: '🧪', base: 70, growth: 1.9, inf: true, prod: 'rice', req: ['worker_field'], x: -11.4, z: -2.4, w: 2.2, d: 1.7, toast: 'Padi tumbuh lebih cepat! 🧪' },
   { id: 'worker_coop', name: 'Pegawai Kandang', icon: '👷', price: 200, req: ['worker_field'], x: -8.4, z: -5, w: 2.2, d: 1.7, toast: 'Pegawai kandang mulai kerja! 👷' },
-  { id: 'cow', name: 'Peternakan Sapi', icon: '🐄', price: 300, req: ['worker_coop'], x: PASTURE.x, z: PASTURE.z, w: 4.6, d: 3.6, toast: 'Peternakan sapi dibuka! Ada meja susu juga 🥛' },
+  { id: 'cow', name: 'Peternakan Sapi', icon: '🐄', price: 300, req: ['worker_coop'], x: PASTURE.x, z: PASTURE.front - 1.8, w: 4.4, d: 3.6, toast: 'Peternakan sapi dibuka! Ada meja susu juga 🥛' },
   { id: 'up_milk', name: 'Meja Susu', icon: '🏪', base: 350, growth: 2, inf: true, prod: 'milk', off: 1, req: ['cow'], x: 4.8, z: 3.3, w: 1.9, d: 1.25, stall: 'milk' },
-  { id: 'more_hen', name: 'Tambah Ayam', icon: '🐔', base: 100, growth: 1.15, inf: true, prod: 'egg', req: ['coop'], x: COOP.x - 1.5, z: COOP.z + 4.4, w: 2.2, d: 1.7, toast: 'Ayam bertambah! Telur makin banyak 🐔' },
-  { id: 'hen_feed', name: 'Pakan Ayam', icon: '🌽', base: 120, growth: 1.9, inf: true, prod: 'egg', req: ['more_hen'], x: COOP.x + 1.5, z: COOP.z + 4.4, w: 2.2, d: 1.7, toast: 'Ayam bertelur lebih cepat! 🌽' },
-  { id: 'more_cow', name: 'Tambah Sapi', icon: '🐄', base: 450, growth: 1.15, inf: true, prod: 'milk', req: ['cow'], x: PASTURE.x - 1.5, z: PASTURE.z - 3.4, w: 2.2, d: 1.7, toast: 'Sapi bertambah! Susu makin banyak 🐄' },
-  { id: 'cow_feed', name: 'Pakan Sapi', icon: '🌾', base: 500, growth: 1.9, inf: true, prod: 'milk', req: ['more_cow'], x: PASTURE.x + 1.5, z: PASTURE.z - 3.4, w: 2.2, d: 1.7, toast: 'Sapi menghasilkan susu lebih cepat! 🌾' },
+  // `capBy`: adds animals only up to what the building of that product holds (BARNS); `tier`: the building upgrade
+  { id: 'more_hen', name: 'Tambah Ayam', icon: '🐔', base: 100, growth: 1.15, inf: true, prod: 'egg', capBy: 'egg', req: ['coop'], x: COOP.x - 2.5, z: COOP.front + 2.6, w: 2.2, d: 1.7, toast: 'Ayam bertambah! Telur makin banyak 🐔' },
+  { id: 'hen_feed', name: 'Pakan Ayam', icon: '🌽', base: 120, growth: 1.9, inf: true, prod: 'egg', req: ['more_hen'], x: COOP.x, z: COOP.front + 2.6, w: 2.2, d: 1.7, toast: 'Ayam bertelur lebih cepat! 🌽' },
+  { id: 'coop_lv', name: 'Kandang Ayam', icon: '🏠', prices: [600, 6000, 2e5, 2e8], tier: 'egg', req: ['more_hen'], x: COOP.x + 2.5, z: COOP.front + 2.6, w: 2.2, d: 1.7 },
+  { id: 'more_cow', name: 'Tambah Sapi', icon: '🐄', base: 450, growth: 1.15, inf: true, prod: 'milk', capBy: 'milk', req: ['cow'], x: PASTURE.x - 2.5, z: PASTURE.front - 6, w: 2.2, d: 1.7, toast: 'Sapi bertambah! Susu makin banyak 🐄' },
+  { id: 'cow_feed', name: 'Pakan Sapi', icon: '🌾', base: 500, growth: 1.9, inf: true, prod: 'milk', req: ['more_cow'], x: PASTURE.x, z: PASTURE.front - 6, w: 2.2, d: 1.7, toast: 'Sapi menghasilkan susu lebih cepat! 🌾' },
+  { id: 'barn_lv', name: 'Kandang Sapi', icon: '🏠', prices: [1800, 6000, 4e4, 1.2e6], tier: 'milk', req: ['more_cow'], x: PASTURE.x + 2.5, z: PASTURE.front - 6, w: 2.2, d: 1.7 },
   { id: 'worker_cow', name: 'Pegawai Sapi', icon: '🧑‍🌾', price: 450, req: ['cow'], x: -11.4, z: -5, w: 2.2, d: 1.7, toast: 'Pegawai sapi mulai kerja! 🧑‍🌾' },
 ];
 
@@ -77,6 +82,42 @@ const STALL_TYPES = {
   egg: { x: 1.2, name: 'TELUR', icon: '🥚', color: 0xf0a030, layout: [4, 3, 0.33, 0.3], side: 1 },
   milk: { x: 4.8, name: 'SUSU', icon: '🥛', color: 0x3f8fe0, layout: [5, 3, 0.29, 0.29], side: -1 },
 };
+
+// ================= Animal buildings =================
+// The animals live in a building that gets bigger as their number grows. "Upgrade Kandang" has 5 levels,
+// each with its own Blender model (coop_1..5 / barn_1..5), a bigger pen (w × d) and room for more animals
+// (cap). Tambah Ayam / Tambah Sapi adds animals up to that room. Only a few animals roam outside.
+const BARNS = {
+  egg: {
+    kind: 'chicken', icon: '🐔', item: '🥚', x: COOP.x, front: COOP.front, yard: 1.5, start: 4, roam: 6, model: 'coop',
+    tierId: 'coop_lv', addId: 'more_hen', floor: 0xe8cf7a, fence: null, unit: 'ayam',
+    tiers: [
+      { cap: 10, w: 3.8, d: 3.3, name: 'Kandang Kecil' },
+      { cap: 25, w: 4.6, d: 3.6, name: 'Kandang Besar' },
+      { cap: 50, w: 5.4, d: 4.0, name: 'Lumbung Ayam' },
+      { cap: 100, w: 6.2, d: 4.4, name: 'Peternakan Ayam + Silo' },
+      { cap: 250, w: 7.0, d: 4.8, name: 'Peternakan Ayam Modern' },
+    ],
+  },
+  milk: {
+    kind: 'cow', icon: '🐄', item: '🥛', x: PASTURE.x, front: PASTURE.front, yard: 1.9, start: 2, roam: 3, model: 'barn',
+    tierId: 'barn_lv', addId: 'more_cow', floor: 0x9ad46e, fence: 0xffffff, unit: 'sapi',
+    tiers: [
+      { cap: 5, w: 4.4, d: 3.6, name: 'Gubuk Sapi' },
+      { cap: 12, w: 5.0, d: 3.9, name: 'Kandang Kayu' },
+      { cap: 25, w: 5.8, d: 4.2, name: 'Lumbung Sapi' },
+      { cap: 50, w: 6.4, d: 4.5, name: 'Lumbung Sapi + Silo' },
+      { cap: 100, w: 7.0, d: 4.7, name: 'Peternakan Susu Modern' },
+    ],
+  },
+};
+const tierIndex = (type) => Math.min(levelOf(BARNS[type].tierId), BARNS[type].tiers.length - 1);
+const tierOf = (type) => BARNS[type].tiers[tierIndex(type)];
+// animals bought (capped by the building's room)
+function animalCount(type) {
+  const b = BARNS[type];
+  return Math.min(b.start + levelOf(b.addId), tierOf(type).cap);
+}
 
 // ================= Incremental economy =================
 // Production grows linearly with each upgrade level and doubles at milestone levels. What is shown
@@ -106,12 +147,12 @@ const PRODUCERS = {
     return { rate: plots * speed / RICE_GROW, phys: shown * ss / RICE_GROW, growTime: RICE_GROW / ss, mult: msMult('field2') * msMult('fert') };
   },
   egg() {
-    const n = 4 + levelOf('more_hen'), shown = Math.min(n, 10);
+    const n = animalCount('egg'), shown = Math.min(n, 10); // shown = how many lay eggs on screen
     const speed = 1 + 0.25 * levelOf('hen_feed'), ss = Math.min(speed, 2);
     return { count: n, shown, rate: n * speed / EGG_EVERY, phys: shown * ss / EGG_EVERY, every: EGG_EVERY / ss, mult: msMult('more_hen') * msMult('hen_feed') };
   },
   milk() {
-    const n = 2 + levelOf('more_cow'), shown = Math.min(n, 5);
+    const n = animalCount('milk'), shown = Math.min(n, 5);
     const speed = 1 + 0.25 * levelOf('cow_feed'), ss = Math.min(speed, 2);
     return { count: n, shown, rate: n * speed / MILK_EVERY, phys: shown * ss / MILK_EVERY, every: MILK_EVERY / ss, mult: msMult('more_cow') * msMult('cow_feed') };
   },
@@ -159,6 +200,14 @@ try {
 if (Array.isArray(state.table)) {
   for (const t of state.table) state.tables[t] = (state.tables[t] || 0) + 1;
   delete state.table;
+}
+// saves from before the building upgrades: give the building level that holds the animals already bought
+for (const b of Object.values(BARNS)) {
+  const added = state.levels[b.addId] || 0;
+  if (state.levels[b.tierId] !== undefined || added === 0) continue;
+  let t = b.tiers.findIndex((x) => x.cap >= b.start + added);
+  if (t < 0) { t = b.tiers.length - 1; state.levels[b.addId] = b.tiers[t].cap - b.start; }
+  state.levels[b.tierId] = t;
 }
 if (typeof state.pile === 'number') { state.piles.rice = (state.piles.rice || 0) + state.pile; delete state.pile; }
 // saves from before the farm was enlarged: the old position may now be inside a building
@@ -480,7 +529,18 @@ class Pad {
     const g = this.ctx, W = this.canvas.width, H = this.canvas.height;
     g.clearRect(0, 0, W, H);
     const pad = 8, r = Math.min(W, H) * 0.14;
-    if (this.kind === 'buy') {
+    if (this.kind === 'buy' && this.locked) {
+      roundRect(g, pad, pad, W - pad * 2, H - pad * 2, r);
+      g.fillStyle = 'rgba(40,40,40,0.4)'; g.fill();
+      g.lineWidth = 8; g.strokeStyle = 'rgba(255,255,255,0.55)'; g.setLineDash([22, 14]); g.stroke(); g.setLineDash([]);
+      const big = Math.min(W, H);
+      g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.font = `${Math.round(big * 0.26)}px sans-serif`; g.fillText(this.icon, W / 2, H * 0.27);
+      g.fillStyle = '#ffffff'; g.font = `bold ${Math.round(big * 0.14)}px "Trebuchet MS", sans-serif`;
+      g.fillText(this.text, W / 2, H * 0.55);
+      g.fillStyle = '#ffe14a'; g.font = `bold ${Math.round(big * 0.11)}px "Trebuchet MS", sans-serif`;
+      g.fillText(this.sub, W / 2, H * 0.74);
+    } else if (this.kind === 'buy') {
       roundRect(g, pad, pad, W - pad * 2, H - pad * 2, r);
       g.fillStyle = 'rgba(25,45,25,0.45)'; g.fill();
       if (this.progress > 0) {
@@ -682,11 +742,11 @@ function buildWorld() {
   groundPatch(-8.4, -3.7, 9.6, 5.0, dirt); // upgrade pads
   groundPatch(1.2, -5.7, 9.8, 10.6, dirt); // queue lanes behind the stalls, up to the gate
   groundPatch((GATE.x0 + GATE.x1) / 2, F.z0 - 0.4, GATE.x1 - GATE.x0, 1.6, dirt);
-  groundPatch(9.4, COOP.z + 2.6, 7.2, 2.0, dirt); // in front of the coop
-  groundPatch(10.4, PASTURE.z + 3.2, 7.4, 1.8, dirt); // between coop and pasture
+  groundPatch(10.2, COOP.front + 0.8, 8.6, 2.0, dirt); // in front of the coop
+  groundPatch(10.7, PASTURE.front + 0.9, 8.2, 1.8, dirt); // between coop and pasture
   groundPatch(7.0, -0.6, 1.8, 4.4, dirt);
-  groundPatch(COOP.x, COOP.z + 4.4, 6.6, 2.2, dirt); // coop upgrades
-  groundPatch(PASTURE.x, PASTURE.z - 3.4, 6.6, 2.2, dirt); // pasture upgrades
+  groundPatch(COOP.x, COOP.front + 2.6, 8.0, 2.2, dirt); // coop upgrades
+  groundPatch(PASTURE.x, PASTURE.front - 6, 8.0, 2.2, dirt); // pasture upgrades
 
   // road
   groundPatch(0, ROAD_Z, 140, 3, 0x6b6f78, 0.006);
@@ -703,10 +763,11 @@ function buildWorld() {
   for (let i = 0; i < 15; i++) tree(-28 + i * 4 + rand(-1, 1), ROAD_Z - 3.3 - rand(0, 3), rand(0.9, 1.3));
   for (let i = 0; i < 11; i++) tree(-22 + i * 4.3, F.z1 + 2.5 + rand(0, 3), rand(0.9, 1.2));
   // a few inside the fence, in the corners
-  for (const [x, z, sc] of [[-14.2, 7.3, 1.0], [-12.6, 7.7, 0.85], [14.1, 7.2, 1.05], [14.3, -9.6, 0.95], [-14.3, -0.3, 0.9]]) tree(x, z, sc);
+  // (the east side is kept clear for the animal buildings at their biggest)
+  for (const [x, z, sc] of [[-14.2, 7.3, 1.0], [-12.6, 7.7, 0.85], [14.6, -10.4, 0.8], [-14.3, -0.3, 0.9]]) tree(x, z, sc);
 
-  for (const [x, z] of [[-14.6, 3], [14.6, 1.2], [-11, 7.8], [5.5, 7.7], [-3, 7.8], [14.6, -1.5], [1.5, 7.9], [-6.5, 7.7], [14.6, 3.6]]) bush(x, z, rand(0.9, 1.3));
-  hayBale(-14.4, -9.9, 0.3); hayBale(-13.3, -10.2, 1.2); hayBale(14.3, 5.4, 0.2); hayBale(13.9, 6.4, 1.7);
+  for (const [x, z] of [[-14.6, 3], [-11, 7.8], [5.5, 7.7], [-3, 7.8], [1.5, 7.9], [-6.5, 7.7], [14.8, 8.0], [6.6, 7.9]]) bush(x, z, rand(0.9, 1.3));
+  hayBale(-14.4, -9.9, 0.3); hayBale(-13.3, -10.2, 1.2);
   hayBale(-14.4, 6.2, 1.4);
 
   // village hall ("kota")
@@ -869,18 +930,20 @@ function updateMoneyHud() {
   if (r !== shownRate) { shownRate = r; rateEl.textContent = r; }
 }
 // "+X/detik" above the field, the coop and the pasture
+// (the coop and the pasture show it under their animal count, above the building)
 const rateLabels = {
-  rice: { el: makeLabel('rate', ''), pos: new V3(-9, 1.0, 1.6) },
-  egg: { el: makeLabel('rate', ''), pos: new V3(COOP.x, 2.0, COOP.z) },
-  milk: { el: makeLabel('rate', ''), pos: new V3(PASTURE.x, 2.0, PASTURE.z) },
+  rice: { el: makeLabel('rate', ''), pos: () => _tmp.set(-9, 1.0, 1.6) },
+  egg: { el: makeLabel('rate', ''), pos: () => barns.egg.labelPos(0) },
+  milk: { el: makeLabel('rate', ''), pos: () => barns.milk.labelPos(0) },
 };
 function updateRateLabels() {
   for (const [type, l] of Object.entries(rateLabels)) {
-    if (!producing(type)) { l.el.style.display = 'none'; continue; }
+    if (!producing(type) || (type !== 'rice' && !barns[type])) { l.el.style.display = 'none'; continue; }
     const t = `${STALL_TYPES[type].icon} +${fmt(productionOf(type))}/detik`;
     if (l.el.textContent !== t) l.el.textContent = t;
-    placeLabel(l.el, l.pos);
+    placeLabel(l.el, l.pos());
   }
+  for (const b of Object.values(barns)) b.updateLabel();
 }
 function bumpMoney() { moneyBox.classList.remove('bump'); void moneyBox.offsetWidth; moneyBox.classList.add('bump'); }
 
@@ -894,109 +957,213 @@ scene.add(player.person.root);
 player.stack = new Stack(player.person.root, BACK_STACK, BAG_CAPS[0]);
 const maxLabel = makeLabel('max', 'PENUH');
 
-// ================= Coop / pasture =================
-let tray = null, trayPad = null, crate = null, cratePad = null, coopGroup = null, pastureGroup = null;
-const animals = [];
-function makeChicken() { return asset('chicken'); }
-function makeCow() { return asset('cow'); }
-function addAnimal(kind, parent, bounds, product, stack) {
-  const obj = kind === 'chicken' ? makeChicken() : makeCow();
-  const a = {
-    kind, obj, bounds, product, stack,
-    pos: new V3(rand(bounds.x0, bounds.x1), 0, rand(bounds.z0, bounds.z1)),
-    target: new V3(), wait: rand(0, 2),
-    layT: rand(1, 4),
-    speed: kind === 'chicken' ? 0.9 : 0.5,
-  };
-  a.target.copy(a.pos);
-  obj.position.copy(a.pos);
-  parent.add(obj);
-  animals.push(a);
+// ================= Coop / pasture (animal buildings) =================
+// One Barn per animal product. Local coordinates: z = 0 is the pen's front fence, the pen goes to -d.
+// The building's origin is its door (z = -yard); it grows around the door, so the conveyor from the door
+// to the crate, the crate and the pick-up pad never move. A few animals roam the yard as decoration;
+// the products come out of the door on the conveyor.
+let tray = null, trayPad = null, crate = null, cratePad = null;
+const barns = {};
+const _box = new THREE.Box3();
+const assetBounds = new Map();
+function boundsOf(name) {
+  let b = assetBounds.get(name);
+  if (!b) { b = new THREE.Box3().setFromObject(ASSETS[name]); assetBounds.set(name, b); }
+  return b;
 }
-function updateAnimals(dt) {
-  // keep animals of the same pen from walking through each other
-  for (let i = 0; i < animals.length; i++) {
-    const a = animals[i];
-    for (let j = i + 1; j < animals.length; j++) {
-      const b = animals[j];
-      if (b.kind !== a.kind) continue;
-      const min = a.kind === 'cow' ? 1.2 : 0.36;
-      const dx = b.pos.x - a.pos.x, dz = b.pos.z - a.pos.z, d = Math.hypot(dx, dz);
-      if (d >= min) continue;
-      const nx = d > 1e-4 ? dx / d : 1, nz = d > 1e-4 ? dz / d : 0, push = (min - d) / 2;
+class Barn {
+  constructor(type, animate) {
+    const cfg = BARNS[type];
+    Object.assign(this, { type, cfg, tier: -1, model: null, animals: [], belt: [], emitT: 1, scaleNow: 0, swellT: 9, beltT: 0, shown: -1 });
+    this.group = new THREE.Group(); this.group.position.set(cfg.x, 0, cfg.front); scene.add(this.group);
+    this.pen = null;
+    this.home = new THREE.Group(); this.home.position.z = -cfg.yard; this.group.add(this.home);
+    if (type === 'egg') {
+      this.crateObj = at(asset('egg_crate'), 0, 0, -0.55);
+      this.stack = new Stack(this.crateObj, new V3(0, 0.24, 0), 30, gridLayout(5, 2, 0.33, 0.3, 0.3));
+      this.crateBox = { hw: 0.95, z0: -0.93 };
+      this.pad = new Pad({ x: cfg.x, z: cfg.front + 0.75, w: 2, d: 1.1, icon: '🥚', text: '' });
+    } else {
+      this.crateObj = at(asset('milk_crate'), 0, 0, -0.45); this.crateObj.rotation.y = Math.PI / 2;
+      this.stack = new Stack(this.crateObj, new V3(0, 0.22, 0), 20, gridLayout(2, 4, 0.28, 0.32, 0.36));
+      this.crateBox = { hw: 0.8, z0: -0.82 };
+      this.pad = new Pad({ x: cfg.x, z: cfg.front + 0.65, w: 2, d: 0.9, icon: '🥛', text: '' });
+    }
+    this.group.add(this.crateObj);
+    // conveyor from the door to the crate, with slats that run along it
+    this.beltEnd = this.crateBox.z0 + 0.05;
+    this.beltLen = this.beltEnd + cfg.yard;
+    const cv = at(asset('conveyor'), 0, 0, -cfg.yard); cv.scale.z = this.beltLen; this.group.add(cv);
+    this.slats = [];
+    for (let i = 0; i < 4; i++) { const sl = boxM(0.36, 0.012, 0.035, 0x5a5e66, false); sl.position.y = 0.318; this.group.add(sl); this.slats.push(sl); }
+    this.collider = {}; colliders.push(this.collider);
+    this.countEl = makeLabel('count', '');
+    this.setTier(tierIndex(type), false);
+    this.scaleNow = this.targetScale();
+    this.sync(false);
+    if (animate) { popIn(this.group, 0.6); popIn(this.pad.group, 0.5, 0.3); }
+  }
+  get spec() { return this.cfg.tiers[this.tier]; }
+  setTier(t, animate) {
+    if (t === this.tier) return;
+    this.tier = t;
+    const cfg = this.cfg, { w, d } = this.spec;
+    // pen: floor and fence sized for this level
+    if (this.pen) { this.group.remove(this.pen); this.pen.children[0].geometry.dispose(); }
+    this.pen = new THREE.Group(); this.group.add(this.pen);
+    const floor = new THREE.Mesh(new THREE.PlaneGeometry(w - 0.1, d - 0.1), mat(cfg.floor));
+    floor.rotation.x = -Math.PI / 2; floor.position.set(0, 0.01, -d / 2); floor.receiveShadow = true; this.pen.add(floor);
+    fenceRect(this.pen, 0, -d / 2, w, d, cfg.fence);
+    Object.assign(this.collider, { x0: cfg.x - w / 2, x1: cfg.x + w / 2, z0: cfg.front - d, z1: cfg.front });
+    // building
+    const name = `${cfg.model}_${t + 1}`;
+    if (this.model) this.home.remove(this.model);
+    this.model = asset(name); this.home.add(this.model);
+    this.bounds = boundsOf(name);
+    if (animate) {
+      popIn(this.model, 0.7);
+      popIn(this.pen, 0.5);
+      this.scaleNow = this.targetScale();
+      this.swellT = 0;
+      burst(this.labelPos(-1.2).clone());
+      setTimeout(() => burst(this.labelPos(-0.6).clone()), 250);
+      shake(0.35);
+    }
+  }
+  // the building grows with the log of the number of animals, from 0.82 to 1 within a level
+  targetScale() {
+    const cfg = this.cfg, n = animalCount(this.type);
+    const lo = this.tier === 0 ? cfg.start : cfg.tiers[this.tier - 1].cap, hi = this.spec.cap;
+    return 0.82 + 0.18 * clamp(Math.log(n / lo) / Math.log(hi / lo), 0, 1);
+  }
+  // keep a few animals roaming outside and swell the building when the count goes up
+  sync(animate) {
+    const n = animalCount(this.type);
+    if (animate && n > this.shown && this.shown >= 0) this.swellT = 0;
+    this.shown = n;
+    const want = Math.min(n, this.cfg.roam);
+    while (this.animals.length < want) {
+      const a = this.addAnimal();
+      if (animate) popIn(a.obj, 0.5, this.animals.length * 0.08);
+    }
+  }
+  // building footprint in local coordinates at its current size
+  buildingRect(m) {
+    const b = this.bounds, s = this.scaleNow, z = -this.cfg.yard;
+    return { x0: b.min.x * s - m, x1: b.max.x * s + m, z0: z + b.min.z * s - m, z1: z + Math.max(0.05, b.max.z * s) + m };
+  }
+  blocked(x, z, r) {
+    const b = this.buildingRect(r);
+    if (x > b.x0 && x < b.x1 && z > b.z0 && z < b.z1) return true;
+    if (Math.abs(x) < 0.3 + r && z > -this.cfg.yard - 0.1) return true; // conveyor
+    if (Math.abs(x) < this.crateBox.hw + r && z > this.crateBox.z0 - r) return true; // crate
+    return false;
+  }
+  randomSpot(r, out) {
+    const { w, d } = this.spec;
+    for (let i = 0; i < 20; i++) {
+      out.set(rand(-w / 2 + r + 0.1, w / 2 - r - 0.1), 0, rand(-d + r + 0.1, -r - 0.1));
+      if (!this.blocked(out.x, out.z, r)) return out;
+    }
+    return out;
+  }
+  addAnimal() {
+    const cow = this.cfg.kind === 'cow';
+    const r = cow ? 0.45 : 0.18;
+    const a = { obj: asset(this.cfg.kind), r, pos: new V3(), target: new V3(), wait: rand(0, 2), speed: cow ? 0.5 : 0.9, walkT: 0 };
+    this.randomSpot(r, a.pos); a.target.copy(a.pos);
+    a.obj.position.copy(a.pos); a.obj.rotation.y = rand(0, 6);
+    this.group.add(a.obj);
+    this.animals.push(a);
+    return a;
+  }
+  // slide an animal out of the building, the conveyor and the crate
+  pushOut(a) {
+    const r = a.r, { w, d } = this.spec;
+    a.pos.x = clamp(a.pos.x, -w / 2 + r, w / 2 - r); a.pos.z = clamp(a.pos.z, -d + r, -r);
+    const rects = [this.buildingRect(r), { x0: -0.3 - r, x1: 0.3 + r, z0: -this.cfg.yard - 0.1, z1: 1 }, { x0: -this.crateBox.hw - r, x1: this.crateBox.hw + r, z0: this.crateBox.z0 - r, z1: 1 }];
+    for (const c of rects) {
+      if (a.pos.x <= c.x0 || a.pos.x >= c.x1 || a.pos.z <= c.z0 || a.pos.z >= c.z1) continue;
+      const opts = [[a.pos.x - c.x0, -1, 0], [c.x1 - a.pos.x, 1, 0], [a.pos.z - c.z0, 0, -1], [c.z1 - a.pos.z, 0, 1]].sort((p, q) => p[0] - q[0])[0];
+      a.pos.x += opts[1] * opts[0]; a.pos.z += opts[2] * opts[0];
+    }
+  }
+  labelPos(dy) {
+    const s = this.scaleNow, b = this.bounds;
+    return _tmp.set(this.cfg.x, b.max.y * s + 0.5 + dy * 0.5, this.cfg.front - this.cfg.yard + b.min.z * s * 0.3);
+  }
+  updateLabel() {
+    const t = `${this.cfg.icon} ×${fmt(animalCount(this.type))}`;
+    if (this.countEl.textContent !== t) this.countEl.textContent = t;
+    placeLabel(this.countEl, this.labelPos(0.75));
+  }
+  update(dt) {
+    const cfg = this.cfg;
+    // size: ease towards the target, plus a springy swell after more animals arrive
+    this.scaleNow += (this.targetScale() - this.scaleNow) * Math.min(1, dt * 5);
+    this.swellT += dt;
+    const sw = Math.exp(-5 * this.swellT) * Math.sin(16 * this.swellT);
+    this.home.scale.set(this.scaleNow * (1 + 0.12 * sw), this.scaleNow * (1 + 0.16 * sw), this.scaleNow * (1 + 0.12 * sw));
+    // roaming animals keep apart from each other
+    const as = this.animals, min = cfg.kind === 'cow' ? 1.25 : 0.38;
+    for (let i = 0; i < as.length; i++) for (let j = i + 1; j < as.length; j++) {
+      const a = as[i], b = as[j];
+      const dx = b.pos.x - a.pos.x, dz = b.pos.z - a.pos.z, dd = Math.hypot(dx, dz);
+      if (dd >= min) continue;
+      const nx = dd > 1e-4 ? dx / dd : 1, nz = dd > 1e-4 ? dz / dd : 0, push = (min - dd) / 2;
       a.pos.x -= nx * push; a.pos.z -= nz * push; b.pos.x += nx * push; b.pos.z += nz * push;
     }
-  }
-  for (const a of animals) {
-    a.pos.x = clamp(a.pos.x, a.bounds.x0, a.bounds.x1); a.pos.z = clamp(a.pos.z, a.bounds.z0, a.bounds.z1);
-    if (a.wait > 0) a.wait -= dt;
-    else {
-      const r = moveTowards(a.pos, a.target, a.speed, dt);
-      a.walkT = (a.walkT || 0) + dt; // another animal may be standing on the target
-      if (r.arrived || a.walkT > 5) { a.walkT = 0; a.wait = rand(0.5, 2.5); a.target.set(rand(a.bounds.x0, a.bounds.x1), 0, rand(a.bounds.z0, a.bounds.z1)); }
-      else faceTowards(a.obj, r.dx, r.dz, dt, 6);
+    for (const a of as) {
+      if (a.wait > 0) a.wait -= dt;
+      else {
+        const r = moveTowards(a.pos, a.target, a.speed, dt);
+        a.walkT += dt; // another animal may be standing on the target
+        if (r.arrived || a.walkT > 5) { a.walkT = 0; a.wait = rand(0.5, 2.5); this.randomSpot(a.r, a.target); }
+        else faceTowards(a.obj, r.dx, r.dz, dt, 6);
+      }
+      this.pushOut(a);
+      a.obj.position.copy(a.pos);
+      a.obj.position.y = a.wait <= 0 && cfg.kind === 'chicken' ? Math.abs(Math.sin(performance.now() / 90)) * 0.05 : 0;
     }
-    a.obj.position.copy(a.pos);
-    a.obj.position.y = a.wait <= 0 && a.kind === 'chicken' ? Math.abs(Math.sin(performance.now() / 90)) * 0.05 : 0;
-    a.layT -= dt;
-    if (a.layT <= 0) {
-      a.layT = PRODUCERS[a.product]().every * rand(0.85, 1.15);
-      if (a.stack.space > 0) {
-        const it = makeItem(a.product);
-        a.obj.getWorldPosition(it.position); it.position.y += 0.3;
-        scene.add(it);
-        a.stack.catch(it, { dur: 0.45, arc: 0.8 });
-        if (a.obj.scale.x === 1) { a.obj.scale.setScalar(1.15); setTimeout(() => a.obj.scale.setScalar(1), 120); }
+    // products come out of the door onto the conveyor, then hop into the crate
+    const P = PRODUCERS[this.type]();
+    this.emitT -= dt;
+    if (this.emitT <= 0) {
+      if (this.stack.space > 0) {
+        this.emitT = rand(0.85, 1.15) * P.every / P.shown;
+        this.stack.incoming++;
+        const it = makeItem(this.type);
+        it.position.set(0, 0.31, -cfg.yard + 0.05);
+        this.group.add(it);
+        popIn(it, 0.3);
+        this.belt.push(it);
+      } else this.emitT = 0.3;
+    }
+    for (let i = this.belt.length - 1; i >= 0; i--) {
+      const it = this.belt[i];
+      it.position.z += dt * 0.9;
+      if (it.position.z >= this.beltEnd) {
+        this.belt.splice(i, 1);
+        this.stack.incoming--;
+        this.stack.catch(it, { dur: 0.3, arc: 0.45 });
       }
     }
+    this.beltT = (this.beltT + dt * 0.9 / this.beltLen) % 1;
+    this.slats.forEach((sl, i) => { sl.position.z = -cfg.yard + ((this.beltT + i / this.slats.length) % 1) * this.beltLen; });
   }
 }
-// add animals until the coop / pasture holds as many as its upgrade level allows
-function syncAnimals(kind, animate) {
-  const hen = kind === 'chicken';
-  const want = PRODUCERS[hen ? 'egg' : 'milk']().shown;
-  let have = animals.filter((a) => a.kind === kind).length;
-  for (; have < want; have++) {
-    if (hen) addAnimal('chicken', coopGroup, { x0: -1.6, x1: 1.4, z0: -0.6, z1: 0.7 }, 'egg', tray);
-    else addAnimal('cow', pastureGroup, { x0: -2.2, x1: 2.3, z0: -1.4, z1: 0.9 }, 'milk', crate);
-    if (animate) popIn(animals[animals.length - 1].obj, 0.5, (want - have) * 0.1);
-  }
-}
-function buildCoop(animate) {
-  const g = new THREE.Group(); g.position.set(COOP.x, 0, COOP.z); scene.add(g);
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(3.9, 3.5), mat(0xe8cf7a)); floor.rotation.x = -Math.PI / 2; floor.position.y = 0.01; floor.receiveShadow = true; g.add(floor);
-  fenceRect(g, 0, 0, 4, 3.6);
-  // hen house
-  const house = asset('hen_house'); house.position.set(1.2, 0, -1.1); g.add(house);
-  const cr = asset('egg_crate'); cr.position.set(0, 0, 1.25); g.add(cr);
-  tray = new Stack(cr, new V3(0, 0.24, 0), 30, gridLayout(5, 2, 0.33, 0.3, 0.3));
-  coopGroup = g;
-  syncAnimals('chicken', false);
-  colliders.push({ x0: COOP.x - 2, x1: COOP.x + 2, z0: COOP.z - 1.8, z1: COOP.z + 1.8 });
-  trayPad = new Pad({ x: COOP.x, z: COOP.z + 2.55, w: 2, d: 1.1, icon: '🥚', text: '' });
-  if (animate) { popIn(g, 0.6); popIn(trayPad.group, 0.5, 0.3); }
-}
-function buildPasture(animate) {
-  const g = new THREE.Group(); g.position.set(PASTURE.x, 0, PASTURE.z); scene.add(g);
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(5.9, 4.3), mat(0x9ad46e)); floor.rotation.x = -Math.PI / 2; floor.position.y = 0.012; floor.receiveShadow = true; g.add(floor);
-  fenceRect(g, 0, 0, 6, 4.4, 0xffffff);
-  const trough = asset('trough'); trough.position.set(1.7, 0, -1.75); g.add(trough);
-  // milk crate along the front fence, picked up from the path between coop and pasture
-  const mc = asset('milk_crate'); mc.position.set(0, 0, 1.75); mc.rotation.y = Math.PI / 2; g.add(mc);
-  crate = new Stack(mc, new V3(0, 0.22, 0), 20, gridLayout(2, 4, 0.28, 0.32, 0.36));
-  pastureGroup = g;
-  syncAnimals('cow', false);
-  colliders.push({ x0: PASTURE.x - 3, x1: PASTURE.x + 3, z0: PASTURE.z - 2.2, z1: PASTURE.z + 2.2 });
-  cratePad = new Pad({ x: PASTURE.x, z: PASTURE.z + 2.85, w: 2, d: 0.9, icon: '🥛', text: '' });
-  if (animate) { popIn(g, 0.6); popIn(cratePad.group, 0.5, 0.3); }
+function buildBarn(type, animate) {
+  const b = new Barn(type, animate);
+  barns[type] = b;
+  if (type === 'egg') { tray = b.stack; trayPad = b.pad; } else { crate = b.stack; cratePad = b.pad; }
 }
 
 // ================= Workers =================
 // Each worker brings one product to its own stall; `via` keeps them clear of fences.
 const WORKER_JOBS = {
   field: { type: 'rice', color: 0xf28c28, start: new V3(-6, 0, 3.4), via: [] },
-  coop: { type: 'egg', color: 0x7cb342, start: new V3(7.6, 0, COOP.z + 3.4), spot: new V3(COOP.x, 0, COOP.z + 2.45), via: [new V3(7.6, 0, COOP.z + 2.55)] },
-  cow: { type: 'milk', color: 0x8e6bd6, start: new V3(7, 0, 1.3), spot: new V3(PASTURE.x, 0, PASTURE.z + 2.85), via: [new V3(7, 0, PASTURE.z + 3.05), new V3(7, 0, 1.3)] },
+  coop: { type: 'egg', color: 0x7cb342, start: new V3(7.6, 0, COOP.front + 1.2), spot: new V3(COOP.x, 0, COOP.front + 0.65), via: [new V3(7.6, 0, COOP.front + 0.75)] },
+  cow: { type: 'milk', color: 0x8e6bd6, start: new V3(7, 0, 1.3), spot: new V3(PASTURE.x, 0, PASTURE.front + 0.65), via: [new V3(7, 0, PASTURE.front + 0.85), new V3(7, 0, 1.3)] },
 };
 const workers = [];
 class Worker {
@@ -1157,7 +1324,12 @@ function updateCustomers(dt) {
 // ================= Unlock system =================
 const buyPads = new Map();
 const levelOf = (id) => state.levels[id] || 0;
-const maxLevel = (d) => (d.inf ? Infinity : d.prices ? d.prices.length : 1);
+function maxLevel(d) {
+  if (d.capBy) { const b = BARNS[d.capBy]; return b.tiers[b.tiers.length - 1].cap - b.start; } // biggest building full
+  return d.inf ? Infinity : d.prices ? d.prices.length : 1;
+}
+// Tambah Ayam / Sapi while the building is full: the pad waits for the building upgrade
+const isFull = (d) => !!d.capBy && BARNS[d.capBy].start + levelOf(d.id) >= tierOf(d.capBy).cap;
 function priceOf(d) {
   const L = levelOf(d.id);
   if (d.inf) return L === 0 && d.first ? d.first : Math.round(d.base * d.growth ** L);
@@ -1165,10 +1337,14 @@ function priceOf(d) {
 }
 const isVisible = (d) => levelOf(d.id) < maxLevel(d) && d.req.every((r) => levelOf(r) > 0);
 function padLabel(d) {
+  if (isFull(d)) return 'Kandang penuh';
+  if (d.tier) return 'Upgrade Kandang';
   return d.prices ? `${d.name} ${levelOf(d.id) + 1}` : d.name;
 }
 // second line on unlimited pads: level now and the next ×2 milestone
 function padSub(d) {
+  if (isFull(d)) return 'Upgrade kandang dulu';
+  if (d.tier) { const b = BARNS[d.tier], t = b.tiers[levelOf(d.id) + 1]; return `Lv ${levelOf(d.id) + 2} · muat ${t.cap} ${b.unit}`; }
   if (!d.inf || (d.first && levelOf(d.id) === 0)) return '';
   const lv = shownLevel(d);
   return `Lv ${lv} · ×2 di Lv ${nextMilestone(lv)}`;
@@ -1178,10 +1354,16 @@ function makeBuyPad(d) {
   const at = padPlace(d);
   const pad = new Pad({ x: at.x, z: at.z, w: at.w, d: at.d, kind: 'buy', icon: d.icon, text: padLabel(d), sub: padSub(d), price: priceOf(d) });
   pad.def = d; pad.place = at;
-  pad.progress = Math.min(1, (state.paid[d.id] || 0) / priceOf(d));
-  pad.draw();
   buyPads.set(d.id, pad);
+  redrawPad(pad);
   return pad;
+}
+// text, price, progress and locked state from the current level
+function redrawPad(pad) {
+  const d = pad.def;
+  Object.assign(pad, { text: padLabel(d), sub: padSub(d), price: priceOf(d), locked: isFull(d), icon: isFull(d) ? '🔒' : d.icon });
+  pad.progress = Math.min(1, (state.paid[d.id] || 0) / pad.price);
+  pad.draw();
 }
 function refreshPads(animate) {
   for (const d of DEFS) {
@@ -1204,16 +1386,21 @@ function applyStats() {
 function applyUnlock(id, animate) {
   switch (id) {
     case 'field2': buildField([3.5, 4.5, 5.5], animate); break;
-    case 'coop': buildCoop(animate); stalls.egg = new Stall('egg', animate); break;
-    case 'cow': buildPasture(animate); stalls.milk = new Stall('milk', animate); break;
+    case 'coop': buildBarn('egg', animate); stalls.egg = new Stall('egg', animate); break;
+    case 'cow': buildBarn('milk', animate); stalls.milk = new Stall('milk', animate); break;
+    case 'coop_lv': case 'barn_lv': {
+      const b = barns[id === 'coop_lv' ? 'egg' : 'milk'];
+      if (b) b.setTier(tierIndex(b.type), animate);
+      break;
+    }
     case 'cashier': for (const st of stallList()) st.addCashier(animate); break;
     case 'up_rice': case 'up_egg': case 'up_milk': {
       const st = stalls[id.slice(3)];
       if (st) { st.setLevel(1 + levelOf(id), animate); if (animate) burst(new V3(st.x, 1.2, 0)); }
       break;
     }
-    case 'more_hen': if (coopGroup) syncAnimals('chicken', animate); break;
-    case 'more_cow': if (pastureGroup) syncAnimals('cow', animate); break;
+    case 'more_hen': barns.egg?.sync(animate); break;
+    case 'more_cow': barns.milk?.sync(animate); break;
     case 'worker_field': workers.push(new Worker('field')); break;
     case 'worker_coop': workers.push(new Worker('coop')); break;
     case 'worker_cow': workers.push(new Worker('cow')); break;
@@ -1221,7 +1408,7 @@ function applyUnlock(id, animate) {
   applyStats();
 }
 const PRODUCT_NAMES = { rice: 'padi', egg: 'telur', milk: 'susu' };
-const PRODUCT_SPOTS = { rice: () => new V3(-9, 0.5, 3), egg: () => new V3(COOP.x, 0.8, COOP.z), milk: () => new V3(PASTURE.x, 0.8, PASTURE.z) };
+const PRODUCT_SPOTS = { rice: () => new V3(-9, 0.5, 3), egg: () => barns.egg.labelPos(-1.5).clone(), milk: () => barns.milk.labelPos(-1.5).clone() };
 function completeUnlock(d) {
   const firstTime = levelOf(d.id) === 0;
   state.levels[d.id] = levelOf(d.id) + 1;
@@ -1229,15 +1416,20 @@ function completeUnlock(d) {
   const pad = buyPads.get(d.id);
   if (pad && isVisible(d) && pad.place === padPlace(d)) {
     // unlimited upgrade: the pad stays and shows the next level
-    pad.text = padLabel(d); pad.sub = padSub(d); pad.price = priceOf(d); pad.progress = 0; pad.draw();
     popIn(pad.group, 0.35);
   } else if (pad) { pad.dispose(); buyPads.delete(d.id); }
   if (firstTime || d.prices || d.inf) applyUnlock(d.id, true);
   refreshPads(true);
+  for (const p of buyPads.values()) redrawPad(p); // e.g. "Kandang penuh" after Tambah Ayam or a building upgrade
   const at = padPlace(d), lv = shownLevel(d);
   if (d.inf && !firstTime) { sfx('level'); popup(`Lv ${lv}!`, new V3(at.x, 1, at.z)); }
   else { sfx('unlock'); burst(new V3(at.x, 0.5, at.z)); }
-  if (d.inf && isMilestone(lv)) {
+  if (d.tier) {
+    const b = BARNS[d.tier], t = tierOf(d.tier);
+    toast(`${t.name}! Muat ${t.cap} ${b.unit} ${b.icon}🎉`, 3.2);
+  } else if (d.capBy && isFull(d) && levelOf(d.id) < maxLevel(d)) {
+    toast(`Kandang penuh! Upgrade kandang supaya muat lebih banyak ${BARNS[d.capBy].unit} 🏠`, 3.2);
+  } else if (d.inf && isMilestone(lv)) {
     sfx('unlock');
     burst(PRODUCT_SPOTS[d.prod]());
     toast(`${d.name} Lv ${lv}! Produksi ${PRODUCT_NAMES[d.prod]} ×2 🎉`, 3);
@@ -1292,7 +1484,7 @@ function guideTarget() {
   // affordable pad?
   let best = null, bd = 1e9;
   for (const pad of buyPads.values()) {
-    if (pad.def.inf && levelOf(pad.def.id) > 0) continue; // only point at new things
+    if (pad.locked || (pad.def.inf && levelOf(pad.def.id) > 0)) continue; // only point at new things
     const remain = priceOf(pad.def) - (state.paid[pad.def.id] || 0);
     if (state.money >= remain || (state.money > 0 && state.money >= remain * 0.6 && allPiles() + state.money >= remain)) {
       const d = Math.hypot(pad.x - pp.x, pad.z - pp.z);
@@ -1467,7 +1659,7 @@ function updatePlayer(dt) {
     payDelay += dt; payT -= dt;
     const d = onPad.def, price = priceOf(d);
     let paid = state.paid[d.id] || 0;
-    if (payDelay > 0.25 && payT <= 0 && state.money > 0 && paid < price) {
+    if (!onPad.locked && payDelay > 0.25 && payT <= 0 && state.money > 0 && paid < price) {
       payT = 0.035;
       const chunk = Math.min(state.money, price - paid, Math.max(1, Math.ceil(price / 45)));
       state.money -= chunk; paid += chunk; state.paid[d.id] = paid;
@@ -1489,7 +1681,7 @@ function updatePads(dt) {
   for (const pad of buyPads.values()) {
     if (tweens.some((t) => t.obj === pad.group)) continue;
     const remain = priceOf(pad.def) - (state.paid[pad.def.id] || 0);
-    const s = state.money >= remain ? 1 + Math.sin(now * 6) * 0.04 : 1;
+    const s = !pad.locked && state.money >= remain ? 1 + Math.sin(now * 6) * 0.04 : 1;
     pad.group.scale.set(s, 1, s);
   }
 }
@@ -1506,9 +1698,17 @@ function resize() {
   camK = camera.aspect < 0.7 ? 1.3 : camera.aspect < 1.1 ? 1.15 : 1.0;
 }
 addEventListener('resize', resize);
+let shakeT = 0, shakeAmp = 0;
+function shake(amp) { shakeAmp = Math.max(shakeAmp, amp); shakeT = 0.45; }
 function updateCamera(dt) {
   camTarget.lerp(player.pos, 1 - Math.exp(-dt * 6));
   camera.position.copy(camTarget).addScaledVector(camOffset, camK);
+  if (shakeT > 0) {
+    shakeT -= dt;
+    const k = shakeAmp * Math.max(0, shakeT / 0.45);
+    camera.position.x += rand(-k, k); camera.position.y += rand(-k, k) * 0.5;
+    if (shakeT <= 0) shakeAmp = 0;
+  }
   camera.lookAt(camTarget.x, 0.6, camTarget.z);
   sun.position.set(camTarget.x + 7, 18, camTarget.z + 5);
   sun.target.position.set(camTarget.x, 0, camTarget.z);
@@ -1579,7 +1779,7 @@ function frame(now) {
   last = now;
   updatePlots(dt);
   updatePlayer(dt);
-  updateAnimals(dt);
+  for (const b of Object.values(barns)) b.update(dt);
   for (const w of workers) w.update(dt);
   updateCustomers(dt);
   updateFlyers(dt);

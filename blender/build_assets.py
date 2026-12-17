@@ -49,6 +49,9 @@ COLORS = {
     'LeafDark': '3f9a34', 'Flower1': 'ff6b8a', 'Flower2': 'ffd84a', 'Tire': '2b2b2b', 'Hub': 'c9ced6',
     'Light': 'fff6c2', 'TruckRed': 'd2463c', 'StallPaint': 'd2463c', 'Awning': 'd2463c',
     'Gold': 'f2c230',
+    # animal buildings
+    'RoofGreen': '4f9a4a', 'RoofGreenDark': '3c7a38', 'MetalLight': 'e4e8ee', 'Panel': '2f4f86',
+    'Belt': '3a3d44', 'Hatch': '2a2420',
 }
 MATS = {}
 
@@ -225,6 +228,20 @@ class Part:
         verts = a + b
         bmesh.ops.recalc_face_normals(self.bm, faces=faces)
         return self._finish(verts, mat)
+
+    def profile(self, pts, length, pos, mat, rot=(0, 0, 0)):
+        """Polygon pts [(x, y)] in the game x/y plane, extruded `length` along game z, centred on pos."""
+        m = self._matrix(pos, rot, (1, 1, 1))
+        L = length / 2
+        front = [self.bm.verts.new(m @ g2b(x, y, L)) for x, y in pts]
+        back = [self.bm.verts.new(m @ g2b(x, y, -L)) for x, y in pts]
+        faces = [self.bm.faces.new(front), self.bm.faces.new(list(reversed(back)))]
+        n = len(pts)
+        for i in range(n):
+            j = (i + 1) % n
+            faces.append(self.bm.faces.new((front[i], back[i], back[j], front[j])))
+        bmesh.ops.recalc_face_normals(self.bm, faces=faces)
+        return self._finish(front + back, mat)
 
     def done(self):
         me = self.obj.data
@@ -868,6 +885,288 @@ def build_stalls():
     o.rotation_euler = (0.25, 0, 0)  # leans back like the board
 
 
+
+# ---------------------------------------------------------------- animal buildings
+# Coops (coop_1..5) and cow barns (barn_1..5), one per "Upgrade Kandang" level. The origin is the
+# front centre at the door: the body goes back along -z, so the game can scale a building around its
+# door. Products leave through the dark hatch at the front centre (belt height y 0.32) onto a conveyor.
+def roof_shell(p, outline, over, t, length, pos, mat):
+    """Roof following `outline` (eave, ..., eave), stretched `over` past both eaves, `t` thick."""
+    pts = [Vector(q) for q in outline]
+    a = pts[0] + (pts[0] - pts[1]).normalized() * over
+    b = pts[-1] + (pts[-1] - pts[-2]).normalized() * over
+    pts = [a] + pts[1:-1] + [b]
+    low = [(q.x, q.y) for q in pts]
+    p.profile(low + [(x, y + t) for x, y in reversed(low)], length, pos, mat)
+
+
+def house(p, w, d, wall_h, top_pts, wall, roof, base=0.0, front=-0.08, over=0.14, t=0.08):
+    """Walls with a gable/gambrel end facing the front; top_pts go from the right eave to the left."""
+    cz = front - d / 2
+    outline = [(w / 2, base + wall_h)] + [(x, base + y) for x, y in top_pts] + [(-w / 2, base + wall_h)]
+    p.profile([(-w / 2, base), (w / 2, base)] + outline, d, (0, 0, cz), wall)
+    roof_shell(p, outline, over, t, d + 0.22, (0, 0, cz + 0.02), roof)
+    return cz
+
+
+def gambrel_top(w, wall_h, h1, h2):
+    return [(w * 0.33, wall_h + h1), (0, wall_h + h1 + h2), (-w * 0.33, wall_h + h1)]
+
+
+def hatch(p, y=0.32, w=0.44, h=0.34, frame='White'):
+    p.box((w + 0.1, h + 0.08, 0.04), (0, y, -0.07), frame)
+    p.box((w, h, 0.05), (0, y, -0.05), 'Hatch')
+
+
+def x_door(p, x, y, w, h, leaf, trim='White'):
+    """Barn door leaf with a white frame and an X brace."""
+    p.box((w, h, 0.05), (x, y, -0.06), leaf)
+    for dx in (-w / 2, w / 2):
+        p.box((0.06, h, 0.03), (x + dx, y, -0.03), trim)
+    for dy in (-h / 2, h / 2):
+        p.box((w, 0.06, 0.03), (x, y + dy, -0.03), trim)
+    ang = math.atan2(h, w)
+    L = math.hypot(w, h) - 0.05
+    for a in (ang, -ang):
+        p.box((L, 0.05, 0.025), (x, y, -0.03), trim, rot=(0, a, 0))
+
+
+def silo(p, x, z, r, h, body, dome, band='Metal'):
+    p.cyl(r, r, h, (x, h / 2, z), body, seg=18)
+    p.sphere(r * 1.02, (x, h, z), dome, seg=18, cut=0.0)
+    for y in (h * 0.25, h * 0.5, h * 0.75):
+        p.cyl(r + 0.015, r + 0.015, 0.05, (x, y, z), band, seg=18)
+    p.box((0.12, h * 0.85, 0.03), (x, h * 0.45, z + r + 0.02), band)
+
+
+def window(p, x, y, z, w=0.36, h=0.3, frame='White'):
+    p.box((w + 0.08, h + 0.08, 0.04), (x, y, z - 0.01), frame)
+    p.box((w, h, 0.05), (x, y, z), 'Glass')
+    p.box((0.04, h, 0.06), (x, y, z + 0.005), frame)
+
+
+def build_buildings():
+    # ---- coops
+    r = asset('coop_1')  # small hen house on stilts
+    p = Part('Coop1Mesh', r)
+    for x in (-0.6, 0.6):
+        for z in (-0.2, -1.1):
+            p.box((0.09, 0.34, 0.09), (x, 0.17, z), 'WoodDark')
+    p.box((1.5, 0.06, 1.2), (0, 0.33, -0.65), 'WoodDark')
+    cz = house(p, 1.4, 1.1, 0.7, [(0, 1.08)], 'WoodLight', 'Roof', base=0.35)
+    for y in (0.62, 0.86):
+        p.box((1.42, 0.025, 0.02), (0, y, -0.07), 'Wood')
+    p.cyl(0.15, 0.15, 0.03, (0, 1.2, -0.08), 'White', seg=16, rot=ALONG_Z)
+    p.cyl(0.11, 0.11, 0.04, (0, 1.2, -0.06), 'Glass', seg=16, rot=ALONG_Z)
+    hatch(p, 0.5, 0.36, 0.26)
+    p.box((0.22, 0.28, 0.04), (0.46, 0.5, -0.06), 'Hatch')
+    p.box((0.26, 0.03, 0.62), (0.46, 0.2, 0.14), 'Wood', rot=(-0.55, 0, 0))
+    p.box((0.3, 0.36, 0.62), (-0.82, 0.62, cz), 'Roof', bevel=0.02)
+    p.box((0.36, 0.05, 0.68), (-0.84, 0.82, cz), 'WoodDark', rot=(0, -0.3, 0))
+    p.done()
+
+    r = asset('coop_2')  # bigger coop on a stone base, long side to the front
+    p = Part('Coop2Mesh', r)
+    cz = -0.08 - 0.72
+    p.box((2.1, 0.16, 1.54), (0, 0.08, cz), 'Stone', bevel=0.02)
+    p.box((2.0, 1.0, 1.44), (0, 0.66, cz), 'Wood', bevel=0.02)
+    for y in (0.4, 0.66, 0.92):
+        p.box((2.02, 0.025, 1.46), (0, y, cz), 'WoodDark')
+    for x in (-1.0, 1.0):
+        p.box((0.09, 1.0, 0.09), (x, 0.66, -0.08), 'White')
+    p.prism(2.34, 1.8, 0.62, (0, 1.15, cz), 'RoofDark')
+    p.box((2.4, 0.08, 0.14), (0, 1.77, cz), 'Roof', bevel=0.02)
+    p.box((0.5, 0.8, 0.04), (-0.6, 0.56, -0.07), 'White')
+    p.box((0.42, 0.74, 0.05), (-0.6, 0.55, -0.05), 'Door')
+    p.sphere(0.035, (-0.46, 0.55, -0.02), 'Gold', seg=8)
+    window(p, 0.6, 0.78, -0.06, 0.42, 0.32)
+    hatch(p, 0.34, 0.4, 0.3)
+    p.box((0.32, 0.42, 1.0), (1.16, 0.58, cz), 'Roof', bevel=0.02)
+    p.box((0.4, 0.05, 1.06), (1.18, 0.82, cz), 'WoodDark', rot=(0, -0.35, 0))
+    p.sphere(0.1, (0, 1.42, -0.02), 'Egg', seg=10, scale=(1, 1.2, 0.4))
+    p.done()
+
+    r = asset('coop_3')  # chicken barn (lumbung ayam)
+    p = Part('Coop3Mesh', r)
+    W, D, H = 2.8, 1.95, 1.25
+    cz = house(p, W, D, H, gambrel_top(W, H, 0.6, 0.42), 'StallRed', 'Screen')
+    p.box((W + 0.06, 0.14, D + 0.06), (0, 0.07, cz), 'Stone')
+    for x in (-W / 2, W / 2):
+        p.box((0.08, H, 0.08), (x, H / 2, -0.08), 'White')
+    x_door(p, -0.29, 0.62, 0.56, 1.1, 'StallRed')
+    x_door(p, 0.29, 0.62, 0.56, 1.1, 'StallRed')
+    hatch(p, 0.3, 0.42, 0.3)
+    p.box((0.68, 0.56, 0.04), (0, 1.75, -0.07), 'White')
+    p.box((0.58, 0.46, 0.05), (0, 1.75, -0.05), 'Hatch')
+    p.box((0.5, 0.18, 0.06), (0, 1.6, -0.04), 'Hay')
+    for x in (-1.41, 1.41):
+        for z in (cz - 0.45, cz + 0.45):
+            p.box((0.05, 0.34, 0.42), (x, 0.8, z), 'Glass')
+    p.box((0.42, 0.38, 0.42), (0, 2.42, cz), 'White')
+    p.prism(0.58, 0.58, 0.26, (0, 2.61, cz), 'Screen')
+    p.cyl(0.015, 0.015, 0.4, (0, 3.05, cz), 'Black', seg=6)
+    p.sphere(0.07, (0, 3.18, cz), 'Red', seg=8, scale=(1.3, 1, 0.5))
+    p.cyl(0.03, 0.0, 0.09, (0.1, 3.18, cz), 'Orange', seg=5, rot=(0, math.pi / 2, 0))
+    p.done()
+
+    r = asset('coop_4')  # barn with a silo
+    p = Part('Coop4Mesh', r)
+    W, D, H = 2.9, 2.4, 1.4
+    cz = house(p, W, D, H, gambrel_top(W, H, 0.65, 0.48), 'StallRed', 'Screen')
+    p.box((W + 0.06, 0.16, D + 0.06), (0, 0.08, cz), 'Stone')
+    for x in (-W / 2, W / 2):
+        p.box((0.08, H, 0.08), (x, H / 2, -0.08), 'White')
+    x_door(p, -0.32, 0.68, 0.6, 1.2, 'StallRed')
+    x_door(p, 0.32, 0.68, 0.6, 1.2, 'StallRed')
+    hatch(p, 0.3, 0.42, 0.3)
+    p.box((0.74, 0.6, 0.04), (0, 1.95, -0.07), 'White')
+    p.box((0.64, 0.5, 0.05), (0, 1.95, -0.05), 'Hatch')
+    p.box((0.56, 0.2, 0.06), (0, 1.8, -0.04), 'Hay')
+    for x in (-1.0, 1.0):
+        window(p, x, 0.95, -0.06, 0.34, 0.3)
+    silo(p, 1.95, -1.25, 0.44, 2.8, 'Hub', 'Roof')
+    p.cyl(0.06, 0.06, 0.6, (1.45, 2.2, -1.25), 'Metal', seg=8, rot=ALONG_X)
+    p.cyl(0.24, 0.2, 0.5, (-1.75, 0.25, -0.5), 'Crate', seg=12)
+    p.box((0.42, 0.4, 0.42), (0, 2.68, cz), 'White')
+    p.prism(0.58, 0.58, 0.26, (0, 2.88, cz), 'Screen')
+    p.cyl(0.015, 0.015, 0.4, (0, 3.3, cz), 'Black', seg=6)
+    p.sphere(0.07, (0, 3.42, cz), 'Red', seg=8, scale=(1.3, 1, 0.5))
+    p.done()
+
+    r = asset('coop_5')  # modern poultry farm: metal shed, solar roof, two silos
+    p = Part('Coop5Mesh', r)
+    W, D, H = 3.9, 2.8, 1.55
+    cz = house(p, W, D, H, [(0, H + 0.48)], 'MetalLight', 'Hub', over=0.18, t=0.1)
+    p.box((W + 0.08, 0.16, D + 0.08), (0, 0.08, cz), 'Stone')
+    p.box((W + 0.02, 0.16, 0.03), (0, 1.3, -0.065), 'Label')
+    for x in (-1.6, -0.95, 0.95, 1.6):
+        p.box((0.05, 1.1, 0.03), (x, 0.65, -0.065), 'Hub')
+    p.box((1.4, 1.22, 0.04), (0, 0.64, -0.07), 'Metal')
+    p.box((1.3, 1.14, 0.05), (0, 0.62, -0.05), 'Hub')
+    for y in (0.3, 0.55, 0.8, 1.05):
+        p.box((1.3, 0.025, 0.06), (0, y, -0.04), 'Metal')
+    hatch(p, 0.3, 0.42, 0.3, frame='Label')
+    for x in (-1.3, 1.3):
+        p.cyl(0.27, 0.27, 0.04, (x, 0.82, -0.07), 'Metal', seg=18, rot=ALONG_Z)
+        p.cyl(0.23, 0.23, 0.05, (x, 0.82, -0.06), 'Screen', seg=18, rot=ALONG_Z)
+        for a in (0.4, 0.4 + math.pi / 2):
+            p.box((0.42, 0.04, 0.03), (x, 0.82, -0.03), 'Metal', rot=(0, a, 0))
+    slope = math.atan2(0.48, W / 2)
+    for side in (-1, 1):
+        for z in (cz - 0.75, cz + 0.35):
+            xx = side * 0.95
+            yy = H + 0.48 * (1 - 0.95 / (W / 2)) + 0.13
+            p.box((0.95, 0.04, 0.85), (xx, yy, z), 'Panel', rot=(0, side * slope, 0))
+    p.box((0.9, 0.5, 0.05), (0, 1.75, -0.07), 'Label', bevel=0.02)
+    p.sphere(0.13, (0, 1.76, -0.03), 'Egg', seg=12, scale=(0.8, 1, 0.3))
+    for x in (-2.42, 2.42):
+        silo(p, x, -1.3, 0.4, 3.0, 'MetalLight', 'Label')
+    p.done()
+
+    # ---- cow barns
+    r = asset('barn_1')  # open lean-to shed with a milking station
+    p = Part('Barn1Mesh', r)
+    p.box((1.7, 0.95, 0.08), (0, 0.475, -1.2), 'Wood')
+    for x in (-0.85, 0.85):
+        p.box((0.08, 0.95, 1.1), (x, 0.475, -0.65), 'Wood')
+        p.box((0.1, 1.24, 0.1), (x, 0.62, -0.1), 'WoodDark')
+    for y in (0.3, 0.62):
+        p.box((1.72, 0.025, 0.02), (0, y, -1.15), 'WoodDark')
+    p.box((2.0, 0.07, 1.42), (0, 1.12, -0.62), 'RoofGreen', rot=(-0.27, 0, 0))
+    p.cyl(0.3, 0.3, 0.6, (-0.45, 0.3, -0.75), 'Hay', seg=14, rot=ALONG_X)
+    p.box((0.7, 0.26, 0.3), (0.45, 0.13, -0.95), 'WoodDark')
+    p.box((0.62, 0.02, 0.22), (0.45, 0.25, -0.95), 'Water')
+    p.box((0.56, 0.5, 0.36), (0, 0.25, -0.26), 'CrateBlue', bevel=0.03)
+    hatch(p, 0.32, 0.36, 0.26)
+    p.done()
+
+    r = asset('barn_2')  # wooden stable
+    p = Part('Barn2Mesh', r)
+    cz = -0.08 - 0.72
+    p.box((2.3, 1.05, 1.44), (0, 0.6, cz), 'Wood', bevel=0.02)
+    p.box((2.36, 0.12, 1.5), (0, 0.06, cz), 'WoodDark')
+    for x in (-1.15, 1.15):
+        p.box((0.09, 1.05, 0.09), (x, 0.6, -0.08), 'White')
+    p.prism(2.6, 1.85, 0.66, (0, 1.12, cz), 'RoofGreen')
+    p.box((2.66, 0.08, 0.14), (0, 1.78, cz), 'RoofGreenDark', bevel=0.02)
+    for x in (-0.66, 0.66):
+        x_door(p, x, 0.34, 0.56, 0.5, 'Wood')
+        p.box((0.56, 0.4, 0.05), (x, 0.82, -0.05), 'Hatch')
+        p.box((0.62, 0.05, 0.06), (x, 0.6, -0.03), 'White')
+    hatch(p, 0.32, 0.36, 0.28)
+    p.box((0.9, 0.24, 0.05), (0, 1.35, -0.02), 'White', bevel=0.02)
+    p.done()
+
+    r = asset('barn_3')  # classic barn with a green gambrel roof
+    p = Part('Barn3Mesh', r)
+    W, D, H = 2.8, 1.75, 1.25
+    cz = house(p, W, D, H, gambrel_top(W, H, 0.58, 0.42), 'WoodDark', 'RoofGreen')
+    p.box((W + 0.06, 0.14, D + 0.06), (0, 0.07, cz), 'Stone')
+    for x in (-W / 2, W / 2):
+        p.box((0.08, H, 0.08), (x, H / 2, -0.08), 'White')
+    x_door(p, -0.29, 0.62, 0.56, 1.1, 'WoodDark')
+    x_door(p, 0.29, 0.62, 0.56, 1.1, 'WoodDark')
+    hatch(p, 0.3, 0.42, 0.3)
+    p.box((0.68, 0.56, 0.04), (0, 1.72, -0.07), 'White')
+    p.box((0.58, 0.46, 0.05), (0, 1.72, -0.05), 'Hatch')
+    p.box((0.5, 0.18, 0.06), (0, 1.57, -0.04), 'Hay')
+    for x in (-1.41, 1.41):
+        p.box((0.05, 0.34, 0.42), (x, 0.8, cz), 'Glass')
+    p.done()
+
+    r = asset('barn_4')  # barn with a silo
+    p = Part('Barn4Mesh', r)
+    W, D, H = 2.9, 2.1, 1.35
+    cz = house(p, W, D, H, gambrel_top(W, H, 0.62, 0.46), 'WoodDark', 'RoofGreen')
+    p.box((W + 0.06, 0.16, D + 0.06), (0, 0.08, cz), 'Stone')
+    for x in (-W / 2, W / 2):
+        p.box((0.08, H, 0.08), (x, H / 2, -0.08), 'White')
+    x_door(p, -0.32, 0.66, 0.6, 1.18, 'WoodDark')
+    x_door(p, 0.32, 0.66, 0.6, 1.18, 'WoodDark')
+    hatch(p, 0.3, 0.42, 0.3)
+    p.box((0.72, 0.58, 0.04), (0, 1.88, -0.07), 'White')
+    p.box((0.62, 0.48, 0.05), (0, 1.88, -0.05), 'Hatch')
+    p.box((0.54, 0.2, 0.06), (0, 1.73, -0.04), 'Hay')
+    for x in (-1.0, 1.0):
+        window(p, x, 0.95, -0.06, 0.34, 0.3)
+    silo(p, 1.92, -1.1, 0.42, 2.6, 'Hub', 'RoofGreen')
+    p.cyl(0.06, 0.06, 0.55, (1.45, 2.0, -1.1), 'Metal', seg=8, rot=ALONG_X)
+    p.done()
+
+    r = asset('barn_5')  # modern dairy: cow-patterned shed, milk tank, silo
+    p = Part('Barn5Mesh', r)
+    W, D, H = 3.6, 2.35, 1.5
+    cz = house(p, W, D, H, [(0, H + 0.46)], 'MetalLight', 'Hub', over=0.18, t=0.1)
+    p.box((W + 0.08, 0.16, D + 0.08), (0, 0.08, cz), 'Stone')
+    p.box((W + 0.02, 0.15, 0.03), (0, 1.28, -0.065), 'Label')
+    for x, y, w, h in ((-1.45, 0.75, 0.42, 0.3), (-1.15, 1.02, 0.26, 0.2), (1.35, 0.55, 0.46, 0.34), (1.5, 0.98, 0.3, 0.22)):
+        p.box((w, h, 0.03), (x, y, -0.065), 'Black', bevel=0.01)
+    p.box((1.36, 1.18, 0.04), (0, 0.62, -0.07), 'Metal')
+    p.box((1.26, 1.1, 0.05), (0, 0.6, -0.05), 'Hub')
+    for y in (0.3, 0.55, 0.8, 1.05):
+        p.box((1.26, 0.025, 0.06), (0, y, -0.04), 'Metal')
+    hatch(p, 0.3, 0.42, 0.3, frame='Label')
+    p.box((0.9, 0.46, 0.05), (0, 1.72, -0.07), 'Label', bevel=0.02)
+    p.cyl(0.11, 0.11, 0.06, (0, 1.72, -0.04), 'White', seg=12, rot=ALONG_Z)
+    p.cyl(0.4, 0.4, 1.5, (2.25, 0.7, -1.1), 'Hub', seg=18, rot=ALONG_Z)
+    for z in (-1.85, -0.35):
+        p.sphere(0.4, (2.25, 0.7, z), 'Hub', seg=16, scale=(1, 1, 0.35))
+    for z in (-1.6, -0.6):
+        p.box((0.5, 0.32, 0.08), (2.25, 0.16, z), 'Metal')
+    p.cyl(0.06, 0.06, 0.4, (2.25, 1.15, -1.1), 'Metal', seg=8)
+    silo(p, -2.22, -1.2, 0.38, 2.8, 'MetalLight', 'Label')
+    p.done()
+
+    # ---- conveyor belt, 1 long along +z from the door; the game stretches it (scale z)
+    r = asset('conveyor')
+    p = Part('ConveyorMesh', r)
+    p.box((0.4, 0.05, 1.0), (0, 0.29, 0.5), 'Belt')
+    for x in (-0.23, 0.23):
+        p.box((0.05, 0.1, 1.0), (x, 0.3, 0.5), 'Metal')
+        for z in (0.15, 0.85):
+            p.box((0.05, 0.26, 0.05), (x, 0.13, z), 'Metal')
+    p.done()
+
 # ---------------------------------------------------------------- buildings / nature
 def build_world():
     hall = asset('hall')
@@ -931,6 +1230,7 @@ build_cow()
 build_items()
 build_farm()
 build_stalls()
+build_buildings()
 build_world()
 
 models_dir = os.path.join(ROOT, 'assets', 'models')
@@ -949,7 +1249,9 @@ bpy.ops.export_scene.gltf(
 print('exported', glb, os.path.getsize(glb), 'bytes')
 
 # lay the assets out in a grid for viewing/editing in Blender, then save the .blend
-spacing = {'hall': 9, 'stall_1': 3, 'stall_2': 3, 'stall_3': 3.4, 'stall_4': 3.4, 'truck': 4, 'hen_house': 2.5, 'cow': 2.5, 'tree': 3}
+spacing = {'hall': 9, 'stall_1': 3, 'stall_2': 3, 'stall_3': 3.4, 'stall_4': 3.4, 'truck': 4, 'hen_house': 2.5, 'cow': 2.5, 'tree': 3,
+           'coop_1': 2.5, 'coop_2': 3, 'coop_3': 3.6, 'coop_4': 5, 'coop_5': 6.2,
+           'barn_1': 2.5, 'barn_2': 3, 'barn_3': 3.6, 'barn_4': 5, 'barn_5': 6}
 x = 0.0
 for r in ROOTS:
     s = spacing.get(r.name, 1.6)
