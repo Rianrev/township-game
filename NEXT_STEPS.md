@@ -262,6 +262,23 @@ Main harus terasa memuaskan. Terapkan di semua tahap, bukan di akhir saja:
 - Rantai olahan (penggilingan padi → beras, pabrik keju, toko kue) sebagai lapisan produksi dengan angka lebih besar.
 - Truk pesanan, event, hadiah harian, misi.
 
+## Permintaan pemilik untuk sesi berikutnya
+- **Pindahkan petak Pupuk (`fert`) ke dekat sawah baru** (disepakati 17 Des 2026). Sekarang masih di deretan petak upgrade
+  dekat Balai Desa (-11,4, -2,4). Tempat kosong di barat sawah: dekat Perluas Sawah (-5,9, 7) dan upgrade Pegawai Sawah
+  (z 9). Tanyakan posisi persisnya ke pemilik kalau ragu.
+- Upgrade Pegawai Kandang / Sapi tetap muncul mulai Farm Lv4 (pemilik memilih tidak diubah).
+
+## Lahan kosong setelah Perluas Farm (ide ditawarkan 17 Des 2026, menunggu pilihan pemilik)
+Lahan yang kosong: bekas sawah di barat (x -11..-7, z 0..6), utara kandang ayam dan peternakan sapi, jalur selatan
+yang terbuka di Farm Lv4/6/8 (z 11..23, timur sawah), dan jalur timur di Lv5/7 (x 25..35). Ide yang ditawarkan:
+1. Rantai olahan (mesin): padi → penggilingan → beras, susu → pabrik keju, telur + beras → toko kue. Barang mentah
+   diantar ke mesin, hasilnya dijual di meja sendiri dengan harga jauh lebih tinggi (Tahap 5).
+2. Tanaman baru dengan kaitan: kebun jagung yang menjadi pakan ayam (telur lebih cepat), tebu, sayur.
+3. Hewan baru dengan pola kandang yang sama: kambing, lebah (madu), kolam ikan.
+4. Truk / papan pesanan di jalur selatan: pesanan "kirim 50 telur + 30 susu dalam 3 menit" untuk bonus besar.
+5. Dekorasi yang memberi bonus (kincir angin, kolam, kebun bunga: +% produksi di sekitarnya), ditaruh bebas.
+6. Gerbang pembeli kedua dan meja baru di timur, dekat kandang.
+
 ## Ide berikutnya (belum diminta)
 - Lahan kosong bekas sawah di barat (ditawarkan 17 Des 2026, menunggu pilihan pemilik): penggilingan padi (padi → beras,
   awal rantai olahan Tahap 5), kebun sayur kedua (misalnya jagung, dengan meja sendiri), atau kantor pegawai (semua
