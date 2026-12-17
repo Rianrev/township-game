@@ -36,33 +36,45 @@ const CARRY_LABEL_Y = 2.05;
 // backwards and sideways with the building level (see BARNS).
 const COOP = { x: 11.2, front: 4.0 };
 const PASTURE = { x: 20, front: 4.0 };
-const FIELD_COLS = [-10.5, -9.5, -8.5, -7.5];
+// Rice field, south of the stalls: plots 1 m apart from the north-west plot at (x, z). It starts at
+// 4 × 3, gets a 4th row, grows east to 10 columns (4 plots a column), then south a row (10 plots) at a time.
+// Perluas Sawah adds 4 plots a level, up to what the farm level has room for (FIELD_CAPS).
+const FIELD = { x: -3.5, z: 6.6, start: 12, add: 4 };
+const FIELD_CAPS = [28, 40, 40, 80, 80, 120, 120, 160]; // per farm level: 7 × 4, 10 × 4, 10 × 8, 10 × 12, 10 × 16
+const FIELD_MAX = FIELD_CAPS[FIELD_CAPS.length - 1];
+function fieldSlot(k) {
+  let c, r;
+  if (k < 16) { c = k % 4; r = Math.floor(k / 4); } // 4 × 3, then the 4th row
+  else if (k < 40) { c = 4 + Math.floor((k - 16) / 4); r = (k - 16) % 4; } // columns 5..10, north to south
+  else { c = (k - 40) % 10; r = 4 + Math.floor((k - 40) / 10); } // rows 5..16, west to east
+  return [FIELD.x + c, FIELD.z + r];
+}
 const GATE = { x0: -3, x1: 1 }; // gap in the top fence
 // "Perluas Farm": the outer fence grows to the east (x1) and the south (z1); the west and north sides
 // (road, gate) never move. Level 1 holds the field and the stalls, level 2 opens the coop's land,
 // level 3 the pasture's, levels 4-8 more room for bigger buildings and future content.
 const FARM_LEVELS = [
-  { x1: 3.4, z1: 8.5 },
-  { x1: 15.5, z1: 8.5, note: 'Lahan kandang ayam' },
-  { x1: 25, z1: 8.5, note: 'Lahan peternakan sapi' },
-  { x1: 25, z1: 13, note: 'Lahan lebih luas' },
-  { x1: 30, z1: 13, note: 'Lahan lebih luas' },
-  { x1: 30, z1: 17, note: 'Lahan lebih luas' },
-  { x1: 35, z1: 17, note: 'Lahan lebih luas' },
-  { x1: 35, z1: 21, note: 'Lahan terluas' },
+  { x1: 3.4, z1: 11 },
+  { x1: 15.5, z1: 11, note: 'Lahan kandang ayam' },
+  { x1: 25, z1: 11, note: 'Lahan peternakan sapi' },
+  { x1: 25, z1: 15, note: 'Lahan lebih luas' },
+  { x1: 30, z1: 15, note: 'Lahan lebih luas' },
+  { x1: 30, z1: 19, note: 'Lahan lebih luas' },
+  { x1: 35, z1: 19, note: 'Lahan lebih luas' },
+  { x1: 35, z1: 23, note: 'Lahan terluas' },
 ];
 // FENCE / BOUNDS follow the fence as it is drawn (also while it slides, see setFence)
 const FENCE = { x0: -15.5, x1: FARM_LEVELS[0].x1, z0: -11, z1: FARM_LEVELS[0].z1 };
 const ROAD_Z = -13.2;
-const LAYOUT_VERSION = 4;
+const LAYOUT_VERSION = 5;
 
 // Unlockable things. pos = pad centre, w/d = pad size.
 const DEFS = [
 // Unlimited upgrades (`inf`) cost base × growth^level (`first` = price of level 1 if set): ×1.15 for the ones
-// that add plots / animals, steeper for the multipliers (feed, fertiliser, stalls). `prod` is the product they raise, `off` = 1 when the thing already exists at level 0 (the field, the stalls).
-// `next` = where the pad moves after the first purchase.
+// that add animals, steeper for the multipliers (feed, fertiliser, stalls). `prod` is the product they raise, `off` = 1 when the thing already exists at level 0 (the field, the stalls).
+// `max` = last level (Perluas Sawah stops when the field is as big as the biggest farm holds); `field`: needs room on the farm.
   { id: 'farm', name: 'Perluas Farm', icon: '🚜', prices: [30, 250, 1500, 5000, 3e4, 1e6, 1e8], farmUp: true, req: ['field2'], x: -8.5, z: -7.2, w: 2.6, d: 1.7 },
-  { id: 'field2', name: 'Perluas Sawah', icon: '🌾', first: 20, base: 60, growth: 1.15, inf: true, prod: 'rice', off: 1, req: [], x: -9, z: 4.5, w: 4, d: 3, next: { x: -9, z: 7.15, w: 2.6, d: 1.5 }, toast: 'Sawah makin luas! 🌾' },
+  { id: 'field2', name: 'Perluas Sawah', icon: '🌾', first: 20, base: 45, growth: 1.45, inf: true, max: (FIELD_MAX - FIELD.start) / FIELD.add, field: true, prod: 'rice', off: 1, req: [], x: -5.9, z: 7.0, w: 2.4, d: 1.7, toast: 'Sawah makin luas! 🌾' },
   { id: 'up_rice', name: 'Meja Padi', icon: '🏪', base: 50, growth: 2, inf: true, prod: 'rice', off: 1, req: ['field2'], x: -2.4, z: 3.3, w: 1.9, d: 1.25, stall: 'rice' },
   { id: 'coop', name: 'Kandang Ayam', icon: '🐔', price: 45, req: ['farm'], farm: 2, x: COOP.x, z: COOP.front - 1.7, w: 3.8, d: 3.4, toast: 'Kandang ayam dibuka! Telur dijual di meja sendiri 🥚' },
   { id: 'up_egg', name: 'Meja Telur', icon: '🏪', base: 140, growth: 2, inf: true, prod: 'egg', off: 1, req: ['coop'], x: 1.2, z: 3.3, w: 1.9, d: 1.25, stall: 'egg' },
@@ -85,9 +97,9 @@ const DEFS = [
   { id: 'cow_feed', name: 'Pakan Sapi', icon: '🌾', base: 500, growth: 1.9, inf: true, prod: 'milk', req: ['more_cow'], x: PASTURE.x, z: PASTURE.front + 2.6, w: 2.2, d: 1.7, toast: 'Sapi menghasilkan susu lebih cepat! 🌾' },
   { id: 'barn_lv', name: 'Kandang Sapi', icon: '🏠', prices: [1800, 6000, 4e4, 1.2e6], tier: 'milk', req: ['more_cow'], x: PASTURE.x + 2.5, z: PASTURE.front + 2.6, w: 2.2, d: 1.7 },
   { id: 'worker_cow', name: 'Pegawai Sapi', icon: '🧑‍🌾', price: 450, req: ['cow'], x: -11.4, z: -5, w: 2.2, d: 1.7, toast: 'Pegawai sapi mulai kerja! 🧑‍🌾' },
-  // worker upgrades, next to each workplace: west of the field, and in a row south of the coop's and
+  // worker upgrades, next to each workplace: west of the field (next to Perluas Sawah), and in a row south of the coop's and
   // the pasture's upgrade pads (that land opens with farm level 4)
-  ...workerUpgrades('field', 'sawah', { spd: [150, 600, 3000, 2e4, 2e5], bag: [100, 400, 1500, 6000, 3e4, 2e5, 1.5e6, 8e6] }, [-12.9, 1.8], [-12.9, 3.8], 0),
+  ...workerUpgrades('field', 'sawah', { spd: [150, 600, 3000, 2e4, 2e5], bag: [100, 400, 1500, 6000, 3e4, 2e5, 1.5e6, 8e6] }, [-5.9, 9.0], [-8.4, 9.0], 0),
   ...workerUpgrades('coop', 'kandang', { spd: [1500, 6000, 3e4, 2e5, 2e6], bag: [1000, 3000, 1e4, 4e4, 2e5, 1e6, 4e6, 1.5e7] }, [COOP.x - 1.25, COOP.front + 4.6], [COOP.x + 1.25, COOP.front + 4.6], 4),
   ...workerUpgrades('cow', 'sapi', { spd: [2500, 1e4, 5e4, 4e5, 4e6], bag: [1500, 5000, 1.5e4, 6e4, 3e5, 1.5e6, 6e6, 2e7] }, [PASTURE.x - 1.25, PASTURE.front + 4.6], [PASTURE.x + 1.25, PASTURE.front + 4.6], 4),
 ];
@@ -187,12 +199,15 @@ const isMilestone = (lv) => milestoneCount(lv) > milestoneCount(lv - 1);
 const shownLevel = (d) => levelOf(d.id) + (d.off || 0);
 const msMult = (id) => 2 ** milestoneCount(shownLevel(DEF_BY_ID[id]));
 const RICE_GROW = 7, EGG_EVERY = 5, MILK_EVERY = 6.5;
+// plots bought (level L of Perluas Sawah), limited by the room the farm has (old saves may hold more levels)
+const plotsAt = (L) => FIELD.start + FIELD.add * L;
+const fieldPlots = (lv = farmLevel()) => Math.min(plotsAt(levelOf('field2')), FIELD_CAPS[lv - 1]);
 // rate = items per second for real; phys = items per second actually shown
 const PRODUCERS = {
   rice() {
-    const L = levelOf('field2'), speed = 1 + 0.25 * levelOf('fert'), ss = Math.min(speed, 2.5);
-    const plots = L > 0 ? 20 + 4 * L : 12, shown = L > 0 ? 24 : 12; // first expansion adds 12 plots, then 4 a level
-    return { rate: plots * speed / RICE_GROW, phys: shown * ss / RICE_GROW, growTime: RICE_GROW / ss, mult: msMult('field2') * msMult('fert') };
+    const speed = 1 + 0.25 * levelOf('fert'), ss = Math.min(speed, 2.5);
+    const n = fieldPlots(); // every plot is on screen
+    return { rate: n * speed / RICE_GROW, phys: n * ss / RICE_GROW, growTime: RICE_GROW / ss, mult: msMult('field2') * msMult('fert') };
   },
   egg() {
     const n = animalCount('egg'), shown = Math.min(n, 10); // shown = how many lay eggs on screen
@@ -947,7 +962,7 @@ function setFence(x1, z1) {
 const DIRT = [
   [1, -0.5, 2.75, 7.4, 6.5], // in front of the stalls, down to the cashier pads
   [2, 4.9, 2.75, 3.4, 6.5],
-  [1, -5.3, 2.2, 4.0, 3.6], // field to the rice stall
+  [1, -7.1, 8.0, 5.4, 4.2], // Perluas Sawah and the field worker's upgrades, west of the field
   [1, -8.4, -4.6, 9.6, 7.0], // upgrade pads and Perluas Farm
   [1, -0.25, -5.7, 6.9, 10.6], // queue lanes behind the stalls, up to the gate
   [2, 4.65, -5.7, 2.9, 10.6],
@@ -1001,9 +1016,9 @@ function buildWorld() {
   for (let i = 0; i < 7; i++) borderTree('south', (i + 0.5) / 7, 1.0 + rand(0, 0.3), 'bush');
   for (let i = 0; i < 20; i++) tree(-28 + i * 4 + rand(-1, 1), ROAD_Z - 3.3 - rand(0, 3), rand(0.9, 1.3));
   // a few inside the fence, in the corners
-  for (const [x, z, sc] of [[-14.2, 7.3, 1.0], [-12.6, 7.7, 0.85], [14.6, -10.4, 0.8], [-14.5, -2.4, 0.9]]) tree(x, z, sc);
+  for (const [x, z, sc] of [[-14.2, 7.3, 1.0], [-12.6, 8.0, 0.85], [14.6, -10.4, 0.8], [-14.5, -2.4, 0.9]]) tree(x, z, sc);
 
-  for (const [x, z] of [[-14.9, -0.4], [-11, 7.8], [-3, 7.8], [1.5, 7.9], [-6.5, 7.7]]) bush(x, z, rand(0.9, 1.3));
+  for (const [x, z] of [[-14.9, -0.4], [-11, 10.2], [-13.4, 9.8], [-10.4, 6.6]]) bush(x, z, rand(0.9, 1.3));
   hayBale(-14.4, -9.9, 0.3); hayBale(-13.3, -10.2, 1.2);
   hayBale(-14.4, 6.2, 1.4);
 
@@ -1056,6 +1071,7 @@ function updateFarmAnim(dt) {
     burst(new V3(F.x1, 0.5, F.z1)); burst(new V3((a.from.x1 + F.x1) / 2, 0.5, (F.z0 + F.z1) / 2));
     if (a.to.z1 > a.from.z1) burst(new V3((F.x0 + F.x1) / 2, 0.5, F.z1));
     showLand(a.lv, true);
+    syncField(true); // plots bought earlier that only now have room
     refreshPads(true);
     for (const p of buyPads.values()) redrawPad(p);
     const note = FARM_LEVELS[a.lv - 1].note;
@@ -1099,13 +1115,17 @@ function setPlotRipe(p, ripe) {
   p.grains.visible = ripe;
   p.stalks.traverse((o) => { if (o.isMesh) o.material = mat(ripe ? 0xc9c24a : 0x5fbf3a); });
 }
-function buildField(rows, animate) {
-  const have = new Set(plots.map((p) => `${p.x},${p.z}`));
-  let k = 0;
-  for (const z of rows) for (const x of FIELD_COLS) {
-    if (have.has(`${x},${z}`)) continue;
-    addPlot(x, z, animate, (k++) * 0.04);
+// add the plots that are bought and fit on the farm's land as it is shown
+const fieldCenter = new V3(FIELD.x + 1.5, 0, FIELD.z + 1);
+function syncField(animate) {
+  const n = fieldPlots(Math.max(1, farmShown));
+  for (let k = plots.length; k < n; k++) {
+    const [x, z] = fieldSlot(k);
+    addPlot(x, z, animate, (k - plots.length) * 0.04);
   }
+  let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
+  for (const p of plots) { x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x); z0 = Math.min(z0, p.z); z1 = Math.max(z1, p.z); }
+  fieldCenter.set((x0 + x1) / 2, 0, (z0 + z1) / 2);
 }
 function updatePlots(dt) {
   for (const p of plots) {
@@ -1243,7 +1263,7 @@ function updateMoneyHud() {
 // "+X/detik" above the field, the coop and the pasture
 // (the coop and the pasture show it under their animal count, above the building)
 const rateLabels = {
-  rice: { el: makeLabel('rate', ''), pos: () => _tmp.set(-9, 1.0, 1.6) },
+  rice: { el: makeLabel('rate', ''), pos: () => _tmp.set(fieldCenter.x, 1.0, FIELD.z - 0.8) },
   egg: { el: makeLabel('rate', ''), pos: () => barns.egg.labelPos(0) },
   milk: { el: makeLabel('rate', ''), pos: () => barns.milk.labelPos(0) },
 };
@@ -1474,7 +1494,7 @@ function buildBarn(type, animate) {
 // ================= Workers =================
 // Each worker brings one product to its own stall; `via` keeps them clear of fences.
 const WORKER_JOBS = {
-  field: { type: 'rice', color: 0xf28c28, start: new V3(-6, 0, 3.4), via: [] },
+  field: { type: 'rice', color: 0xf28c28, start: new V3(-4.6, 0, 5.6), via: [] },
   coop: { type: 'egg', color: 0x7cb342, start: new V3(7.6, 0, COOP.front + 1.2), spot: new V3(COOP.x, 0, COOP.front + 0.65), via: [new V3(7.6, 0, COOP.front + 0.75)] },
   // the pasture is east of the coop: walk along the strip between the coop's pick-up pad and its upgrade pads
   cow: { type: 'milk', color: 0x8e6bd6, start: new V3(6.7, 0, 1.4), spot: new V3(PASTURE.x, 0, PASTURE.front + 0.65), via: [new V3(PASTURE.x - 3.6, 0, COOP.front + 1.35), new V3(6.9, 0, COOP.front + 1.35), new V3(6.7, 0, 1.4)] },
@@ -1640,6 +1660,7 @@ function updateCustomers(dt) {
 const buyPads = new Map();
 const levelOf = (id) => state.levels[id] || 0;
 function maxLevel(d) {
+  if (d.max) return d.max;
   if (d.capBy) { const b = BARNS[d.capBy]; return b.tiers[b.tiers.length - 1].cap - b.start; } // biggest building full
   return d.inf ? Infinity : d.prices ? d.prices.length : 1;
 }
@@ -1654,6 +1675,11 @@ function priceOf(d) {
 const isVisible = (d) => levelOf(d.id) < maxLevel(d) && d.req.every((r) => levelOf(r) > 0) && (!d.farm || farmShown >= d.farm);
 // Upgrade Kandang waits for Perluas Farm when the next building needs a bigger farm
 function farmNeed(d) {
+  if (d.field) { // Perluas Sawah: the next 4 plots need room on the farm
+    const n = plotsAt(levelOf(d.id) + 1);
+    if (n <= FIELD_CAPS[farmLevel() - 1]) return 0;
+    return FIELD_CAPS.findIndex((c) => c >= n) + 1;
+  }
   if (!d.tier) return 0;
   const t = BARNS[d.tier].tiers[levelOf(d.id) + 1];
   return t && t.farm > farmLevel() ? t.farm : 0;
@@ -1675,10 +1701,10 @@ function padSub(d) {
   if (d.tier) { const b = BARNS[d.tier], t = b.tiers[levelOf(d.id) + 1]; return `Lv ${levelOf(d.id) + 2} · muat ${t.cap} ${b.unit}`; }
   if (d.info) return `Lv ${levelOf(d.id) + 2} · ${d.info(levelOf(d.id) + 1)}`;
   if (!d.inf || (d.first && levelOf(d.id) === 0)) return '';
-  const lv = shownLevel(d);
-  return `Lv ${lv} · ×2 di Lv ${nextMilestone(lv)}`;
+  const lv = shownLevel(d), ms = nextMilestone(lv);
+  return d.max && ms > d.max + (d.off || 0) ? `Lv ${lv}` : `Lv ${lv} · ×2 di Lv ${ms}`;
 }
-const padPlace = (d) => (d.next && levelOf(d.id) > 0 ? d.next : d);
+const padPlace = (d) => d;
 function makeBuyPad(d) {
   const at = padPlace(d);
   const pad = new Pad({ x: at.x, z: at.z, w: at.w, d: at.d, kind: 'buy', icon: d.icon, text: padLabel(d), sub: padSub(d), price: priceOf(d) });
@@ -1719,7 +1745,7 @@ function applyUnlock(id, animate) {
       if (animate) startFarmAnim(farmLevel());
       else { const f = FARM_LEVELS[farmLevel() - 1]; setFence(f.x1, f.z1); showLand(farmLevel(), false); }
       break;
-    case 'field2': buildField([3.5, 4.5, 5.5], animate); break;
+    case 'field2': syncField(animate); break;
     case 'coop': buildBarn('egg', animate); stalls.egg = new Stall('egg', animate); break;
     case 'cow': buildBarn('milk', animate); stalls.milk = new Stall('milk', animate); break;
     case 'coop_lv': case 'barn_lv': {
@@ -1742,7 +1768,7 @@ function applyUnlock(id, animate) {
   applyStats();
 }
 const PRODUCT_NAMES = { rice: 'padi', egg: 'telur', milk: 'susu' };
-const PRODUCT_SPOTS = { rice: () => new V3(-9, 0.5, 3), egg: () => barns.egg.labelPos(-1.5).clone(), milk: () => barns.milk.labelPos(-1.5).clone() };
+const PRODUCT_SPOTS = { rice: () => fieldCenter.clone().setY(0.5), egg: () => barns.egg.labelPos(-1.5).clone(), milk: () => barns.milk.labelPos(-1.5).clone() };
 function completeUnlock(d) {
   const firstTime = levelOf(d.id) === 0;
   state.levels[d.id] = levelOf(d.id) + 1;
@@ -1771,6 +1797,8 @@ function completeUnlock(d) {
   } else if (d.stall && lv <= STALL_LEVELS.length) {
     const t = stallTier(lv);
     toast(`${d.name} Lv ${lv}! ${t.name ? t.name + ' · ' : ''}Muat ${t.cap}, pembeli makin ramai ⭐`, 3);
+  } else if (d.max && levelOf(d.id) >= d.max) {
+    toast('Sawah sudah paling luas! Pupuk tetap mempercepat panen 🌾🎉', 3.2);
   } else if ((firstTime || !d.inf) && d.toast) toast(typeof d.toast === 'function' ? d.toast() : d.toast);
   if (!d.inf && DEFS.every((x) => x.inf || levelOf(x.id) >= maxLevel(x))) setTimeout(() => toast('Semua sudah terbuka! Terus tingkatkan produksimu! 🎉', 4), 2500);
   save();
@@ -2091,7 +2119,7 @@ $('btnReset').addEventListener('click', (e) => {
 // ================= Init =================
 buildWorld();
 { const f = FARM_LEVELS[farmLevel() - 1]; setFence(f.x1, f.z1); showLand(farmLevel(), false); }
-buildField([0.5, 1.5, 2.5], false);
+syncField(false);
 stalls.rice = new Stall('rice', false);
 // restore unlocks
 for (const d of DEFS) if (levelOf(d.id) > 0) applyUnlock(d.id, false);

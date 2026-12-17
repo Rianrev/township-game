@@ -22,11 +22,8 @@
 - Pegawai, tas besar, meja besar (Tahap 2c, selesai): lihat "Pegawai, tas, dan meja besar" di bawah.
 
 ## Bug yang dilaporkan pemilik (kerjakan dulu di sesi berikutnya)
-1. **Perluas Sawah tidak berfungsi.** Diperiksa 17 Des 2026 dengan save di browser: pembayaran dan naik level
-   berjalan normal (level naik, harga naik, produksi naik). Masalahnya visual: sawah hanya bertambah petak di pembelian
-   pertama (12 → 24 petak, `buildField([3.5, 4.5, 5.5])` di `applyUnlock('field2')`); level berikutnya hanya menaikkan
-   angka di `PRODUCERS.rice` (tampilan dibatasi 24 petak), jadi di layar tidak ada yang berubah. Menunggu keputusan
-   pemilik soal bagaimana sawah harus terlihat tumbuh.
+1. **Perluas Sawah tidak berfungsi.** DIPERBAIKI 17 Des 2026 (lihat "Sawah di selatan meja" di bawah). Penyebab: setelah
+   pembelian pertama sawah tidak bertambah petak (hanya angka produksi), jadi di layar tidak ada yang berubah.
 2. **Tumpukan yang sangat tinggi "berbayang" saat karakter berjalan.** DIPERBAIKI 17 Des 2026. Penyebab:
    `updateCarryLimits()` memanggil `relayout()` hampir tiap frame saat kamera bergerak, dan `relayout()` mengembalikan
    barang ke posisi tegak (z = 0), menghapus goyangan `swayStack` di frame itu, jadi tumpukan bergantian tegak/miring.
@@ -34,15 +31,31 @@
    yang tampil berubah, dan barang di atas barang pertama yang tidak muat selalu disembunyikan. Uji headless: 14 dari
    46 frame melompat tegak sebelumnya, 0 sesudahnya. Belum dicek di HP sungguhan.
 
+## Sawah di selatan meja (keputusan pemilik, 17 Des 2026)
+- Sawah pindah dari barat ke selatan meja jual: petak barat laut di (`FIELD.x` -3,5, `FIELD.z` 6,6), jarak 1 m.
+  Mulai 4 × 3 = 12 petak, tiap level Perluas Sawah +4 petak (`fieldSlot(k)`): baris ke-4, lalu kolom ke timur sampai
+  10 kolom (4 petak per kolom), lalu baris ke selatan (10 petak per baris).
+- Daya tampung per level farm `FIELD_CAPS`: 28 / 40 / 40 / 80 / 80 / 120 / 120 / 160. Kalau 4 petak berikutnya tidak
+  muat, petak terkunci "🔒 Farm terlalu kecil / Perluas farm dulu (Lv N)" (`d.field` di `farmNeed`). Di 160 petak
+  (level 37 = `max`) petak Perluas Sawah hilang dengan toast; produksi padi lalu naik lewat Pupuk dan Meja Padi.
+- Semua petak tampil (tidak ada batas tampilan lagi): `fieldPlots()` = min(12 + 4 × level, daya tampung farm).
+  Harga 20, lalu 45 × 1,45^level (Lv1 farm penuh ±500 total, level terakhir ±29 jt). Milestone ×2 tetap di Lv 10 dan 25.
+- Lahan awal diperbesar ke selatan: `FARM_LEVELS` z1 jadi 11 / 11 / 11 / 15 / 15 / 19 / 19 / 23 (dulu 8,5 .. 21).
+- Petak Perluas Sawah tetap di barat sawah (-5,9, 7), petak upgrade Pegawai Sawah di bawahnya (-5,9 / -8,4, z 9),
+  dengan jalan tanah sendiri. `LAYOUT_VERSION` = 5.
+- Save lama: level yang sudah dibeli tetap; petak yang tampil dibatasi daya tampung farm, sisanya muncul otomatis saat
+  farm diperluas (`syncField` setelah animasi Perluas Farm). Level di atas 37 tidak dikembalikan uangnya.
+- Belum dicek di HP sungguhan: sampai 160 petak, tiap petak beberapa mesh sendiri.
+- Lahan bekas sawah di barat (x -11..-7, z 0..6) kosong; ide pemakaiannya ditawarkan ke pemilik (lihat "Ide berikutnya").
+
 ## Ekonomi incremental (Tahap 1, selesai)
 - Bagian "Incremental economy" di awal `js/main.js`:
   - `fmt(n)`: 999 / 1,2 rb / 3,4 jt / 5,6 M / 7,8 T / aa, ab, ... Dipakai di HUD, petak, popup, label produksi.
   - Upgrade dengan `inf: true` tanpa batas: harga = `base × growth^level` (`first` = harga pembelian pertama).
     Upgrade jumlah (Perluas Sawah, Tambah Ayam/Sapi) ×1,15; pengali (Pupuk, Pakan, Meja) ×1,9 / ×2.
     `prod` = produk yang dinaikkan; `off: 1` = sudah ada di level 0 (sawah, meja), jadi levelnya tampil +1.
-    `next` = posisi petak setelah pembelian pertama (Perluas Sawah pindah ke selatan sawah).
   - `PRODUCERS.rice/egg/milk()` menghitung `rate` (barang/detik sebenarnya) dan `phys` (yang tampil di layar,
-    dibatasi: 24 petak sawah, 10 ayam, 5 sapi, kecepatan maks ×2,5 / ×2). Sisanya dibawa oleh nilai barang:
+    dibatasi: 10 ayam, 5 sapi (sawah sekarang tampil semua), kecepatan maks ×2,5 / ×2). Sisanya dibawa oleh nilai barang:
     `itemValue = nilai dasar × pengali × rate / phys`. Jadi uang per detik tetap benar walau hewan/petak dibatasi.
   - `productionOf(type)` = uang/detik kalau semua terjual (termasuk harga meja); total tampil di HUD di bawah uang
     (`#rate`), per bangunan sebagai label "🥚 +X/detik" (`rateLabels`).
@@ -89,7 +102,7 @@
   sudah dibayar ke petak `cashier` dikembalikan).
 - **Upgrade pegawai** (`workerUpgrades()` di bawah `DEFS`): `wspd_<kind>` (Kecepatan, `WORKER_SPEEDS` 3,3 → 6,6, 5 level)
   dan `wbag_<kind>` (Tas Pegawai, `WORKER_CAPS` 6 → 150, 8 level) untuk `field`, `coop`, `cow`. Pad punya `info(i)` untuk
-  baris kedua ("Lv N · muat 25"). Petak sawah di barat sawah (x -12,9, z 1,8 / 3,8); petak kandang ayam dan sapi di baris
+  baris kedua ("Lv N · muat 25"). Petak sawah di barat sawah baru (x -5,9 / -8,4, z 9); petak kandang ayam dan sapi di baris
   baru di selatan petak upgrade-nya (z 8,6), muncul mulai farm Lv4 (`farm: 4`, lahan itu baru terbuka di Lv4) dengan
   jalan tanah sendiri. Tidak ada "Tambah Pegawai".
   Harga: sawah kecepatan 150 / 600 / 3 rb / 20 rb / 200 rb, tas 100 .. 8 jt; kandang kecepatan 1,5 rb .. 2 jt, tas 1 rb .. 15 jt;
@@ -120,16 +133,16 @@
   dan z pagar depan kandang: 11,2 / 4 dan 20 / 4), `FIELD_COLS`. Kandang ayam dan peternakan sapi berjajar di timur
   meja, keduanya dengan pagar depan di z 4 dan tiga petak upgrade di z 6,6 (Tambah, Pakan, Upgrade Kandang). Lahan di
   utara keduanya (bekas lahan sapi) kosong untuk konten nanti.
-- Meja di z = 0, x = -2,4 / 1,2 / 4,8 (jarak 3,6). Sawah di barat (x -10,5..-7,5), petak upgrade di
-  barat laut, balai desa di pojok kiri atas dengan petak Perluas Farm di depannya.
+- Meja di z = 0, x = -2,4 / 1,2 / 4,8 (jarak 3,6). Sawah di selatan meja (lihat "Sawah di selatan meja"), petak upgrade
+  di barat laut, balai desa di pojok kiri atas dengan petak Perluas Farm di depannya.
 - Pegawai sapi berjalan dari meja susu ke peternakan lewat jalur di antara petak ambil telur dan petak upgrade ayam
   (z 5,35), lihat `WORKER_JOBS.cow`.
-- `LAYOUT_VERSION` = 4: save dari tata letak lama memindahkan posisi pemain ke titik awal.
+- `LAYOUT_VERSION` = 5: save dari tata letak lama memindahkan posisi pemain ke titik awal.
 
 ## Perluas Farm (Tahap 2b, selesai)
 - `FARM_LEVELS`: 8 level, hanya `x1` (timur) dan `z1` (selatan) yang berubah; pagar barat, pagar utara, jalan, dan
-  gerbang tetap. Lv1 x1 3,4 / z1 8,5 (sawah, meja padi, sedikit lahan kosong), Lv2 x1 15,5 (lahan kandang ayam),
-  Lv3 x1 25 (lahan sapi), Lv4 z1 13, Lv5 x1 30, Lv6 z1 17, Lv7 x1 35, Lv8 z1 21 (50,5 × 32; dulu 31 × 19,5).
+  gerbang tetap. Lv1 x1 3,4 / z1 11 (sawah, meja padi, sedikit lahan kosong), Lv2 x1 15,5 (lahan kandang ayam),
+  Lv3 x1 25 (lahan sapi), Lv4 z1 15, Lv5 x1 30, Lv6 z1 19, Lv7 x1 35, Lv8 z1 23 (50,5 × 34).
 - Upgrade `farm` di `DEFS` (`farmUp: true`, 7 harga = Lv2..8: 30 / 250 / 1,5 rb / 5 rb / 30 rb / 1 jt / 100 jt),
   petak di depan Balai Desa (-8,5, -7,2). `farmLevel()` = 1 + level. Kandang Ayam butuh farm Lv2, Peternakan Sapi Lv3
   (`farm` di DEFS); petak di lahan yang belum terbuka disembunyikan (`isVisible` memakai `farmShown`).
@@ -250,6 +263,9 @@ Main harus terasa memuaskan. Terapkan di semua tahap, bukan di akhir saja:
 - Truk pesanan, event, hadiah harian, misi.
 
 ## Ide berikutnya (belum diminta)
+- Lahan kosong bekas sawah di barat (ditawarkan 17 Des 2026, menunggu pilihan pemilik): penggilingan padi (padi → beras,
+  awal rantai olahan Tahap 5), kebun sayur kedua (misalnya jagung, dengan meja sendiri), atau kantor pegawai (semua
+  upgrade pegawai di satu tempat).
 - Model pintu kandang sudah diperbaiki (pintu geser terbuka, rolling door) dan disetujui pemilik.
 - Bangunan kandang Lv5 yang tinggi bisa menutupi pemain yang berjalan di belakangnya; bisa dibuat transparan saat itu.
 - Kandang yang bisa di-upgrade bisa berkilau (Tahap 4).
