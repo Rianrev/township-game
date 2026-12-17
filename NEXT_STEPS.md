@@ -35,8 +35,45 @@
   barat laut, balai desa di pojok kiri atas, kandang dan peternakan di timur.
 - `LAYOUT_VERSION`: save dari tata letak lama memindahkan posisi pemain ke titik awal.
 
-## Permintaan pemilik yang belum dikerjakan
-- (tidak ada)
+## Permintaan pemilik yang belum dikerjakan: jadikan game hybrid incremental
+Pemilik memilih arah **hybrid**: tetap 3D dengan karakter yang berjalan, panen, dan mengangkut, ditambah
+sistem incremental. Awalnya terasa arcade, lama-lama otomatis. Kerjakan bertahap:
+
+### Tahap 1: angka dan upgrade tanpa batas
+- Format angka besar: 1,2 rb / 3,4 jt / 5,6 M / 7,8 T / lalu aa, ab, ... (dipakai di HUD, petak, dan popup).
+- Upgrade produksi (Tambah Ayam/Sapi, Pakan, Pupuk, Perluas Sawah, meja) tanpa batas level:
+  harga = dasar × 1,15^level (atur per upgrade). Petak tetap di tempatnya dan menampilkan level serta harga berikutnya.
+- Tiap bangunan punya angka produksi "+X/detik"; total produksi per detik tampil di HUD di bawah uang.
+- Milestone ×2 produksi di level 10, 25, 50, 100, 200, ...
+
+### Tahap 2: hewan sebagai bangunan bertingkat (permintaan khusus pemilik)
+- Jangan menampilkan ratusan hewan. **Kandang menjadi bangunan** yang berubah model per tier (misalnya Lv1, 10,
+  25, 50, 100: kandang kecil → kandang besar → lumbung dengan silo → peternakan modern). Buat modelnya di
+  Blender (`coop_1..5`, `barn_1..5`).
+- Hanya **beberapa hewan berkeliaran di luar** (maksimal sekitar 6 ayam / 3 sapi) sebagai hiasan hidup.
+- Papan angka di atas bangunan: "🐔 ×128". Produk keluar dari pintu bangunan (ban berjalan/seluncuran) ke peti.
+- Pola yang sama untuk sapi dan hewan ternak baru nanti (kambing, ikan, dan lain-lain).
+
+### Tahap 3: penghasilan offline dan prestise
+- Penghasilan offline saat game dibuka lagi (batas awal 2 jam, bisa di-upgrade), tampil di panel "Selama kamu pergi...".
+- Prestise "Panen Raya": reset desa untuk mendapat **Bibit Emas** (+10% semua produksi per bibit) dan pohon skill.
+  Target: prestise pertama sekitar 30–60 menit main.
+
+### Tahap 4: visual yang memuaskan ("juice"), permintaan pemilik
+Main harus terasa memuaskan. Terapkan di semua tahap, bukan di akhir saja:
+- Popup angka yang ukuran dan warnanya ikut besar nilainya; uang di HUD bergulir naik; air mancur koin saat ambil uang.
+- Squash & stretch saat barang diambil/ditaruh, barang memantul masuk ke tumpukan, tumpukan bergoyang.
+- Partikel: debu saat berjalan, kilau di padi matang dan bangunan yang siap di-upgrade, confetti dan getar layar kecil
+  saat milestone atau naik tier.
+- Perayaan milestone: bangunan "berdenyut", kilatan cahaya, spanduk "×2!".
+- Suara: nada naik saat mengisi petak bayar, nada combo naik saat menjual beruntun, bunyi koin renyah.
+- Getar HP (`navigator.vibrate`, bungkus try/catch; di artifact claude.ai kemungkinan diblokir).
+- Bar progres siklus produksi di atas bangunan; petak yang terjangkau bersinar.
+- Kamera pelan-pelan menjauh saat kebun makin besar.
+
+### Tahap 5: konten
+- Rantai olahan (penggilingan padi → beras, pabrik keju, toko kue) sebagai lapisan produksi dengan angka lebih besar.
+- Truk pesanan, event, hadiah harian, misi.
 
 ## Ide berikutnya (belum diminta)
 - Kasir menghadap pembeli dari samping meja; sekarang berdiri di depan meja agak menyamping.
