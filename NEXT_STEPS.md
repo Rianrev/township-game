@@ -69,7 +69,7 @@
 - Save: `state.tables` dan `state.piles` per barang. Save lama (`table`, `pile`) dipindahkan otomatis.
 - Versi online (artifact claude.ai) memakai three.js dari jsDelivr dan model sebagai
   `assets/models/assets.json` (GLB base64), karena `.glb` tidak bisa dilayani di sana.
-  Versi online sudah memuat Tahap 1, 2, 2b, dan 2c termasuk tumpukan sampai keluar layar (artifact "Panen Jaya", diperbarui 17 Des 2026). Untuk memperbaruinya lagi:
+  Versi online sudah memuat Tahap 1, 2, 2b, dan 2c, perbaikan tumpukan berbayang, dan sawah di selatan meja (artifact "Panen Jaya", diperbarui 17 Des 2026, hanya `js/main.js` yang diganti). Untuk memperbaruinya lagi:
   salin `index.html` (ganti importmap ke jsDelivr three@0.187.0), `style.css`, `js/main.js`, dan buat
   `assets/models/assets.json` = `{"glb": "<base64 dari assets.glb>"}`.
 
