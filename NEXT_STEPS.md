@@ -47,9 +47,14 @@ sistem incremental. Awalnya terasa arcade, lama-lama otomatis. Kerjakan bertahap
 - Milestone ×2 produksi di level 10, 25, 50, 100, 200, ...
 
 ### Tahap 2: hewan sebagai bangunan bertingkat (permintaan khusus pemilik)
-- Jangan menampilkan ratusan hewan. **Kandang menjadi bangunan** yang berubah model per tier (misalnya Lv1, 10,
-  25, 50, 100: kandang kecil → kandang besar → lumbung dengan silo → peternakan modern). Buat modelnya di
-  Blender (`coop_1..5`, `barn_1..5`).
+- Jangan menampilkan ratusan hewan. **Kandang menjadi bangunan yang besarnya ditentukan oleh jumlah hewan**
+  (permintaan pemilik): makin banyak hewan, makin besar bangunannya.
+  - Pertumbuhan halus: tiap tambah hewan, bangunan sedikit membesar (skala mengikuti log jumlah hewan, supaya
+    tetap muat di lahannya) dengan animasi "membengkak" kecil yang memuaskan.
+  - Di ambang jumlah tertentu (misalnya 10, 25, 50, 100, 250 hewan) model berganti tier: kandang kecil → kandang
+    besar → lumbung dengan silo → peternakan modern, dengan perayaan naik tier. Buat modelnya di Blender
+    (`coop_1..5`, `barn_1..5`).
+  - Sediakan lahan cukup untuk ukuran maksimal; pagar, petak ambil, dan jalur pegawai mengikuti ukuran bangunan.
 - Hanya **beberapa hewan berkeliaran di luar** (maksimal sekitar 6 ayam / 3 sapi) sebagai hiasan hidup.
 - Papan angka di atas bangunan: "🐔 ×128". Produk keluar dari pintu bangunan (ban berjalan/seluncuran) ke peti.
 - Pola yang sama untuk sapi dan hewan ternak baru nanti (kambing, ikan, dan lain-lain).
