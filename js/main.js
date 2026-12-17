@@ -21,24 +21,35 @@ const SPEEDS = [4.2, 5.0, 5.8, 6.6];
 const GROW_TIMES = [7, 5.5, 4.2, 3.2];
 const WORKER_CAP = 6;
 
+// Farm layout. The fence runs x -15.5..15.5, z -11..8.5; customers come in from the road at the top (-z).
+// Stalls stand in a row at z = 0 with their queue lanes behind them; the rice field is to the west,
+// the upgrade pads north-west, the coop and the pasture to the east.
+const COOP = { x: 10.5, z: 2.2 };
+const PASTURE = { x: 10.5, z: -5.5 };
+const FIELD_COLS = [-10.5, -9.5, -8.5, -7.5];
+const GATE = { x0: -3, x1: 1 }; // gap in the top fence
+const FENCE = { x0: -15.5, x1: 15.5, z0: -11, z1: 8.5 };
+const ROAD_Z = -13.2;
+const LAYOUT_VERSION = 2;
+
 // Unlockable things. pos = pad centre, w/d = pad size.
 const DEFS = [
-  { id: 'field2', name: 'Perluas Sawah', icon: '🌾', price: 20, req: [], x: -6, z: 4.5, w: 4, d: 3, toast: 'Sawah makin luas! 🌾' },
-  { id: 'up_rice', name: 'Meja Padi', icon: '🏪', prices: [50, 150, 400], req: ['field2'], x: -1.7, z: 3.1, w: 1.9, d: 1.25, stall: 'rice' },
-  { id: 'coop', name: 'Kandang Ayam', icon: '🐔', price: 45, req: ['field2'], x: 7.4, z: 2, w: 3.8, d: 3.4, toast: 'Kandang ayam dibuka! Telur dijual di meja sendiri 🥚' },
-  { id: 'up_egg', name: 'Meja Telur', icon: '🏪', prices: [140, 320, 700], req: ['coop'], x: 0.85, z: 3.1, w: 1.9, d: 1.25, stall: 'egg' },
-  { id: 'bag', name: 'Tas Besar', icon: '🎒', prices: [35, 90, 200, 400], req: ['field2'], x: -3.8, z: -1.4, w: 2.2, d: 1.7, toast: 'Bawaan makin banyak! 🎒' },
-  { id: 'cashier', name: 'Kasir', icon: '💁', price: 80, req: ['coop'], x: 3.4, z: 3.1, w: 1.9, d: 1.25, toast: 'Kasir siap melayani di setiap meja! 💁' },
-  { id: 'worker_field', name: 'Pegawai Sawah', icon: '👨‍🌾', price: 120, req: ['cashier'], x: -3.8, z: -3.6, w: 2.2, d: 1.7, toast: 'Pegawai sawah mulai kerja! 👨‍🌾' },
-  { id: 'shoes', name: 'Sepatu Cepat', icon: '👟', prices: [60, 150, 320], req: ['cashier'], x: -6.2, z: -1.4, w: 2.2, d: 1.7, toast: 'Jalan makin cepat! 👟' },
-  { id: 'fert', name: 'Pupuk', icon: '🧪', prices: [70, 180, 380], req: ['worker_field'], x: -8.6, z: -1.4, w: 2.2, d: 1.7, toast: 'Padi tumbuh lebih cepat! 🧪' },
-  { id: 'worker_coop', name: 'Pegawai Kandang', icon: '👷', price: 200, req: ['worker_field'], x: -6.2, z: -3.6, w: 2.2, d: 1.7, toast: 'Pegawai kandang mulai kerja! 👷' },
-  { id: 'cow', name: 'Peternakan Sapi', icon: '🐄', price: 300, req: ['worker_coop'], x: 7.4, z: -4.5, w: 4.6, d: 3.6, toast: 'Peternakan sapi dibuka! Ada meja susu juga 🥛' },
-  { id: 'up_milk', name: 'Meja Susu', icon: '🏪', prices: [350, 750, 1500], req: ['cow'], x: 3.4, z: 3.1, w: 1.9, d: 1.25, stall: 'milk' },
-  { id: 'worker_cow', name: 'Pegawai Sapi', icon: '🧑‍🌾', price: 450, req: ['cow'], x: -8.6, z: -3.6, w: 2.2, d: 1.7, toast: 'Pegawai sapi mulai kerja! 🧑‍🌾' },
+  { id: 'field2', name: 'Perluas Sawah', icon: '🌾', price: 20, req: [], x: -9, z: 4.5, w: 4, d: 3, toast: 'Sawah makin luas! 🌾' },
+  { id: 'up_rice', name: 'Meja Padi', icon: '🏪', prices: [50, 150, 400], req: ['field2'], x: -2.4, z: 3.3, w: 1.9, d: 1.25, stall: 'rice' },
+  { id: 'coop', name: 'Kandang Ayam', icon: '🐔', price: 45, req: ['field2'], x: COOP.x, z: COOP.z, w: 3.8, d: 3.4, toast: 'Kandang ayam dibuka! Telur dijual di meja sendiri 🥚' },
+  { id: 'up_egg', name: 'Meja Telur', icon: '🏪', prices: [140, 320, 700], req: ['coop'], x: 1.2, z: 3.3, w: 1.9, d: 1.25, stall: 'egg' },
+  { id: 'bag', name: 'Tas Besar', icon: '🎒', prices: [35, 90, 200, 400], req: ['field2'], x: -5.4, z: -2.4, w: 2.2, d: 1.7, toast: 'Bawaan makin banyak! 🎒' },
+  { id: 'cashier', name: 'Kasir', icon: '💁', price: 80, req: ['coop'], x: 4.8, z: 3.3, w: 1.9, d: 1.25, toast: 'Kasir siap melayani di setiap meja! 💁' },
+  { id: 'worker_field', name: 'Pegawai Sawah', icon: '👨‍🌾', price: 120, req: ['cashier'], x: -5.4, z: -5, w: 2.2, d: 1.7, toast: 'Pegawai sawah mulai kerja! 👨‍🌾' },
+  { id: 'shoes', name: 'Sepatu Cepat', icon: '👟', prices: [60, 150, 320], req: ['cashier'], x: -8.4, z: -2.4, w: 2.2, d: 1.7, toast: 'Jalan makin cepat! 👟' },
+  { id: 'fert', name: 'Pupuk', icon: '🧪', prices: [70, 180, 380], req: ['worker_field'], x: -11.4, z: -2.4, w: 2.2, d: 1.7, toast: 'Padi tumbuh lebih cepat! 🧪' },
+  { id: 'worker_coop', name: 'Pegawai Kandang', icon: '👷', price: 200, req: ['worker_field'], x: -8.4, z: -5, w: 2.2, d: 1.7, toast: 'Pegawai kandang mulai kerja! 👷' },
+  { id: 'cow', name: 'Peternakan Sapi', icon: '🐄', price: 300, req: ['worker_coop'], x: PASTURE.x, z: PASTURE.z, w: 4.6, d: 3.6, toast: 'Peternakan sapi dibuka! Ada meja susu juga 🥛' },
+  { id: 'up_milk', name: 'Meja Susu', icon: '🏪', prices: [350, 750, 1500], req: ['cow'], x: 4.8, z: 3.3, w: 1.9, d: 1.25, stall: 'milk' },
+  { id: 'worker_cow', name: 'Pegawai Sapi', icon: '🧑‍🌾', price: 450, req: ['cow'], x: -11.4, z: -5, w: 2.2, d: 1.7, toast: 'Pegawai sapi mulai kerja! 🧑‍🌾' },
 ];
 
-const BOUNDS = { x0: -10.4, x1: 10.4, z0: -7.4, z1: 7.4 };
+const BOUNDS = { x0: FENCE.x0 + 0.6, x1: FENCE.x1 - 0.6, z0: FENCE.z0 + 0.6, z1: FENCE.z1 - 0.6 };
 
 // Market stalls: one per product, side by side; the player sells from the front (+z),
 // buyers queue behind (-z). Each upgrade level has its own Blender model (stall_1..4).
@@ -50,9 +61,9 @@ const STALL_LEVELS = [
 ];
 // layout = [columns, rows, dx, dz] of the items on the counter; side = which way buyers leave
 const STALL_TYPES = {
-  rice: { x: -1.7, name: 'PADI', icon: '🌾', color: 0xd84a3c, layout: [3, 3, 0.62, 0.3], side: 1 },
-  egg: { x: 0.85, name: 'TELUR', icon: '🥚', color: 0xf0a030, layout: [4, 3, 0.33, 0.3], side: 1 },
-  milk: { x: 3.4, name: 'SUSU', icon: '🥛', color: 0x3f8fe0, layout: [5, 3, 0.29, 0.29], side: -1 },
+  rice: { x: -2.4, name: 'PADI', icon: '🌾', color: 0xd84a3c, layout: [3, 3, 0.62, 0.3], side: 1 },
+  egg: { x: 1.2, name: 'TELUR', icon: '🥚', color: 0xf0a030, layout: [4, 3, 0.33, 0.3], side: 1 },
+  milk: { x: 4.8, name: 'SUSU', icon: '🥛', color: 0x3f8fe0, layout: [5, 3, 0.29, 0.29], side: -1 },
 };
 
 // ================= Save state =================
@@ -68,6 +79,8 @@ if (Array.isArray(state.table)) {
   delete state.table;
 }
 if (typeof state.pile === 'number') { state.piles.rice = (state.piles.rice || 0) + state.pile; delete state.pile; }
+// saves from before the farm was enlarged: the old position may now be inside a building
+if (state.layout !== LAYOUT_VERSION) { state.pos = [0, 3.5]; state.layout = LAYOUT_VERSION; }
 let resetting = false;
 
 // ================= Renderer / scene =================
@@ -564,43 +577,49 @@ function textSign(text, w, h, bg = '#7a4a24', fg = '#fff') {
 function buildWorld() {
   const ground = new THREE.Mesh(new THREE.PlaneGeometry(140, 140), mat(0x7cc95a));
   ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
-  // darker grass outside the farm
-  groundPatch(0, -0.3, 22, 15.4, 0x86d063, 0.002);
+  // lighter grass inside the farm
+  const F = FENCE;
+  groundPatch((F.x0 + F.x1) / 2, (F.z0 + F.z1) / 2, F.x1 - F.x0, F.z1 - F.z0, 0x86d063, 0.002);
 
   // dirt paths
   const dirt = 0xe3b877;
-  groundPatch(0.9, 1.3, 8.8, 5.8, dirt); // in front of the stalls
-  groundPatch(-2.6, 2.6, 2.2, 6.4, dirt);
-  groundPatch(-6.2, -2.7, 7.8, 5.0, dirt);
-  groundPatch(0.85, -4.55, 7.6, 6.5, dirt); // queue lanes behind the stalls
-  groundPatch(5.0, 3.9, 6.0, 2.0, dirt);
-  groundPatch(6.9, -1.25, 4.4, 2.2, dirt);
+  groundPatch(1.2, 1.9, 10.8, 4.8, dirt); // in front of the stalls
+  groundPatch(-5.3, 2.2, 4.0, 3.6, dirt); // field to the rice stall
+  groundPatch(-8.4, -3.7, 9.6, 5.0, dirt); // upgrade pads
+  groundPatch(1.2, -5.7, 9.8, 10.6, dirt); // queue lanes behind the stalls, up to the gate
+  groundPatch((GATE.x0 + GATE.x1) / 2, F.z0 - 0.4, GATE.x1 - GATE.x0, 1.6, dirt);
+  groundPatch(9.4, COOP.z + 2.6, 7.2, 2.0, dirt); // in front of the coop
+  groundPatch(9.8, PASTURE.z + 3.1, 6.6, 2.0, dirt); // between coop and pasture
+  groundPatch(7.0, -0.6, 1.8, 4.4, dirt);
 
   // road
-  groundPatch(0, -10.2, 140, 3, 0x6b6f78, 0.006);
-  for (let x = -60; x < 60; x += 3) groundPatch(x, -10.2, 1.4, 0.18, 0xf4f1e6, 0.008);
-  groundPatch(0, -8.55, 140, 0.3, 0xcfcfcf, 0.007);
+  groundPatch(0, ROAD_Z, 140, 3, 0x6b6f78, 0.006);
+  for (let x = -60; x < 60; x += 3) groundPatch(x, ROAD_Z, 1.4, 0.18, 0xf4f1e6, 0.008);
+  groundPatch(0, ROAD_Z + 1.65, 140, 0.3, 0xcfcfcf, 0.007);
 
   // boundary fence (gap at the top for customers)
   const fg = new THREE.Group(); scene.add(fg);
-  fenceLine(fg, -11, -8, -3.2, -8); fenceLine(fg, 0.8, -8, 11, -8);
-  fenceLine(fg, -11, -8, -11, 7.6); fenceLine(fg, 11, -8, 11, 7.6); fenceLine(fg, -11, 7.6, 11, 7.6);
+  fenceLine(fg, F.x0, F.z0, GATE.x0, F.z0); fenceLine(fg, GATE.x1, F.z0, F.x1, F.z0);
+  fenceLine(fg, F.x0, F.z0, F.x0, F.z1); fenceLine(fg, F.x1, F.z0, F.x1, F.z1); fenceLine(fg, F.x0, F.z1, F.x1, F.z1);
 
   // trees around
-  for (let i = 0; i < 9; i++) { tree(-13 - rand(0, 4), -6 + i * 2.2 + rand(-0.5, 0.5), rand(0.9, 1.25)); tree(13 + rand(0, 4), -6 + i * 2.2 + rand(-0.5, 0.5), rand(0.9, 1.25)); }
-  for (let i = 0; i < 12; i++) tree(-22 + i * 4 + rand(-1, 1), -13.5 - rand(0, 3), rand(0.9, 1.3));
-  for (let i = 0; i < 9; i++) tree(-17 + i * 4.3, 10 + rand(0, 3), rand(0.9, 1.2));
+  for (let i = 0; i < 10; i++) { tree(F.x0 - 2 - rand(0, 4), F.z0 + 1 + i * 2.2 + rand(-0.5, 0.5), rand(0.9, 1.25)); tree(F.x1 + 2 + rand(0, 4), F.z0 + 1 + i * 2.2 + rand(-0.5, 0.5), rand(0.9, 1.25)); }
+  for (let i = 0; i < 15; i++) tree(-28 + i * 4 + rand(-1, 1), ROAD_Z - 3.3 - rand(0, 3), rand(0.9, 1.3));
+  for (let i = 0; i < 11; i++) tree(-22 + i * 4.3, F.z1 + 2.5 + rand(0, 3), rand(0.9, 1.2));
+  // a few inside the fence, in the corners
+  for (const [x, z, sc] of [[-14.2, 7.3, 1.0], [-12.6, 7.7, 0.85], [14.1, 7.2, 1.05], [14.3, -9.6, 0.95], [-14.3, -0.3, 0.9]]) tree(x, z, sc);
 
-  for (const [x, z] of [[-10.3, 2], [10.3, 5.5], [-10.2, 6.6], [4.2, 6.8], [-2.4, 6.9], [10.2, -1.2]]) bush(x, z, rand(0.9, 1.3));
-  hayBale(-9.6, -6.6, 0.3); hayBale(-8.6, -6.9, 1.2); hayBale(9.7, 6.6, 0.2); hayBale(8.5, 6.8, 1.7);
+  for (const [x, z] of [[-14.6, 3], [14.6, 1.2], [-11, 7.8], [5.5, 7.7], [-3, 7.8], [14.6, -1.5], [1.5, 7.9], [9.5, 7.7], [-6.5, 7.7], [14.6, 5.5]]) bush(x, z, rand(0.9, 1.3));
+  hayBale(-14.4, -9.9, 0.3); hayBale(-13.3, -10.2, 1.2); hayBale(12.4, 7.5, 0.2); hayBale(11.2, 7.8, 1.7);
+  hayBale(13.9, -8.4, 0.9); hayBale(-14.4, 6.2, 1.4);
 
   // village hall ("kota")
-  const hall = asset('hall'); hall.position.set(-6.2, 0, -6.6); scene.add(hall);
+  const hall = asset('hall'); hall.position.set(-8.5, 0, F.z0 + 1.4); scene.add(hall);
   const sign = textSign('BALAI DESA', 3.1, 0.62); sign.position.set(0, 2.0, 1.17); hall.add(sign);
-  colliders.push({ x0: -9.7, x1: -2.7, z0: -7.7, z1: -5.5 });
+  colliders.push({ x0: -12, x1: -5, z0: F.z0 + 0.3, z1: F.z0 + 2.5 });
 
   // decorative truck by the road
-  const truck = asset('truck'); truck.position.set(-7, 0, -10.4); scene.add(truck);
+  const truck = asset('truck'); truck.position.set(-8, 0, ROAD_Z - 0.2); scene.add(truck);
   for (let i = 0; i < 3; i++) truck.add(at(makeItem('rice'), -0.9 + i * 0.4, 0.96, 0));
 }
 
@@ -625,7 +644,7 @@ function setPlotRipe(p, ripe) {
 function buildField(rows, animate) {
   const have = new Set(plots.map((p) => `${p.x},${p.z}`));
   let k = 0;
-  for (const z of rows) for (const x of [-7.5, -6.5, -5.5, -4.5]) {
+  for (const z of rows) for (const x of FIELD_COLS) {
     if (have.has(`${x},${z}`)) continue;
     addPlot(x, z, animate, (k++) * 0.04);
   }
@@ -806,7 +825,7 @@ function updateAnimals(dt) {
   }
 }
 function buildCoop(animate) {
-  const g = new THREE.Group(); g.position.set(7.4, 0, 2); scene.add(g);
+  const g = new THREE.Group(); g.position.set(COOP.x, 0, COOP.z); scene.add(g);
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(3.9, 3.5), mat(0xe8cf7a)); floor.rotation.x = -Math.PI / 2; floor.position.y = 0.01; floor.receiveShadow = true; g.add(floor);
   fenceRect(g, 0, 0, 4, 3.6);
   // hen house
@@ -814,12 +833,12 @@ function buildCoop(animate) {
   const cr = asset('egg_crate'); cr.position.set(0, 0, 1.25); g.add(cr);
   tray = new Stack(cr, new V3(0, 0.24, 0), 30, gridLayout(5, 2, 0.33, 0.3, 0.3));
   for (let i = 0; i < 4; i++) addAnimal('chicken', g, { x0: -1.6, x1: 1.4, z0: -0.6, z1: 0.7 }, 'egg', tray);
-  colliders.push({ x0: 5.4, x1: 9.4, z0: 0.2, z1: 3.8 });
-  trayPad = new Pad({ x: 7.4, z: 4.55, w: 2, d: 1.1, icon: '🥚', text: '' });
+  colliders.push({ x0: COOP.x - 2, x1: COOP.x + 2, z0: COOP.z - 1.8, z1: COOP.z + 1.8 });
+  trayPad = new Pad({ x: COOP.x, z: COOP.z + 2.55, w: 2, d: 1.1, icon: '🥚', text: '' });
   if (animate) { popIn(g, 0.6); popIn(trayPad.group, 0.5, 0.3); }
 }
 function buildPasture(animate) {
-  const g = new THREE.Group(); g.position.set(7.4, 0, -4.5); scene.add(g);
+  const g = new THREE.Group(); g.position.set(PASTURE.x, 0, PASTURE.z); scene.add(g);
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(4.9, 3.9), mat(0x9ad46e)); floor.rotation.x = -Math.PI / 2; floor.position.y = 0.012; floor.receiveShadow = true; g.add(floor);
   fenceRect(g, 0, 0, 5, 4, 0xffffff);
   const trough = asset('trough'); trough.position.set(1.2, 0, -1.6); g.add(trough);
@@ -827,17 +846,17 @@ function buildPasture(animate) {
   const mc = asset('milk_crate'); mc.position.set(0, 0, 1.55); mc.rotation.y = Math.PI / 2; g.add(mc);
   crate = new Stack(mc, new V3(0, 0.22, 0), 20, gridLayout(2, 4, 0.28, 0.32, 0.36));
   for (let i = 0; i < 2; i++) addAnimal('cow', g, { x0: -1.6, x1: 1.8, z0: -1.2, z1: 0.8 }, 'milk', crate);
-  colliders.push({ x0: 4.9, x1: 9.9, z0: -6.5, z1: -2.5 });
-  cratePad = new Pad({ x: 7.4, z: -1.85, w: 2, d: 0.9, icon: '🥛', text: '' });
+  colliders.push({ x0: PASTURE.x - 2.5, x1: PASTURE.x + 2.5, z0: PASTURE.z - 2, z1: PASTURE.z + 2 });
+  cratePad = new Pad({ x: PASTURE.x, z: PASTURE.z + 2.65, w: 2, d: 0.9, icon: '🥛', text: '' });
   if (animate) { popIn(g, 0.6); popIn(cratePad.group, 0.5, 0.3); }
 }
 
 // ================= Workers =================
 // Each worker brings one product to its own stall; `via` keeps them clear of fences.
 const WORKER_JOBS = {
-  field: { type: 'rice', color: 0xf28c28, start: new V3(-3.2, 0, 4), via: [] },
-  coop: { type: 'egg', color: 0x7cb342, start: new V3(5.5, 0, 5.2), spot: new V3(7.4, 0, 4.4), via: [new V3(5.0, 0, 4.45)] },
-  cow: { type: 'milk', color: 0x8e6bd6, start: new V3(4.95, 0, 1.3), spot: new V3(7.4, 0, -1.85), via: [new V3(4.95, 0, -1.6), new V3(4.95, 0, 1.25)] },
+  field: { type: 'rice', color: 0xf28c28, start: new V3(-6, 0, 3.4), via: [] },
+  coop: { type: 'egg', color: 0x7cb342, start: new V3(7.6, 0, COOP.z + 3.4), spot: new V3(COOP.x, 0, COOP.z + 2.45), via: [new V3(7.6, 0, COOP.z + 2.55)] },
+  cow: { type: 'milk', color: 0x8e6bd6, start: new V3(7, 0, 1.3), spot: new V3(PASTURE.x, 0, PASTURE.z + 2.65), via: [new V3(7, 0, PASTURE.z + 2.9), new V3(7, 0, 1.3)] },
 };
 const workers = [];
 class Worker {
@@ -917,8 +936,9 @@ class Customer {
   constructor(stall) {
     this.stall = stall;
     this.person = makePerson({ shirt: SHIRTS[randInt(0, SHIRTS.length - 1)], pants: [0x3d5a9c, 0x4a4a4a, 0x6b4a2e, 0x2e6b5a][randInt(0, 3)], skin: SKINS[randInt(0, 3)], hair: HAIRS[randInt(0, 4)], longHair: Math.random() < 0.45 });
-    this.pos = new V3(-16, 0, -10.2);
-    this.path = [new V3(-1.2, 0, -9.4), new V3(-1.0, 0, -7.7), new V3(stall.x, 0, -7.1)];
+    const gx = (GATE.x0 + GATE.x1) / 2;
+    this.pos = new V3(-18, 0, ROAD_Z);
+    this.path = [new V3(gx - 0.2, 0, ROAD_Z + 0.8), new V3(gx, 0, FENCE.z0 + 0.8), new V3(stall.x, 0, FENCE.z0 + 1.8)];
     this.state = 'enter';
     this.want = randInt(1, Math.min(8, 2 + Math.floor(unlockedCount() / 4) + stall.level - 1));
     this.got = 0; this.value = 0; this.waitT = 0; this.buyT = 0;
@@ -978,8 +998,9 @@ class Customer {
     sfx('cash');
     st.queue.splice(st.queue.indexOf(this), 1);
     this.state = 'leave';
-    const mx = st.x + st.def.side * 1.27; // walk out between the lanes
-    this.path = [new V3(mx, 0, -1.3), new V3(mx, 0, -7.4), new V3(-1.0, 0, -8.4), new V3(-1.6, 0, -9.6), new V3(-16, 0, -10.2)];
+    const mx = st.x + st.def.side * 1.8; // walk out between the lanes
+    const gx = (GATE.x0 + GATE.x1) / 2;
+    this.path = [new V3(mx, 0, -1.3), new V3(mx, 0, FENCE.z0 + 1.4), new V3(gx, 0, FENCE.z0 + 0.4), new V3(gx - 0.6, 0, ROAD_Z + 0.6), new V3(-18, 0, ROAD_Z)];
   }
   remove() {
     scene.remove(this.person.root);

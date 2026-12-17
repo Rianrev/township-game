@@ -19,13 +19,18 @@
 - Save: `state.tables` dan `state.piles` per barang. Save lama (`table`, `pile`) dipindahkan otomatis.
 - Versi online (artifact claude.ai) memakai three.js dari jsDelivr dan model sebagai
   `assets/models/assets.json` (GLB base64), karena `.glb` tidak bisa dilayani di sana.
-  Versi online belum diperbarui dengan perubahan ini.
+  Versi online belum diperbarui dengan perubahan meja per barang dan tata letak yang diperbesar.
+
+## Tata letak (diperbesar)
+- Konstanta di awal `js/main.js`: `FENCE` (pagar x -15,5..15,5, z -11..8,5), `GATE` (celah pagar atas
+  untuk pembeli), `ROAD_Z`, `COOP`, `PASTURE`, `FIELD_COLS`. Kandang, peternakan, petak ambil telur/susu,
+  jalur pegawai, dan jalur pembeli dihitung dari konstanta ini.
+- Meja di z = 0, x = -2,4 / 1,2 / 4,8 (jarak 3,6). Sawah di barat (x -10,5..-7,5), petak upgrade di
+  barat laut, balai desa di pojok kiri atas, kandang dan peternakan di timur.
+- `LAYOUT_VERSION`: save dari tata letak lama memindahkan posisi pemain ke titik awal.
 
 ## Permintaan pemilik yang belum dikerjakan
-1. Perbesar area gameplay: sekarang terasa sempit sekali. Pagar batas (`BOUNDS`, `fenceLine` di
-   `buildWorld`) ada di x -11..11, z -8..7.6; meja, kandang, peternakan, sawah, dan petak upgrade
-   saling berdempetan (jarak antar meja hanya 0,45). Beri ruang lebih lega, lalu sesuaikan posisi
-   di `DEFS`, `STALL_TYPES`, `WORKER_JOBS`, jalur pembeli di `Customer`, dan patch tanah.
+- (tidak ada)
 
 ## Ide berikutnya (belum diminta)
 - Kasir menghadap pembeli dari samping meja; sekarang berdiri di depan meja agak menyamping.
