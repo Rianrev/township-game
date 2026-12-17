@@ -154,6 +154,34 @@ Area permainan (lahan di dalam pagar luar) ikut tumbuh. Kesepakatan:
   dan lahan yang belum terbuka disembunyikan, save lama (sudah punya kandang) diberi level farm yang cukup.
 - Ingat aturan di `CLAUDE.md`: kalau ada yang belum jelas, tanyakan dulu ke pemilik sebelum mengubah kode.
 
+### Tahap 2c: pegawai, tas besar, dan meja besar (DISEPAKATI dengan pemilik, BELUM dikerjakan)
+Kerjakan ini sebelum Tahap 3. Kesepakatan:
+1. **Kasir per meja.** Petak `cashier` (satu kasir untuk semua meja) dipecah menjadi Kasir Padi, Kasir Telur, dan
+   Kasir Susu, masing-masing dibeli sekali di dekat mejanya. Kasir **tanpa upgrade**; harga jual tetap ditentukan level
+   meja. Save lama yang sudah punya `cashier` mendapat ketiganya.
+2. **Upgrade per pegawai** (Pegawai Sawah, Pegawai Kandang, Pegawai Sapi), masing-masing punya dua upgrade sendiri:
+   - **Kecepatan**: 4–5 level, sampai sekitar 2× kecepatan sekarang (sekarang 3,3).
+   - **Tas pegawai**: 6 → 10 → 15 → 25 → 40 → 60 → 90 → 120 → 150 barang (sekarang `WORKER_CAP` = 6).
+   - Petak upgrade pegawai diletakkan **di dekat tempat kerja masing-masing** (sawah, kandang ayam, peternakan sapi),
+     bukan di depan Balai Desa.
+   - **Tidak** ada "Tambah Pegawai" (lebih dari satu pegawai per pekerjaan dianggap berlebihan untuk sekarang).
+3. **Tas pemain sampai 150 barang**: `BAG_CAPS` 8 → 12 → 16 → 22 → 30 → 45 → 65 → 90 → 120 → 150 (10 level).
+4. **Tumpukan dan penghitung.** Barang tetap ditumpuk satu kolom ke atas di punggung, tetapi yang tampil dibatasi
+   sekitar 20 barang (setinggi kira-kira dua kali badan). Di atas kepala pemain dan pegawai ada angka jumlah bawaan,
+   misalnya "🌾 ×87", supaya pemain tahu sudah berapa yang diambil.
+5. **Meja jual sampai 250 barang**, dengan 4 model baru di Blender (`stall_5`..`stall_8`, dari kios besar sampai los
+   pasar beratap besar): Lv5 muat 70, Lv6 110, Lv7 170, Lv8 250 (`STALL_LEVELS`). Di atas Lv8 hanya harga yang naik.
+   Antrean dan kecepatan pembeli ikut naik secukupnya. Bintang di papan nama perlu diatur ulang untuk 8 level.
+6. **Peti telur dan susu** ikut dibesarkan (sekarang `TRAY_CAPS` maks 60, `CRATE_CAPS` maks 44), supaya pegawai bertas
+   150 tidak bolak-balik dengan tas setengah isi. Misalnya ikut naik dengan Upgrade Kandang.
+7. **Meja jual tidak dipindah untuk sekarang.** Pemilik punya ide memindahkan meja ke depan Balai Desa sebagai "pasar"
+   pusat (petak upgrade di sana lalu pindah ke tempat lain), tetapi mau melihat hasil tahap ini dulu. Jangan dikerjakan
+   sebelum pemilik memintanya lagi.
+- Harga upgrade belum ditentukan: cek keseimbangannya dengan simulasi seperti di Tahap 1.
+- Ide dari game sejenis yang belum disepakati (tawarkan lagi nanti): **pemungut uang** (pegawai/brankas yang mengambil
+  uang dari meja otomatis, cocok dengan Tahap 3), **iklan / spanduk pasar** (pembeli datang lebih sering, antrean lebih
+  panjang), pembeli VIP/borongan, kantor pegawai sebagai tempat semua upgrade pegawai.
+
 ### Tahap 3: penghasilan offline dan prestise
 - Penghasilan offline saat game dibuka lagi (batas awal 2 jam, bisa di-upgrade), tampil di panel "Selama kamu pergi...".
 - Prestise "Panen Raya": reset desa untuk mendapat **Bibit Emas** (+10% semua produksi per bibit) dan pohon skill.
