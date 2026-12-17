@@ -72,9 +72,15 @@ sistem incremental. Awalnya terasa arcade, lama-lama otomatis. Kerjakan bertahap
   (permintaan pemilik): makin banyak hewan, makin besar bangunannya.
   - Pertumbuhan halus: tiap tambah hewan, bangunan sedikit membesar (skala mengikuti log jumlah hewan, supaya
     tetap muat di lahannya) dengan animasi "membengkak" kecil yang memuaskan.
-  - Di ambang jumlah tertentu (misalnya 10, 25, 50, 100, 250 hewan) model berganti tier: kandang kecil → kandang
-    besar → lumbung dengan silo → peternakan modern, dengan perayaan naik tier. Buat modelnya di Blender
-    (`coop_1..5`, `barn_1..5`).
+  - **Dua upgrade terpisah per hewan (keputusan pemilik):**
+    - **Upgrade Kandang** (baru, misalnya `coop_lv` / `barn_lv`): 5 level dengan level maksimal = kandang terbesar.
+      Tiap level mengganti model dan menaikkan daya tampung hewan, misalnya 10 → 25 → 50 → 100 → 250 hewan.
+      Model: kandang kecil → kandang besar → lumbung ayam → peternakan dengan silo → peternakan modern
+      (`coop_1..5`, `barn_1..5`, dibuat di Blender). Naik level dirayakan (confetti, toast, bangunan berdenyut).
+    - **Tambah Ayam / Tambah Sapi** (sudah ada): menambah hewan sampai daya tampung kandang. Kalau penuh, petaknya
+      menampilkan "Kandang penuh, upgrade kandang dulu". Di kandang terbesar, Tambah Ayam berhenti di 250 hewan;
+      produksi tetap bisa naik lewat Pakan, meja, dan milestone ×2 (tanpa batas).
+  - Di dalam satu level kandang, bangunan tetap sedikit membesar tiap tambah hewan (lihat atas).
   - Sediakan lahan cukup untuk ukuran maksimal; pagar, petak ambil, dan jalur pegawai mengikuti ukuran bangunan.
 - Hanya **beberapa hewan berkeliaran di luar** (maksimal sekitar 6 ayam / 3 sapi) sebagai hiasan hidup.
 - Papan angka di atas bangunan: "🐔 ×128". Produk keluar dari pintu bangunan (ban berjalan/seluncuran) ke peti.
