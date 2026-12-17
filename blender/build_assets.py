@@ -918,17 +918,45 @@ def hatch(p, y=0.32, w=0.44, h=0.34, frame='White'):
     p.box((w, h, 0.05), (0, y, -0.05), 'Hatch')
 
 
-def x_door(p, x, y, w, h, leaf, trim='White'):
-    """Barn door leaf with a white frame and an X brace."""
-    p.box((w, h, 0.05), (x, y, -0.06), leaf)
-    for dx in (-w / 2, w / 2):
-        p.box((0.06, h, 0.03), (x + dx, y, -0.03), trim)
-    for dy in (-h / 2, h / 2):
-        p.box((w, 0.06, 0.03), (x, y + dy, -0.03), trim)
-    ang = math.atan2(h, w)
-    L = math.hypot(w, h) - 0.05
+def x_door(p, x, y, w, h, leaf, trim='White', z=-0.06):
+    """Closed barn door leaf with a white frame and an X brace."""
+    p.box((w, h, 0.05), (x, y, z), leaf)
+    for dx in (-w / 2 + 0.03, w / 2 - 0.03):
+        p.box((0.06, h, 0.03), (x + dx, y, z + 0.03), trim)
+    for dy in (-h / 2 + 0.03, h / 2 - 0.03):
+        p.box((w, 0.06, 0.03), (x, y + dy, z + 0.03), trim)
+    ang = math.atan2(h - 0.06, w - 0.06)
+    L = math.hypot(w - 0.06, h - 0.06)
     for a in (ang, -ang):
-        p.box((L, 0.05, 0.025), (x, y, -0.03), trim, rot=(0, a, 0))
+        p.box((L, 0.05, 0.025), (x, y, z + 0.03), trim, rot=(0, a, 0))
+
+
+def doorway(p, w, h, trim='White', front=-0.08):
+    """Open doorway at the front centre: dark inside, framed. Products come out of it onto the conveyor."""
+    p.box((w, h, 0.04), (0, h / 2, front + 0.01), 'Hatch')
+    p.box((w * 0.9, 0.03, 0.05), (0, 0.03, front + 0.02), 'Hay')
+    for sx in (-1, 1):
+        p.box((0.07, h + 0.07, 0.05), (sx * (w / 2 + 0.035), (h + 0.07) / 2, front + 0.02), trim)
+    p.box((w + 0.14, 0.07, 0.05), (0, h + 0.035, front + 0.02), trim)
+
+
+def sliding_doorway(p, w, h, leaf, trim='White', front=-0.08):
+    """Open sliding barn doors: the opening in the middle, both leaves pushed aside on a rail."""
+    doorway(p, w, h, trim, front)
+    lw = w / 2 + 0.04
+    for sx in (-1, 1):
+        x_door(p, sx * (w / 2 + 0.07 + lw / 2), h / 2 + 0.02, lw, h, leaf, trim, z=front + 0.045)
+        p.cyl(0.035, 0.035, 0.05, (sx * (w / 2 + 0.07 + lw / 2), h + 0.1, front + 0.08), 'Metal', seg=8, rot=ALONG_Z)
+    p.box((2 * w + 0.5, 0.05, 0.04), (0, h + 0.1, front + 0.05), 'Black')
+
+
+def roller_doorway(p, w, h, open_h, trim='Label', front=-0.08):
+    """Modern roller door rolled up to `open_h`: dark opening below, shutter above."""
+    doorway(p, w, open_h, trim, front)
+    p.box((w + 0.14, h - open_h, 0.05), (0, open_h + 0.07 + (h - open_h) / 2, front + 0.02), 'Hub')
+    for k in range(int((h - open_h) / 0.16)):
+        p.box((w + 0.14, 0.025, 0.06), (0, open_h + 0.15 + k * 0.16, front + 0.025), 'Metal')
+    p.cyl(0.08, 0.08, w + 0.2, (0, h + 0.12, front + 0.06), 'Metal', seg=10, rot=ALONG_X)
 
 
 def silo(p, x, z, r, h, body, dome, band='Metal'):
@@ -958,11 +986,17 @@ def build_buildings():
         p.box((1.42, 0.025, 0.02), (0, y, -0.07), 'Wood')
     p.cyl(0.15, 0.15, 0.03, (0, 1.2, -0.08), 'White', seg=16, rot=ALONG_Z)
     p.cyl(0.11, 0.11, 0.04, (0, 1.2, -0.06), 'Glass', seg=16, rot=ALONG_Z)
-    hatch(p, 0.5, 0.36, 0.26)
-    p.box((0.22, 0.28, 0.04), (0.46, 0.5, -0.06), 'Hatch')
-    p.box((0.26, 0.03, 0.62), (0.46, 0.2, 0.14), 'Wood', rot=(-0.55, 0, 0))
-    p.box((0.3, 0.36, 0.62), (-0.82, 0.62, cz), 'Roof', bevel=0.02)
-    p.box((0.36, 0.05, 0.68), (-0.84, 0.82, cz), 'WoodDark', rot=(0, -0.3, 0))
+    # open hen door: dark opening, the plank door swung flat against the wall on its left
+    p.box((0.42, 0.42, 0.04), (0, 0.57, -0.07), 'Hatch')
+    for sx in (-1, 1):
+        p.box((0.05, 0.47, 0.05), (sx * 0.235, 0.58, -0.06), 'White')
+    p.box((0.52, 0.05, 0.05), (0, 0.81, -0.06), 'White')
+    p.box((0.4, 0.4, 0.04), (-0.49, 0.57, -0.04), 'Wood')
+    for y in (0.45, 0.69):
+        p.box((0.4, 0.04, 0.02), (-0.49, y, -0.015), 'WoodDark')
+    p.box((0.3, 0.36, 0.62), (0.82, 0.62, cz), 'Roof', bevel=0.02)
+    p.box((0.36, 0.05, 0.68), (0.84, 0.82, cz), 'WoodDark', rot=(0, 0.3, 0))
+    p.box((0.26, 0.03, 0.7), (-0.82, 0.2, cz), 'Wood', rot=(0, 0, 0), bevel=0.005)
     p.done()
 
     r = asset('coop_2')  # bigger coop on a stone base, long side to the front
@@ -976,11 +1010,12 @@ def build_buildings():
         p.box((0.09, 1.0, 0.09), (x, 0.66, -0.08), 'White')
     p.prism(2.34, 1.8, 0.62, (0, 1.15, cz), 'RoofDark')
     p.box((2.4, 0.08, 0.14), (0, 1.77, cz), 'Roof', bevel=0.02)
-    p.box((0.5, 0.8, 0.04), (-0.6, 0.56, -0.07), 'White')
-    p.box((0.42, 0.74, 0.05), (-0.6, 0.55, -0.05), 'Door')
-    p.sphere(0.035, (-0.46, 0.55, -0.02), 'Gold', seg=8)
-    window(p, 0.6, 0.78, -0.06, 0.42, 0.32)
-    hatch(p, 0.34, 0.4, 0.3)
+    doorway(p, 0.5, 0.62)
+    p.box((0.52, 0.62, 0.05), (-0.58, 0.33, -0.035), 'Door')
+    for y in (0.15, 0.33, 0.51):
+        p.box((0.52, 0.03, 0.02), (-0.58, y, -0.005), 'WoodDark')
+    p.box((1.3, 0.04, 0.04), (-0.3, 0.74, -0.02), 'Black')
+    window(p, 0.66, 0.66, -0.06, 0.4, 0.32)
     p.box((0.32, 0.42, 1.0), (1.16, 0.58, cz), 'Roof', bevel=0.02)
     p.box((0.4, 0.05, 1.06), (1.18, 0.82, cz), 'WoodDark', rot=(0, -0.35, 0))
     p.sphere(0.1, (0, 1.42, -0.02), 'Egg', seg=10, scale=(1, 1.2, 0.4))
@@ -993,9 +1028,7 @@ def build_buildings():
     p.box((W + 0.06, 0.14, D + 0.06), (0, 0.07, cz), 'Stone')
     for x in (-W / 2, W / 2):
         p.box((0.08, H, 0.08), (x, H / 2, -0.08), 'White')
-    x_door(p, -0.29, 0.62, 0.56, 1.1, 'StallRed')
-    x_door(p, 0.29, 0.62, 0.56, 1.1, 'StallRed')
-    hatch(p, 0.3, 0.42, 0.3)
+    sliding_doorway(p, 0.84, 0.95, 'StallRed')
     p.box((0.68, 0.56, 0.04), (0, 1.75, -0.07), 'White')
     p.box((0.58, 0.46, 0.05), (0, 1.75, -0.05), 'Hatch')
     p.box((0.5, 0.18, 0.06), (0, 1.6, -0.04), 'Hay')
@@ -1016,14 +1049,12 @@ def build_buildings():
     p.box((W + 0.06, 0.16, D + 0.06), (0, 0.08, cz), 'Stone')
     for x in (-W / 2, W / 2):
         p.box((0.08, H, 0.08), (x, H / 2, -0.08), 'White')
-    x_door(p, -0.32, 0.68, 0.6, 1.2, 'StallRed')
-    x_door(p, 0.32, 0.68, 0.6, 1.2, 'StallRed')
-    hatch(p, 0.3, 0.42, 0.3)
+    sliding_doorway(p, 0.9, 1.05, 'StallRed')
     p.box((0.74, 0.6, 0.04), (0, 1.95, -0.07), 'White')
     p.box((0.64, 0.5, 0.05), (0, 1.95, -0.05), 'Hatch')
     p.box((0.56, 0.2, 0.06), (0, 1.8, -0.04), 'Hay')
-    for x in (-1.0, 1.0):
-        window(p, x, 0.95, -0.06, 0.34, 0.3)
+    for x in (-1.2, 1.2):
+        window(p, x, 0.75, -0.06, 0.3, 0.3)
     silo(p, 1.95, -1.25, 0.44, 2.8, 'Hub', 'Roof')
     p.cyl(0.06, 0.06, 0.6, (1.45, 2.2, -1.25), 'Metal', seg=8, rot=ALONG_X)
     p.cyl(0.24, 0.2, 0.5, (-1.75, 0.25, -0.5), 'Crate', seg=12)
@@ -1041,11 +1072,7 @@ def build_buildings():
     p.box((W + 0.02, 0.16, 0.03), (0, 1.3, -0.065), 'Label')
     for x in (-1.6, -0.95, 0.95, 1.6):
         p.box((0.05, 1.1, 0.03), (x, 0.65, -0.065), 'Hub')
-    p.box((1.4, 1.22, 0.04), (0, 0.64, -0.07), 'Metal')
-    p.box((1.3, 1.14, 0.05), (0, 0.62, -0.05), 'Hub')
-    for y in (0.3, 0.55, 0.8, 1.05):
-        p.box((1.3, 0.025, 0.06), (0, y, -0.04), 'Metal')
-    hatch(p, 0.3, 0.42, 0.3, frame='Label')
+    roller_doorway(p, 1.2, 1.15, 0.7)
     for x in (-1.3, 1.3):
         p.cyl(0.27, 0.27, 0.04, (x, 0.82, -0.07), 'Metal', seg=18, rot=ALONG_Z)
         p.cyl(0.23, 0.23, 0.05, (x, 0.82, -0.06), 'Screen', seg=18, rot=ALONG_Z)
@@ -1089,11 +1116,9 @@ def build_buildings():
         p.box((0.09, 1.05, 0.09), (x, 0.6, -0.08), 'White')
     p.prism(2.6, 1.85, 0.66, (0, 1.12, cz), 'RoofGreen')
     p.box((2.66, 0.08, 0.14), (0, 1.78, cz), 'RoofGreenDark', bevel=0.02)
-    for x in (-0.66, 0.66):
-        x_door(p, x, 0.34, 0.56, 0.5, 'Wood')
-        p.box((0.56, 0.4, 0.05), (x, 0.82, -0.05), 'Hatch')
-        p.box((0.62, 0.05, 0.06), (x, 0.6, -0.03), 'White')
-    hatch(p, 0.32, 0.36, 0.28)
+    for x in (-0.74, 0.74):
+        x_door(p, x, 0.5, 0.5, 0.78, 'Wood')
+    doorway(p, 0.56, 0.72)
     p.box((0.9, 0.24, 0.05), (0, 1.35, -0.02), 'White', bevel=0.02)
     p.done()
 
@@ -1104,9 +1129,7 @@ def build_buildings():
     p.box((W + 0.06, 0.14, D + 0.06), (0, 0.07, cz), 'Stone')
     for x in (-W / 2, W / 2):
         p.box((0.08, H, 0.08), (x, H / 2, -0.08), 'White')
-    x_door(p, -0.29, 0.62, 0.56, 1.1, 'WoodDark')
-    x_door(p, 0.29, 0.62, 0.56, 1.1, 'WoodDark')
-    hatch(p, 0.3, 0.42, 0.3)
+    sliding_doorway(p, 0.84, 0.95, 'WoodDark')
     p.box((0.68, 0.56, 0.04), (0, 1.72, -0.07), 'White')
     p.box((0.58, 0.46, 0.05), (0, 1.72, -0.05), 'Hatch')
     p.box((0.5, 0.18, 0.06), (0, 1.57, -0.04), 'Hay')
@@ -1121,14 +1144,12 @@ def build_buildings():
     p.box((W + 0.06, 0.16, D + 0.06), (0, 0.08, cz), 'Stone')
     for x in (-W / 2, W / 2):
         p.box((0.08, H, 0.08), (x, H / 2, -0.08), 'White')
-    x_door(p, -0.32, 0.66, 0.6, 1.18, 'WoodDark')
-    x_door(p, 0.32, 0.66, 0.6, 1.18, 'WoodDark')
-    hatch(p, 0.3, 0.42, 0.3)
+    sliding_doorway(p, 0.9, 1.05, 'WoodDark')
     p.box((0.72, 0.58, 0.04), (0, 1.88, -0.07), 'White')
     p.box((0.62, 0.48, 0.05), (0, 1.88, -0.05), 'Hatch')
     p.box((0.54, 0.2, 0.06), (0, 1.73, -0.04), 'Hay')
-    for x in (-1.0, 1.0):
-        window(p, x, 0.95, -0.06, 0.34, 0.3)
+    for x in (-1.2, 1.2):
+        window(p, x, 0.75, -0.06, 0.3, 0.3)
     silo(p, 1.92, -1.1, 0.42, 2.6, 'Hub', 'RoofGreen')
     p.cyl(0.06, 0.06, 0.55, (1.45, 2.0, -1.1), 'Metal', seg=8, rot=ALONG_X)
     p.done()
@@ -1141,11 +1162,7 @@ def build_buildings():
     p.box((W + 0.02, 0.15, 0.03), (0, 1.28, -0.065), 'Label')
     for x, y, w, h in ((-1.45, 0.75, 0.42, 0.3), (-1.15, 1.02, 0.26, 0.2), (1.35, 0.55, 0.46, 0.34), (1.5, 0.98, 0.3, 0.22)):
         p.box((w, h, 0.03), (x, y, -0.065), 'Black', bevel=0.01)
-    p.box((1.36, 1.18, 0.04), (0, 0.62, -0.07), 'Metal')
-    p.box((1.26, 1.1, 0.05), (0, 0.6, -0.05), 'Hub')
-    for y in (0.3, 0.55, 0.8, 1.05):
-        p.box((1.26, 0.025, 0.06), (0, y, -0.04), 'Metal')
-    hatch(p, 0.3, 0.42, 0.3, frame='Label')
+    roller_doorway(p, 1.16, 1.12, 0.7)
     p.box((0.9, 0.46, 0.05), (0, 1.72, -0.07), 'Label', bevel=0.02)
     p.cyl(0.11, 0.11, 0.06, (0, 1.72, -0.04), 'White', seg=12, rot=ALONG_Z)
     p.cyl(0.4, 0.4, 1.5, (2.25, 0.7, -1.1), 'Hub', seg=18, rot=ALONG_Z)
