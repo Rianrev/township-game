@@ -21,6 +21,12 @@
   `assets/models/assets.json` (GLB base64), karena `.glb` tidak bisa dilayani di sana.
   Versi online belum diperbarui dengan perubahan ini.
 
+## Permintaan pemilik yang belum dikerjakan
+1. Perbesar area gameplay: sekarang terasa sempit sekali. Pagar batas (`BOUNDS`, `fenceLine` di
+   `buildWorld`) ada di x -11..11, z -8..7.6; meja, kandang, peternakan, sawah, dan petak upgrade
+   saling berdempetan (jarak antar meja hanya 0,45). Beri ruang lebih lega, lalu sesuaikan posisi
+   di `DEFS`, `STALL_TYPES`, `WORKER_JOBS`, jalur pembeli di `Customer`, dan patch tanah.
+
 ## Ide berikutnya (belum diminta)
 - Kasir menghadap pembeli dari samping meja; sekarang berdiri di depan meja agak menyamping.
 - Tumpukan barang di punggung tertutup badan saat pemain menghadap kamera.
