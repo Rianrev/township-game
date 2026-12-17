@@ -14,16 +14,37 @@
   masing-masing dengan petak JUAL, tumpukan uang, antrean, dan kasir sendiri. Meja telur dibuat saat
   kandang ayam dibuka, meja susu saat peternakan sapi dibuka. Petak JUAL hanya menerima barangnya
   sendiri (diambil dari mana pun di tumpukan pemain).
-- Upgrade meja: `up_rice`, `up_egg`, `up_milk` di `DEFS`; efek per level di `STALL_LEVELS`
-  (kapasitas, panjang antrean, kecepatan pembeli datang, pengali harga). Model `stall_1`..`stall_4`.
-- Upgrade kandang/peternakan: `more_hen`, `hen_feed`, `more_cow`, `cow_feed` di `DEFS`; efek per level di
-  `HENS`, `TRAY_CAPS`, `COWS`, `CRATE_CAPS`, `FEED_MULTS`. `syncAnimals()` menambah hewan sampai jumlahnya
-  sesuai level. Hewan di kandang yang sama saling menjaga jarak (`updateAnimals`).
+- Upgrade meja: `up_rice`, `up_egg`, `up_milk` di `DEFS` (tanpa batas). Lv1–4 punya model sendiri
+  (`stall_1`..`stall_4`) dan isi `STALL_LEVELS` (kapasitas, antrean, kecepatan pembeli); di atas Lv4 hanya
+  harga yang naik (`stallMult`). Papan nama menampilkan bintang sampai Lv4, lalu "★ Lv N ★".
+- Upgrade kandang/peternakan: `more_hen`, `hen_feed`, `more_cow`, `cow_feed` di `DEFS` (tanpa batas).
+  `syncAnimals()` menambah hewan sampai jumlah yang ditampilkan (`PRODUCERS.egg().shown`, maks 10 ayam /
+  5 sapi). Hewan di kandang yang sama saling menjaga jarak (`updateAnimals`).
   Petak upgrade ayam di selatan kandang, petak upgrade sapi di utara peternakan.
+
+## Ekonomi incremental (Tahap 1, selesai)
+- Bagian "Incremental economy" di awal `js/main.js`:
+  - `fmt(n)`: 999 / 1,2 rb / 3,4 jt / 5,6 M / 7,8 T / aa, ab, ... Dipakai di HUD, petak, popup, label produksi.
+  - Upgrade dengan `inf: true` tanpa batas: harga = `base × growth^level` (`first` = harga pembelian pertama).
+    Upgrade jumlah (Perluas Sawah, Tambah Ayam/Sapi) ×1,15; pengali (Pupuk, Pakan, Meja) ×1,9 / ×2.
+    `prod` = produk yang dinaikkan; `off: 1` = sudah ada di level 0 (sawah, meja), jadi levelnya tampil +1.
+    `next` = posisi petak setelah pembelian pertama (Perluas Sawah pindah ke selatan sawah).
+  - `PRODUCERS.rice/egg/milk()` menghitung `rate` (barang/detik sebenarnya) dan `phys` (yang tampil di layar,
+    dibatasi: 24 petak sawah, 10 ayam, 5 sapi, kecepatan maks ×2,5 / ×2). Sisanya dibawa oleh nilai barang:
+    `itemValue = nilai dasar × pengali × rate / phys`. Jadi uang per detik tetap benar walau hewan/petak dibatasi.
+  - `productionOf(type)` = uang/detik kalau semua terjual (termasuk harga meja); total tampil di HUD di bawah uang
+    (`#rate`), per bangunan sebagai label "🥚 +X/detik" (`rateLabels`).
+  - Milestone ×2 di level 10, 25, 50, 100, lalu tiap 100 level (`MILESTONES`, `milestoneCount`). Petak menampilkan
+    "Lv N · ×2 di Lv M"; saat milestone tercapai muncul toast + confetti di bangunannya.
+  - Petak tanpa batas tetap di tempatnya setelah dibeli (`completeUnlock` menggambar ulang level dan harga), jeda
+    0,4 detik sebelum lanjut membayar level berikutnya. Panah pemandu hanya menunjuk petak yang baru (level 0).
+- Keseimbangan dicek dengan simulasi beli-paling-untung: penghasilan naik cepat di menit awal, melambat di
+  20–45 menit (tunggu 1–2 menit per upgrade), cocok untuk prestise di Tahap 3. Uang disimpan sebagai float.
+- Save lama tetap jalan (level lama dipakai apa adanya; angka efeknya sedikit berubah).
 - Save: `state.tables` dan `state.piles` per barang. Save lama (`table`, `pile`) dipindahkan otomatis.
 - Versi online (artifact claude.ai) memakai three.js dari jsDelivr dan model sebagai
   `assets/models/assets.json` (GLB base64), karena `.glb` tidak bisa dilayani di sana.
-  Versi online sudah diperbarui (meja per barang + tata letak diperbesar). Untuk memperbaruinya lagi:
+  Versi online belum memuat Tahap 1 (masih meja per barang + tata letak diperbesar). Untuk memperbaruinya lagi:
   salin `index.html` (ganti importmap ke jsDelivr three@0.187.0), `style.css`, `js/main.js`, dan buat
   `assets/models/assets.json` = `{"glb": "<base64 dari assets.glb>"}`.
 
@@ -39,7 +60,7 @@
 Pemilik memilih arah **hybrid**: tetap 3D dengan karakter yang berjalan, panen, dan mengangkut, ditambah
 sistem incremental. Awalnya terasa arcade, lama-lama otomatis. Kerjakan bertahap:
 
-### Tahap 1: angka dan upgrade tanpa batas
+### Tahap 1: angka dan upgrade tanpa batas (SELESAI, lihat "Ekonomi incremental" di atas)
 - Format angka besar: 1,2 rb / 3,4 jt / 5,6 M / 7,8 T / lalu aa, ab, ... (dipakai di HUD, petak, dan popup).
 - Upgrade produksi (Tambah Ayam/Sapi, Pakan, Pupuk, Perluas Sawah, meja) tanpa batas level:
   harga = dasar × 1,15^level (atur per upgrade). Petak tetap di tempatnya dan menampilkan level serta harga berikutnya.

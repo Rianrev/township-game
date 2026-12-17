@@ -18,12 +18,10 @@ const ITEMS = {
 };
 const BAG_CAPS = [8, 12, 16, 22, 30];
 const SPEEDS = [4.2, 5.0, 5.8, 6.6];
-const GROW_TIMES = [7, 5.5, 4.2, 3.2];
 const WORKER_CAP = 6;
-// coop and pasture upgrades, per level: animal count, crate capacity, time between eggs / milk
-const HENS = [4, 6, 8, 10], TRAY_CAPS = [30, 40, 50, 60];
-const COWS = [2, 3, 4, 5], CRATE_CAPS = [20, 28, 36, 44];
-const FEED_MULTS = [1, 0.8, 0.65, 0.5];
+// egg tray / milk crate capacity by Tambah Ayam / Tambah Sapi level (stays at the last value)
+const TRAY_CAPS = [30, 40, 50, 60];
+const CRATE_CAPS = [20, 28, 36, 44];
 
 // Farm layout. The fence runs x -15.5..15.5, z -11..8.5; customers come in from the road at the top (-z).
 // Stalls stand in a row at z = 0 with their queue lanes behind them; the rice field is to the west,
@@ -38,41 +36,117 @@ const LAYOUT_VERSION = 2;
 
 // Unlockable things. pos = pad centre, w/d = pad size.
 const DEFS = [
-  { id: 'field2', name: 'Perluas Sawah', icon: '🌾', price: 20, req: [], x: -9, z: 4.5, w: 4, d: 3, toast: 'Sawah makin luas! 🌾' },
-  { id: 'up_rice', name: 'Meja Padi', icon: '🏪', prices: [50, 150, 400], req: ['field2'], x: -2.4, z: 3.3, w: 1.9, d: 1.25, stall: 'rice' },
+// Unlimited upgrades (`inf`) cost base × growth^level (`first` = price of level 1 if set): ×1.15 for the ones
+// that add plots / animals, steeper for the multipliers (feed, fertiliser, stalls). `prod` is the product they raise, `off` = 1 when the thing already exists at level 0 (the field, the stalls).
+// `next` = where the pad moves after the first purchase.
+  { id: 'field2', name: 'Perluas Sawah', icon: '🌾', first: 20, base: 60, growth: 1.15, inf: true, prod: 'rice', off: 1, req: [], x: -9, z: 4.5, w: 4, d: 3, next: { x: -9, z: 7.15, w: 2.6, d: 1.5 }, toast: 'Sawah makin luas! 🌾' },
+  { id: 'up_rice', name: 'Meja Padi', icon: '🏪', base: 50, growth: 2, inf: true, prod: 'rice', off: 1, req: ['field2'], x: -2.4, z: 3.3, w: 1.9, d: 1.25, stall: 'rice' },
   { id: 'coop', name: 'Kandang Ayam', icon: '🐔', price: 45, req: ['field2'], x: COOP.x, z: COOP.z, w: 3.8, d: 3.4, toast: 'Kandang ayam dibuka! Telur dijual di meja sendiri 🥚' },
-  { id: 'up_egg', name: 'Meja Telur', icon: '🏪', prices: [140, 320, 700], req: ['coop'], x: 1.2, z: 3.3, w: 1.9, d: 1.25, stall: 'egg' },
+  { id: 'up_egg', name: 'Meja Telur', icon: '🏪', base: 140, growth: 2, inf: true, prod: 'egg', off: 1, req: ['coop'], x: 1.2, z: 3.3, w: 1.9, d: 1.25, stall: 'egg' },
   { id: 'bag', name: 'Tas Besar', icon: '🎒', prices: [35, 90, 200, 400], req: ['field2'], x: -5.4, z: -2.4, w: 2.2, d: 1.7, toast: 'Bawaan makin banyak! 🎒' },
   { id: 'cashier', name: 'Kasir', icon: '💁', price: 80, req: ['coop'], x: 4.8, z: 3.3, w: 1.9, d: 1.25, toast: 'Kasir siap melayani di setiap meja! 💁' },
   { id: 'worker_field', name: 'Pegawai Sawah', icon: '👨‍🌾', price: 120, req: ['cashier'], x: -5.4, z: -5, w: 2.2, d: 1.7, toast: 'Pegawai sawah mulai kerja! 👨‍🌾' },
   { id: 'shoes', name: 'Sepatu Cepat', icon: '👟', prices: [60, 150, 320], req: ['cashier'], x: -8.4, z: -2.4, w: 2.2, d: 1.7, toast: 'Jalan makin cepat! 👟' },
-  { id: 'fert', name: 'Pupuk', icon: '🧪', prices: [70, 180, 380], req: ['worker_field'], x: -11.4, z: -2.4, w: 2.2, d: 1.7, toast: 'Padi tumbuh lebih cepat! 🧪' },
+  { id: 'fert', name: 'Pupuk', icon: '🧪', base: 70, growth: 1.9, inf: true, prod: 'rice', req: ['worker_field'], x: -11.4, z: -2.4, w: 2.2, d: 1.7, toast: 'Padi tumbuh lebih cepat! 🧪' },
   { id: 'worker_coop', name: 'Pegawai Kandang', icon: '👷', price: 200, req: ['worker_field'], x: -8.4, z: -5, w: 2.2, d: 1.7, toast: 'Pegawai kandang mulai kerja! 👷' },
   { id: 'cow', name: 'Peternakan Sapi', icon: '🐄', price: 300, req: ['worker_coop'], x: PASTURE.x, z: PASTURE.z, w: 4.6, d: 3.6, toast: 'Peternakan sapi dibuka! Ada meja susu juga 🥛' },
-  { id: 'up_milk', name: 'Meja Susu', icon: '🏪', prices: [350, 750, 1500], req: ['cow'], x: 4.8, z: 3.3, w: 1.9, d: 1.25, stall: 'milk' },
-  { id: 'more_hen', name: 'Tambah Ayam', icon: '🐔', prices: [100, 250, 500], req: ['coop'], x: COOP.x - 1.5, z: COOP.z + 4.4, w: 2.2, d: 1.7, toast: 'Ayam bertambah! Telur makin banyak 🐔' },
-  { id: 'hen_feed', name: 'Pakan Ayam', icon: '🌽', prices: [120, 280, 560], req: ['more_hen'], x: COOP.x + 1.5, z: COOP.z + 4.4, w: 2.2, d: 1.7, toast: 'Ayam bertelur lebih cepat! 🌽' },
-  { id: 'more_cow', name: 'Tambah Sapi', icon: '🐄', prices: [450, 900, 1700], req: ['cow'], x: PASTURE.x - 1.5, z: PASTURE.z - 3.4, w: 2.2, d: 1.7, toast: 'Sapi bertambah! Susu makin banyak 🐄' },
-  { id: 'cow_feed', name: 'Pakan Sapi', icon: '🌾', prices: [500, 1000, 1900], req: ['more_cow'], x: PASTURE.x + 1.5, z: PASTURE.z - 3.4, w: 2.2, d: 1.7, toast: 'Sapi menghasilkan susu lebih cepat! 🌾' },
+  { id: 'up_milk', name: 'Meja Susu', icon: '🏪', base: 350, growth: 2, inf: true, prod: 'milk', off: 1, req: ['cow'], x: 4.8, z: 3.3, w: 1.9, d: 1.25, stall: 'milk' },
+  { id: 'more_hen', name: 'Tambah Ayam', icon: '🐔', base: 100, growth: 1.15, inf: true, prod: 'egg', req: ['coop'], x: COOP.x - 1.5, z: COOP.z + 4.4, w: 2.2, d: 1.7, toast: 'Ayam bertambah! Telur makin banyak 🐔' },
+  { id: 'hen_feed', name: 'Pakan Ayam', icon: '🌽', base: 120, growth: 1.9, inf: true, prod: 'egg', req: ['more_hen'], x: COOP.x + 1.5, z: COOP.z + 4.4, w: 2.2, d: 1.7, toast: 'Ayam bertelur lebih cepat! 🌽' },
+  { id: 'more_cow', name: 'Tambah Sapi', icon: '🐄', base: 450, growth: 1.15, inf: true, prod: 'milk', req: ['cow'], x: PASTURE.x - 1.5, z: PASTURE.z - 3.4, w: 2.2, d: 1.7, toast: 'Sapi bertambah! Susu makin banyak 🐄' },
+  { id: 'cow_feed', name: 'Pakan Sapi', icon: '🌾', base: 500, growth: 1.9, inf: true, prod: 'milk', req: ['more_cow'], x: PASTURE.x + 1.5, z: PASTURE.z - 3.4, w: 2.2, d: 1.7, toast: 'Sapi menghasilkan susu lebih cepat! 🌾' },
   { id: 'worker_cow', name: 'Pegawai Sapi', icon: '🧑‍🌾', price: 450, req: ['cow'], x: -11.4, z: -5, w: 2.2, d: 1.7, toast: 'Pegawai sapi mulai kerja! 🧑‍🌾' },
 ];
 
+const DEF_BY_ID = Object.fromEntries(DEFS.map((d) => [d.id, d]));
 const BOUNDS = { x0: FENCE.x0 + 0.6, x1: FENCE.x1 - 0.6, z0: FENCE.z0 + 0.6, z1: FENCE.z1 - 0.6 };
 
 // Market stalls: one per product, side by side; the player sells from the front (+z),
-// buyers queue behind (-z). Each upgrade level has its own Blender model (stall_1..4).
+// buyers queue behind (-z). Levels 1-4 each have their own Blender model (stall_1..4) with more
+// room and more buyers; past level 4 only the price keeps rising (see stallMult).
 const STALL_LEVELS = [
-  { cap: 12, queue: 3, mult: 1, rate: 1 },
-  { cap: 20, queue: 4, mult: 1.3, rate: 0.8 },
-  { cap: 30, queue: 5, mult: 1.6, rate: 0.65 },
-  { cap: 42, queue: 6, mult: 2, rate: 0.52 },
+  { cap: 12, queue: 3, rate: 1 },
+  { cap: 20, queue: 4, rate: 0.8 },
+  { cap: 30, queue: 5, rate: 0.65 },
+  { cap: 42, queue: 6, rate: 0.52 },
 ];
+const stallTier = (lvl) => STALL_LEVELS[Math.min(lvl, STALL_LEVELS.length) - 1];
 // layout = [columns, rows, dx, dz] of the items on the counter; side = which way buyers leave
 const STALL_TYPES = {
   rice: { x: -2.4, name: 'PADI', icon: '🌾', color: 0xd84a3c, layout: [3, 3, 0.62, 0.3], side: 1 },
   egg: { x: 1.2, name: 'TELUR', icon: '🥚', color: 0xf0a030, layout: [4, 3, 0.33, 0.3], side: 1 },
   milk: { x: 4.8, name: 'SUSU', icon: '🥛', color: 0x3f8fe0, layout: [5, 3, 0.29, 0.29], side: -1 },
 };
+
+// ================= Incremental economy =================
+// Production grows linearly with each upgrade level and doubles at milestone levels. What is shown
+// on screen (plots, animals, how fast they produce) is capped, so each item carries the rest of the
+// value: item value = unit value × real rate / shown rate. Money per second stays the same either way.
+const MILESTONES = [10, 25, 50, 100]; // then every 100 levels
+function milestoneCount(lv) {
+  let n = 0;
+  for (const m of MILESTONES) if (lv >= m) n++;
+  if (lv >= 200) n += Math.floor(lv / 100) - 1;
+  return n;
+}
+function nextMilestone(lv) {
+  for (const m of MILESTONES) if (lv < m) return m;
+  return (Math.floor(lv / 100) + 1) * 100;
+}
+const isMilestone = (lv) => milestoneCount(lv) > milestoneCount(lv - 1);
+// level as shown to the player (the field and the stalls start at level 1)
+const shownLevel = (d) => levelOf(d.id) + (d.off || 0);
+const msMult = (id) => 2 ** milestoneCount(shownLevel(DEF_BY_ID[id]));
+const RICE_GROW = 7, EGG_EVERY = 5, MILK_EVERY = 6.5;
+// rate = items per second for real; phys = items per second actually shown
+const PRODUCERS = {
+  rice() {
+    const L = levelOf('field2'), speed = 1 + 0.25 * levelOf('fert'), ss = Math.min(speed, 2.5);
+    const plots = L > 0 ? 20 + 4 * L : 12, shown = L > 0 ? 24 : 12; // first expansion adds 12 plots, then 4 a level
+    return { rate: plots * speed / RICE_GROW, phys: shown * ss / RICE_GROW, growTime: RICE_GROW / ss, mult: msMult('field2') * msMult('fert') };
+  },
+  egg() {
+    const n = 4 + levelOf('more_hen'), shown = Math.min(n, 10);
+    const speed = 1 + 0.25 * levelOf('hen_feed'), ss = Math.min(speed, 2);
+    return { count: n, shown, rate: n * speed / EGG_EVERY, phys: shown * ss / EGG_EVERY, every: EGG_EVERY / ss, mult: msMult('more_hen') * msMult('hen_feed') };
+  },
+  milk() {
+    const n = 2 + levelOf('more_cow'), shown = Math.min(n, 5);
+    const speed = 1 + 0.25 * levelOf('cow_feed'), ss = Math.min(speed, 2);
+    return { count: n, shown, rate: n * speed / MILK_EVERY, phys: shown * ss / MILK_EVERY, every: MILK_EVERY / ss, mult: msMult('more_cow') * msMult('cow_feed') };
+  },
+};
+const producing = (type) => type === 'rice' || (type === 'egg' ? levelOf('coop') > 0 : levelOf('cow') > 0);
+function stallMult(type) { return (1 + 0.25 * levelOf('up_' + type)) * msMult('up_' + type); }
+// money per second a product makes if everything is sold
+function productionOf(type) {
+  if (!producing(type)) return 0;
+  const s = PRODUCERS[type]();
+  return s.rate * ITEMS[type].value * s.mult * stallMult(type);
+}
+const totalProduction = () => Object.keys(ITEMS).reduce((t, k) => t + productionOf(k), 0);
+// what one item on screen sells for
+function itemValue(type) {
+  const s = PRODUCERS[type]();
+  return ITEMS[type].value * s.mult * stallMult(type) * s.rate / s.phys;
+}
+
+// Big numbers: 999 / 1,2 rb / 3,4 jt / 5,6 M / 7,8 T / then aa, ab, ... az, ba, ...
+const SUFFIXES = ['', 'rb', 'jt', 'M', 'T'];
+function suffix(t) {
+  if (t < SUFFIXES.length) return SUFFIXES[t];
+  const k = t - SUFFIXES.length;
+  return String.fromCharCode(97 + (Math.floor(k / 26) % 26), 97 + (k % 26));
+}
+const oneDecimal = (v) => (Math.floor(v * 10 + 1e-9) / 10).toString().replace('.', ',');
+function fmt(n) {
+  if (!Number.isFinite(n)) return '∞';
+  if (n < 0) return '-' + fmt(-n);
+  if (n < 1000) return n < 10 && n % 1 ? oneDecimal(n) : String(Math.floor(n));
+  let t = Math.floor(Math.log10(n) / 3), v = n / 1000 ** t;
+  if (v >= 1000) { v /= 1000; t++; } else if (v < 1) { v *= 1000; t--; }
+  return (v >= 100 ? String(Math.floor(v)) : oneDecimal(v)) + ' ' + suffix(t);
+}
 
 // ================= Save state =================
 const SAVE_KEY = 'panen-jaya-v1';
@@ -340,6 +414,7 @@ function sfx(name) {
   else if (name === 'coin') beep(rand(1300, 1500), 0.05, 'square', 0.035);
   else if (name === 'pay') beep(rand(700, 800), 0.04, 'square', 0.03);
   else if (name === 'cash') { beep(1046, 0.08, 'square', 0.05); setTimeout(() => beep(1568, 0.12, 'square', 0.05), 70); }
+  else if (name === 'level') [784, 1046].forEach((f, i) => setTimeout(() => beep(f, 0.12, 'triangle', 0.13), i * 70));
   else if (name === 'unlock') [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => beep(f, 0.18, 'triangle', 0.16), i * 90));
 }
 
@@ -382,8 +457,8 @@ function roundRect(g, x, y, w, h, r) {
   g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath();
 }
 class Pad {
-  constructor({ x, z, w, d, kind = 'zone', icon = '', text = '', price = 0 }) {
-    Object.assign(this, { x, z, w, d, kind, icon, text, price, progress: 0 });
+  constructor({ x, z, w, d, kind = 'zone', icon = '', text = '', sub = '', price = 0 }) {
+    Object.assign(this, { x, z, w, d, kind, icon, text, sub, price, progress: 0 });
     const ppu = 110;
     this.canvas = document.createElement('canvas');
     this.canvas.width = Math.round(w * ppu); this.canvas.height = Math.round(d * ppu);
@@ -417,24 +492,35 @@ class Pad {
         roundRect(g, pad, pad, W - pad * 2, H - pad * 2, r);
       }
       g.lineWidth = 8; g.strokeStyle = '#ffffff'; g.setLineDash([]); g.stroke();
-      const big = Math.min(W, H);
+      const big = Math.min(W, H), sub = !!this.sub;
+      // largest bold font (up to `size`) that fits `text` in `maxW`
+      const fit = (text, size, maxW) => {
+        let fs = Math.round(size);
+        do { g.font = `bold ${fs}px "Trebuchet MS", sans-serif`; fs -= 2; } while (fs > 9 && g.measureText(text).width > maxW);
+      };
       g.textAlign = 'center'; g.textBaseline = 'middle';
-      g.font = `${Math.round(big * 0.3)}px sans-serif`;
-      g.fillText(this.icon, W / 2, H * 0.3);
+      g.font = `${Math.round(big * (sub ? 0.24 : 0.3))}px sans-serif`;
+      g.fillText(this.icon, W / 2, H * (sub ? 0.22 : 0.3));
       g.fillStyle = '#ffffff';
-      g.font = `bold ${Math.round(big * 0.13)}px "Trebuchet MS", sans-serif`;
-      g.fillText(this.text, W / 2, H * 0.55);
+      fit(this.text, big * 0.13, W * 0.86);
+      g.fillText(this.text, W / 2, H * (sub ? 0.44 : 0.55));
+      if (sub) {
+        g.fillStyle = '#ffe14a';
+        fit(this.sub, big * 0.105, W * 0.86);
+        g.fillText(this.sub, W / 2, H * 0.6);
+      }
       // price
-      const remain = Math.max(0, Math.ceil(this.price * (1 - this.progress)));
-      const pf = Math.round(big * 0.2);
-      g.font = `bold ${pf}px "Trebuchet MS", sans-serif`;
-      const tw = g.measureText(String(remain)).width;
+      const remain = fmt(Math.max(0, Math.ceil(this.price * (1 - this.progress))));
+      const pf = Math.round(big * (sub ? 0.18 : 0.2));
+      fit(remain, pf, W * 0.86 - pf * 1.3 - 10);
+      const tw = g.measureText(remain).width;
       const bw = pf * 1.3, bh = pf * 0.8, total = bw + 10 + tw;
-      const bx = W / 2 - total / 2, by = H * 0.79 - bh / 2;
+      const py = H * 0.8;
+      const bx = W / 2 - total / 2, by = py - 0.01 * H - bh / 2;
       g.fillStyle = '#5fd34a'; g.fillRect(bx, by, bw, bh);
       g.strokeStyle = '#2f8f25'; g.lineWidth = 4; g.strokeRect(bx, by, bw, bh);
       g.fillStyle = '#ffffff'; g.textAlign = 'left';
-      g.fillText(String(remain), bx + bw + 10, H * 0.8);
+      g.fillText(remain, bx + bw + 10, py);
     } else {
       roundRect(g, pad, pad, W - pad * 2, H - pad * 2, r);
       g.fillStyle = this.active ? 'rgba(120,240,255,0.35)' : 'rgba(255,255,255,0.18)'; g.fill();
@@ -635,7 +721,7 @@ function buildWorld() {
 
 // ================= Field (rice) =================
 const plots = [];
-let growTime = GROW_TIMES[0];
+let growTime = RICE_GROW;
 function addPlot(x, z, animate, delay = 0) {
   const g = new THREE.Group(); g.position.set(x, 0, z); scene.add(g);
   g.add(asset('soil'));
@@ -695,7 +781,8 @@ function stallSign(def, lvl, w, h) {
     g.shadowColor = 'rgba(0,0,0,.3)'; g.shadowOffsetY = 4;
     g.fillText(`${def.icon} ${def.name}`, 256, H * 0.4);
     g.font = `bold ${Math.round(H * 0.26)}px sans-serif`; g.fillStyle = '#ffe14a';
-    g.fillText('★'.repeat(lvl) + '☆'.repeat(STALL_LEVELS.length - lvl), 256, H * 0.78);
+    const n = STALL_LEVELS.length;
+    g.fillText(lvl <= n ? '★'.repeat(lvl) + '☆'.repeat(n - lvl) : `★ Lv ${lvl} ★`, 256, H * 0.78);
     t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
     signTex.set(key, t);
   }
@@ -732,14 +819,14 @@ class Stall {
     if (levelOf('cashier') > 0) this.addCashier(false);
     if (animate) { popIn(this.group, 0.6); popIn(this.sellPad.group, 0.5, 0.3); popIn(this.moneyPad.group, 0.5, 0.35); }
   }
-  get stats() { return STALL_LEVELS[this.level - 1]; }
-  get price() { return Math.round(ITEMS[this.type].value * this.stats.mult); }
+  get stats() { return stallTier(this.level); }
+  get price() { return itemValue(this.type); }
   setLevel(lvl, animate) {
     if (lvl === this.level) return;
     this.level = lvl;
     this.table.cap = this.stats.cap;
     if (this.model) this.group.remove(this.model);
-    const m = asset('stall_' + lvl);
+    const m = asset('stall_' + Math.min(lvl, STALL_LEVELS.length));
     recolor(m, 'StallPaint', this.def.color); recolor(m, 'Awning', this.def.color);
     let anchor = null;
     m.traverse((o) => { if (!anchor && o.name.startsWith('SignAnchor')) anchor = o; });
@@ -773,12 +860,27 @@ class Stall {
 }
 
 // ================= Money display =================
-const moneyEl = $('moneyText'), moneyBox = $('money');
-let shownMoney = -1;
+const moneyEl = $('moneyText'), moneyBox = $('money'), rateEl = $('rateText');
+let shownMoney = '', shownRate = '';
 function updateMoneyHud() {
-  if (shownMoney === state.money) return;
-  shownMoney = state.money;
-  moneyEl.textContent = state.money.toLocaleString('id-ID');
+  const m = fmt(state.money);
+  if (m !== shownMoney) { shownMoney = m; moneyEl.textContent = m; }
+  const r = '+' + fmt(totalProduction()) + '/detik';
+  if (r !== shownRate) { shownRate = r; rateEl.textContent = r; }
+}
+// "+X/detik" above the field, the coop and the pasture
+const rateLabels = {
+  rice: { el: makeLabel('rate', ''), pos: new V3(-9, 1.0, 1.6) },
+  egg: { el: makeLabel('rate', ''), pos: new V3(COOP.x, 2.0, COOP.z) },
+  milk: { el: makeLabel('rate', ''), pos: new V3(PASTURE.x, 2.0, PASTURE.z) },
+};
+function updateRateLabels() {
+  for (const [type, l] of Object.entries(rateLabels)) {
+    if (!producing(type)) { l.el.style.display = 'none'; continue; }
+    const t = `${STALL_TYPES[type].icon} +${fmt(productionOf(type))}/detik`;
+    if (l.el.textContent !== t) l.el.textContent = t;
+    placeLabel(l.el, l.pos);
+  }
 }
 function bumpMoney() { moneyBox.classList.remove('bump'); void moneyBox.offsetWidth; moneyBox.classList.add('bump'); }
 
@@ -803,7 +905,7 @@ function addAnimal(kind, parent, bounds, product, stack) {
     kind, obj, bounds, product, stack,
     pos: new V3(rand(bounds.x0, bounds.x1), 0, rand(bounds.z0, bounds.z1)),
     target: new V3(), wait: rand(0, 2),
-    layT: rand(1, 4), layEvery: kind === 'chicken' ? 5 : 6.5,
+    layT: rand(1, 4),
     speed: kind === 'chicken' ? 0.9 : 0.5,
   };
   a.target.copy(a.pos);
@@ -838,7 +940,7 @@ function updateAnimals(dt) {
     a.obj.position.y = a.wait <= 0 && a.kind === 'chicken' ? Math.abs(Math.sin(performance.now() / 90)) * 0.05 : 0;
     a.layT -= dt;
     if (a.layT <= 0) {
-      a.layT = a.layEvery * FEED_MULTS[levelOf(a.kind === 'chicken' ? 'hen_feed' : 'cow_feed')] * rand(0.85, 1.15);
+      a.layT = PRODUCERS[a.product]().every * rand(0.85, 1.15);
       if (a.stack.space > 0) {
         const it = makeItem(a.product);
         a.obj.getWorldPosition(it.position); it.position.y += 0.3;
@@ -852,7 +954,7 @@ function updateAnimals(dt) {
 // add animals until the coop / pasture holds as many as its upgrade level allows
 function syncAnimals(kind, animate) {
   const hen = kind === 'chicken';
-  const want = hen ? HENS[levelOf('more_hen')] : COWS[levelOf('more_cow')];
+  const want = PRODUCERS[hen ? 'egg' : 'milk']().shown;
   let have = animals.filter((a) => a.kind === kind).length;
   for (; have < want; have++) {
     if (hen) addAnimal('chicken', coopGroup, { x0: -1.6, x1: 1.4, z0: -0.6, z1: 0.7 }, 'egg', tray);
@@ -978,7 +1080,7 @@ class Customer {
     this.pos = new V3(-18, 0, ROAD_Z);
     this.path = [new V3(gx - 0.2, 0, ROAD_Z + 0.8), new V3(gx, 0, FENCE.z0 + 0.8), new V3(stall.x, 0, FENCE.z0 + 1.8)];
     this.state = 'enter';
-    this.want = randInt(1, Math.min(8, 2 + Math.floor(unlockedCount() / 4) + stall.level - 1));
+    this.want = randInt(1, Math.min(8, 2 + Math.floor(unlockedCount() / 4) + Math.min(stall.level, STALL_LEVELS.length) - 1));
     this.got = 0; this.value = 0; this.waitT = 0; this.buyT = 0;
     this.stack = new Stack(this.person.root, FRONT_STACK, 8);
     this.badge = makeLabel('badge', '');
@@ -1032,7 +1134,7 @@ class Customer {
     if (this.stack.incoming) return;
     const st = this.stall;
     addBillsTo(st.pile, this.value, this.pos);
-    popup('+' + this.value, _tmp.copy(this.pos).setY(2.1));
+    popup('+' + fmt(this.value), _tmp.copy(this.pos).setY(2.1));
     sfx('cash');
     st.queue.splice(st.queue.indexOf(this), 1);
     this.state = 'leave';
@@ -1055,33 +1157,49 @@ function updateCustomers(dt) {
 // ================= Unlock system =================
 const buyPads = new Map();
 const levelOf = (id) => state.levels[id] || 0;
-const maxLevel = (d) => (d.prices ? d.prices.length : 1);
-const priceOf = (d) => (d.prices ? d.prices[levelOf(d.id)] : d.price);
+const maxLevel = (d) => (d.inf ? Infinity : d.prices ? d.prices.length : 1);
+function priceOf(d) {
+  const L = levelOf(d.id);
+  if (d.inf) return L === 0 && d.first ? d.first : Math.round(d.base * d.growth ** L);
+  return d.prices ? d.prices[L] : d.price;
+}
 const isVisible = (d) => levelOf(d.id) < maxLevel(d) && d.req.every((r) => levelOf(r) > 0);
 function padLabel(d) {
-  if (d.stall) return `${d.name} Lv${levelOf(d.id) + 2}`;
   return d.prices ? `${d.name} ${levelOf(d.id) + 1}` : d.name;
+}
+// second line on unlimited pads: level now and the next ×2 milestone
+function padSub(d) {
+  if (!d.inf || (d.first && levelOf(d.id) === 0)) return '';
+  const lv = shownLevel(d);
+  return `Lv ${lv} · ×2 di Lv ${nextMilestone(lv)}`;
+}
+const padPlace = (d) => (d.next && levelOf(d.id) > 0 ? d.next : d);
+function makeBuyPad(d) {
+  const at = padPlace(d);
+  const pad = new Pad({ x: at.x, z: at.z, w: at.w, d: at.d, kind: 'buy', icon: d.icon, text: padLabel(d), sub: padSub(d), price: priceOf(d) });
+  pad.def = d; pad.place = at;
+  pad.progress = Math.min(1, (state.paid[d.id] || 0) / priceOf(d));
+  pad.draw();
+  buyPads.set(d.id, pad);
+  return pad;
 }
 function refreshPads(animate) {
   for (const d of DEFS) {
     const vis = isVisible(d);
     let pad = buyPads.get(d.id);
+    if (pad && (!vis || pad.place !== padPlace(d))) { pad.dispose(); buyPads.delete(d.id); pad = null; }
     if (vis && !pad) {
-      pad = new Pad({ x: d.x, z: d.z, w: d.w, d: d.d, kind: 'buy', icon: d.icon, text: padLabel(d), price: priceOf(d) });
-      pad.def = d;
-      pad.progress = (state.paid[d.id] || 0) / priceOf(d);
-      pad.draw();
-      buyPads.set(d.id, pad);
+      pad = makeBuyPad(d);
       if (animate) popIn(pad.group, 0.5, 0.25);
-    } else if (!vis && pad) { pad.dispose(); buyPads.delete(d.id); }
+    }
   }
 }
 function applyStats() {
   player.stack.cap = BAG_CAPS[levelOf('bag')];
   player.speed = SPEEDS[levelOf('shoes')];
-  growTime = GROW_TIMES[levelOf('fert')];
-  if (tray) tray.cap = TRAY_CAPS[levelOf('more_hen')];
-  if (crate) crate.cap = CRATE_CAPS[levelOf('more_cow')];
+  growTime = PRODUCERS.rice().growTime;
+  if (tray) tray.cap = TRAY_CAPS[Math.min(levelOf('more_hen'), TRAY_CAPS.length - 1)];
+  if (crate) crate.cap = CRATE_CAPS[Math.min(levelOf('more_cow'), CRATE_CAPS.length - 1)];
 }
 function applyUnlock(id, animate) {
   switch (id) {
@@ -1102,21 +1220,32 @@ function applyUnlock(id, animate) {
   }
   applyStats();
 }
+const PRODUCT_NAMES = { rice: 'padi', egg: 'telur', milk: 'susu' };
+const PRODUCT_SPOTS = { rice: () => new V3(-9, 0.5, 3), egg: () => new V3(COOP.x, 0.8, COOP.z), milk: () => new V3(PASTURE.x, 0.8, PASTURE.z) };
 function completeUnlock(d) {
   const firstTime = levelOf(d.id) === 0;
   state.levels[d.id] = levelOf(d.id) + 1;
   state.paid[d.id] = 0;
   const pad = buyPads.get(d.id);
-  if (pad) { pad.dispose(); buyPads.delete(d.id); }
-  if (firstTime || d.prices) applyUnlock(d.id, true);
+  if (pad && isVisible(d) && pad.place === padPlace(d)) {
+    // unlimited upgrade: the pad stays and shows the next level
+    pad.text = padLabel(d); pad.sub = padSub(d); pad.price = priceOf(d); pad.progress = 0; pad.draw();
+    popIn(pad.group, 0.35);
+  } else if (pad) { pad.dispose(); buyPads.delete(d.id); }
+  if (firstTime || d.prices || d.inf) applyUnlock(d.id, true);
   refreshPads(true);
-  sfx('unlock');
-  burst(new V3(d.x, 0.5, d.z));
-  if (d.stall) {
-    const L = STALL_LEVELS[levelOf(d.id)];
-    toast(`${d.name} Lv${levelOf(d.id) + 1}! Muat ${L.cap}, harga ×${L.mult}, pembeli makin ramai ⭐`, 3);
-  } else toast(d.toast);
-  if (DEFS.every((x) => levelOf(x.id) >= maxLevel(x))) setTimeout(() => toast('Semua sudah terbuka! Kebunmu jaya! 🎉', 4), 2500);
+  const at = padPlace(d), lv = shownLevel(d);
+  if (d.inf && !firstTime) { sfx('level'); popup(`Lv ${lv}!`, new V3(at.x, 1, at.z)); }
+  else { sfx('unlock'); burst(new V3(at.x, 0.5, at.z)); }
+  if (d.inf && isMilestone(lv)) {
+    sfx('unlock');
+    burst(PRODUCT_SPOTS[d.prod]());
+    toast(`${d.name} Lv ${lv}! Produksi ${PRODUCT_NAMES[d.prod]} ×2 🎉`, 3);
+  } else if (d.stall && lv <= STALL_LEVELS.length) {
+    toast(`${d.name} Lv ${lv}! Muat ${stallTier(lv).cap}, pembeli makin ramai ⭐`, 3);
+  } else if (firstTime && d.toast) toast(d.toast);
+  else if (!d.inf) toast(d.toast);
+  if (!d.inf && DEFS.every((x) => x.inf || levelOf(x.id) >= maxLevel(x))) setTimeout(() => toast('Semua sudah terbuka! Terus tingkatkan produksimu! 🎉', 4), 2500);
   save();
 }
 
@@ -1163,6 +1292,7 @@ function guideTarget() {
   // affordable pad?
   let best = null, bd = 1e9;
   for (const pad of buyPads.values()) {
+    if (pad.def.inf && levelOf(pad.def.id) > 0) continue; // only point at new things
     const remain = priceOf(pad.def) - (state.paid[pad.def.id] || 0);
     if (state.money >= remain || (state.money > 0 && state.money >= remain * 0.6 && allPiles() + state.money >= remain)) {
       const d = Math.hypot(pad.x - pp.x, pad.z - pp.z);
@@ -1341,11 +1471,11 @@ function updatePlayer(dt) {
       payT = 0.035;
       const chunk = Math.min(state.money, price - paid, Math.max(1, Math.ceil(price / 45)));
       state.money -= chunk; paid += chunk; state.paid[d.id] = paid;
-      onPad.progress = paid / price; onPad.draw();
+      onPad.progress = Math.min(1, paid / price); onPad.draw();
       const b = makeBill(0); b.position.copy(p).setY(1.2); scene.add(b);
       fly(b, () => new V3(onPad.x, 0.1, onPad.z), { dur: 0.22, arc: 0.7 });
       sfx('pay');
-      if (paid >= price) completeUnlock(d);
+      if (paid >= price * (1 - 1e-9)) { completeUnlock(d); payDelay = -0.15; }
     }
   } else payDelay = 0;
 
@@ -1426,7 +1556,8 @@ refreshPads(false);
 for (const s of stallList()) {
   for (let i = 0; i < Math.min(state.tables[s.type] || 0, s.table.cap); i++) s.table.place(makeItem(s.type));
   let v = state.piles[s.type] || 0;
-  while (v > 0 && s.pile.count < 120) { const b = Math.min(v, 4); s.pile.place(makeBill(b)); v -= b; }
+  const per = Math.max(4, v / 30);
+  while (v > 0 && s.pile.count < 120) { const b = Math.min(v, per); s.pile.place(makeBill(b)); v -= b; }
   s.pile.extra = v;
 }
 for (const t of state.stack || []) if (ITEMS[t] && player.stack.space > 0) player.stack.place(makeItem(t));
@@ -1459,6 +1590,7 @@ function frame(now) {
   updateCamera(dt);
   updatePopups(dt);
   updateMoneyHud();
+  updateRateLabels();
   if (toastTimer > 0) { toastTimer -= dt; if (toastTimer <= 0) $('toast').classList.remove('show'); }
   renderer.render(scene, camera);
   if (firstFrame) { firstFrame = false; $('loading').classList.add('gone'); }
