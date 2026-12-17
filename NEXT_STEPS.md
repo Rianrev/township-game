@@ -18,6 +18,7 @@
   (`stall_1`..`stall_4`) dan isi `STALL_LEVELS` (kapasitas, antrean, kecepatan pembeli); di atas Lv4 hanya
   harga yang naik (`stallMult`). Papan nama menampilkan bintang sampai Lv4, lalu "★ Lv N ★".
 - Kandang (Tahap 2, selesai): lihat "Hewan sebagai bangunan bertingkat" di bawah.
+- Perluas Farm (Tahap 2b, selesai): lihat "Perluas Farm" di bawah.
 
 ## Ekonomi incremental (Tahap 1, selesai)
 - Bagian "Incremental economy" di awal `js/main.js`:
@@ -41,7 +42,7 @@
 - Save: `state.tables` dan `state.piles` per barang. Save lama (`table`, `pile`) dipindahkan otomatis.
 - Versi online (artifact claude.ai) memakai three.js dari jsDelivr dan model sebagai
   `assets/models/assets.json` (GLB base64), karena `.glb` tidak bisa dilayani di sana.
-  Versi online belum memuat Tahap 1 dan Tahap 2 (masih meja per barang + tata letak diperbesar). Untuk memperbaruinya lagi:
+  Versi online belum memuat Tahap 1, Tahap 2, dan Tahap 2b (masih meja per barang + tata letak diperbesar). Untuk memperbaruinya lagi:
   salin `index.html` (ganti importmap ke jsDelivr three@0.187.0), `style.css`, `js/main.js`, dan buat
   `assets/models/assets.json` = `{"glb": "<base64 dari assets.glb>"}`.
 
@@ -67,15 +68,37 @@
 - Save lama: kalau `coop_lv` / `barn_lv` belum ada, diberi level terkecil yang memuat hewan yang sudah dibeli
   (lebih dari 250 ayam / 100 sapi dipotong). `LAYOUT_VERSION` = 3 (posisi pemain dikembalikan ke awal).
 
-## Tata letak (diperbesar)
-- Konstanta di awal `js/main.js`: `FENCE` (pagar x -15,5..15,5, z -11..8,5), `GATE` (celah pagar atas
-  untuk pembeli), `ROAD_Z`, `COOP` / `PASTURE` (x tengah dan z pagar depan kandang: 11,2 / 4 dan 11,2 / -3,2),
-  `FIELD_COLS`. Sisi timur dikosongkan untuk kandang terbesar (7 × 4,8 dan 7 × 4,7). Petak upgrade ayam di
-  z 6,6, petak upgrade sapi di z -9,2 (tiga petak berjajar: Tambah, Pakan, Upgrade Kandang). Kandang, peternakan, petak ambil telur/susu,
-  jalur pegawai, dan jalur pembeli dihitung dari konstanta ini.
+## Tata letak
+- Konstanta di awal `js/main.js`: `FARM_LEVELS` (pagar per level farm), `FENCE` / `BOUNDS` (pagar yang sedang
+  tampil, diubah oleh `setFence`), `GATE` (celah pagar atas untuk pembeli), `ROAD_Z`, `COOP` / `PASTURE` (x tengah
+  dan z pagar depan kandang: 11,2 / 4 dan 20 / 4), `FIELD_COLS`. Kandang ayam dan peternakan sapi berjajar di timur
+  meja, keduanya dengan pagar depan di z 4 dan tiga petak upgrade di z 6,6 (Tambah, Pakan, Upgrade Kandang). Lahan di
+  utara keduanya (bekas lahan sapi) kosong untuk konten nanti.
 - Meja di z = 0, x = -2,4 / 1,2 / 4,8 (jarak 3,6). Sawah di barat (x -10,5..-7,5), petak upgrade di
-  barat laut, balai desa di pojok kiri atas, kandang dan peternakan di timur.
-- `LAYOUT_VERSION`: save dari tata letak lama memindahkan posisi pemain ke titik awal.
+  barat laut, balai desa di pojok kiri atas dengan petak Perluas Farm di depannya.
+- Pegawai sapi berjalan dari meja susu ke peternakan lewat jalur di antara petak ambil telur dan petak upgrade ayam
+  (z 5,35), lihat `WORKER_JOBS.cow`.
+- `LAYOUT_VERSION` = 4: save dari tata letak lama memindahkan posisi pemain ke titik awal.
+
+## Perluas Farm (Tahap 2b, selesai)
+- `FARM_LEVELS`: 8 level, hanya `x1` (timur) dan `z1` (selatan) yang berubah; pagar barat, pagar utara, jalan, dan
+  gerbang tetap. Lv1 x1 3,4 / z1 8,5 (sawah, meja padi, sedikit lahan kosong), Lv2 x1 15,5 (lahan kandang ayam),
+  Lv3 x1 25 (lahan sapi), Lv4 z1 13, Lv5 x1 30, Lv6 z1 17, Lv7 x1 35, Lv8 z1 21 (50,5 × 32; dulu 31 × 19,5).
+- Upgrade `farm` di `DEFS` (`farmUp: true`, 7 harga = Lv2..8: 30 / 250 / 1,5 rb / 5 rb / 30 rb / 1 jt / 100 jt),
+  petak di depan Balai Desa (-8,5, -7,2). `farmLevel()` = 1 + level. Kandang Ayam butuh farm Lv2, Peternakan Sapi Lv3
+  (`farm` di DEFS); petak di lahan yang belum terbuka disembunyikan (`isVisible` memakai `farmShown`).
+- Tiap tier di `BARNS` punya `farm` = level farm yang dibutuhkan: ayam 2 / 2 / 4 / 6 / 8, sapi 3 / 3 / 5 / 6 / 7.
+  Kalau kurang, petak Upgrade Kandang terkunci: "🔒 Farm terlalu kecil / Perluas farm dulu (Lv N)" (`farmNeed`, `isLocked`).
+- Pagar luar: `fenceSide` membuat tiang tiap 1 m sampai ukuran maksimal (yang lewat ujung disembunyikan) plus tiang
+  ujung dan dua palang yang direntangkan. `setFence(x1, z1)` menggeser pagar, rumput terang, `BOUNDS`, dan pohon/semak
+  di luar pagar (`border`: sisi barat/timur/selatan, posisi sepanjang sisi, jarak dari pagar).
+- Jalan tanah per level di `DIRT` [level, x, z, w, d]; muncul (pop-in) saat lahannya terbuka (`showLand`).
+- Animasi (`startFarmAnim`, `updateFarmAnim`, `FA`): kamera menjauh 0,9 dtk ke tengah lahan baru (`fitZoom`, zoom
+  1,9..3,8), pagar bergeser 1,3 dtk dengan debu, lalu confetti, getar, toast "Farm Lv N! ... terbuka", lahan dan petak
+  baru muncul, kamera kembali. Selama animasi pemain diam dan tidak bisa membayar petak.
+- Kamera biasa: `CAM_ZOOM` = 1,08 (sedikit lebih jauh dari dulu), tetap walau farm makin luas. Bayangan matahari
+  ikut melebar saat kamera menjauh.
+- Save lama tanpa `farm`: diberi level farm terkecil yang memuat kandang dan tier yang sudah dibeli.
 
 ## Permintaan pemilik yang belum dikerjakan: jadikan game hybrid incremental
 Pemilik memilih arah **hybrid**: tetap 3D dengan karakter yang berjalan, panen, dan mengangkut, ditambah
@@ -107,7 +130,8 @@ sistem incremental. Awalnya terasa arcade, lama-lama otomatis. Kerjakan bertahap
 - Papan angka di atas bangunan: "🐔 ×128". Produk keluar dari pintu bangunan (ban berjalan/seluncuran) ke peti.
 - Pola yang sama untuk sapi dan hewan ternak baru nanti (kambing, ikan, dan lain-lain).
 
-### Tahap 2b: Perluas Farm (DISEPAKATI dengan pemilik, BELUM dikerjakan)
+### Tahap 2b: Perluas Farm (SELESAI, lihat "Perluas Farm" di atas)
+Keputusan tambahan pemilik: peternakan sapi dipindah ke timur kandang ayam supaya Lv3 membuka lahannya sendiri.
 Area permainan (lahan di dalam pagar luar) ikut tumbuh. Kesepakatan:
 1. Awal game: area main **lebih kecil dari sekarang**. Pagar hanya mengelilingi sawah, meja padi, dan sedikit lahan
    kosong. Kandang ayam dan sapi belum muat.

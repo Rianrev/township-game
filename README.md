@@ -8,6 +8,8 @@ Game idle arcade 3D di browser: panen padi, jual di meja, kumpulkan uang, lalu b
 - Meja bisa di-upgrade lewat petak di depannya: sampai Lv4 muat lebih banyak, antrean lebih panjang, pembeli datang lebih sering, dan bentuk meja berubah (lapak payung, tenda garis, kios dengan papan nama, toko beratap); harga terus naik tanpa batas.
 - Upgrade produksi (Perluas Sawah, Pupuk, Tambah Ayam/Sapi, Pakan Ayam/Sapi, meja) tidak punya batas level. Harga naik tiap level, produksi ×2 di level 10, 25, 50, 100, lalu tiap 100 level. Produksi per detik tampil di bawah uang dan di atas tiap bangunan; angka besar ditulis 1,2 rb / 3,4 jt / 5,6 M / 7,8 T / aa, ab, ...
 
+- Farm mulai kecil (sawah dan meja padi). **Perluas Farm** (petak di depan Balai Desa, 8 level) memundurkan pagar ke timur dan selatan: Lv2 membuka lahan kandang ayam, Lv3 lahan peternakan sapi, Lv4–8 lahan lebih luas. Upgrade Kandang yang lebih besar butuh level farm tertentu.
+
 - Kontrol: geser layar (HP) atau WASD / tombol panah (komputer).
 - Progres tersimpan otomatis di browser.
 - Jalankan: buka `index.html` lewat server lokal, misalnya `python3 -m http.server`, lalu buka `http://localhost:8000`.
