@@ -84,7 +84,7 @@ const DEFS = [
   { id: 'cashier_egg', name: 'Kasir Telur', icon: '💁', price: 120, cashier: 'egg', req: ['coop'], x: 1.2, z: 4.9, w: 1.9, d: 1.25, toast: 'Kasir telur siap melayani! 💁' },
   { id: 'worker_field', name: 'Pegawai Sawah', icon: '👨‍🌾', price: 120, req: ['cashier_rice'], x: -5.4, z: -5, w: 2.2, d: 1.7, toast: 'Pegawai sawah mulai kerja! Upgrade-nya di samping sawah 👨‍🌾' },
   { id: 'shoes', name: 'Sepatu Cepat', icon: '👟', prices: [60, 150, 320], req: ['cashier_rice'], x: -8.4, z: -2.4, w: 2.2, d: 1.7, toast: 'Jalan makin cepat! 👟' },
-  { id: 'fert', name: 'Pupuk', icon: '🧪', base: 70, growth: 1.9, inf: true, prod: 'rice', req: ['worker_field'], x: -11.4, z: -2.4, w: 2.2, d: 1.7, toast: 'Padi tumbuh lebih cepat! 🧪' },
+  { id: 'fert', name: 'Pupuk', icon: '🧪', base: 70, growth: 1.9, inf: true, prod: 'rice', req: ['worker_field'], x: -8.4, z: 7.0, w: 2.2, d: 1.7, toast: 'Padi tumbuh lebih cepat! 🧪' },
   { id: 'worker_coop', name: 'Pegawai Kandang', icon: '👷', price: 200, req: ['worker_field'], x: -8.4, z: -5, w: 2.2, d: 1.7, toast: 'Pegawai kandang mulai kerja! 👷' },
   { id: 'cashier_milk', name: 'Kasir Susu', icon: '💁', price: 400, cashier: 'milk', req: ['cow'], x: 4.8, z: 4.9, w: 1.9, d: 1.25, toast: 'Kasir susu siap melayani! 💁' },
   { id: 'cow', name: 'Peternakan Sapi', icon: '🐄', price: 300, req: ['worker_coop'], farm: 3, x: PASTURE.x, z: PASTURE.front - 1.8, w: 4.4, d: 3.6, toast: 'Peternakan sapi dibuka! Ada meja susu juga 🥛' },
@@ -97,6 +97,7 @@ const DEFS = [
   { id: 'cow_feed', name: 'Pakan Sapi', icon: '🌾', base: 500, growth: 1.9, inf: true, prod: 'milk', req: ['more_cow'], x: PASTURE.x, z: PASTURE.front + 2.6, w: 2.2, d: 1.7, toast: 'Sapi menghasilkan susu lebih cepat! 🌾' },
   { id: 'barn_lv', name: 'Kandang Sapi', icon: '🏠', prices: [1800, 6000, 4e4, 1.2e6], tier: 'milk', req: ['more_cow'], x: PASTURE.x + 2.5, z: PASTURE.front + 2.6, w: 2.2, d: 1.7 },
   { id: 'worker_cow', name: 'Pegawai Sapi', icon: '🧑‍🌾', price: 450, req: ['cow'], x: -11.4, z: -5, w: 2.2, d: 1.7, toast: 'Pegawai sapi mulai kerja! 🧑‍🌾' },
+  // Pupuk sits west of the field in a 2 × 2 block with Perluas Sawah and the field worker's upgrades.
   // worker upgrades, next to each workplace: west of the field (next to Perluas Sawah), and in a row south of the coop's and
   // the pasture's upgrade pads (that land opens with farm level 4)
   ...workerUpgrades('field', 'sawah', { spd: [150, 600, 3000, 2e4, 2e5], bag: [100, 400, 1500, 6000, 3e4, 2e5, 1.5e6, 8e6] }, [-5.9, 9.0], [-8.4, 9.0], 0),

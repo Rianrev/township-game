@@ -263,9 +263,9 @@ Main harus terasa memuaskan. Terapkan di semua tahap, bukan di akhir saja:
 - Truk pesanan, event, hadiah harian, misi.
 
 ## Permintaan pemilik untuk sesi berikutnya
-- **Pindahkan petak Pupuk (`fert`) ke dekat sawah baru** (disepakati 17 Des 2026). Sekarang masih di deretan petak upgrade
-  dekat Balai Desa (-11,4, -2,4). Tempat kosong di barat sawah: dekat Perluas Sawah (-5,9, 7) dan upgrade Pegawai Sawah
-  (z 9). Tanyakan posisi persisnya ke pemilik kalau ragu.
+- Petak Pupuk (`fert`) sudah dipindah (17 Des 2026) ke barat sawah (-8,4, 7), satu blok 2 × 2 dengan Perluas Sawah (-5,9, 7)
+  dan upgrade Pegawai Sawah (z 9), di jalan tanah yang sudah ada. Tempat lamanya (-11,4, -2,4) di deretan dekat Balai Desa kosong.
+- Pemilik tertarik **penggilingan padi** untuk lahan kosong bekas sawah di barat; rancangannya sedang dibahas (belum ada kode).
 - Upgrade Pegawai Kandang / Sapi tetap muncul mulai Farm Lv4 (pemilik memilih tidak diubah).
 
 ## Lahan kosong setelah Perluas Farm (ide ditawarkan 17 Des 2026, menunggu pilihan pemilik)
