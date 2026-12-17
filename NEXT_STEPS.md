@@ -14,11 +14,12 @@
   masing-masing dengan petak JUAL, tumpukan uang, antrean, dan kasir sendiri. Meja telur dibuat saat
   kandang ayam dibuka, meja susu saat peternakan sapi dibuka. Petak JUAL hanya menerima barangnya
   sendiri (diambil dari mana pun di tumpukan pemain).
-- Upgrade meja: `up_rice`, `up_egg`, `up_milk` di `DEFS` (tanpa batas). Lv1–4 punya model sendiri
-  (`stall_1`..`stall_4`) dan isi `STALL_LEVELS` (kapasitas, antrean, kecepatan pembeli); di atas Lv4 hanya
-  harga yang naik (`stallMult`). Papan nama menampilkan bintang sampai Lv4, lalu "★ Lv N ★".
+- Upgrade meja: `up_rice`, `up_egg`, `up_milk` di `DEFS` (tanpa batas). Lv1–8 punya model sendiri
+  (`stall_1`..`stall_8`) dan isi `STALL_LEVELS` (kapasitas, antrean, kecepatan pembeli, `want` = pembelian maks per
+  pembeli); di atas Lv8 hanya harga yang naik (`stallMult`). Papan nama menampilkan 8 bintang sampai Lv8, lalu "★ Lv N ★".
 - Kandang (Tahap 2, selesai): lihat "Hewan sebagai bangunan bertingkat" di bawah.
 - Perluas Farm (Tahap 2b, selesai): lihat "Perluas Farm" di bawah.
+- Pegawai, tas besar, meja besar (Tahap 2c, selesai): lihat "Pegawai, tas, dan meja besar" di bawah.
 
 ## Ekonomi incremental (Tahap 1, selesai)
 - Bagian "Incremental economy" di awal `js/main.js`:
@@ -42,7 +43,7 @@
 - Save: `state.tables` dan `state.piles` per barang. Save lama (`table`, `pile`) dipindahkan otomatis.
 - Versi online (artifact claude.ai) memakai three.js dari jsDelivr dan model sebagai
   `assets/models/assets.json` (GLB base64), karena `.glb` tidak bisa dilayani di sana.
-  Versi online sudah memuat Tahap 1, 2, dan 2b (artifact "Panen Jaya", diperbarui 17 Des 2026). Untuk memperbaruinya lagi:
+  Versi online sudah memuat Tahap 1, 2, dan 2b (artifact "Panen Jaya", diperbarui 17 Des 2026), belum Tahap 2c. Untuk memperbaruinya lagi:
   salin `index.html` (ganti importmap ke jsDelivr three@0.187.0), `style.css`, `js/main.js`, dan buat
   `assets/models/assets.json` = `{"glb": "<base64 dari assets.glb>"}`.
 
@@ -67,6 +68,36 @@
   - Papan jumlah "🐔 ×128" (`.lbl.count`) di atas bangunan, label "+X/detik" di bawahnya.
 - Save lama: kalau `coop_lv` / `barn_lv` belum ada, diberi level terkecil yang memuat hewan yang sudah dibeli
   (lebih dari 250 ayam / 100 sapi dipotong). `LAYOUT_VERSION` = 3 (posisi pemain dikembalikan ke awal).
+
+## Pegawai, tas, dan meja besar (Tahap 2c, selesai)
+- **Kasir per meja**: `cashier_rice` (80, butuh kandang ayam), `cashier_egg` (120, butuh kandang ayam), `cashier_milk`
+  (400, butuh peternakan sapi), petak di bawah upgrade mejanya (x meja, z 4,9). Dibeli sekali, tanpa upgrade.
+  Pegawai Sawah dan Sepatu Cepat sekarang butuh Kasir Padi. Save lama dengan `cashier` mendapat ketiganya (uang yang
+  sudah dibayar ke petak `cashier` dikembalikan).
+- **Upgrade pegawai** (`workerUpgrades()` di bawah `DEFS`): `wspd_<kind>` (Kecepatan, `WORKER_SPEEDS` 3,3 → 6,6, 5 level)
+  dan `wbag_<kind>` (Tas Pegawai, `WORKER_CAPS` 6 → 150, 8 level) untuk `field`, `coop`, `cow`. Pad punya `info(i)` untuk
+  baris kedua ("Lv N · muat 25"). Petak sawah di barat sawah (x -12,9, z 1,8 / 3,8); petak kandang ayam dan sapi di baris
+  baru di selatan petak upgrade-nya (z 8,6), muncul mulai farm Lv4 (`farm: 4`, lahan itu baru terbuka di Lv4) dengan
+  jalan tanah sendiri. Tidak ada "Tambah Pegawai".
+  Harga: sawah kecepatan 150 / 600 / 3 rb / 20 rb / 200 rb, tas 100 .. 8 jt; kandang kecepatan 1,5 rb .. 2 jt, tas 1 rb .. 15 jt;
+  sapi kecepatan 2,5 rb .. 4 jt, tas 1,5 rb .. 20 jt (dicek dengan simulasi penghasilan seperti Tahap 1).
+- **Tas pemain**: `BAG_CAPS` 8 → 150 (10 level), harga 35 / 90 / 200 / 400 / 1,5 rb / 8 rb / 40 rb / 400 rb / 3 jt.
+- **Tumpukan dan penghitung**: `Stack` punya `maxShown` dan `maxH`; barang di atas batas tetap ada di tumpukan tapi
+  disembunyikan di slot teratas (`relayout`, `shown`, `topY`). Punggung pemain/pegawai: maks 20 barang dan setinggi 3,2 m
+  (`CARRY_SHOWN`, `CARRY_SHOWN_H`; jadi sekitar 12 padi / 10 telur / 9 susu yang terlihat). `stackLabel()` menampilkan
+  "🌾 ×87" (campuran: "🌾 ×40  🥚 ×12") di atas tumpukan; di meja dan peti hanya saat ada barang tersembunyi. Label
+  PENUH ada di atasnya.
+- **Pindah barang per batch**: `transfer` / `transferType` memindah `n` barang sekaligus (`batch(cap)`), jadi tas 150
+  kosong dalam 2–3 detik.
+- **Meja Lv5–8**: `stall_5` Kios Besar (70), `stall_6` Kios Beratap (110), `stall_7` Los Pasar (170), `stall_8` Los Pasar
+  Besar (250); antrean 7 / 7 / 8 / 8, pembeli beli maks 10 / 12 / 14 / 16. Meja lebar (`big`) memakai `STALL_TYPES.big`
+  (grid lebih lebar) dan hanya `layers` lapis yang tampil; collider meja ikut lebar. Atap model dibuat tinggi/mundur
+  supaya barang di meja tetap terlihat dari kamera.
+- **Peti telur dan susu**: tiap tier di `BARNS` punya `crate` (telur 30 / 60 / 100 / 150 / 200, susu 20 / 50 / 90 / 150 / 200);
+  kapasitas = yang lebih besar dari `TRAY_CAPS` / `CRATE_CAPS` dan `crate`. Peti menampilkan maks 60 telur / 48 susu.
+- Meja jual tetap di tempatnya (ide "pasar" di depan Balai Desa menunggu permintaan pemilik).
+- Belum dicek di HP sungguhan: jumlah objek naik (sampai 250 barang per meja, 150 per tas), semuanya tetap mesh
+  sendiri tapi yang tersembunyi tidak digambar.
 
 ## Tata letak
 - Konstanta di awal `js/main.js`: `FARM_LEVELS` (pagar per level farm), `FENCE` / `BOUNDS` (pagar yang sedang
@@ -154,7 +185,7 @@ Area permainan (lahan di dalam pagar luar) ikut tumbuh. Kesepakatan:
   dan lahan yang belum terbuka disembunyikan, save lama (sudah punya kandang) diberi level farm yang cukup.
 - Ingat aturan di `CLAUDE.md`: kalau ada yang belum jelas, tanyakan dulu ke pemilik sebelum mengubah kode.
 
-### Tahap 2c: pegawai, tas besar, dan meja besar (DISEPAKATI dengan pemilik, BELUM dikerjakan)
+### Tahap 2c: pegawai, tas besar, dan meja besar (SELESAI, lihat "Pegawai, tas, dan meja besar" di atas)
 Kerjakan ini sebelum Tahap 3. Kesepakatan:
 1. **Kasir per meja.** Petak `cashier` (satu kasir untuk semua meja) dipecah menjadi Kasir Padi, Kasir Telur, dan
    Kasir Susu, masing-masing dibeli sekali di dekat mejanya. Kasir **tanpa upgrade**; harga jual tetap ditentukan level

@@ -5,7 +5,10 @@ Game idle arcade 3D di browser: panen padi, jual di meja, kumpulkan uang, lalu b
 - Tiap barang punya meja jual sendiri: meja padi, meja telur (setelah kandang ayam dibuka), dan meja susu (setelah peternakan sapi dibuka). Tiap meja punya petak JUAL, tumpukan uang, dan antrean pembeli sendiri.
 - Kandang ayam dan peternakan sapi punya upgrade sendiri: Tambah Ayam / Tambah Sapi (hewan bertambah, peti lebih muat), Pakan Ayam / Pakan Sapi (telur dan susu keluar lebih cepat), dan Upgrade Kandang (5 level: bangunan baru yang muat lebih banyak hewan, sampai 250 ayam / 100 sapi). Kalau kandang penuh, Tambah Ayam/Sapi menunggu Upgrade Kandang.
 - Hewan tinggal di bangunan yang makin besar tiap ada hewan baru. Papan di atasnya menunjukkan jumlahnya ("🐔 ×128"); hanya beberapa hewan berkeliaran di halaman. Telur dan susu keluar dari pintu bangunan lewat ban berjalan ke peti.
-- Meja bisa di-upgrade lewat petak di depannya: sampai Lv4 muat lebih banyak, antrean lebih panjang, pembeli datang lebih sering, dan bentuk meja berubah (lapak payung, tenda garis, kios dengan papan nama, toko beratap); harga terus naik tanpa batas.
+- Meja bisa di-upgrade lewat petak di depannya: sampai Lv8 muat lebih banyak (12 sampai 250 barang), antrean lebih panjang, pembeli datang lebih sering dan membeli lebih banyak, dan bentuk meja berubah (lapak payung, tenda garis, kios dengan papan nama, toko beratap, kios besar, kios beratap, los pasar, los pasar beratap besar); harga terus naik tanpa batas.
+- Tiap meja punya kasir sendiri (Kasir Padi, Kasir Telur, Kasir Susu), dibeli sekali di petak di bawah mejanya.
+- Pegawai Sawah, Pegawai Kandang, dan Pegawai Sapi masing-masing punya upgrade Kecepatan (sampai 2×) dan Tas Pegawai (6 sampai 150 barang); petaknya ada di dekat tempat kerjanya. Tas pemain bisa dibesarkan sampai 150 barang.
+- Bawaan di punggung hanya ditampilkan sampai setinggi kira-kira dua kali badan; angka di atas kepala ("🌾 ×87") menunjukkan jumlahnya. Meja dan peti yang sangat penuh juga menampilkan angka jumlah.
 - Upgrade produksi (Perluas Sawah, Pupuk, Tambah Ayam/Sapi, Pakan Ayam/Sapi, meja) tidak punya batas level. Harga naik tiap level, produksi ×2 di level 10, 25, 50, 100, lalu tiap 100 level. Produksi per detik tampil di bawah uang dan di atas tiap bangunan; angka besar ditulis 1,2 rb / 3,4 jt / 5,6 M / 7,8 T / aa, ab, ...
 
 - Farm mulai kecil (sawah dan meja padi). **Perluas Farm** (petak di depan Balai Desa, 8 level) memundurkan pagar ke timur dan selatan: Lv2 membuka lahan kandang ayam, Lv3 lahan peternakan sapi, Lv4–8 lahan lebih luas. Upgrade Kandang yang lebih besar butuh level farm tertentu.
@@ -33,7 +36,7 @@ Karakter manusia bergaya kartun (kepala besar, badan gempal, mata besar, pipi me
 
 Kandang punya 5 model per hewan: `coop_1`..`coop_5` (kandang kecil, kandang besar, lumbung ayam, lumbung dengan silo, peternakan modern) dan `barn_1`..`barn_5` (gubuk sapi sampai peternakan susu modern), plus `conveyor` (ban berjalan, panjang 1, direntangkan oleh game). Titik asal tiap kandang ada di pintunya (depan tengah), bangunan memanjang ke belakang.
 
-Meja jual punya 4 model, `stall_1` sampai `stall_4`; tiap model punya empty `SignAnchor` (skalanya = ukuran papan nama). Game mewarnai ulang material `StallPaint` dan `Awning` per barang.
+Meja jual punya 8 model, `stall_1` sampai `stall_8` (`stall_5`..`stall_8` memakai meja lebar 2,5 m); tiap model punya empty `SignAnchor` (skalanya = ukuran papan nama). Game mewarnai ulang material `StallPaint` dan `Awning` per barang.
 
 Nama objek, tulang, dan animasi seperti `Cap`, `Fringe`, `Apron`, `LongHair`, `Stalks`, `Grains`, `SignAnchor`, `Walk` dipakai oleh game. Jangan diganti namanya.
 Warna baju, celana, kulit, rambut, dan topi diatur ulang oleh game lewat nama material (`Shirt`, `Pants`, `Skin`, `Hair`, `Cap`).

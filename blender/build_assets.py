@@ -229,6 +229,34 @@ class Part:
         bmesh.ops.recalc_face_normals(self.bm, faces=faces)
         return self._finish(verts, mat)
 
+    def frustum(self, w0, d0, w1, d1, h, pos, mat):
+        """Box-shaped frustum (hip roof): bottom w0 x d0 at pos.y, top w1 x d1 at pos.y + h.
+        A top of 0 x 0 gives a pyramid, w1 > 0 with d1 = 0 a hip roof with a ridge."""
+        x, y, z = pos
+        rings = []
+        for (w, d, yy) in ((w0, d0, y), (w1, d1, y + h)):
+            rings.append([self.bm.verts.new(g2b(x + sx * w / 2, yy, z + sz * d / 2))
+                          for sx, sz in ((-1, -1), (1, -1), (1, 1), (-1, 1))])
+        a, b = rings
+        faces = [self.bm.faces.new(list(reversed(a)))]
+        for i in range(4):
+            j = (i + 1) % 4
+            quad = [a[i], a[j], b[j], b[i]]
+            if len({v.co.to_tuple(5) for v in quad}) == 4:
+                faces.append(self.bm.faces.new(quad))
+            else:  # degenerate edge at the top: a triangle
+                seen, tri = set(), []
+                for v in quad:
+                    k = v.co.to_tuple(5)
+                    if k not in seen:
+                        seen.add(k)
+                        tri.append(v)
+                faces.append(self.bm.faces.new(tri))
+        bmesh.ops.recalc_face_normals(self.bm, faces=faces)
+        verts = a + b
+        bmesh.ops.remove_doubles(self.bm, verts=verts, dist=1e-5)
+        return self._finish([v for v in verts if v.is_valid], mat)
+
     def profile(self, pts, length, pos, mat, rot=(0, 0, 0)):
         """Polygon pts [(x, y)] in the game x/y plane, extruded `length` along game z, centred on pos."""
         m = self._matrix(pos, rot, (1, 1, 1))
@@ -884,6 +912,162 @@ def build_stalls():
     o = sign_anchor(r, (0, 2.98, 0.91), 1.56, 0.48)
     o.rotation_euler = (0.25, 0, 0)  # leans back like the board
 
+    build_big_stalls()
+
+
+def big_counter(p, w=2.5, d=1.1, top='WoodLight', base='Stone', trim=None):
+    """Wide counter for levels 5-8: top at y 0.9, front at z +d/2 (stalls stand 3.6 apart)."""
+    p.box((w, 0.66, d), (0, 0.47, 0), 'StallPaint', bevel=0.04)
+    if trim:
+        p.box((w + 0.02, 0.05, d + 0.02), (0, 0.76, 0), trim)
+    p.box((w + 0.14, 0.1, d + 0.14), (0, 0.85, 0), top, bevel=0.025)
+    p.box((w + 0.06, 0.12, d + 0.06), (0, 0.08, 0), base, bevel=0.02)
+    # front panel for the name sign and two side panels
+    p.box((w - 0.4, 0.46, 0.02), (0, 0.47, d / 2 + 0.005), trim or 'White', bevel=0.005)
+
+
+def produce_crates(p, x, z, n=2):
+    """Small stacked crates beside the counter, full of goods (decoration)."""
+    for k in range(n):
+        y = 0.17 + k * 0.32
+        p.box((0.5, 0.3, 0.42), (x, y, z), 'Crate', bevel=0.02)
+        p.box((0.5, 0.04, 0.44), (x, y + 0.11, z), 'CrateDark')
+    p.ico(0.16, (x - 0.1, 0.17 + n * 0.32 - 0.02, z), 'Grain', sub=1, scale=(1, 0.6, 1))
+    p.ico(0.14, (x + 0.12, 0.17 + n * 0.32 - 0.04, z + 0.05), 'Flower1', sub=1, scale=(1, 0.6, 1))
+
+
+def lantern(p, x, y, z, col='Flower1'):
+    p.cyl(0.006, 0.006, 0.18, (x, y + 0.2, z), 'Black', seg=4)
+    p.sphere(0.11, (x, y, z), col, seg=10, scale=(1, 1.25, 1))
+    p.cyl(0.05, 0.05, 0.04, (x, y + 0.14, z), 'Gold', seg=8)
+    p.cyl(0.05, 0.05, 0.04, (x, y - 0.14, z), 'Gold', seg=8)
+
+
+def build_big_stalls():
+    """Levels 5-8: from a big kiosk to a market hall under a big roof. Same counter top (y 0.9);
+    wider (2.5) and a bit deeper (1.1) so more goods fit. Roofs stay high at the front so the
+    goods on the counter stay in view of the camera (which looks down from the front)."""
+    flags = ('Flower1', 'Flower2', 'Label', 'Leaf')
+
+    # level 5: big kiosk: wide counter, back shelf, four posts, long striped awning, sign on top
+    r = asset('stall_5')
+    p = Part('Stall5Mesh', r)
+    big_counter(p)
+    p.box((2.5, 1.0, 0.25), (0, 1.4, -0.68), 'Wood', bevel=0.02)  # back shelf behind the counter
+    for y in (1.15, 1.55):
+        p.box((2.46, 0.04, 0.3), (0, y, -0.62), 'WoodDark')
+    for x in (-1.3, 1.3):
+        for z in (-0.6, 0.6):
+            p.cyl(0.055, 0.055, 1.9, (x, 1.8, z), 'White', seg=10)
+    stall_awning(p, 7, 2.8, 2.78, 1.5, 0.12, -0.6, scallops=True)
+    p.box((1.9, 0.56, 0.07), (0, 3.26, -0.1), 'Sign', bevel=0.02)
+    for x in (-0.7, 0.7):
+        p.box((0.05, 0.36, 0.05), (x, 2.95, -0.1), 'WoodDark')
+    produce_crates(p, -1.55, 0.25, 1)
+    flower_box(p, 1.55, 0.3)
+    p.done()
+    sign_anchor(r, (0, 3.26, -0.06), 1.76, 0.44)
+
+    # level 6: kiosk with a tiled roof that leans back, gold trim, lamps, bunting and crates
+    r = asset('stall_6')
+    p = Part('Stall6Mesh', r)
+    big_counter(p, trim='Gold')
+    for x in (-1.32, 1.32):
+        for z in (-0.62, 0.62):
+            p.box((0.13, 2.05, 0.13), (x, 1.9, z), 'Wood', bevel=0.02)
+    # lean-to roof: high at the front so the counter stays visible
+    p.box((3.0, 0.1, 1.9), (0, 3.05, -0.05), 'Roof', bevel=0.02, rot=(-0.22, 0, 0))
+    p.box((3.06, 0.12, 0.12), (0, 3.27, 0.9), 'RoofDark', bevel=0.02)
+    for i in range(7):
+        p.box((3.02, 0.03, 0.05), (0, 3.12 - i * 0.04, 0.75 - i * 0.26), 'RoofDark', rot=(-0.22, 0, 0))
+    for i in range(10):
+        p.sphere(0.045, (-1.26 + i * 0.28, 2.9, 0.66), 'Light', seg=8)
+    for i in range(9):
+        p.cyl(0.075, 0.0, 0.16, (-1.12 + i * 0.28, 2.72, 0.64), flags[i % 4], seg=3, rot=(math.pi, 0, 0))
+    p.box((2.0, 0.62, 0.08), (0, 3.62, 0.86), 'Sign', bevel=0.025)
+    p.box((2.1, 0.72, 0.05), (0, 3.62, 0.83), 'Gold', bevel=0.02)
+    produce_crates(p, -1.6, 0.2, 2)
+    produce_crates(p, 1.6, 0.2, 1)
+    p.done()
+    sign_anchor(r, (0, 3.62, 0.91), 1.86, 0.5)
+
+    # level 7: open market hall: gable roof on six posts, ridge sign, lanterns, side crates
+    r = asset('stall_7')
+    p = Part('Stall7Mesh', r)
+    big_counter(p, top='Wood', trim='Gold')
+    for x in (-1.45, 0, 1.45):
+        for z in (-0.75, 0.75):
+            if x == 0 and z > 0:
+                continue  # keep the front open
+            p.box((0.14, 2.45, 0.14), (x, 1.22, z), 'WoodDark', bevel=0.02)
+            p.box((0.24, 0.14, 0.24), (x, 0.07, z), 'Stone', bevel=0.02)
+    p.box((3.1, 0.14, 0.16), (0, 2.5, 0.75), 'WoodDark', bevel=0.02)
+    p.box((3.1, 0.14, 0.16), (0, 2.5, -0.75), 'WoodDark', bevel=0.02)
+    # gable roof with its ridge left-right; the short front slope stays behind the camera's view
+    # of the counter (profile x = -game z after the quarter turn)
+    roof_rot = (0, 0, math.pi / 2)
+    out = [(0.85, 2.6), (-0.05, 3.3), (-0.78, 2.78)]
+    pts = [Vector(q) for q in out]
+    a = pts[0] + (pts[0] - pts[1]).normalized() * 0.22
+    b = pts[-1] + (pts[-1] - pts[-2]).normalized() * 0.18
+    low = [(a.x, a.y), (pts[1].x, pts[1].y), (b.x, b.y)]
+    p.profile(low + [(x, y + 0.1) for x, y in reversed(low)], 3.5, (0, 0, 0), 'Roof', rot=roof_rot)
+    for sx in (-1, 1):  # gable ends
+        p.profile([(0.85, 2.6), (-0.05, 3.3), (-0.78, 2.78)], 0.06, (sx * 1.5, 0, 0), 'Wall', rot=roof_rot)
+    p.box((3.56, 0.1, 0.1), (0, 3.42, 0.05), 'RoofDark', bevel=0.02)
+    for i in range(8):
+        lantern(p, -1.3 + i * 0.37, 2.32, 0.78, ('Flower1', 'Flower2', 'Roof', 'Label')[i % 4])
+    p.box((2.2, 0.66, 0.08), (0, 3.86, 0.1), 'Sign', bevel=0.025, rot=(-0.35, 0, 0))
+    p.box((2.3, 0.76, 0.05), (0, 3.86, 0.07), 'Gold', bevel=0.02, rot=(-0.35, 0, 0))
+    for x in (-0.8, 0.8):
+        p.box((0.05, 0.4, 0.05), (x, 3.45, 0.05), 'WoodDark')
+    produce_crates(p, -1.7, 0.35, 2)
+    produce_crates(p, 1.7, 0.35, 2)
+    p.done()
+    o = sign_anchor(r, (0, 3.86, 0.15), 2.06, 0.54)
+    o.rotation_euler = (0.35, 0, 0)
+
+    # level 8: the big market hall: two-tier roof (joglo style) on stone-footed pillars,
+    # gold trim, banners, lanterns, potted palms
+    r = asset('stall_8')
+    p = Part('Stall8Mesh', r)
+    big_counter(p, top='Wood', base='Stone', trim='Gold')
+    for x in (-1.6, 1.6):
+        for z in (-0.85, 0.85):
+            p.cyl(0.1, 0.1, 2.6, (x, 1.4, z), 'WoodDark', seg=12)
+            p.box((0.3, 0.2, 0.3), (x, 0.1, z), 'Stone', bevel=0.03)
+            p.cyl(0.13, 0.11, 0.1, (x, 2.66, z), 'Gold', seg=12)
+    for z in (-0.85, 0.85):
+        p.box((3.4, 0.16, 0.18), (0, 2.74, z), 'WoodDark', bevel=0.02)
+    for x in (-1.6, 1.6):
+        p.box((0.18, 0.16, 1.9), (x, 2.74, 0), 'WoodDark', bevel=0.02)
+    # lower roof: a wide hipped skirt; upper roof: a tall peak with a gold ridge
+    p.frustum(3.9, 1.9, 2.3, 1.0, 0.42, (0, 2.86, -0.25), 'Roof')
+    p.frustum(2.4, 1.1, 0.9, 0.0, 0.9, (0, 3.26, -0.25), 'RoofDark')
+    p.box((1.0, 0.08, 0.08), (0, 4.18, -0.25), 'Gold')
+    for x in (-0.5, 0.5):
+        p.sphere(0.09, (x, 4.22, -0.25), 'Gold', seg=10)
+    for x in (-1.6, 1.6):
+        for z in (-0.85, 0.85):
+            p.cyl(0.04, 0.0, 0.25, (x * 1.18, 2.95, z * 1.05 - 0.25), 'Gold', seg=6, rot=(math.pi, 0, 0))
+    for i in range(9):
+        lantern(p, -1.4 + i * 0.35, 2.48, 0.88, ('Flower1', 'Flower2', 'Roof', 'Label')[i % 4])
+    for sx in (-1, 1):  # banners on the front pillars
+        p.box((0.32, 0.9, 0.02), (sx * 1.6, 1.85, 0.97), flags[(sx + 1) // 2], bevel=0.005)
+        p.cyl(0.12, 0.0, 0.18, (sx * 1.6, 1.32, 0.97), flags[(sx + 1) // 2], seg=3, rot=(math.pi, 0, 0))
+    p.box((2.3, 0.7, 0.08), (0, 3.55, 1.12), 'Sign', bevel=0.025, rot=(-0.3, 0, 0))
+    p.box((2.42, 0.82, 0.05), (0, 3.55, 1.09), 'Gold', bevel=0.02, rot=(-0.3, 0, 0))
+    for sx in (-1, 1):
+        x = sx * 2.0
+        p.cyl(0.2, 0.15, 0.34, (x, 0.17, 0.5), 'Brick', seg=12)
+        p.cyl(0.035, 0.035, 0.7, (x, 0.65, 0.5), 'Trunk', seg=6)
+        for k in range(5):
+            a = k * 2 * math.pi / 5
+            p.box((0.42, 0.03, 0.12), (x + 0.18 * math.cos(a), 1.0, 0.5 + 0.18 * math.sin(a)), 'Leaf', rot=(0, -a, -0.35))
+    p.done()
+    o = sign_anchor(r, (0, 3.55, 1.17), 2.16, 0.56)
+    o.rotation_euler = (0.3, 0, 0)
+
 
 
 # ---------------------------------------------------------------- animal buildings
@@ -1266,7 +1450,7 @@ bpy.ops.export_scene.gltf(
 print('exported', glb, os.path.getsize(glb), 'bytes')
 
 # lay the assets out in a grid for viewing/editing in Blender, then save the .blend
-spacing = {'hall': 9, 'stall_1': 3, 'stall_2': 3, 'stall_3': 3.4, 'stall_4': 3.4, 'truck': 4, 'hen_house': 2.5, 'cow': 2.5, 'tree': 3,
+spacing = {'hall': 9, 'stall_1': 3, 'stall_2': 3, 'stall_3': 3.4, 'stall_4': 3.4, 'stall_5': 3.6, 'stall_6': 3.6, 'stall_7': 3.8, 'stall_8': 4.4, 'truck': 4, 'hen_house': 2.5, 'cow': 2.5, 'tree': 3,
            'coop_1': 2.5, 'coop_2': 3, 'coop_3': 3.6, 'coop_4': 5, 'coop_5': 6.2,
            'barn_1': 2.5, 'barn_2': 3, 'barn_3': 3.6, 'barn_4': 5, 'barn_5': 6}
 x = 0.0
