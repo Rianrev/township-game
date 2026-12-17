@@ -8,7 +8,7 @@ Game idle arcade 3D di browser: panen padi, jual di meja, kumpulkan uang, lalu b
 - Meja bisa di-upgrade lewat petak di depannya: sampai Lv8 muat lebih banyak (12 sampai 250 barang), antrean lebih panjang, pembeli datang lebih sering dan membeli lebih banyak, dan bentuk meja berubah (lapak payung, tenda garis, kios dengan papan nama, toko beratap, kios besar, kios beratap, los pasar, los pasar beratap besar); harga terus naik tanpa batas.
 - Tiap meja punya kasir sendiri (Kasir Padi, Kasir Telur, Kasir Susu), dibeli sekali di petak di bawah mejanya.
 - Pegawai Sawah, Pegawai Kandang, dan Pegawai Sapi masing-masing punya upgrade Kecepatan (sampai 2×) dan Tas Pegawai (6 sampai 150 barang); petaknya ada di dekat tempat kerjanya. Tas pemain bisa dibesarkan sampai 150 barang.
-- Bawaan di punggung hanya ditampilkan sampai setinggi kira-kira dua kali badan; angka di atas kepala ("🌾 ×87") menunjukkan jumlahnya. Meja dan peti yang sangat penuh juga menampilkan angka jumlah.
+- Bawaan di punggung menumpuk sampai keluar layar; angka di atas kepala ("🌾 ×87") menunjukkan jumlahnya. Meja dan peti yang sangat penuh juga menampilkan angka jumlah.
 - Upgrade produksi (Perluas Sawah, Pupuk, Tambah Ayam/Sapi, Pakan Ayam/Sapi, meja) tidak punya batas level. Harga naik tiap level, produksi ×2 di level 10, 25, 50, 100, lalu tiap 100 level. Produksi per detik tampil di bawah uang dan di atas tiap bangunan; angka besar ditulis 1,2 rb / 3,4 jt / 5,6 M / 7,8 T / aa, ab, ...
 
 - Farm mulai kecil (sawah dan meja padi). **Perluas Farm** (petak di depan Balai Desa, 8 level) memundurkan pagar ke timur dan selatan: Lv2 membuka lahan kandang ayam, Lv3 lahan peternakan sapi, Lv4–8 lahan lebih luas. Upgrade Kandang yang lebih besar butuh level farm tertentu.

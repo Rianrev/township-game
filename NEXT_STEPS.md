@@ -83,10 +83,12 @@
   sapi kecepatan 2,5 rb .. 4 jt, tas 1,5 rb .. 20 jt (dicek dengan simulasi penghasilan seperti Tahap 1).
 - **Tas pemain**: `BAG_CAPS` 8 → 150 (10 level), harga 35 / 90 / 200 / 400 / 1,5 rb / 8 rb / 40 rb / 400 rb / 3 jt.
 - **Tumpukan dan penghitung**: `Stack` punya `maxShown` dan `maxH`; barang di atas batas tetap ada di tumpukan tapi
-  disembunyikan di slot teratas (`relayout`, `shown`, `topY`). Punggung pemain/pegawai: maks 20 barang dan setinggi 3,2 m
-  (`CARRY_SHOWN`, `CARRY_SHOWN_H`; jadi sekitar 12 padi / 10 telur / 9 susu yang terlihat). `stackLabel()` menampilkan
-  "🌾 ×87" (campuran: "🌾 ×40  🥚 ×12") di atas tumpukan; di meja dan peti hanya saat ada barang tersembunyi. Label
-  PENUH ada di atasnya.
+  disembunyikan di slot teratas (`relayout`, `shown`, `topY`). Punggung pemain/pegawai (permintaan pemilik): tumpukan
+  naik sampai sedikit lewat tepi atas layar, lalu berhenti digambar, jadi terlihat seperti menumpuk terus.
+  `updateCarryLimits()` menghitung tinggi itu tiap frame dari kamera (`SCREEN_EDGE`) dan mengisi `maxH`. Goyangan
+  tumpukan dibatasi (maks 2 × sway) supaya tumpukan tinggi tidak melenceng jauh. `stackLabel()` menampilkan "🌾 ×87"
+  (campuran: "🌾 ×40  🥚 ×12"): di kepala pemain/pegawai (`head`, tinggi `CARRY_LABEL_Y`), label PENUH di atasnya;
+  di meja dan peti hanya saat ada barang tersembunyi, di atas tumpukannya.
 - **Pindah barang per batch**: `transfer` / `transferType` memindah `n` barang sekaligus (`batch(cap)`), jadi tas 150
   kosong dalam 2–3 detik.
 - **Meja Lv5–8**: `stall_5` Kios Besar (70), `stall_6` Kios Beratap (110), `stall_7` Los Pasar (170), `stall_8` Los Pasar

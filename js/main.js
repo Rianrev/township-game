@@ -25,9 +25,9 @@ const WORKER_CAPS = [6, 10, 15, 25, 40, 60, 90, 120, 150];
 // building level (`crate` in BARNS) raises it further so big worker bags don't leave half full
 const TRAY_CAPS = [30, 40, 50, 60];
 const CRATE_CAPS = [20, 28, 36, 44];
-// carried stacks (player, workers) show at most this many items, about twice the body's height;
-// the rest is counted in the label above the head
-const CARRY_SHOWN = 20, CARRY_SHOWN_H = 3.2;
+// carried stacks (player, workers) are drawn up to just past the top of the screen (recomputed every
+// frame from the camera, see updateCarryLimits), so the stack looks endless; the label on the head counts it
+const CARRY_LABEL_Y = 2.05;
 
 // Farm layout. Customers come in from the road at the top (-z) through the gate. Stalls stand in a row
 // at z = 0 with their queue lanes behind them; the rice field is to the west, the upgrade pads north-west,
@@ -590,17 +590,41 @@ function placeLabel(el, pos) {
   el.style.left = ((_proj.x * 0.5 + 0.5) * innerWidth).toFixed(1) + 'px';
   el.style.top = ((-_proj.y * 0.5 + 0.5) * innerHeight).toFixed(1) + 'px';
 }
-// "🌾 ×87" above a stack: on people whenever they carry something (mixed loads list each product),
-// on stalls and crates only when some items are hidden (see Stack.maxShown)
+// "🌾 ×87": on people's heads (`head` = the person) whenever they carry something (mixed loads list each
+// product), above stalls and crates only when some items are hidden (see Stack.maxShown)
 const stackLabels = [];
 const ICONS = { rice: '🌾', egg: '🥚', milk: '🥛' };
-function stackLabel(stack, icon = null, onlyHidden = false) {
-  const l = { stack, icon, onlyHidden, el: makeLabel('carry', '') };
+function stackLabel(stack, icon = null, onlyHidden = false, head = null) {
+  const l = { stack, icon, onlyHidden, head, el: makeLabel('carry', '') };
   l.el.style.display = 'none';
   stackLabels.push(l);
   return l;
 }
+// Height (local to the stack) where a carried stack leaves the top of the screen: the point
+// anchor + t·up projects to NDC y = EDGE, solved from its clip coordinates (a + t·b).
+const _clipA = new THREE.Vector4(), _clipB = new THREE.Vector4(), _vp = new THREE.Matrix4();
+const SCREEN_EDGE = 1.08;
+function updateCarryLimits() {
+  camera.updateMatrixWorld();
+  _vp.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
+  for (const l of stackLabels) {
+    if (!l.head) continue;
+    const st = l.stack, r = l.head.position;
+    _clipA.set(r.x, BACK_STACK.y, r.z, 1).applyMatrix4(_vp);
+    _clipB.set(0, 1, 0, 0).applyMatrix4(_vp);
+    const den = _clipB.y - SCREEN_EDGE * _clipB.w;
+    let t = den > 1e-6 ? (SCREEN_EDGE * _clipA.w - _clipA.y) / den : 60;
+    t = clamp(t + 0.4, 1.5, 60); // the top item pokes out past the edge
+    if (Math.abs(t - st.maxH) > 0.03) {
+      const before = st.shown;
+      st.maxH = t;
+      // only redo the layout when the number of drawn items would change
+      if (st.items.length && (before < st.items.length || st.topY > t)) st.relayout();
+    }
+  }
+}
 function updateStackLabels() {
+  updateCarryLimits();
   for (const l of stackLabels) {
     const st = l.stack;
     if (!st.count || (l.onlyHidden && !st.hidden)) { l.el.style.display = 'none'; continue; }
@@ -612,7 +636,8 @@ function updateStackLabels() {
       t = Object.keys(ICONS).filter((k) => n[k]).map((k) => `${ICONS[k]} ×${fmt(n[k])}`).join('  ');
     }
     if (l.el.textContent !== t) l.el.textContent = t;
-    placeLabel(l.el, st.anchor.localToWorld(_tmp.set(0, st.topY + 0.3, 0)));
+    if (l.head) placeLabel(l.el, _tmp.copy(l.head.position).setY(CARRY_LABEL_Y));
+    else placeLabel(l.el, st.anchor.localToWorld(_tmp.set(0, st.topY + 0.3, 0)));
   }
 }
 const popups = [];
@@ -1224,8 +1249,8 @@ const player = {
   speed: SPEEDS[0], vel: 0, sway: 0,
 };
 scene.add(player.person.root);
-player.stack = new Stack(player.person.root, BACK_STACK, BAG_CAPS[0], null, CARRY_SHOWN, CARRY_SHOWN_H);
-player.stack.label = stackLabel(player.stack);
+player.stack = new Stack(player.person.root, BACK_STACK, BAG_CAPS[0]);
+player.stack.label = stackLabel(player.stack, null, false, player.person.root);
 const maxLabel = makeLabel('max', 'PENUH');
 
 // ================= Coop / pasture (animal buildings) =================
@@ -1448,8 +1473,8 @@ class Worker {
     this.pos = this.job.start.clone();
     this.person.root.position.copy(this.pos);
     scene.add(this.person.root);
-    this.stack = new Stack(this.person.root, BACK_STACK, WORKER_CAPS[levelOf('wbag_' + kind)], null, CARRY_SHOWN, CARRY_SHOWN_H);
-    this.stack.label = stackLabel(this.stack);
+    this.stack = new Stack(this.person.root, BACK_STACK, WORKER_CAPS[levelOf('wbag_' + kind)]);
+    this.stack.label = stackLabel(this.stack, null, false, this.person.root);
     this.timer = 0; this.target = null;
     this.setState('collect');
     popIn(this.person.root, 0.5);
@@ -1880,10 +1905,11 @@ let collectT = 0, payT = 0, payDelay = 0, pickT = 0;
 let hintShown = true;
 function swayStack(stack, target, dt) {
   stack.sway = (stack.sway || 0) + (target - (stack.sway || 0)) * Math.min(1, dt * 6);
+  // bends like before near the back, then levels off (at most 2 × sway) so tall stacks stay close
   let y = 0;
   for (const it of stack.items) {
     const k = y / 3;
-    it.position.z = -stack.sway * k * k;
+    it.position.z = -stack.sway * 2 * (1 - Math.exp(-k * k / 2));
     y = it.position.y;
   }
 }
@@ -1966,7 +1992,7 @@ function updatePlayer(dt) {
   } else payDelay = 0;
 
   maxLabel.style.display = st.space <= 0 && st.count > 0 ? '' : 'none';
-  if (st.space <= 0 && st.count > 0) placeLabel(maxLabel, _tmp.copy(p).setY(BACK_STACK.y + st.topY + 0.95));
+  if (st.space <= 0 && st.count > 0) placeLabel(maxLabel, _tmp.copy(p).setY(CARRY_LABEL_Y + 0.5));
 }
 
 // pulse affordable pads
