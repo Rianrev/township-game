@@ -22,13 +22,17 @@
 - Pegawai, tas besar, meja besar (Tahap 2c, selesai): lihat "Pegawai, tas, dan meja besar" di bawah.
 
 ## Bug yang dilaporkan pemilik (kerjakan dulu di sesi berikutnya)
-1. **Perluas Sawah tidak berfungsi.** Belum diperiksa. Dugaan awal yang perlu dicek: sawah hanya bertambah petak di
-   pembelian pertama (`buildField([3.5, 4.5, 5.5])` di `applyUnlock('field2')`); level berikutnya hanya menaikkan angka
-   produksi (`PRODUCERS.rice`, tampilan dibatasi 24 petak), jadi di layar tidak ada yang berubah. Bisa juga ada bug
-   sungguhan (petak tidak bisa dibayar, level tidak naik). Tanyakan ke pemilik apa yang terlihat, lalu cek dengan save.
-2. **Tumpukan yang sangat tinggi "berbayang" saat karakter berjalan.** Belum diperiksa. Dugaan awal: `updateCarryLimits()`
-   menghitung ulang `maxH` tiap frame saat kamera bergerak, sehingga `relayout()` bisa jalan tiap frame dan barang paling
-   atas berkedip tampil/hilang; atau goyangan `swayStack` per barang pada tumpukan tinggi. Cek di HP sungguhan.
+1. **Perluas Sawah tidak berfungsi.** Diperiksa 17 Des 2026 dengan save di browser: pembayaran dan naik level
+   berjalan normal (level naik, harga naik, produksi naik). Masalahnya visual: sawah hanya bertambah petak di pembelian
+   pertama (12 → 24 petak, `buildField([3.5, 4.5, 5.5])` di `applyUnlock('field2')`); level berikutnya hanya menaikkan
+   angka di `PRODUCERS.rice` (tampilan dibatasi 24 petak), jadi di layar tidak ada yang berubah. Menunggu keputusan
+   pemilik soal bagaimana sawah harus terlihat tumbuh.
+2. **Tumpukan yang sangat tinggi "berbayang" saat karakter berjalan.** DIPERBAIKI 17 Des 2026. Penyebab:
+   `updateCarryLimits()` memanggil `relayout()` hampir tiap frame saat kamera bergerak, dan `relayout()` mengembalikan
+   barang ke posisi tegak (z = 0), menghapus goyangan `swayStack` di frame itu, jadi tumpukan bergantian tegak/miring.
+   Sekarang `Stack.bend()` dipanggil di akhir `relayout()` (goyangan tetap), `relayout()` hanya jalan kalau jumlah barang
+   yang tampil berubah, dan barang di atas barang pertama yang tidak muat selalu disembunyikan. Uji headless: 14 dari
+   46 frame melompat tegak sebelumnya, 0 sesudahnya. Belum dicek di HP sungguhan.
 
 ## Ekonomi incremental (Tahap 1, selesai)
 - Bagian "Incremental economy" di awal `js/main.js`:

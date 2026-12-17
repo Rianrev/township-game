@@ -466,7 +466,7 @@ class Stack {
   slotWorld(i, type) { return this.anchor.localToWorld(this.slotLocal(i, type)); }
   // put every item in its slot and hide the ones past the limit
   relayout() {
-    let y = 0, top = 0, shown = 0;
+    let y = 0, top = 0, shown = 0, full = false;
     const its = this.items;
     for (let k = 0; k < its.length; k++) {
       const o = its[k];
@@ -475,14 +475,29 @@ class Stack {
         o.position.copy(this.layout(Math.min(k, this.maxShown - 1)));
       } else {
         const h = itemH(o.userData.type);
-        o.visible = k < this.maxShown && y + h <= this.maxH + 1e-6;
-        if (o.visible) { top = y; y += h; }
+        // once one item doesn't fit, every item above it is hidden too (as in slotLocal)
+        o.visible = !full && k < this.maxShown && y + h <= this.maxH + 1e-6;
+        if (o.visible) { top = y; y += h; } else full = true;
         o.position.set(0, top, 0);
       }
       if (o.visible) shown++;
     }
     this.shown = shown;
     this.updateTop(y);
+    this.bend();
+  }
+  // lean a carried column back by `sway` (set while walking, see swayStack). Every relayout keeps the
+  // lean, otherwise the stack jumps upright for one frame and looks doubled while walking.
+  // Bends near the back, then levels off (at most 2 × sway) so tall stacks stay close.
+  bend() {
+    if (this.layout) return;
+    const s = this.sway || 0;
+    let y = 0;
+    for (const it of this.items) {
+      const k = y / 3;
+      it.position.z = -s * 2 * (1 - Math.exp(-k * k / 2));
+      y = it.position.y;
+    }
   }
   updateTop(colY) {
     const n = this.shown;
@@ -616,10 +631,11 @@ function updateCarryLimits() {
     let t = den > 1e-6 ? (SCREEN_EDGE * _clipA.w - _clipA.y) / den : 60;
     t = clamp(t + 0.4, 1.5, 60); // the top item pokes out past the edge
     if (Math.abs(t - st.maxH) > 0.03) {
-      const before = st.shown;
       st.maxH = t;
-      // only redo the layout when the number of drawn items would change
-      if (st.items.length && (before < st.items.length || st.topY > t)) st.relayout();
+      // only redo the layout when the number of drawn items changes: the top one no longer fits,
+      // or the next hidden one now does (not on every camera move, which made tall stacks flicker)
+      const next = st.items[st.shown];
+      if (st.topY > t + 1e-6 || (next && st.shown < st.maxShown && st.topY + itemH(next.userData.type) <= t + 1e-6)) st.relayout();
     }
   }
 }
@@ -1905,13 +1921,7 @@ let collectT = 0, payT = 0, payDelay = 0, pickT = 0;
 let hintShown = true;
 function swayStack(stack, target, dt) {
   stack.sway = (stack.sway || 0) + (target - (stack.sway || 0)) * Math.min(1, dt * 6);
-  // bends like before near the back, then levels off (at most 2 × sway) so tall stacks stay close
-  let y = 0;
-  for (const it of stack.items) {
-    const k = y / 3;
-    it.position.z = -stack.sway * 2 * (1 - Math.exp(-k * k / 2));
-    y = it.position.y;
-  }
+  stack.bend();
 }
 function updatePlayer(dt) {
   const inp = farmAnim ? { x: 0, z: 0 } : readInput();
