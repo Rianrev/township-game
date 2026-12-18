@@ -321,6 +321,12 @@ Main harus terasa memuaskan. Terapkan di semua tahap, bukan di akhir saja:
   dengan titik asal dan pintu hasil di tengah belakang (ban berjalan ke −Z, bagian belakang rendah); kandang sapi dengan
   titik asal dan pintu hasil di sisi kiri (ban berjalan ke −X); wadah diputar game; petak ambil hanya bekerja saat pemain diam.
   Saat memasang: kandang ayam perlu digeser sedikit ke selatan supaya wadah dan petak ambil di belakangnya terlihat kamera.
+  **Hasil ChatGPT yang sudah masuk (belum dipasang):**
+  - `assets/models/tugas05/`: padi, telur, susu, egg_crate, milk_crate, chicken(+_brown), cow(+_brown) dengan klip
+    Idle/Walk/Peck/Graze. Bagus dan sesuai prompt. Baca Catatan_Teknis.md dan Prompt_Claude_Code.md di folder itu.
+  - `assets/models/tugas08A/`: coop_1–5. **Masih memakai aturan lama** (pintu hasil di depan, titik asal di depan pintu),
+    lihat Uji_depan_dan_belakang.jpg: kalau diputar, belakangnya polos. Pemilik diberi `prompt_chatgpt/08A_revisi.md`
+    untuk meminta ChatGPT memindahkan pintu hasil ke belakang. Tunggu hasil revisi sebelum memasang kandang ayam.
   Yang bisa dipakai dari ChatGPT: petak ambil di samping kandang, ukuran maksimum kandang/rak ditetapkan dari awal, roadmap fitur.
 
 ## Uang langsung masuk dompet (keputusan pemilik, 18 Des 2026, selesai)

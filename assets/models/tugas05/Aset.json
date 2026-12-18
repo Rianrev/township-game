@@ -1,0 +1,266 @@
+{
+  "assetFile": "Panen_Jaya_05.glb",
+  "gameScale": 0.85,
+  "assets": [
+    {
+      "root": "rice",
+      "mesh": "rice_geo",
+      "triangles": 136,
+      "dimensionsXYZm": [
+        0.72,
+        0.31,
+        0.328
+      ],
+      "stackIncrementM": 0.31,
+      "heightOfTenM": 3.1
+    },
+    {
+      "root": "egg",
+      "mesh": "egg_geo",
+      "triangles": 116,
+      "dimensionsXYZm": [
+        0.323359,
+        0.35,
+        0.322
+      ],
+      "stackIncrementM": 0.35,
+      "heightOfTenM": 3.5
+    },
+    {
+      "root": "milk",
+      "mesh": "milk_geo",
+      "triangles": 140,
+      "dimensionsXYZm": [
+        0.296,
+        0.42,
+        0.296
+      ],
+      "stackIncrementM": 0.42,
+      "heightOfTenM": 4.2
+    },
+    {
+      "root": "egg_crate",
+      "mesh": "egg_crate_geo",
+      "triangles": 292,
+      "dimensionsXYZm": [
+        2.14,
+        0.365,
+        0.87
+      ],
+      "stackBaseXYZm": [
+        0,
+        0.28,
+        0
+      ],
+      "countXZ": [
+        5,
+        2
+      ],
+      "spacingXZm": [
+        0.39,
+        0.35
+      ]
+    },
+    {
+      "root": "milk_crate",
+      "mesh": "milk_crate_geo",
+      "triangles": 292,
+      "dimensionsXYZm": [
+        1.79,
+        0.345,
+        0.85
+      ],
+      "stackBaseXYZm": [
+        0,
+        0.26,
+        0
+      ],
+      "countXZ": [
+        4,
+        2
+      ],
+      "spacingXZm": [
+        0.38,
+        0.33
+      ]
+    },
+    {
+      "root": "chicken",
+      "mesh": "chicken_mesh",
+      "triangles": 1186,
+      "dimensionsXYZm": [
+        0.608365,
+        0.91843,
+        0.882741
+      ],
+      "bones": [
+        "chicken_Root",
+        "chicken_Body",
+        "chicken_Head",
+        "chicken_Tail",
+        "chicken_Wing-1",
+        "chicken_Wing1",
+        "chicken_Leg-1",
+        "chicken_Foot-1",
+        "chicken_Leg1",
+        "chicken_Foot1"
+      ],
+      "animations": [
+        {
+          "index": 0,
+          "name": "Idle",
+          "durationS": 2.0
+        },
+        {
+          "index": 1,
+          "name": "Walk",
+          "durationS": 0.45,
+          "metersPerCycle": 0.477,
+          "speedMps": 1.06,
+          "maxContactErrorMm": 0.574
+        },
+        {
+          "index": 2,
+          "name": "Peck",
+          "durationS": 1.5
+        }
+      ]
+    },
+    {
+      "root": "cow",
+      "mesh": "cow_mesh",
+      "triangles": 2436,
+      "dimensionsXYZm": [
+        0.881576,
+        1.616172,
+        2.135518
+      ],
+      "bones": [
+        "cow_Root",
+        "cow_Body",
+        "cow_Neck",
+        "cow_Head",
+        "cow_Ear-1",
+        "cow_Ear1",
+        "cow_Tail",
+        "cow_Front-1",
+        "cow_FootFront-1",
+        "cow_Rear-1",
+        "cow_FootRear-1",
+        "cow_Front1",
+        "cow_FootFront1",
+        "cow_Rear1",
+        "cow_FootRear1"
+      ],
+      "animations": [
+        {
+          "index": 3,
+          "name": "Idle",
+          "durationS": 3.0
+        },
+        {
+          "index": 4,
+          "name": "Walk",
+          "durationS": 1.2,
+          "metersPerCycle": 0.708,
+          "speedMps": 0.59,
+          "maxContactErrorMm": 0.465
+        },
+        {
+          "index": 5,
+          "name": "Graze",
+          "durationS": 3.0
+        }
+      ]
+    },
+    {
+      "root": "chicken_brown",
+      "mesh": "chicken_brown_mesh",
+      "triangles": 1186,
+      "dimensionsXYZm": [
+        0.608365,
+        0.91843,
+        0.882741
+      ],
+      "bones": [
+        "chicken_brown_Root",
+        "chicken_brown_Body",
+        "chicken_brown_Head",
+        "chicken_brown_Tail",
+        "chicken_brown_Wing-1",
+        "chicken_brown_Wing1",
+        "chicken_brown_Leg-1",
+        "chicken_brown_Foot-1",
+        "chicken_brown_Leg1",
+        "chicken_brown_Foot1"
+      ],
+      "animations": [
+        {
+          "index": 6,
+          "name": "Idle",
+          "durationS": 2.0
+        },
+        {
+          "index": 7,
+          "name": "Walk",
+          "durationS": 0.45,
+          "metersPerCycle": 0.477,
+          "speedMps": 1.06,
+          "maxContactErrorMm": 0.574
+        },
+        {
+          "index": 8,
+          "name": "Peck",
+          "durationS": 1.5
+        }
+      ]
+    },
+    {
+      "root": "cow_brown",
+      "mesh": "cow_brown_mesh",
+      "triangles": 2436,
+      "dimensionsXYZm": [
+        0.881576,
+        1.616172,
+        2.135518
+      ],
+      "bones": [
+        "cow_brown_Root",
+        "cow_brown_Body",
+        "cow_brown_Neck",
+        "cow_brown_Head",
+        "cow_brown_Ear-1",
+        "cow_brown_Ear1",
+        "cow_brown_Tail",
+        "cow_brown_Front-1",
+        "cow_brown_FootFront-1",
+        "cow_brown_Rear-1",
+        "cow_brown_FootRear-1",
+        "cow_brown_Front1",
+        "cow_brown_FootFront1",
+        "cow_brown_Rear1",
+        "cow_brown_FootRear1"
+      ],
+      "animations": [
+        {
+          "index": 9,
+          "name": "Idle",
+          "durationS": 3.0
+        },
+        {
+          "index": 10,
+          "name": "Walk",
+          "durationS": 1.2,
+          "metersPerCycle": 0.708,
+          "speedMps": 0.59,
+          "maxContactErrorMm": 0.465
+        },
+        {
+          "index": 11,
+          "name": "Graze",
+          "durationS": 3.0
+        }
+      ]
+    }
+  ]
+}
