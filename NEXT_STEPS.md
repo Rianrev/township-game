@@ -291,6 +291,13 @@ Main harus terasa memuaskan. Terapkan di semua tahap, bukan di akhir saja:
   (render dari Blender) dan tunggu persetujuan pemilik sebelum memasukkannya ke game.** Pakai gaya umumnya saja, jangan
   menyalin karakter dari game itu. Pertanyaan yang diajukan ke pemilik: lihat jawaban sesi 18 Des 2026 (gaya mana yang
   dimaksud, semua karakter atau pemain saja, batas detail untuk HP).
+  Penjelasan pemilik: intinya model sekarang dianggap jelek dan harus jauh lebih bagus. Rencana yang ditawarkan: proporsi
+  lebih wajar (kepala ±1/4 tinggi badan, bukan bola besar), wajah ekspresif (mata dengan iris + kilau + kelopak, alis, hidung,
+  mulut), rambut bervolume dengan helai besar dan beberapa gaya, baju berlapis (jaket berkerah di atas kaus/sweter, celana,
+  sepatu), tangan dengan jari sederhana, shading halus. Tetap low-poly secukupnya untuk HP (puluhan orang di layar).
+  Kerjakan: render model lama vs model baru berdampingan (depan, samping, dan tampilan kamera game) → kirim ke pemilik →
+  tunggu persetujuan → baru ganti di `blender/build_assets.py` (nama material `Shirt`, `Pants`, `Skin`, `Hair`, `Cap`,
+  `Apron` dan rig/animasi harus tetap cocok dengan game).
 - Petak Pupuk (`fert`) sudah dipindah (17 Des 2026) ke barat sawah (-8,4, 7), satu blok 2 × 2 dengan Perluas Sawah (-5,9, 7)
   dan upgrade Pegawai Sawah (z 9), di jalan tanah yang sudah ada. Tempat lamanya (-11,4, -2,4) di deretan dekat Balai Desa kosong.
 - **Penggilingan padi** (disimpan untuk nanti, pemilik minta pasar dulu): lihat "Fitur berikutnya: penggilingan padi" di bawah.
