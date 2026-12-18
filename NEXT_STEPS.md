@@ -285,7 +285,28 @@ Main harus terasa memuaskan. Terapkan di semua tahap, bukan di akhir saja:
 - Truk pesanan, event, hadiah harian, misi.
 
 ## Permintaan pemilik untuk sesi berikutnya
-- **Model karakter baru (18 Des 2026, belum dikerjakan):** pemilik mengirim tangkapan layar iklan game lain (dua karakter gaya
+- **Model karakter baru (18 Des 2026): PREVIEW SUDAH DIBUAT, MENUNGGU PILIHAN PEMILIK. Game belum diubah.**
+  - Skrip: `blender/preview_character.py` (memakai helper `build_assets.py` tanpa menjalankan build-nya). Jalankan
+    `python3 blender/preview_character.py . preview/person_v2.glb` (varian A) dan
+    `HEADK=1.3 python3 blender/preview_character.py . preview/person_v2b.glb` (varian B, kepala ±30% lebih besar).
+  - Lihat/render: `python3 -m http.server 8765` di root repo, buka `preview/viewer.html?view=front|side|three|game`
+    (`only=0,3,4` memilih karakter dari daftar `CAST`, `nf=person_v2b.glb` untuk varian B, `anim=CarryWalk`, `scatter=1`).
+    `node preview/shot.js '[["view=front","out.png",1600,700]]'` menyimpan tangkapan layar (lampu & material Lambert sama
+    dengan game). Hasil yang dikirim ke pemilik: `preview/1..4_*.jpg`.
+  - Isi model: tinggi ±1,68 (lama 1,55), kepala bentuk rahang (bukan bola), mata dengan iris + pupil + kilau + kelopak/bulu
+    mata, alis tebal (warna `Hair`), hidung, mulut senyum dengan gigi + bibir, telinga, jari sederhana, sepatu kets. Rambut:
+    dasar + poni sapuan samping (`Fringe`), kuncir kuda (`LongHair`), kuncir dua (`TwinTails`, baru). Baju: kaus
+    (`Shirt` + `Collar`), sweter turtleneck (`Turtleneck`, baru), jaket berritsleting (`Jacket`, material `Jacket`, baru),
+    celemek (`Apron`), topi (`Cap`). Rig 11 tulang dan 4 animasi sama dengan model lama.
+  - Segitiga per karakter yang tampil ±10 rb (lama ±11 rb); badan memakai Subdivision level 1.
+  - Temuan penting: di jarak kamera game sebenarnya (`preview/4_kamera_game.jpg`) detail wajah tidak terlihat dan
+    karakter baru tampak lebih kurus/kecil daripada yang lama; varian B sedikit lebih terbaca. Pertanyaan ke pemilik:
+    pilih A atau B (atau kepala lebih besar lagi), dan apakah kamera boleh sedikit lebih dekat.
+  - Kalau disetujui: pindahkan `build_person_v2` ke `build_assets.py`; di `js/main.js` tambahkan opsi `twin`, `jacket`,
+    `turtle` di `makePerson` (sembunyikan `Collar` saat turtleneck), sesuaikan `BACK_STACK` / `FRONT_STACK` dan tinggi
+    label karena badan lebih tinggi. Sisa kekurangan: tepi kerah leher bergerigi, rambut sedikit "seperti mi", saat pose
+    membawa barang sedikit kaus terlihat di sisi jaket.
+  Permintaan awal (18 Des 2026): pemilik mengirim tangkapan layar iklan game lain (dua karakter gaya
   3D semi-realistis: proporsi lebih tinggi, wajah detail dengan alis tebal, hidung, mata besar, rambut kuncir dua / kuncir
   kuda, jaket di atas sweter turtleneck) dan bertanya apakah karakter Panen Jaya bisa dibuat seperti itu. **Buat preview dulu
   (render dari Blender) dan tunggu persetujuan pemilik sebelum memasukkannya ke game.** Pakai gaya umumnya saja, jangan
