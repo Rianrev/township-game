@@ -46,6 +46,34 @@ Jangan mengubah enam aset asli kecuali saya minta. Jawab dalam bahasa Indonesia.
 8. **Nama:** node akar = nama aset (mis. `Kasir_Rina`), mesh badan = nama yang sama tanpa spasi, properti diberi akhiran
    nama aset (mis. `Basket_Rina`).
 
+## Aset non-karakter (barang, hewan, bangunan, lingkungan, petak: tugas 05–10)
+Poin 4–6 di atas (rig, klip, dan barang bawaan orang) tidak berlaku untuk aset ini, kecuali tugasnya menyebut.
+- **Arah:** depan aset (sisi yang dilihat kamera dan pemain) menghadap +Z di GLB (-Y di Blender); +X = kanan di layar.
+  Kamera melihat dari arah +Z, dari atas depan.
+- **Skala:** semua ukuran di tugas sudah dalam skala paket (ukuran game ÷ 0,85). Kalau `assets.glb` (model lama) dilampirkan,
+  ukurannya ukuran game: kalikan 1,18 untuk membandingkan. Pakai model lama hanya sebagai acuan ukuran dan tata letak,
+  bukan gaya.
+  - Ukuran bertanda **tepat** wajib diikuti (±2 cm): game menumpuk dan menaruh barang berdasarkan ukuran itu.
+  - Ukuran **kira-kira** boleh bergeser ±10 %.
+  - Ukuran **maks** tidak boleh dilewati.
+- **Titik asal:** di tanah, di tengah tapak, kecuali tugas menyebut lain. Node akar tanpa transform (posisi 0, rotasi 0,
+  skala 1); game yang menaruhnya.
+- **Penanda untuk game:** Empty (Plain Axes) dengan nama persis seperti di tugas, anak dari node akar, tanpa spasi atau
+  titik di nama. Contoh: `StackBase` = titik dasar tempat game menata atau menumpuk barang (sumbu Y ke atas).
+- **Tulisan:** jangan menulis huruf, angka, atau logo di model maupun tekstur. Semua tulisan dibuat game. Area tulisan dibuat
+  sebagai bidang persegi tipis bernama `SignArea` seukuran area tulisan, menghadap keluar dari papan. Game menyembunyikan
+  bidang itu dan menaruh tulisannya di tempat yang sama.
+- **Warna yang diganti game:** sebagian aset dipakai dengan beberapa warna (misalnya meja padi merah, telur jingga, susu
+  biru). Bagian itu memakai material kedua dengan nama persis seperti di tugas (misalnya `StallPaint`) dan tekstur palet
+  versi abu-abu terang (game mengalikannya dengan warna). Detail lain tetap di material `Fixed`. Maksimal 2 material per
+  aset.
+- Tanpa transparansi (kaca dibuat buram berwarna biru muda), tanpa bayangan yang dilukis di tanah (game punya bayangan
+  sendiri), tanpa bidang tanah di bawah bangunan kecuali diminta.
+- Satu GLB per tugas berisi semua asetnya boleh, asal setiap aset punya node akar sendiri dengan nama persis seperti di
+  tugas. Tanpa kamera dan lampu di GLB.
+- Anggaran segitiga ada di tiap tugas. Aset yang tampil puluhan atau ratusan kali harus sangat hemat.
+- Uji dari kamera game (lihat di bawah) dengan Nara berdiri di sampingnya sebagai acuan ukuran.
+
 ## Pemeriksaan sebelum diserahkan
 - Render berdampingan dengan minimal satu karakter acuan: tampak depan, samping, dan kamera game (perspektif, dari atas
   depan ±53° di bawah horizontal, jarak ±24 m, FOV 36°; karakter hanya ±60–80 piksel tinggi). Pada ukuran itu peran,

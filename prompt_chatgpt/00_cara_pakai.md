@@ -1,10 +1,27 @@
 # Cara memakai prompt ChatGPT untuk aset Panen Jaya
 
-1. Buka chat baru di ChatGPT untuk setiap aset (chat panjang membuat gaya melenceng).
-2. Lampirkan `Referensi_6_Karakter.png` dari paket Pasar Pagi. Untuk bangunan dan lingkungan, lampirkan juga
-   `Referensi/Pasar_Pagi.png`. Kalau ChatGPT bisa membaca file, lampirkan juga GLB yang paling mirip sebagai acuan skala.
+1. Buka chat baru di ChatGPT untuk setiap file tugas (chat yang panjang membuat gaya melenceng).
+2. Lampirkan `Referensi_6_Karakter.png` dari paket Pasar Pagi. Untuk bangunan dan lingkungan (05–10), lampirkan juga
+   `Referensi/Pasar_Pagi.png` dan `assets/models/assets.glb` dari repo (model lama, hanya sebagai acuan ukuran dan tata
+   letak). Kalau ChatGPT bisa membaca file, lampirkan juga GLB karakter yang paling mirip sebagai acuan skala.
 3. Tempel isi `01_prompt_dasar.md`, lalu langsung di bawahnya tempel SATU file tugas (`02_...`, `03_...`, dan seterusnya).
-4. Minta hasil dalam satu ZIP: `.blend`, `.glb`, gambar pratinjau, dan catatan (jumlah segitiga, nama tulang, nama klip,
-   tinggi). Kirim ZIP itu ke Claude Code; Claude yang memasang dan menguji di game.
+4. Minta hasil dalam satu ZIP: `.blend`, `.glb`, gambar pratinjau, dan catatan (jumlah segitiga, ukuran, nama tulang/klip
+   atau penanda). Kirim ZIP itu ke Claude Code; Claude yang memasang dan menguji di game.
+5. Tugas 07, 08, dan 10 dikerjakan bertahap: ChatGPT berhenti setelah tiap tahap. Periksa hasilnya, lalu ketik "lanjut"
+   di chat yang sama (atau minta perbaikan dulu).
 
-Urutan yang disarankan: 02 (klip lari + cara membawa barang, wajib sebelum karakter dipasang) → 04 (kit pembeli acak) → 03 (pegawai).
+## Daftar tugas
+| File | Isi |
+| --- | --- |
+| `02_tugas_klip_lari.md` | klip lari + cara membawa barang untuk keenam karakter Pasar Pagi |
+| `03_tugas_pegawai.md` | empat pegawai (sawah, kandang ayam, sapi, kasir) |
+| `04_tugas_kit_pembeli.md` | kit pembeli modular yang diacak game |
+| `05_barang_hewan.md` | padi, telur, susu, wadah telur dan susu, ayam, sapi |
+| `06_sawah.md` | petak tanah sawah dan tanaman padi (3 tahap tumbuh) |
+| `07_pasar_kasir.md` | meja pasar Lv1–8, meja kasir, uang |
+| `08_kandang.md` | kandang ayam Lv1–5, kandang sapi Lv1–5, ban berjalan |
+| `09_lingkungan.md` | balai desa, truk, pohon, semak, jerami, pagar, warna tanah |
+| `10_petak_papan.md` | gaya petak di tanah, papan nama, ikon (opsional) |
+
+Urutan yang disarankan: 02 (wajib sebelum karakter dipasang) → 04 → 03 → 05 → 06 → 07 → 08 → 09 → 10.
+Tata letak farm tetap sama; yang berubah hanya tampilannya.

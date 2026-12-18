@@ -315,6 +315,28 @@ Main harus terasa memuaskan. Terapkan di semua tahap, bukan di akhir saja:
     Daftar aset: chicken, cow, rice, egg, milk, egg_crate, milk_crate, soil, rice_plant, stall_1..8, meja kasir (three.js),
     tumpukan uang, coop_1..5, barn_1..5, conveyor, hen_house, trough, hay, hall, truck, tree, bush, fence_post, fence_rail,
     tanah/rumput/jalan, petak, papan nama. Urutan: karakter → barang & hewan → sawah → pasar & kasir → kandang → lingkungan.
+    - **Prompt 05–10 SUDAH DITULIS (18 Des 2026)**, menunggu hasil ChatGPT dari pemilik. Ukuran diukur dari `assets.glb`
+      (bounding box ÷ 0,85) dan dari konstanta di `js/main.js`. `01_prompt_dasar.md` mendapat bagian "Aset non-karakter"
+      (arah +Z, skala paket, titik asal, Empty penanda, `SignArea`, material slot abu-abu + `Fixed`). `hen_house` dan `trough`
+      tidak dipakai game, jadi tidak diminta. Yang harus diubah di game saat memasang:
+      - Loader: simpan `map` (tekstur palet); material slot (`StallPaint`, `Paint`, `PadRim`, `PadFill`) = Lambert dengan
+        `map` abu-abu × warna; skala 0,85 untuk semua aset paket.
+      - Barang: tinggi tetap 0,31/0,35/0,42 skala paket = `ITEMS.h` sekarang (0,26/0,3/0,36), jadi `ITEMS` tidak berubah.
+        `rice` sekarang berpusat (model lama x −0,25..0,37).
+      - Wadah: tata barang dari Empty `StackBase` (bukan angka tetap 0,24/0,22). `milk_crate` baru memanjang ke X: hapus
+        `rotation.y = PI/2` dan tukar grid menjadi 4 × 2 (dx 0,32, dz 0,28 ukuran game).
+      - Padi: tiga mesh `Sprout`/`Young`/`Ripe` ganti `Stalks`/`Grains` + ganti warna (`setPlotRipe`); skala Y `Young`
+        0,5→1. Hewan: putar klip Idle/Walk/Peck/Graze lewat AnimationMixer, hapus lompatan y ayam.
+      - Meja: `StackBase` (y 1,06 paket = 0,9 game); `SignArea` (bidang) ganti Empty `SignAnchor` yang ukurannya disimpan di
+        skala. Meja kasir `checkout` ganti kotak three.js di `Lane` (`SignArea` = nomor jalur, `ScanPoint`). Uang `money`
+        ganti `makeBill` (tinggi 0,10 paket = 0,085 game, sama dengan grid tumpukan).
+      - Kandang: titik asal sama (tengah depan pintu); `ProductExit`. Ban berjalan dipecah `conveyor` (diregangkan Z) +
+        `conveyor_leg` (diulang) + `conveyor_slat` (ganti `boxM` bilah).
+      - Lingkungan: `tree_1..3`/`bush_1..2` dipilih acak (ganti `recolor` Leaf); `fence_rail` 1,0 paket → `scale.x = len / 0,85`;
+        pagar diwarnai lewat material `Paint` (ganti `recolor` Wood). `truck` punya `StackBase` dan roda `Wheel_*`.
+        `hall` punya `SignArea` untuk "BALAI DESA".
+      - Petak: kit `pad_corner`/`pad_edge`/`pad_dash`/`pad_fill` dirakit per ukuran; tulisan tetap dari canvas di atasnya.
+        Font OFL dari spesifikasi diunduh dan disimpan lokal. Ikon PNG (opsional) ganti emoji di petak dan papan.
   - Catatan untuk memasang kit modular: banyak SkinnedMesh per pembeli = banyak draw call; gabungkan potongan per pembeli saat
     dibuat (satu skeleton) bila HP terasa berat.
   - Pertanyaan lama (sudah dijawab kecuali Raka): pemain = Nara atau Raka; Raka (kumis + kaus merah + overall biru + topi) mirip tokoh game terkenal,
