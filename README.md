@@ -1,12 +1,12 @@
 # Panen Jaya
 
-Game idle arcade 3D di browser: panen padi, jual di meja, kumpulkan uang, lalu buka kandang, peternakan, dan rekrut pegawai.
+Game idle arcade 3D di browser: panen padi, taruh di meja, layani pembeli di kasir, kumpulkan uang, lalu buka kandang, peternakan, dan rekrut pegawai.
 
-- Tiap barang punya meja jual sendiri: meja padi, meja telur (setelah kandang ayam dibuka), dan meja susu (setelah peternakan sapi dibuka). Tiap meja punya petak JUAL, tumpukan uang, dan antrean pembeli sendiri.
+- Desa berjualan seperti pasar swalayan. Tiap barang punya meja sendiri tempat barang ditaruh (petak TARUH): meja padi, meja telur (setelah kandang ayam dibuka), dan meja susu (setelah peternakan sapi dibuka). Pembeli membawa daftar belanja (1–3 jenis barang), mengambil sendiri dari belakang meja, lalu membayar di area kasir dekat gerbang.
 - Kandang ayam dan peternakan sapi punya upgrade sendiri: Tambah Ayam / Tambah Sapi (hewan bertambah, peti lebih muat), Pakan Ayam / Pakan Sapi (telur dan susu keluar lebih cepat), dan Upgrade Kandang (5 level: bangunan baru yang muat lebih banyak hewan, sampai 250 ayam / 100 sapi). Kalau kandang penuh, Tambah Ayam/Sapi menunggu Upgrade Kandang.
 - Hewan tinggal di bangunan yang makin besar tiap ada hewan baru. Papan di atasnya menunjukkan jumlahnya ("🐔 ×128"); hanya beberapa hewan berkeliaran di halaman. Telur dan susu keluar dari pintu bangunan lewat ban berjalan ke peti.
-- Meja bisa di-upgrade lewat petak di depannya: sampai Lv8 muat lebih banyak (12 sampai 250 barang), antrean lebih panjang, pembeli datang lebih sering dan membeli lebih banyak, dan bentuk meja berubah (lapak payung, tenda garis, kios dengan papan nama, toko beratap, kios besar, kios beratap, los pasar, los pasar beratap besar); harga terus naik tanpa batas.
-- Tiap meja punya kasir sendiri (Kasir Padi, Kasir Telur, Kasir Susu), dibeli sekali di petak di bawah mejanya.
+- Meja bisa di-upgrade lewat petak di depannya: sampai Lv8 muat lebih banyak (12 sampai 250 barang), pembeli lebih ramai, datang lebih sering dan membeli lebih banyak, dan bentuk meja berubah (lapak payung, tenda garis, kios dengan papan nama, toko beratap, kios besar, kios beratap, los pasar, los pasar beratap besar); harga terus naik tanpa batas.
+- Kasir: jalur 1 ada sejak awal dan dilayani pemain (berdiri di petak KASIR) sampai **Pegawai Kasir** dibeli. **Tambah Kasir** membuka jalur 2–4 lengkap dengan pegawainya, **Kecepatan Kasir** (5 level) mempercepat semua kasir. Uang menumpuk di tiap jalur kasir.
 - Pegawai Sawah, Pegawai Kandang, dan Pegawai Sapi masing-masing punya upgrade Kecepatan (sampai 2×) dan Tas Pegawai (6 sampai 150 barang); petaknya ada di dekat tempat kerjanya. Tas pemain bisa dibesarkan sampai 150 barang.
 - Bawaan di punggung menumpuk sampai keluar layar; angka di atas kepala ("🌾 ×87") menunjukkan jumlahnya. Meja dan peti yang sangat penuh juga menampilkan angka jumlah.
 - Upgrade produksi (Perluas Sawah, Pupuk, Tambah Ayam/Sapi, Pakan Ayam/Sapi, meja) tidak punya batas level. Harga naik tiap level, produksi ×2 di level 10, 25, 50, 100, lalu tiap 100 level. Produksi per detik tampil di bawah uang dan di atas tiap bangunan; angka besar ditulis 1,2 rb / 3,4 jt / 5,6 M / 7,8 T / aa, ab, ...

@@ -10,9 +10,8 @@
   animasi `Idle`, `Walk`, `CarryIdle`, `CarryWalk`. Game mewarnai ulang lewat nama material
   (`Shirt`, `Pants`, `Skin`, `Hair`, `Cap`, `Apron`) dan menampilkan/menyembunyikan `Cap`, `Fringe`
   (poni, disembunyikan saat pakai topi), `Apron`, `LongHair`.
-- Meja jual: kelas `Stall` di `js/main.js`, satu per barang (`STALL_TYPES`: padi, telur, susu),
-  masing-masing dengan petak JUAL, tumpukan uang, antrean, dan kasir sendiri. Meja telur dibuat saat
-  kandang ayam dibuka, meja susu saat peternakan sapi dibuka. Petak JUAL hanya menerima barangnya
+- Pasar swalayan (18 Des 2026): meja (`Stall`) hanya tempat menyimpan barang, kasir terpisah (`Lane`). Lihat "Pasar" di bawah.
+  Meja telur dibuat saat kandang ayam dibuka, meja susu saat peternakan sapi dibuka. Petak TARUH hanya menerima barangnya
   sendiri (diambil dari mana pun di tumpukan pemain).
 - Upgrade meja: `up_rice`, `up_egg`, `up_milk` di `DEFS` (tanpa batas). Lv1–8 punya model sendiri
   (`stall_1`..`stall_8`) dan isi `STALL_LEVELS` (kapasitas, antrean, kecepatan pembeli, `want` = pembelian maks per
@@ -30,6 +29,29 @@
    Sekarang `Stack.bend()` dipanggil di akhir `relayout()` (goyangan tetap), `relayout()` hanya jalan kalau jumlah barang
    yang tampil berubah, dan barang di atas barang pertama yang tidak muat selalu disembunyikan. Uji headless: 14 dari
    46 frame melompat tegak sebelumnya, 0 sesudahnya. Belum dicek di HP sungguhan.
+
+## Pasar (keputusan pemilik, 18 Des 2026, selesai)
+- Meja jual menjadi rak: petak TARUH di depan (+z) untuk pemain dan pegawai, pembeli mengambil dari belakang (-z), maksimal
+  tiga berdampingan lalu baris kedua (`Stall.spot`). Upgrade meja tetap (daya tampung, harga, model, `want`); `queue` di
+  `STALL_LEVELS` sekarang menaikkan jumlah pembeli di pasar, `rate` kecepatan datangnya.
+- Pembeli (`Customer`): masuk lewat sisi barat gerbang, turun lewat lorong `AISLE_X` (-3,3), membawa daftar belanja 1–3 jenis
+  barang (`shoppingList`, lebih sering memilih meja yang penuh), mengambil dari meja barat ke timur, lalu antre di jalur kasir
+  yang antreannya paling pendek dan keluar lewat sisi timur gerbang. Di meja kosong mereka menunggu 2,5 detik lalu lanjut
+  kalau keranjang sudah berisi atau meja lain di daftarnya punya barang; kalau tidak ada barang di mana pun, mereka menunggu.
+  Label di atas kepala: daftar belanja ("🌾 3/5  🥚 0/2"), lalu "💵 X" saat dilayani.
+- Kasir (`Lane`, `LANES`): 4 jalur berjajar di utara meja (x -1,9 / 0 / 1,9 / 3,8, meja kasir di z -7,4), antrean ke selatan
+  (jarak 0,8). Tiap jalur punya meja kasir (dibuat di three.js, bukan Blender: badan kayu, ban berjalan, mesin kasir, tiang
+  nomor), pegawai kasir di timurnya, dan tumpukan uang + petak ambil uang di utara pegawai. Kasir memindai barang satu per
+  satu ke ban berjalan (`SCAN_TIME` 0,25 detik / barang ÷ `KASIR_SPEEDS`), lalu pembeli membayar total belanjanya.
+- Jalur 1 ada sejak awal dengan petak KASIR: pembeli hanya dilayani saat pemain berdiri di sana (panah pemandu menunjuk ke
+  sana saat ada pembeli menunggu). Upgrade: `kasir` (Pegawai Kasir, 80, butuh Kandang Ayam) di (-5,4, -7,5), lalu `kasir_spd`
+  (Kecepatan Kasir, 5 level: 300 / 1,5 rb / 8 rb / 60 rb / 500 rb) di tempat yang sama; `lanes` (Tambah Kasir, 250 / 2 rb / 20 rb)
+  berdiri di tempat jalur berikutnya (`padPlace`, `LANE_PLACES`). Pegawai Sawah dan Sepatu Cepat sekarang butuh Pegawai Kasir.
+- Jumlah pembeli di pasar maks min(2 + 5 × jalur, 1 + jumlah `queue` semua meja); yang sedang pulang tidak dihitung.
+- Save lama: Kasir Padi/Telur/Susu (atau `cashier` lama) menjadi Pegawai Kasir + jalur sebanyak kasirnya; uang di petak kasir
+  lama dikembalikan; uang yang masih di meja pindah ke jalur 1 (`state.tills`). `LAYOUT_VERSION` = 6.
+- Petak kasir lama di bawah meja (z 4,9) dan petak Pupuk lama (-11,4, -2,4) sekarang kosong.
+- Belum dicek di HP sungguhan; harga upgrade kasir belum dicek dengan simulasi (diambil dari harga kasir lama).
 
 ## Sawah di selatan meja (keputusan pemilik, 17 Des 2026)
 - Sawah pindah dari barat ke selatan meja jual: petak barat laut di (`FIELD.x` -3,5, `FIELD.z` 6,6), jarak 1 m.
@@ -69,7 +91,7 @@
 - Save: `state.tables` dan `state.piles` per barang. Save lama (`table`, `pile`) dipindahkan otomatis.
 - Versi online (artifact claude.ai) memakai three.js dari jsDelivr dan model sebagai
   `assets/models/assets.json` (GLB base64), karena `.glb` tidak bisa dilayani di sana.
-  Versi online sudah memuat Tahap 1, 2, 2b, dan 2c, perbaikan tumpukan berbayang, dan sawah di selatan meja (artifact "Panen Jaya", diperbarui 17 Des 2026, hanya `js/main.js` yang diganti). Untuk memperbaruinya lagi:
+  Versi online sudah memuat Tahap 1, 2, 2b, dan 2c, perbaikan tumpukan berbayang, dan sawah di selatan meja (artifact "Panen Jaya", diperbarui 17 Des 2026, hanya `js/main.js` yang diganti). Pupuk di dekat sawah dan pasar (18 Des 2026) BELUM ada di versi online. Untuk memperbaruinya lagi:
   salin `index.html` (ganti importmap ke jsDelivr three@0.187.0), `style.css`, `js/main.js`, dan buat
   `assets/models/assets.json` = `{"glb": "<base64 dari assets.glb>"}`.
 
@@ -96,10 +118,7 @@
   (lebih dari 250 ayam / 100 sapi dipotong). `LAYOUT_VERSION` = 3 (posisi pemain dikembalikan ke awal).
 
 ## Pegawai, tas, dan meja besar (Tahap 2c, selesai)
-- **Kasir per meja**: `cashier_rice` (80, butuh kandang ayam), `cashier_egg` (120, butuh kandang ayam), `cashier_milk`
-  (400, butuh peternakan sapi), petak di bawah upgrade mejanya (x meja, z 4,9). Dibeli sekali, tanpa upgrade.
-  Pegawai Sawah dan Sepatu Cepat sekarang butuh Kasir Padi. Save lama dengan `cashier` mendapat ketiganya (uang yang
-  sudah dibayar ke petak `cashier` dikembalikan).
+- **Kasir per meja** (`cashier_rice/egg/milk`): diganti area kasir bersama pada 18 Des 2026 (lihat "Pasar").
 - **Upgrade pegawai** (`workerUpgrades()` di bawah `DEFS`): `wspd_<kind>` (Kecepatan, `WORKER_SPEEDS` 3,3 → 6,6, 5 level)
   dan `wbag_<kind>` (Tas Pegawai, `WORKER_CAPS` 6 → 150, 8 level) untuk `field`, `coop`, `cow`. Pad punya `info(i)` untuk
   baris kedua ("Lv N · muat 25"). Petak sawah di barat sawah baru (x -5,9 / -8,4, z 9); petak kandang ayam dan sapi di baris
@@ -123,7 +142,7 @@
   supaya barang di meja tetap terlihat dari kamera.
 - **Peti telur dan susu**: tiap tier di `BARNS` punya `crate` (telur 30 / 60 / 100 / 150 / 200, susu 20 / 50 / 90 / 150 / 200);
   kapasitas = yang lebih besar dari `TRAY_CAPS` / `CRATE_CAPS` dan `crate`. Peti menampilkan maks 60 telur / 48 susu.
-- Meja jual tetap di tempatnya (ide "pasar" di depan Balai Desa menunggu permintaan pemilik).
+- Meja jual tetap di tempatnya; kasir per meja diganti area kasir bersama (lihat "Pasar").
 - Belum dicek di HP sungguhan: jumlah objek naik (sampai 250 barang per meja, 150 per tas), semuanya tetap mesh
   sendiri tapi yang tersembunyi tidak digambar.
 
@@ -263,10 +282,26 @@ Main harus terasa memuaskan. Terapkan di semua tahap, bukan di akhir saja:
 - Truk pesanan, event, hadiah harian, misi.
 
 ## Permintaan pemilik untuk sesi berikutnya
+- **Model karakter baru (18 Des 2026, belum dikerjakan):** pemilik mengirim tangkapan layar iklan game lain (dua karakter gaya
+  3D semi-realistis: proporsi lebih tinggi, wajah detail dengan alis tebal, hidung, mata besar, rambut kuncir dua / kuncir
+  kuda, jaket di atas sweter turtleneck) dan bertanya apakah karakter Panen Jaya bisa dibuat seperti itu. **Buat preview dulu
+  (render dari Blender) dan tunggu persetujuan pemilik sebelum memasukkannya ke game.** Pakai gaya umumnya saja, jangan
+  menyalin karakter dari game itu. Pertanyaan yang diajukan ke pemilik: lihat jawaban sesi 18 Des 2026 (gaya mana yang
+  dimaksud, semua karakter atau pemain saja, batas detail untuk HP).
 - Petak Pupuk (`fert`) sudah dipindah (17 Des 2026) ke barat sawah (-8,4, 7), satu blok 2 × 2 dengan Perluas Sawah (-5,9, 7)
   dan upgrade Pegawai Sawah (z 9), di jalan tanah yang sudah ada. Tempat lamanya (-11,4, -2,4) di deretan dekat Balai Desa kosong.
-- Pemilik tertarik **penggilingan padi** untuk lahan kosong bekas sawah di barat; rancangannya sedang dibahas (belum ada kode).
+- **Penggilingan padi** (disimpan untuk nanti, pemilik minta pasar dulu): lihat "Fitur berikutnya: penggilingan padi" di bawah.
 - Upgrade Pegawai Kandang / Sapi tetap muncul mulai Farm Lv4 (pemilik memilih tidak diubah).
+
+## Fitur berikutnya: penggilingan padi (dibahas 17–18 Des 2026, belum dikerjakan)
+- Tempat: lahan bekas sawah di barat (x -11..-7, z 0..6), dekat sawah.
+- Alur yang diusulkan: padi ditaruh di petak GILING → mesin memproses → karung beras keluar ke peti → beras ditaruh di meja
+  baru di pasar (sistem pasar sudah memudahkan: cukup satu meja/rak baru, pembeli dan kasir yang sama).
+- Upgrade yang diusulkan (pola kandang): buka Penggilingan, Upgrade Penggilingan (beberapa model: lumbung kecil → kincir →
+  pabrik beras), Kecepatan Giling (tanpa batas), meja Beras, Pegawai Penggilingan + kecepatan/tas.
+- Masih harus ditanyakan ke pemilik: padi tetap boleh dijual mentah (usul: ya, pemain memilih); dibuka setelah Kandang Ayam
+  (Farm Lv2)?; perbandingan misalnya 2 padi → 1 beras seharga ±5× padi (cek dengan simulasi); letak meja beras di barisan meja.
+- Nanti rantai lain dengan pola yang sama: susu → keju, telur + beras → kue.
 
 ## Lahan kosong setelah Perluas Farm (ide ditawarkan 17 Des 2026, menunggu pilihan pemilik)
 Lahan yang kosong: bekas sawah di barat (x -11..-7, z 0..6), utara kandang ayam dan peternakan sapi, jalur selatan
@@ -280,11 +315,9 @@ yang terbuka di Farm Lv4/6/8 (z 11..23, timur sawah), dan jalur timur di Lv5/7 (
 6. Gerbang pembeli kedua dan meja baru di timur, dekat kandang.
 
 ## Ide berikutnya (belum diminta)
-- Lahan kosong bekas sawah di barat (ditawarkan 17 Des 2026, menunggu pilihan pemilik): penggilingan padi (padi → beras,
-  awal rantai olahan Tahap 5), kebun sayur kedua (misalnya jagung, dengan meja sendiri), atau kantor pegawai (semua
-  upgrade pegawai di satu tempat).
+- Lahan kosong bekas sawah di barat: pemilik memilih penggilingan padi (lihat di atas).
+- Meja kasir dibuat dari kotak three.js; bisa dibuat ulang di Blender supaya gayanya sama dengan meja jual.
 - Model pintu kandang sudah diperbaiki (pintu geser terbuka, rolling door) dan disetujui pemilik.
 - Bangunan kandang Lv5 yang tinggi bisa menutupi pemain yang berjalan di belakangnya; bisa dibuat transparan saat itu.
 - Kandang yang bisa di-upgrade bisa berkilau (Tahap 4).
-- Kasir menghadap pembeli dari samping meja; sekarang berdiri di depan meja agak menyamping.
 - Tumpukan barang di punggung tertutup badan saat pemain menghadap kamera.

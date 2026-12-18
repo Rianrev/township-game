@@ -50,6 +50,16 @@ function fieldSlot(k) {
   return [FIELD.x + c, FIELD.z + r];
 }
 const GATE = { x0: -3, x1: 1 }; // gap in the top fence
+// Market (pasar swalayan): the stalls are shelves; buyers take what is on their shopping list from the
+// back of the shelves (-z), then pay at a checkout lane north of the stalls, near the gate. Up to 4 lanes,
+// side by side: x = the lane where buyers queue (going south from the counter at z), the counter is just
+// east of it and the cashier east of the counter. Lane 1 is there from the start (the player serves it
+// until Pegawai Kasir is hired); Tambah Kasir opens lanes 2-4, each with its own cashier.
+const LANES = { x: [-1.9, 0.0, 1.9, 3.8], z: -7.4, gap: 0.8 };
+const AISLE_X = -3.3; // buyers walk in along the west side of the lanes, then along z = SHOP_Z behind the shelves
+const SHOP_Z = -1.95;
+const KASIR_SPEEDS = [1, 1.4, 1.9, 2.5, 3.2, 4]; // Kecepatan Kasir: scan speed of every cashier
+const SCAN_TIME = 0.25; // seconds per item at speed 1 (the player too)
 // "Perluas Farm": the outer fence grows to the east (x1) and the south (z1); the west and north sides
 // (road, gate) never move. Level 1 holds the field and the stalls, level 2 opens the coop's land,
 // level 3 the pasture's, levels 4-8 more room for bigger buildings and future content.
@@ -66,7 +76,7 @@ const FARM_LEVELS = [
 // FENCE / BOUNDS follow the fence as it is drawn (also while it slides, see setFence)
 const FENCE = { x0: -15.5, x1: FARM_LEVELS[0].x1, z0: -11, z1: FARM_LEVELS[0].z1 };
 const ROAD_Z = -13.2;
-const LAYOUT_VERSION = 5;
+const LAYOUT_VERSION = 6;
 
 // Unlockable things. pos = pad centre, w/d = pad size.
 const DEFS = [
@@ -76,18 +86,19 @@ const DEFS = [
   { id: 'farm', name: 'Perluas Farm', icon: '🚜', prices: [30, 250, 1500, 5000, 3e4, 1e6, 1e8], farmUp: true, req: ['field2'], x: -8.5, z: -7.2, w: 2.6, d: 1.7 },
   { id: 'field2', name: 'Perluas Sawah', icon: '🌾', first: 20, base: 45, growth: 1.45, inf: true, max: (FIELD_MAX - FIELD.start) / FIELD.add, field: true, prod: 'rice', off: 1, req: [], x: -5.9, z: 7.0, w: 2.4, d: 1.7, toast: 'Sawah makin luas! 🌾' },
   { id: 'up_rice', name: 'Meja Padi', icon: '🏪', base: 50, growth: 2, inf: true, prod: 'rice', off: 1, req: ['field2'], x: -2.4, z: 3.3, w: 1.9, d: 1.25, stall: 'rice' },
-  { id: 'coop', name: 'Kandang Ayam', icon: '🐔', price: 45, req: ['farm'], farm: 2, x: COOP.x, z: COOP.front - 1.7, w: 3.8, d: 3.4, toast: 'Kandang ayam dibuka! Telur dijual di meja sendiri 🥚' },
+  { id: 'coop', name: 'Kandang Ayam', icon: '🐔', price: 45, req: ['farm'], farm: 2, x: COOP.x, z: COOP.front - 1.7, w: 3.8, d: 3.4, toast: 'Kandang ayam dibuka! Telur punya meja sendiri 🥚' },
   { id: 'up_egg', name: 'Meja Telur', icon: '🏪', base: 140, growth: 2, inf: true, prod: 'egg', off: 1, req: ['coop'], x: 1.2, z: 3.3, w: 1.9, d: 1.25, stall: 'egg' },
   { id: 'bag', name: 'Tas Besar', icon: '🎒', prices: [35, 90, 200, 400, 1500, 8000, 4e4, 4e5, 3e6], info: (i) => `muat ${BAG_CAPS[i]}`, req: ['field2'], x: -5.4, z: -2.4, w: 2.2, d: 1.7, toast: () => `Tas muat ${BAG_CAPS[levelOf('bag')]} barang! 🎒` },
-  // one cashier per stall, bought once next to it (no upgrades: the stall level sets the price)
-  { id: 'cashier_rice', name: 'Kasir Padi', icon: '💁', price: 80, cashier: 'rice', req: ['coop'], x: -2.4, z: 4.9, w: 1.9, d: 1.25, toast: 'Kasir padi siap melayani! 💁' },
-  { id: 'cashier_egg', name: 'Kasir Telur', icon: '💁', price: 120, cashier: 'egg', req: ['coop'], x: 1.2, z: 4.9, w: 1.9, d: 1.25, toast: 'Kasir telur siap melayani! 💁' },
-  { id: 'worker_field', name: 'Pegawai Sawah', icon: '👨‍🌾', price: 120, req: ['cashier_rice'], x: -5.4, z: -5, w: 2.2, d: 1.7, toast: 'Pegawai sawah mulai kerja! Upgrade-nya di samping sawah 👨‍🌾' },
-  { id: 'shoes', name: 'Sepatu Cepat', icon: '👟', prices: [60, 150, 320], req: ['cashier_rice'], x: -8.4, z: -2.4, w: 2.2, d: 1.7, toast: 'Jalan makin cepat! 👟' },
+  // checkout: Pegawai Kasir serves lane 1 (west of the lanes, near the gate; Kecepatan Kasir takes that spot
+  // afterwards); Tambah Kasir stands where the next lane will be (see padPlace)
+  { id: 'kasir', name: 'Pegawai Kasir', icon: '💁', price: 80, req: ['coop'], x: -5.4, z: -7.5, w: 2.2, d: 1.7, toast: 'Kasir siap melayani! 💁' },
+  { id: 'kasir_spd', name: 'Kecepatan Kasir', icon: '⚡', prices: [300, 1500, 8000, 6e4, 5e5], info: (i) => `${oneDecimal(KASIR_SPEEDS[i])}× cepat`, req: ['kasir'], x: -5.4, z: -7.5, w: 2.2, d: 1.7, toast: 'Kasir makin cepat! ⚡' },
+  { id: 'lanes', name: 'Tambah Kasir', icon: '🛒', prices: [250, 2000, 2e4], lane: true, req: ['kasir'], x: LANES.x[1] + 0.45, z: LANES.z, w: 1.7, d: 1.7, toast: () => `Jalur kasir ${1 + levelOf('lanes')} dibuka! 🛒` },
+  { id: 'worker_field', name: 'Pegawai Sawah', icon: '👨‍🌾', price: 120, req: ['kasir'], x: -5.4, z: -5, w: 2.2, d: 1.7, toast: 'Pegawai sawah mulai kerja! Upgrade-nya di samping sawah 👨‍🌾' },
+  { id: 'shoes', name: 'Sepatu Cepat', icon: '👟', prices: [60, 150, 320], req: ['kasir'], x: -8.4, z: -2.4, w: 2.2, d: 1.7, toast: 'Jalan makin cepat! 👟' },
   { id: 'fert', name: 'Pupuk', icon: '🧪', base: 70, growth: 1.9, inf: true, prod: 'rice', req: ['worker_field'], x: -8.4, z: 7.0, w: 2.2, d: 1.7, toast: 'Padi tumbuh lebih cepat! 🧪' },
   { id: 'worker_coop', name: 'Pegawai Kandang', icon: '👷', price: 200, req: ['worker_field'], x: -8.4, z: -5, w: 2.2, d: 1.7, toast: 'Pegawai kandang mulai kerja! 👷' },
-  { id: 'cashier_milk', name: 'Kasir Susu', icon: '💁', price: 400, cashier: 'milk', req: ['cow'], x: 4.8, z: 4.9, w: 1.9, d: 1.25, toast: 'Kasir susu siap melayani! 💁' },
-  { id: 'cow', name: 'Peternakan Sapi', icon: '🐄', price: 300, req: ['worker_coop'], farm: 3, x: PASTURE.x, z: PASTURE.front - 1.8, w: 4.4, d: 3.6, toast: 'Peternakan sapi dibuka! Ada meja susu juga 🥛' },
+  { id: 'cow', name: 'Peternakan Sapi', icon: '🐄', price: 300, req: ['worker_coop'], farm: 3, x: PASTURE.x, z: PASTURE.front - 1.8, w: 4.4, d: 3.6, toast: 'Peternakan sapi dibuka! Susu punya meja sendiri 🥛' },
   { id: 'up_milk', name: 'Meja Susu', icon: '🏪', base: 350, growth: 2, inf: true, prod: 'milk', off: 1, req: ['cow'], x: 4.8, z: 3.3, w: 1.9, d: 1.25, stall: 'milk' },
   // `capBy`: adds animals only up to what the building of that product holds (BARNS); `tier`: the building upgrade
   { id: 'more_hen', name: 'Tambah Ayam', icon: '🐔', base: 100, growth: 1.15, inf: true, prod: 'egg', capBy: 'egg', req: ['coop'], x: COOP.x - 2.5, z: COOP.front + 2.6, w: 2.2, d: 1.7, toast: 'Ayam bertambah! Telur makin banyak 🐔' },
@@ -255,7 +266,7 @@ function fmt(n) {
 
 // ================= Save state =================
 const SAVE_KEY = 'panen-jaya-v1';
-let state = { money: 0, levels: {}, paid: {}, tables: {}, piles: {}, stack: [], tray: 0, crate: 0, pos: [0, 3.5], seenIntro: false };
+let state = { money: 0, levels: {}, paid: {}, tables: {}, tills: [], stack: [], tray: 0, crate: 0, pos: [0, 3.5], seenIntro: false };
 try {
   const s = JSON.parse(localStorage.getItem(SAVE_KEY));
   if (s && typeof s === 'object') state = Object.assign(state, s);
@@ -282,13 +293,24 @@ if (state.levels.farm === undefined) {
   }
   if (need > 1) state.levels.farm = need - 1;
 }
-// saves from before the cashier was split per stall: one cashier for every stall becomes three
-if (state.levels.cashier) {
-  for (const t of ['rice', 'egg', 'milk']) state.levels['cashier_' + t] = 1;
-  delete state.levels.cashier;
+// saves from before the market: one cashier per stall (or one for every stall, older still) becomes as many
+// checkout lanes, the first with Pegawai Kasir; money paid into the old cashier pads and the money still
+// lying at the stalls goes to lane 1
+{
+  const old = ['cashier_rice', 'cashier_egg', 'cashier_milk'];
+  const n = state.levels.cashier ? 3 : old.filter((id) => state.levels[id]).length;
+  if (n && state.levels.kasir === undefined) { state.levels.kasir = 1; state.levels.lanes = n - 1; }
+  for (const id of ['cashier', ...old]) {
+    delete state.levels[id];
+    if (state.paid[id]) { state.money += state.paid[id]; delete state.paid[id]; }
+  }
 }
-if (state.paid.cashier) { state.money += state.paid.cashier; delete state.paid.cashier; }
-if (typeof state.pile === 'number') { state.piles.rice = (state.piles.rice || 0) + state.pile; delete state.pile; }
+if (!Array.isArray(state.tills)) state.tills = [];
+{
+  const old = (typeof state.pile === 'number' ? state.pile : 0) + Object.values(state.piles || {}).reduce((a, v) => a + (+v || 0), 0);
+  if (old > 0) state.tills[0] = (state.tills[0] || 0) + old;
+  delete state.pile; delete state.piles;
+}
 // saves from before the farm was enlarged: the old position may now be inside a building
 if (state.layout !== LAYOUT_VERSION) { state.pos = [0, 3.5]; state.layout = LAYOUT_VERSION; }
 let resetting = false;
@@ -599,6 +621,7 @@ function sfx(name) {
   if (name === 'pop') beep(rand(520, 760), 0.07, 'triangle', 0.12, 1.6);
   else if (name === 'drop') beep(rand(300, 380), 0.06, 'triangle', 0.1, 0.7);
   else if (name === 'coin') beep(rand(1300, 1500), 0.05, 'square', 0.035);
+  else if (name === 'scan') beep(rand(1700, 1900), 0.035, 'square', 0.025);
   else if (name === 'pay') beep(rand(700, 800), 0.04, 'square', 0.03);
   else if (name === 'cash') { beep(1046, 0.08, 'square', 0.05); setTimeout(() => beep(1568, 0.12, 'square', 0.05), 70); }
   else if (name === 'level') [784, 1046].forEach((f, i) => setTimeout(() => beep(f, 0.12, 'triangle', 0.13), i * 70));
@@ -961,12 +984,13 @@ function setFence(x1, z1) {
 }
 // dirt paths and yards: [farm level that shows it, x, z, w, d]
 const DIRT = [
-  [1, -0.5, 2.75, 7.4, 6.5], // in front of the stalls, down to the cashier pads
+  [1, -0.5, 2.75, 7.4, 6.5], // in front of the stalls, down to their upgrade pads
   [2, 4.9, 2.75, 3.4, 6.5],
   [1, -7.1, 8.0, 5.4, 4.2], // Perluas Sawah and the field worker's upgrades, west of the field
   [1, -8.4, -4.6, 9.6, 7.0], // upgrade pads and Perluas Farm
-  [1, -0.25, -5.7, 6.9, 10.6], // queue lanes behind the stalls, up to the gate
+  [1, -0.25, -5.7, 6.9, 10.6], // market: behind the shelves, checkout lanes, up to the gate
   [2, 4.65, -5.7, 2.9, 10.6],
+  [1, -5.0, -7.5, 2.6, 1.9], // Pegawai Kasir / Kecepatan Kasir
   [1, (GATE.x0 + GATE.x1) / 2, -11.4, GATE.x1 - GATE.x0, 1.6],
   [2, 10.4, COOP.front + 0.9, 9.2, 2.2], // in front of the coop
   [2, COOP.x, COOP.front + 2.6, 8.0, 2.2], // coop upgrades
@@ -1186,21 +1210,19 @@ function addBillsTo(stack, value, from) {
     setTimeout(() => stack.catch(b, { dur: 0.4, arc: 1.4 }), i * 40);
   }
 }
+// A stall is a shelf: the player (or a worker) fills it from the front (+z, pad TARUH), buyers take from the
+// back (-z), up to three side by side (`spot`), and pay at the checkout.
 class Stall {
   constructor(type, animate) {
     const def = STALL_TYPES[type];
-    Object.assign(this, { type, def, x: def.x, level: 0, model: null, queue: [], spawnT: rand(0.5, 1.5), sellT: 0, playerOn: false, cashier: null });
+    Object.assign(this, { type, def, x: def.x, level: 0, model: null, shoppers: [], sellT: 0, playerOn: false });
     this.group = new THREE.Group(); this.group.position.set(def.x, 0, 0); scene.add(this.group);
     this.table = new Stack(scene, new V3(def.x, 0.9, 0), 12);
     this.table.label = stackLabel(this.table, def.icon, true);
-    this.pile = new Stack(scene, new V3(def.x + 0.8, 0.05, 1.7), 9999, gridLayout(2, 3, 0.5, 0.3, 0.085));
-    this.pile.extra = 0;
-    this.sellPad = new Pad({ x: def.x - 0.45, z: 1.6, w: 1.4, d: 1.2, text: 'JUAL' });
-    this.moneyPad = new Pad({ x: def.x + 0.8, z: 1.7, w: 1.0, d: 1.1 });
+    this.sellPad = new Pad({ x: def.x, z: 1.6, w: 1.6, d: 1.2, text: 'TARUH' });
     this.collider = {}; colliders.push(this.collider);
     this.setLevel(1 + levelOf('up_' + type), false);
-    if (levelOf('cashier_' + type) > 0) this.addCashier(false);
-    if (animate) { popIn(this.group, 0.6); popIn(this.sellPad.group, 0.5, 0.3); popIn(this.moneyPad.group, 0.5, 0.35); }
+    if (animate) { popIn(this.group, 0.6); popIn(this.sellPad.group, 0.5, 0.3); }
   }
   get stats() { return stallTier(this.level); }
   get price() { return itemValue(this.type); }
@@ -1225,31 +1247,64 @@ class Stall {
     this.group.add(m); this.model = m;
     if (animate) popIn(m, 0.6);
   }
-  addCashier(animate) {
+  // where the k-th buyer at this shelf stands: three side by side behind it, then a second row
+  spot(k) {
+    const w = this.stats.big ? 0.8 : 0.6;
+    return new V3(this.x + [0, -w, w][k % 3], 0, -1.25 - 0.75 * Math.floor(k / 3));
+  }
+  // what a buyer wants at most: more on bigger stalls
+  maxWant(u) { return randInt(1, Math.min(this.stats.want, 2 + Math.floor(u / 4) + Math.min(this.level, STALL_LEVELS.length) - 1)); }
+}
+
+// ================= Checkout lanes =================
+// A counter with a belt, a register and the lane number; the cashier stands east of it, the money pile
+// and its pad are north of the cashier. Lane 1 has the KASIR pad until Pegawai Kasir is hired.
+const lanes = [];
+const laneCount = () => 1 + levelOf('lanes');
+const LANE_PLACES = LANES.x.map((x) => ({ x: x + 0.45, z: LANES.z, w: 1.7, d: 1.7 })); // where Tambah Kasir stands
+class Lane {
+  constructor(i, animate) {
+    const x = LANES.x[i], z = LANES.z;
+    Object.assign(this, { i, x, z, queue: [], cashier: null, servePad: null });
+    const g = new THREE.Group(); g.position.set(x + 0.5, 0, z); scene.add(g); this.group = g;
+    g.add(at(boxM(0.46, 0.78, 1.2, 0xa8743f), 0, 0.39, 0));
+    g.add(at(boxM(0.5, 0.05, 1.24, 0x8a5a2e), 0, 0.06, 0)); // kick plate
+    g.add(at(boxM(0.54, 0.06, 1.28, 0xf3ead6), 0, 0.81, 0));
+    g.add(at(boxM(0.34, 0.03, 0.74, 0x3a3a40), -0.03, 0.855, 0.2)); // belt
+    g.add(at(boxM(0.3, 0.2, 0.3, 0x55606e), 0.05, 0.94, -0.36)); // register
+    const scr = at(boxM(0.24, 0.15, 0.03, 0x8fe8ff, false), 0.05, 1.12, -0.27); scr.rotation.x = -0.35; g.add(scr);
+    g.add(at(cylM(0.035, 0.035, 2.0, 0xd8d8d8, 8), 0.2, 1.0, -0.62));
+    const sign = textSign(String(i + 1), 0.46, 0.46, '#e8573f'); sign.position.set(0.2, 2.05, -0.6); g.add(sign);
+    colliders.push({ x0: x + 0.24, x1: x + 0.76, z0: z - 0.68, z1: z + 0.64 });
+    this.till = new Stack(scene, new V3(x + 1.1, 0.05, z - 1.2), 9999, gridLayout(2, 3, 0.5, 0.3, 0.085));
+    this.till.extra = 0;
+    this.moneyPad = new Pad({ x: x + 1.1, z: z - 1.2, w: 0.95, d: 1.0 });
+    if (i > 0 || levelOf('kasir') > 0) this.setCashier(false);
+    else this.servePad = new Pad({ x: x + 1.1, z, w: 0.95, d: 1.15, text: 'KASIR' });
+    if (animate) { popIn(g, 0.6); popIn(this.moneyPad.group, 0.5, 0.3); burst(new V3(x + 0.5, 1, z)); }
+  }
+  setCashier(animate) {
     if (this.cashier) return;
+    if (this.servePad) { this.servePad.dispose(); this.servePad = null; }
     const long = Math.random() < 0.6;
-    const p = makePerson({ shirt: this.def.color, pants: 0x444466, skin: SKINS[randInt(0, 3)], hair: HAIRS[randInt(0, 4)], longHair: long, cap: long ? null : 0xffffff, apron: 0xffffff });
-    p.root.position.set(this.x + 0.78, 0, 0.88);
-    p.root.rotation.y = Math.PI + 1.0; // side-on to the counter, face still in view
+    const p = makePerson({ shirt: 0xe8573f, pants: 0x444466, skin: SKINS[randInt(0, 3)], hair: HAIRS[randInt(0, 4)], longHair: long, cap: long ? null : 0xffffff, apron: 0xffffff });
+    p.root.position.set(this.x + 1.12, 0, this.z);
+    p.root.rotation.y = -Math.PI / 2 + 0.55; // facing the counter, face still in view
     scene.add(p.root);
     this.cashier = { person: p, t: 0 };
-    if (animate) popIn(p.root, 0.5);
+    if (animate) popIn(p.root, 0.5, 0.2);
   }
-  slot(i) { return new V3(this.x, 0, -1.25 - i); }
-  pileValue() { return this.pile.items.reduce((s, b) => s + b.userData.value, 0) + this.pile.extra; }
-  update(dt, u) {
-    this.spawnT -= dt;
-    if (this.spawnT <= 0 && this.queue.length < this.stats.queue) {
-      this.spawnT = Math.max(1.1, 3.4 - u * 0.12) * this.stats.rate * rand(0.8, 1.2);
-      customers.push(new Customer(this));
-    }
+  // the player serves lane 1 by standing on the KASIR pad
+  served() { return !!this.cashier || (!!this.servePad && this.servePad.contains(player.pos)); }
+  slot(qi) { return new V3(this.x, 0, this.z + LANES.gap * qi); }
+  pileValue() { return this.till.items.reduce((s, b) => s + b.userData.value, 0) + this.till.extra; }
+  update(dt) {
+    if (this.servePad) this.servePad.setActive(this.served());
     if (this.cashier) {
       this.cashier.t -= dt;
       animatePerson(this.cashier.person, 0, dt, this.cashier.t > 0);
     }
   }
-  // what a buyer wants at most: more on bigger stalls
-  maxWant(u) { return randInt(1, Math.min(this.stats.want, 2 + Math.floor(u / 4) + Math.min(this.level, STALL_LEVELS.length) - 1)); }
 }
 
 // ================= Money display =================
@@ -1555,7 +1610,7 @@ class Worker {
         }
       }
     } else {
-      const drop = new V3(stall.x - 0.45, 0, 1.15);
+      const drop = new V3(stall.x, 0, 1.15);
       r = moveTowards(this.pos, drop, spd, dt, true);
       if (this.pos.distanceTo(drop) < 0.35) {
         r.speed = 0;
@@ -1572,78 +1627,140 @@ class Worker {
 }
 
 // ================= Customers =================
-// Each customer goes to one stall, queues in its lane and buys only that product.
+// A customer comes in through the gate, walks down the west side of the checkout, takes what is on their
+// shopping list (1-3 products, more often the ones with a full shelf) from the back of the shelves, queues
+// at the checkout lane with the shortest queue, pays there and leaves through the gate.
 const customers = [];
 function unlockedCount() { return DEFS.reduce((s, d) => s + (state.levels[d.id] || 0), 0); }
+function shoppingList(u) {
+  const pool = stallList();
+  const n = randInt(1, Math.min(3, pool.length));
+  const picked = [];
+  while (picked.length < n) {
+    const total = pool.reduce((s, st) => s + 1 + st.table.count, 0);
+    let r = Math.random() * total, k = 0;
+    while (k < pool.length - 1 && (r -= 1 + pool[k].table.count) > 0) k++;
+    picked.push(pool.splice(k, 1)[0]);
+  }
+  picked.sort((a, b) => a.x - b.x); // shelves from west to east, the way they walk in
+  return picked.map((stall) => ({ stall, want: stall.maxWant(u), got: 0 }));
+}
 class Customer {
-  constructor(stall) {
-    this.stall = stall;
+  constructor(u) {
     this.person = makePerson({ shirt: SHIRTS[randInt(0, SHIRTS.length - 1)], pants: [0x3d5a9c, 0x4a4a4a, 0x6b4a2e, 0x2e6b5a][randInt(0, 3)], skin: SKINS[randInt(0, 3)], hair: HAIRS[randInt(0, 4)], longHair: Math.random() < 0.45 });
-    const gx = (GATE.x0 + GATE.x1) / 2;
+    this.list = shoppingList(u);
+    this.want = this.list.reduce((s, e) => s + e.want, 0);
+    this.li = 0; this.visited = new Set();
     this.pos = new V3(-18, 0, ROAD_Z);
-    this.path = [new V3(gx - 0.2, 0, ROAD_Z + 0.8), new V3(gx, 0, FENCE.z0 + 0.8), new V3(stall.x, 0, FENCE.z0 + 1.8)];
+    const gx = GATE.x0 + 0.5;
+    this.path = [new V3(gx, 0, ROAD_Z + 0.8), new V3(gx, 0, FENCE.z0 + 0.7), new V3(AISLE_X, 0, FENCE.z0 + 1.5), new V3(AISLE_X, 0, SHOP_Z)];
     this.state = 'enter';
-    this.want = stall.maxWant(unlockedCount());
-    this.got = 0; this.value = 0; this.waitT = 0; this.buyT = 0;
+    this.value = 0; this.waitT = 0; this.takeT = 0; this.scan = 0; this.lane = null;
     this.stack = new Stack(this.person.root, FRONT_STACK, this.want, null, 8, 1.6);
     this.badge = makeLabel('badge', '');
     this.person.root.position.copy(this.pos);
     scene.add(this.person.root);
-    stall.queue.push(this);
   }
+  get basket() { return this.stack.count + this.stack.incoming; }
   update(dt) {
     let r = { speed: 0, dx: 0, dz: 0 };
-    if (this.state === 'enter' || this.state === 'queue') {
-      const qi = this.stall.queue.indexOf(this);
-      if (this.path.length) {
-        r = moveTowards(this.pos, this.path[0], 3.4, dt);
-        if (r.arrived) this.path.shift();
-      } else {
-        const slot = this.stall.slot(qi);
-        r = moveTowards(this.pos, slot, 3.0, dt);
-        if (r.arrived) { this.state = 'queue'; faceTowards(this.person.root, 0, 1, dt); }
-        if (qi === 0 && this.pos.distanceTo(slot) < 0.1) this.buy(dt);
-      }
-    } else if (this.state === 'leave') {
+    if (this.path.length) {
       r = moveTowards(this.pos, this.path[0], 3.4, dt);
-      if (r.arrived) { this.path.shift(); if (!this.path.length) return this.remove(); }
-    }
+      if (r.arrived) {
+        this.path.shift();
+        if (!this.path.length) {
+          if (this.state === 'leave') return this.remove();
+          if (this.state === 'enter') this.state = 'shop';
+        }
+      }
+    } else if (this.state === 'shop') r = this.shop(dt);
+    else if (this.state === 'queue') r = this.waitInLine(dt);
     this.person.root.position.copy(this.pos);
     if (r.speed > 0) faceTowards(this.person.root, r.dx, r.dz, dt);
     animatePerson(this.person, r.speed, dt, this.stack.count > 0);
-    if (this.state !== 'leave') {
-      this.badge.textContent = `${this.stall.def.icon} ${this.got}/${this.want}`;
-      placeLabel(this.badge, _tmp.copy(this.pos).setY(1.95));
-    } else this.badge.style.display = 'none';
+    this.updateBadge();
   }
-  buy(dt) {
-    const st = this.stall;
-    const served = st.playerOn || !!st.cashier;
-    this.buyT -= dt;
-    if (served && st.table.count > 0 && this.buyT <= 0 && this.got < this.want) {
-      const it = st.table.takeTop();
-      this.value += st.price;
-      this.got++;
-      this.stack.catch(it, { dur: 0.28, arc: 0.7 });
-      this.buyT = st.cashier ? 0.18 : 0.22;
-      this.waitT = 0;
-      sfx('pop');
-      if (st.cashier) st.cashier.t = 0.6;
+  shop(dt) {
+    const e = this.list[this.li], st = e.stall;
+    if (!st.shoppers.includes(this)) st.shoppers.push(this);
+    const spot = st.spot(st.shoppers.indexOf(this));
+    const r = moveTowards(this.pos, spot, 3.0, dt);
+    if (this.pos.distanceTo(spot) > 0.1) return r;
+    faceTowards(this.person.root, 0, 1, dt);
+    this.takeT -= dt;
+    if (e.got < e.want && st.table.count > 0) {
+      if (this.takeT <= 0) {
+        const n = Math.min(e.want - e.got, batch(e.want, 8), st.table.count);
+        for (let k = 0; k < n; k++) { this.value += st.price; e.got++; this.stack.catch(st.table.takeTop(), { dur: 0.28, arc: 0.7 }); }
+        this.takeT = 0.2; this.waitT = 0;
+        sfx('pop');
+      }
+    } else if (e.got < e.want) this.waitT += dt;
+    // move on once everything is taken, or after waiting at an empty shelf: with something in the basket,
+    // or when another shelf on the list has stock (with nothing anywhere they keep waiting)
+    const elsewhere = this.list.some((o, j) => j !== this.li && o.got < o.want && o.stall.table.count > 0);
+    if (e.got >= e.want || (this.waitT > 2.5 && (this.basket > 0 || elsewhere))) this.nextShelf();
+    return r;
+  }
+  nextShelf() {
+    const st = this.list[this.li].stall;
+    st.shoppers.splice(st.shoppers.indexOf(this), 1);
+    this.visited.add(this.li);
+    this.waitT = 0;
+    let k = this.list.findIndex((o, j) => !this.visited.has(j));
+    if (k < 0 && !this.basket) k = this.list.findIndex((o, j) => j !== this.li && o.got < o.want && o.stall.table.count > 0);
+    if (k >= 0) { this.li = k; return; }
+    // to the checkout lane with the shortest queue
+    let best = null;
+    for (const l of lanes) if (!best || l.queue.length < best.queue.length) best = l;
+    this.lane = best; best.queue.push(this);
+    this.state = 'queue';
+  }
+  waitInLine(dt) {
+    const qi = this.lane.queue.indexOf(this);
+    const slot = this.lane.slot(qi);
+    const r = moveTowards(this.pos, slot, 3.0, dt);
+    if (this.pos.distanceTo(slot) > 0.1) return r;
+    faceTowards(this.person.root, qi === 0 ? 1 : 0, qi === 0 ? 0.3 : -1, dt);
+    if (qi === 0) this.checkout(dt);
+    return r;
+  }
+  // the cashier (or the player on the KASIR pad) scans the basket item by item onto the belt
+  checkout(dt) {
+    const l = this.lane;
+    if (this.stack.incoming || !l.served()) return;
+    this.scan += dt * KASIR_SPEEDS[levelOf('kasir_spd')] / SCAN_TIME;
+    let flown = 0;
+    while (this.scan >= 1 && this.stack.count) {
+      this.scan--;
+      const it = this.stack.takeTop();
+      if (flown++ < 3) fly(it, () => _tmp.set(l.x + 0.47, 0.92, l.z + 0.15), { dur: 0.2, arc: 0.5, onDone: (o) => scene.remove(o) });
+      else scene.remove(it);
+      if (l.cashier) l.cashier.t = 0.6;
+      sfx('scan');
     }
-    if (this.got > 0 && !st.table.count) this.waitT += dt;
-    if (this.got >= this.want || this.waitT > 3.5) this.pay();
+    if (!this.stack.count) this.pay();
   }
   pay() {
-    if (this.stack.incoming) return;
-    const st = this.stall;
-    addBillsTo(st.pile, this.value, this.pos);
-    popup('+' + fmt(this.value), _tmp.copy(this.pos).setY(2.1));
-    sfx('cash');
-    st.queue.splice(st.queue.indexOf(this), 1);
+    const l = this.lane;
+    if (this.value > 0) {
+      addBillsTo(l.till, this.value, this.pos);
+      popup('+' + fmt(this.value), _tmp.copy(this.pos).setY(2.1));
+      sfx('cash');
+    }
+    l.queue.splice(l.queue.indexOf(this), 1);
     this.state = 'leave';
-    const mx = st.x + st.def.side * 1.8; // walk out between the lanes
-    const gx = (GATE.x0 + GATE.x1) / 2;
-    this.path = [new V3(mx, 0, -1.3), new V3(mx, 0, FENCE.z0 + 1.4), new V3(gx, 0, FENCE.z0 + 0.4), new V3(gx - 0.6, 0, ROAD_Z + 0.6), new V3(-18, 0, ROAD_Z)];
+    const gx = GATE.x1 - 0.6;
+    this.path = [new V3(l.x, 0, l.z - 2.3), new V3(gx, 0, FENCE.z0 + 0.6), new V3(gx, 0, ROAD_Z + 0.6), new V3(-18, 0, ROAD_Z)];
+  }
+  // the shopping list while shopping ("🌾 3/5  🥚 0/2"), what they pay while being served
+  updateBadge() {
+    let t = '';
+    if (this.state === 'shop' || this.state === 'enter') t = this.list.map((e) => `${e.stall.def.icon} ${e.got}/${e.want}`).join('  ');
+    else if (this.state === 'queue' && this.lane.queue[0] === this && this.pos.distanceTo(this.lane.slot(0)) < 0.2) t = '💵 ' + fmt(this.value);
+    if (!t) { this.badge.style.display = 'none'; return; }
+    if (this.badge.textContent !== t) this.badge.textContent = t;
+    placeLabel(this.badge, _tmp.copy(this.pos).setY(1.95));
   }
   remove() {
     scene.remove(this.person.root);
@@ -1651,9 +1768,19 @@ class Customer {
     customers.splice(customers.indexOf(this), 1);
   }
 }
+// more buyers with more checkout lanes and bigger stalls (each stall level lets a few more in)
+let spawnT = 1;
 function updateCustomers(dt) {
-  const u = unlockedCount();
-  for (const st of stallList()) st.update(dt, u);
+  const u = unlockedCount(), all = stallList();
+  const cap = Math.min(2 + 5 * lanes.length, 1 + all.reduce((s, st) => s + st.stats.queue, 0));
+  spawnT -= dt;
+  if (spawnT <= 0 && customers.filter((c) => c.state !== 'leave').length < cap) {
+    // as often as every stall used to bring its own buyers, but each buyer now visits (m + 1) / 2 shelves
+    const perSec = all.reduce((s, st) => s + 1 / (Math.max(1.1, 3.4 - u * 0.12) * st.stats.rate), 0);
+    spawnT = (Math.min(3, all.length) + 1) / 2 / perSec * rand(0.8, 1.2);
+    customers.push(new Customer(u));
+  }
+  for (const l of lanes) l.update(dt);
   for (let i = customers.length - 1; i >= 0; i--) customers[i].update(dt);
 }
 
@@ -1689,7 +1816,7 @@ const isLocked = (d) => isFull(d) || farmNeed(d) > 0;
 function padLabel(d) {
   if (isFull(d)) return 'Kandang penuh';
   if (farmNeed(d)) return 'Farm terlalu kecil';
-  if (d.farmUp) return d.name;
+  if (d.farmUp || d.lane) return d.name;
   if (d.tier) return 'Upgrade Kandang';
   if (d.info) return d.name;
   return d.prices ? `${d.name} ${levelOf(d.id) + 1}` : d.name;
@@ -1699,13 +1826,15 @@ function padSub(d) {
   if (isFull(d)) return 'Upgrade kandang dulu';
   if (farmNeed(d)) return `Perluas farm dulu (Lv ${farmNeed(d)})`;
   if (d.farmUp) return `Lv ${farmLevel() + 1} · ${FARM_LEVELS[farmLevel()].note}`;
+  if (d.lane) return `Jalur ${laneCount() + 1} dari ${LANES.x.length}`;
   if (d.tier) { const b = BARNS[d.tier], t = b.tiers[levelOf(d.id) + 1]; return `Lv ${levelOf(d.id) + 2} · muat ${t.cap} ${b.unit}`; }
   if (d.info) return `Lv ${levelOf(d.id) + 2} · ${d.info(levelOf(d.id) + 1)}`;
   if (!d.inf || (d.first && levelOf(d.id) === 0)) return '';
   const lv = shownLevel(d), ms = nextMilestone(lv);
   return d.max && ms > d.max + (d.off || 0) ? `Lv ${lv}` : `Lv ${lv} · ×2 di Lv ${ms}`;
 }
-const padPlace = (d) => d;
+// Tambah Kasir stands where its lane will be
+const padPlace = (d) => (d.lane ? LANE_PLACES[Math.min(laneCount(), LANES.x.length - 1)] : d);
 function makeBuyPad(d) {
   const at = padPlace(d);
   const pad = new Pad({ x: at.x, z: at.z, w: at.w, d: at.d, kind: 'buy', icon: d.icon, text: padLabel(d), sub: padSub(d), price: priceOf(d) });
@@ -1754,7 +1883,8 @@ function applyUnlock(id, animate) {
       if (b) b.setTier(tierIndex(b.type), animate);
       break;
     }
-    case 'cashier_rice': case 'cashier_egg': case 'cashier_milk': stalls[id.slice(8)]?.addCashier(animate); break;
+    case 'kasir': lanes[0]?.setCashier(animate); break;
+    case 'lanes': while (lanes.length < laneCount()) lanes.push(new Lane(lanes.length, animate)); break;
     case 'up_rice': case 'up_egg': case 'up_milk': {
       const st = stalls[id.slice(3)];
       if (st) { st.setLevel(1 + levelOf(id), animate); if (animate) burst(new V3(st.x, 1.2, 0)); }
@@ -1842,7 +1972,7 @@ const groundArrow = new THREE.Group();
   m.rotation.x = -Math.PI / 2; groundArrow.add(m);
 }
 scene.add(groundArrow);
-function allPiles() { return stallList().reduce((s, st) => s + st.pileValue(), 0); }
+function allPiles() { return lanes.reduce((s, l) => s + l.pileValue(), 0); }
 function guideTarget() {
   const pp = player.pos;
   // affordable pad?
@@ -1866,8 +1996,11 @@ function guideTarget() {
     const g = nearest(stallList().filter((s) => st.has(s.type) && s.table.space > 0).map((s) => s.sellPad));
     if (g) return g;
   }
+  // nobody at the checkout yet: serve the buyer waiting there
+  const l0 = lanes[0];
+  if (l0?.servePad && l0.queue.length && l0.queue[0].pos.distanceTo(l0.slot(0)) < 0.3) return { pos: new V3(l0.servePad.x, 0, l0.servePad.z), pad: l0.servePad };
   if (st.count === 0) {
-    const g = nearest(stallList().filter((s) => s.pile.count > 0).map((s) => s.moneyPad));
+    const g = nearest(lanes.filter((l) => l.till.count > 0).map((l) => l.moneyPad));
     if (g) return g;
   }
   if (st.count > 0 && levelOf('worker_field') === 0) {
@@ -1988,28 +2121,29 @@ function updatePlayer(dt) {
     pad.setActive(inside);
     if (inside && pickT <= 0 && transfer(src, st, { dur: 0.25, arc: 0.9 }, batch(st.cap, 30))) { pickT = 0.07; sfx('pop'); }
   }
-  // sell: each stall only takes its own product
-  collectT -= dt;
+  // fill the shelves: each one only takes its own product
   for (const s of stallList()) {
     s.playerOn = s.sellPad.contains(p);
     s.sellPad.setActive(s.playerOn);
     s.sellT -= dt;
     if (s.playerOn && s.sellT <= 0 && transferType(st, s.table, s.type, { dur: 0.28, arc: 1.0 }, batch(st.cap, 30))) { s.sellT = 0.06; sfx('drop'); }
-    // collect money
-    const onMoney = s.moneyPad.contains(p, 0.15);
-    s.moneyPad.setActive(onMoney);
-    if (onMoney && collectT <= 0) {
-      collectT = 0.02;
-      for (let n = 0; n < 3; n++) {
-        const b = s.pile.takeTop();
-        if (!b) break;
-        fly(b, () => _tmp.copy(player.pos).setY(1.2), {
-          dur: 0.25, arc: 0.8,
-          onDone: (o) => { scene.remove(o); state.money += o.userData.value; bumpMoney(); sfx('coin'); },
-        });
-      }
-      if (!s.pile.count && s.pile.extra > 0) { state.money += s.pile.extra; s.pile.extra = 0; bumpMoney(); }
+  }
+  // collect the money at the checkout lanes
+  collectT -= dt;
+  for (const l of lanes) {
+    const onMoney = l.moneyPad.contains(p, 0.15);
+    l.moneyPad.setActive(onMoney);
+    if (!onMoney || collectT > 0) continue;
+    collectT = 0.02;
+    for (let n = 0; n < 3; n++) {
+      const b = l.till.takeTop();
+      if (!b) break;
+      fly(b, () => _tmp.copy(player.pos).setY(1.2), {
+        dur: 0.25, arc: 0.8,
+        onDone: (o) => { scene.remove(o); state.money += o.userData.value; bumpMoney(); sfx('coin'); },
+      });
     }
+    if (!l.till.count && l.till.extra > 0) { state.money += l.till.extra; l.till.extra = 0; bumpMoney(); }
   }
   // pay into unlock pads
   let onPad = null;
@@ -2090,7 +2224,8 @@ function updateCamera(dt) {
 // ================= Save / load =================
 function save() {
   if (resetting) return;
-  for (const s of stallList()) { state.tables[s.type] = s.table.count; state.piles[s.type] = s.pileValue(); }
+  for (const s of stallList()) state.tables[s.type] = s.table.count;
+  state.tills = lanes.map((l) => l.pileValue());
   state.stack = player.stack.items.map((o) => o.userData.type);
   state.tray = tray ? tray.count : 0;
   state.crate = crate ? crate.count : 0;
@@ -2122,6 +2257,7 @@ buildWorld();
 { const f = FARM_LEVELS[farmLevel() - 1]; setFence(f.x1, f.z1); showLand(farmLevel(), false); }
 syncField(false);
 stalls.rice = new Stall('rice', false);
+for (let i = 0; i < laneCount(); i++) lanes.push(new Lane(i, false));
 // restore unlocks
 for (const d of DEFS) if (levelOf(d.id) > 0) applyUnlock(d.id, false);
 applyStats();
@@ -2129,10 +2265,12 @@ refreshPads(false);
 // restore contents
 for (const s of stallList()) {
   for (let i = 0; i < Math.min(state.tables[s.type] || 0, s.table.cap); i++) s.table.place(makeItem(s.type));
-  let v = state.piles[s.type] || 0;
+}
+for (const l of lanes) {
+  let v = state.tills[l.i] || 0;
   const per = Math.max(4, v / 30);
-  while (v > 0 && s.pile.count < 120) { const b = Math.min(v, per); s.pile.place(makeBill(b)); v -= b; }
-  s.pile.extra = v;
+  while (v > 0 && l.till.count < 120) { const b = Math.min(v, per); l.till.place(makeBill(b)); v -= b; }
+  l.till.extra = v;
 }
 for (const t of state.stack || []) if (ITEMS[t] && player.stack.space > 0) player.stack.place(makeItem(t));
 if (tray) for (let i = 0; i < Math.min(state.tray || 0, tray.cap); i++) tray.place(makeItem('egg'));
@@ -2142,7 +2280,7 @@ player.person.root.rotation.y = 0; // facing the camera
 resize();
 if (!state.seenIntro) {
   state.seenIntro = true;
-  setTimeout(() => toast('Panen padi, lalu jual di meja! 🌾'), 600);
+  setTimeout(() => toast('Panen padi, taruh di meja, lalu layani pembeli di kasir! 🌾', 3.2), 600);
 }
 
 // ================= Main loop =================
