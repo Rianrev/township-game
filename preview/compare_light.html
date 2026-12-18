@@ -7,7 +7,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 const P = new URLSearchParams(location.search);
 const mode = P.get('mode') || 'A', W = +P.get('w') || 900, H = +P.get('h') || 600;
 const r = new THREE.WebGLRenderer({ antialias: true }); r.setSize(W, H); document.body.appendChild(r.domElement);
-r.shadowMap.enabled = true; r.shadowMap.type = mode === 'A' ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
+r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap;
 if (mode === 'C') { r.toneMapping = THREE.AgXToneMapping; r.toneMappingExposure = 1.5; }
 const D = mode === 'D';
 if (D) { r.toneMapping = THREE.NeutralToneMapping; r.toneMappingExposure = +P.get('exp') || 1.0; }

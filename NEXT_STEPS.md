@@ -308,7 +308,9 @@ Main harus terasa memuaskan. Terapkan di semua tahap, bukan di akhir saja:
   puluhan SkinnedMesh PBR), tampilan dekat isi keranjang dan sapuan Scan, kaki saat belok. Model `person` lama di
   `assets.glb` tidak dipakai lagi (masih dibuat `build_assets.py`).
 - Versi online BELUM diperbarui dengan karakter ini.
-- Gaya ChatGPT "hilang" di three.js (18 Des 2026, MENUNGGU PILIHAN PEMILIK, cahaya game belum diubah). Pemilik mengirim
+- Gaya ChatGPT "hilang" di three.js (18 Des 2026). **Pemilik memilih "Pasang cahaya baru": SUDAH DIPASANG** di `js/main.js`
+  (renderer/scene + potret layar pilih). Catatan: `PCFSoftShadowMap` sudah dihapus di three.js 0.187, jadi dipakai
+  `PCFShadowMap` + `sun.shadow.radius = 3`. Langkah berikutnya untuk gaya: aset lingkungan ChatGPT (tugas 05–10). Pemilik mengirim
   3 render ChatGPT (Nara membawa peti telur di jalan tanah; 5 pembeli dengan keranjang di depan pagar; Nara/Raka dengan kotak
   di punggung + 4 pembeli). Ciri render itu: cahaya lembut dari segala arah, bayangan lembut + gelap kontak (AO), warna dalam,
   dan lingkungan bergaya sama (tanah berbintik, rumput runcing, bunga, pagar oranye membulat = aset tugas 05–10).

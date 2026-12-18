@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
 const V3 = THREE.Vector3;
 const $ = (id) => document.getElementById(id);
@@ -322,18 +323,25 @@ const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPrefere
 renderer.setPixelRatio(Math.min(devicePixelRatio, isMobile ? 1.75 : 2));
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFShadowMap;
+// lighting matched to the owner's ChatGPT (Blender) renders: soft studio light from all sides (environment map, it
+// lights the PBR characters), a warm sun, Neutral tone mapping so colours stay deep instead of clipping
+renderer.toneMapping = THREE.NeutralToneMapping;
+renderer.toneMappingExposure = 0.8;
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x9ad8ff);
+scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environmentIntensity = 0.45;
 const camera = new THREE.PerspectiveCamera(36, 1, 0.5, 260);
 
-scene.add(new THREE.HemisphereLight(0xffffff, 0x7a9a5a, 2.2));
-const sun = new THREE.DirectionalLight(0xfff4e0, 2.2);
+scene.add(new THREE.HemisphereLight(0xfff2dc, 0x9ab86a, 0.35));
+const sun = new THREE.DirectionalLight(0xffe6c4, 3.0);
 sun.castShadow = true;
 sun.shadow.mapSize.set(isMobile ? 1024 : 2048, isMobile ? 1024 : 2048);
 Object.assign(sun.shadow.camera, { left: -16, right: 16, top: 16, bottom: -16, near: 1, far: 60 });
 sun.shadow.bias = -0.0005;
 sun.shadow.normalBias = 0.03;
+sun.shadow.radius = 3; // softer shadow edges
 scene.add(sun, sun.target);
 
 // ================= Mesh helpers =================
@@ -2395,9 +2403,12 @@ function renderPortraits() {
   portraitsDone = true;
   const r = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
   r.setSize(240, 320, false);
+  r.toneMapping = renderer.toneMapping; r.toneMappingExposure = renderer.toneMappingExposure;
   const sc = new THREE.Scene();
-  sc.add(new THREE.HemisphereLight(0xffffff, 0x9a8a6a, 2.0));
-  const dl = new THREE.DirectionalLight(0xfff4e0, 2.0); dl.position.set(1.5, 3, 4); sc.add(dl);
+  sc.environment = new THREE.PMREMGenerator(r).fromScene(new RoomEnvironment(), 0.04).texture;
+  sc.environmentIntensity = 0.45;
+  sc.add(new THREE.HemisphereLight(0xfff2dc, 0x9ab86a, 0.35));
+  const dl = new THREE.DirectionalLight(0xffe6c4, 3.0); dl.position.set(1.5, 3, 4); sc.add(dl);
   const cam = new THREE.PerspectiveCamera(24, 3 / 4, 0.1, 30);
   cam.position.set(0, 1.0, 4.0); cam.lookAt(0, 0.8, 0);
   for (const img of document.querySelectorAll('#pick img')) {
