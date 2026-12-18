@@ -20,6 +20,43 @@
 - Perluas Farm (Tahap 2b, selesai): lihat "Perluas Farm" di bawah.
 - Pegawai, tas besar, meja besar (Tahap 2c, selesai): lihat "Pegawai, tas, dan meja besar" di bawah.
 
+- **Denah "kolom produk" + kandang ayam 08A v2 + kandang sapi 08B TERPASANG (18 Des 2026)**, lihat bagian di bawah.
+  Bagian lama "Sawah di selatan meja", "Tata letak", posisi di "Hewan sebagai bangunan bertingkat" dan "Pegawai" adalah sejarah.
+
+## Denah "kolom produk" TERPASANG (18 Des 2026, keputusan pemilik: pindah semua sekaligus)
+- Acuan: `prompt_chatgpt/12_usulan_kolom_produk.png`. Uji: `preview/11_kolom_produk_atas.jpg` (tampak atas, save penuh),
+  `preview/11_kolom_produk_kamera.jpg` (kamera game, Farm Lv3, kandang Lv1 skala 0,82).
+- Rak di x -3,4 / 1,2 / 5,8 (z 0), TARUH di z 1,6, petak Meja di kiri TARUH (x -5,4 / -0,8 / 3,8, z 1,6). Pasar, kasir,
+  gerbang tetap; `AISLE_X` -3,7. Petak upgrade umum tetap di barat laut; Kec./Tas Pegawai Sawah pindah ke x -13,9 (z -5 / -2,4).
+- **Sawah** maks 9 × 9 (81 petak) di barat daya: petak timur laut di (`FIELD.x` -4,6, `FIELD.z` 3,4), tumbuh ke barat dan selatan
+  lewat `FIELD_ORDER`: 4×3 → 4×4 → 6×4 → 6×6 (batas Farm Lv1) → 9×6 → 9×9 (Farm Lv2+). `FIELD_CAPS` 36 / 81 / ...,
+  Perluas Sawah maks Lv 18 (+4 petak, terakhir +1). Perluas Sawah (-7,8, 1,2) dan Pupuk (-10,3, 1,2) di utara sawah.
+  Batas tumbuh yang tampil dinaikkan 2,5× → 4×. Pagar Farm Lv1–3 sekarang sampai z 13 (dulu 11). Pohon/semak/jerami di
+  dalam pagar yang tertimpa sawah dipindah.
+- **Kandang ayam 08A v2** (`assets/models/tugas08A_v2/`) di selatan rak telur. **Kandang sapi 08B** (`assets/models/tugas08B/`,
+  dari ZIP pemilik `Panen_Jaya_08B.zip`) di timur rak susu. Keduanya dimuat oleh `loadPack` bersama paket tugas 05 (cadangan
+  `.json` base64 untuk host tanpa .glb, belum dibuat), menimpa `coop_*` / `barn_*` lama dari `assets.glb`.
+- `Barn` sekarang punya kerangka sendiri (`group` di tengah pagar depan, diputar `BARNS.*.rot`): +z kerangka = arah produk ke
+  rak (kandang ayam π → utara, kandang sapi -π/2 → barat), kandang ke -z sampai `d`. Model diputar `modelRot` (π / +π/2)
+  sehingga putaran dunianya 0: fasad tetap menghadap kamera, pintu hasil menghadap wadah. Pintu = titik asal `home`
+  (z = -yard), skala 0,82–1 di sekitar titik itu. Produk keluar di `ProductExit` (dibaca dari GLB, ikut skala bangunan) pada
+  tinggi ban tetap `BELT_Y` 0,32, lalu meluncur di ban (lewat celah pagar depan) ke wadah.
+- Wadah dan petak ambil di LUAR pagar (`CRATES`): wadah 0,6 m di depan pagar, petak ambil di sampingnya. Telur: wadah (1,2, 4,0),
+  petak (2,96, 4,0); susu: wadah (8,4, 4,6) memanjang utara–selatan, petak (8,4, 3,19). Collider wadah + ujung ban sendiri.
+- Kandang ayam: pagar depan z 4,6, ukuran pagar tetap 3,8×3,3 .. 7×4,8 (x -2,3..4,7, z 4,6..9,4 di Lv5). Upgrade (Tambah,
+  Pakan, Naik Kandang) di z 11 (x -1,3 / 1,2 / 3,7), pegawai (farm Lv4) di z 13.
+  Kandang sapi: pagar depan x 9, `w`/`d` ditukar (w = utara–selatan 3,6..4,7, d = ke timur 4,4..7). Upgrade di z 8,6
+  (x 10 / 12,5 / 15), pegawai di z 10,6.
+- **Petak ambil hanya mengambil setelah pemain diam 0,3 detik** (`stillT`, `PICK_STILL`); diuji: lewat 0 barang, diam 7 barang.
+- Pegawai kandang/sapi berjalan lurus dari TARUH ke `barn.padSpot` (`via` kosong). Pegawai sawah mulai di (-3,6, 3).
+- Simpanan lama: `LAYOUT_VERSION` 7 (posisi pemain ke `START_POS` -2, 3); level Perluas Sawah di atas 18 dikembalikan
+  uangnya (save penuh lama Lv30 → 18). Isi meja/wadah/tas tetap.
+- Uji headless (Chromium, ±4 FPS): tanpa error di save baru, Farm Lv2, Farm Lv3 dengan kandang Lv1, save penuh Lv5/Lv5.
+  BELUM dicek: HP sungguhan; keseimbangan padi (maks 81 petak, dulu 160: produksi padi akhir kira-kira separuh, mungkin perlu
+  harga Pupuk/meja padi disesuaikan); bagian ban dekat pintu yang tertutup atap; versi online belum diperbarui
+  (perlu `Panen_Jaya_08A_v2.json` dan `Panen_Jaya_08B.json` base64 seperti tugas 05).
+- Ban berjalan final akan dibuat ChatGPT di tahap 08C; sekarang masih `conveyor` dari `assets.glb`.
+
 ## Bug yang dilaporkan pemilik (kerjakan dulu di sesi berikutnya)
 1. **Perluas Sawah tidak berfungsi.** DIPERBAIKI 17 Des 2026 (lihat "Sawah di selatan meja" di bawah). Penyebab: setelah
    pembelian pertama sawah tidak bertambah petak (hanya angka produksi), jadi di layar tidak ada yang berubah.
@@ -287,7 +324,7 @@ Main harus terasa memuaskan. Terapkan di semua tahap, bukan di akhir saja:
 - Rantai olahan (penggilingan padi → beras, pabrik keju, toko kue) sebagai lapisan produksi dengan angka lebih besar.
 - Truk pesanan, event, hadiah harian, misi.
 
-## Masukan pemilik setelah uji di HP (18 Des 2026, MENUNGGU JAWABAN PEMILIK, kode belum diubah)
+## Masukan pemilik setelah uji di HP (18 Des 2026, SELESAI: denah "kolom produk" terpasang, lihat di atas)
 - Di HP lancar. Pemilik ingin tata letak kandang, sawah, dan rak barang diubah karena:
   1. Peternakan sapi (x 20) terlalu jauh dari meja susu (x 4,8): ±15 m bolak-balik.
   2. Jalan dari peternakan sapi ke meja susu melewati petak ambil telur di depan kandang ayam (x 11,2, z 4,75), jadi telur
@@ -328,7 +365,7 @@ Main harus terasa memuaskan. Terapkan di semua tahap, bukan di akhir saja:
   - `assets/models/tugas08A/`: coop_1–5. **Masih memakai aturan lama** (pintu hasil di depan, titik asal di depan pintu),
     lihat Uji_depan_dan_belakang.jpg: kalau diputar, belakangnya polos. Pemilik diberi `prompt_chatgpt/08A_revisi.md`
     untuk meminta ChatGPT memindahkan pintu hasil ke belakang. Tunggu hasil revisi sebelum memasang kandang ayam.
-  - **Revisi 08A v2 MASUK (18 Des 2026), belum dipasang:** `assets/models/tugas08A_v2/` (GLB, .blend, CATATAN.md,
+  - **Revisi 08A v2 MASUK (18 Des 2026), TERPASANG bersama 08B (lihat "Denah kolom produk"):** `assets/models/tugas08A_v2/` (GLB, .blend, CATATAN.md,
     Prompt_Claude_Code.md, Ukuran.json). Titik asal di tanah tengah belakang, badan ke +Z, fasad tetap +Z, pintu hasil di
     belakang (−Z), `ProductExit` (0; 0,38; +0,05) paket di kelima akar, belakang ≤ 2,0 m. Ban diputar 180° (ke −Z), wadah
     telur juga diputar 180°, petak ambil di SAMPING wadah. Dicek Claude (`Uji_depan_dan_belakang_Claude.jpg`, kamera ±35°,
@@ -413,8 +450,7 @@ Main harus terasa memuaskan. Terapkan di semua tahap, bukan di akhir saja:
   satu mesh), segitiga hampir sama. Animasi Idle/Peck/Walk/Graze berganti sesuai gerak. BELUM diuji: HP sungguhan, tampilan
   dekat Scan kasir dengan model baru, ratusan barang per meja (InstancedMesh belum dipakai; belum perlu selama tampilan
   meja dibatasi `layers`).
-- Belum dipasang (menunggu): kandang ayam 08A (menunggu revisi pintu hasil, `prompt_chatgpt/08A_revisi.md`). Pemindahan denah
-  "kolom produk" dikerjakan SETELAH revisi kandang masuk (keputusan pemilik 18 Des 2026).
+- Kandang ayam 08A v2 dan kandang sapi 08B sudah dipasang bersama denah "kolom produk" (18 Des 2026).
 
 ## Permintaan pemilik untuk sesi berikutnya
 - **Karakter dari ChatGPT, paket "Pasar Pagi" (18 Des 2026, MENUNGGU JAWABAN PEMILIK, kode belum diubah).** Pemilik membuat

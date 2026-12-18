@@ -1,0 +1,143 @@
+{
+  "file": "Panen_Jaya_08B.glb",
+  "units": "m",
+  "up": "+Y",
+  "front": "+Z",
+  "models": [
+    {
+      "root": "barn_1",
+      "sizeXYZ": [
+        2.50831,
+        1.60881,
+        1.669
+      ],
+      "minXYZ": [
+        -0.14031,
+        0.0,
+        -0.8345
+      ],
+      "maxXYZ": [
+        2.368,
+        1.60881,
+        0.8345
+      ],
+      "triangles": 1108,
+      "budget": 1200,
+      "ProductExit": [
+        0.05,
+        0.38,
+        0
+      ],
+      "clearWidthAt82": 0.7052,
+      "clearHeightAt82": 0.85526
+    },
+    {
+      "root": "barn_2",
+      "sizeXYZ": [
+        3.28531,
+        2.1325,
+        2.1395
+      ],
+      "minXYZ": [
+        -0.14031,
+        0.0,
+        -1.0555
+      ],
+      "maxXYZ": [
+        3.145,
+        2.1325,
+        1.084
+      ],
+      "triangles": 1172,
+      "budget": 1200,
+      "ProductExit": [
+        0.05,
+        0.38,
+        0
+      ],
+      "clearWidthAt82": 0.7544,
+      "clearHeightAt82": 0.8774
+    },
+    {
+      "root": "barn_3",
+      "sizeXYZ": [
+        3.67365,
+        2.7375,
+        2.4235
+      ],
+      "minXYZ": [
+        -0.14031,
+        0.0,
+        -1.179
+      ],
+      "maxXYZ": [
+        3.53334,
+        2.7375,
+        1.2445
+      ],
+      "triangles": 1286,
+      "budget": 1800,
+      "ProductExit": [
+        0.05,
+        0.38,
+        0
+      ],
+      "clearWidthAt82": 0.83312,
+      "clearHeightAt82": 0.9184
+    },
+    {
+      "root": "barn_4",
+      "sizeXYZ": [
+        4.70055,
+        3.55,
+        2.8085
+      ],
+      "minXYZ": [
+        -0.14031,
+        0.0,
+        -1.3715
+      ],
+      "maxXYZ": [
+        4.56024,
+        3.55,
+        1.437
+      ],
+      "triangles": 1946,
+      "budget": 2500,
+      "ProductExit": [
+        0.05,
+        0.38,
+        0
+      ],
+      "clearWidthAt82": 0.8856,
+      "clearHeightAt82": 0.9758
+    },
+    {
+      "root": "barn_5",
+      "sizeXYZ": [
+        6.32617,
+        3.735,
+        3.0415
+      ],
+      "minXYZ": [
+        -0.14031,
+        0.0,
+        -1.5135
+      ],
+      "maxXYZ": [
+        6.18586,
+        3.735,
+        1.528
+      ],
+      "triangles": 2366,
+      "budget": 2500,
+      "ProductExit": [
+        0.05,
+        0.38,
+        0
+      ],
+      "clearWidthAt82": 1.0168,
+      "clearHeightAt82": 1.0988
+    }
+  ]
+}
