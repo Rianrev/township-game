@@ -94,8 +94,8 @@
 - Save: `state.tables` dan `state.piles` per barang. Save lama (`table`, `pile`) dipindahkan otomatis.
 - Versi online (artifact claude.ai) memakai three.js dari jsDelivr dan model sebagai
   `assets/models/assets.json` (GLB base64), karena `.glb` tidak bisa dilayani di sana.
-  Versi online (artifact "Panen Jaya", diperbarui 18 Des 2026, versi `1797567416-4b74`) memuat semua yang ada di repo sampai
-  karakter ChatGPT tugas 02 + 03 dan cahaya baru. Untuk memperbaruinya lagi:
+  Versi online (artifact "Panen Jaya", diperbarui 18 Des 2026, versi `1797572069-183b`) memuat semua yang ada di repo sampai
+  karakter ChatGPT tugas 02 + 03, cahaya baru, dan uang langsung masuk dompet. Untuk memperbaruinya lagi:
   salin `index.html` (ganti importmap ke jsDelivr three@0.187.0, `three/addons/` → `examples/jsm/`), `style.css`, `js/main.js`,
   buat `assets/models/assets.json` = `{"glb": "<base64 dari assets.glb>"}` dan `assets/characters/characters.json` =
   `{ "<nama di CHAR_FILES>": "<base64 GLB>" }` (±5,7 MB), lalu publish_files ke slug `4451e95d-6135-42ee-8e89-eb26c33f7e4e`.
