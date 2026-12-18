@@ -267,7 +267,7 @@ function fmt(n) {
 
 // ================= Save state =================
 const SAVE_KEY = 'panen-jaya-v1';
-let state = { money: 0, levels: {}, paid: {}, tables: {}, till: 0, stack: [], tray: 0, crate: 0, pos: [0, 3.5], seenIntro: false };
+let state = { money: 0, levels: {}, paid: {}, tables: {}, stack: [], tray: 0, crate: 0, pos: [0, 3.5], seenIntro: false };
 try {
   const s = JSON.parse(localStorage.getItem(SAVE_KEY));
   if (s && typeof s === 'object') state = Object.assign(state, s);
@@ -296,7 +296,7 @@ if (state.levels.farm === undefined) {
 }
 // saves from before the market: one cashier per stall (or one for every stall, older still) becomes as many
 // checkout lanes, the first with Pegawai Kasir; money paid into the old cashier pads is given back and the
-// money still lying at the stalls (or at each lane, in the first market version) goes to the one money pile
+// money still lying at the stalls, at each lane or in the checkout's money pile goes into the wallet
 {
   const old = ['cashier_rice', 'cashier_egg', 'cashier_milk'];
   const n = state.levels.cashier ? 3 : old.filter((id) => state.levels[id]).length;
@@ -309,8 +309,9 @@ if (state.levels.farm === undefined) {
 {
   const sum = (o) => Object.values(o || {}).reduce((a, v) => a + (+v || 0), 0);
   const old = (typeof state.pile === 'number' ? state.pile : 0) + sum(state.piles) + sum(state.tills);
-  state.till = (+state.till || 0) + old;
-  delete state.pile; delete state.piles; delete state.tills;
+  // ...and since payments go straight into the wallet, money still lying at the checkout goes there too
+  state.money += (+state.till || 0) + old;
+  delete state.pile; delete state.piles; delete state.tills; delete state.till;
 }
 // saves from before the farm was enlarged: the old position may now be inside a building
 if (state.layout !== LAYOUT_VERSION) { state.pos = [0, 3.5]; state.layout = LAYOUT_VERSION; }
@@ -1271,19 +1272,6 @@ function stallSign(def, lvl, w, h) {
   m.position.z = 0.012;
   return m;
 }
-function addBillsTo(stack, value, from) {
-  const n = clamp(Math.ceil(value / 3), 1, 8);
-  let left = value;
-  for (let i = 0; i < n; i++) {
-    const v = i === n - 1 ? left : Math.floor(value / n);
-    left -= v;
-    if (stack.count + stack.incoming >= 120) { stack.extra += v; continue; }
-    const b = makeBill(v);
-    b.position.copy(from).add(new V3(rand(-0.2, 0.2), 1.2, rand(-0.2, 0.2)));
-    scene.add(b);
-    setTimeout(() => stack.catch(b, { dur: 0.4, arc: 1.4 }), i * 40);
-  }
-}
 // A stall is a shelf: the player (or a worker) fills it from the front (+z, pad TARUH), buyers take from the
 // back (-z), up to three side by side (`spot`), and pay at the checkout.
 class Stall {
@@ -1332,11 +1320,11 @@ class Stall {
 
 // ================= Checkout lanes =================
 // A counter with a belt, a register and the lane number; the cashier stands east of it. Lane 1 has the KASIR
-// pad until Pegawai Kasir is hired. Every lane sends its money to one pile east of the last lane (`bank`),
+// pad until Pegawai Kasir is hired. What buyers pay flies straight into the wallet (payToWallet).
 // which moves east when Tambah Kasir opens the next lane on its spot.
 const lanes = [];
 const laneCount = () => 1 + levelOf('lanes');
-// Tambah Kasir stands south of where its lane will come (the money pile is there until then), where its queue will be
+// Tambah Kasir stands south of where its lane will come, where its queue will be
 const LANE_PLACES = LANES.x.map((x) => ({ x: x + 0.45, z: LANES.z + 1.9, w: 1.7, d: 1.5 }));
 class Lane {
   constructor(i, animate) {
@@ -1748,19 +1736,32 @@ class Worker {
   }
 }
 
-// the one money pile of the checkout, east of the cashier of the last lane
-const bank = {
-  pile: new Stack(scene, new V3(), 9999, gridLayout(2, 4, 0.52, 0.28, 0.085)),
-  pad: new Pad({ x: 0, z: 0, w: 1.2, d: 1.3 }),
-  place(animate) {
-    const x = LANES.x[lanes.length - 1] + 2.4, z = LANES.z;
-    this.pile.anchor.position.set(x, 0.05, z);
-    Object.assign(this.pad, { x, z }); this.pad.group.position.set(x, 0.03, z);
-    if (animate) { popIn(this.pad.group, 0.5, 0.3); popIn(this.pile.anchor, 0.5, 0.3); }
-  },
-  value() { return this.pile.items.reduce((s, b) => s + b.userData.value, 0) + this.pile.extra; },
-};
-bank.pile.extra = 0; // money past the 120 bills drawn
+// What a buyer pays goes straight into the wallet: a few bills fly from the counter to the wallet at the top
+// of the screen and each adds its share when it lands. `pendingMoney` is still in the air (saved with the money).
+let pendingMoney = 0, flyingBills = 0;
+function payToWallet(value, from) {
+  if (value <= 0) return;
+  _proj.copy(from).project(camera);
+  const sx = (_proj.x * 0.5 + 0.5) * innerWidth, sy = (-_proj.y * 0.5 + 0.5) * innerHeight;
+  const r = moneyBox.getBoundingClientRect(), tx = r.left + 22, ty = r.top + r.height / 2;
+  const n = clamp(Math.ceil(value / 5), 1, 5);
+  let left = value;
+  for (let i = 0; i < n; i++) {
+    const v = i === n - 1 ? left : Math.floor(value / n);
+    left -= v;
+    pendingMoney += v;
+    const land = () => { pendingMoney -= v; state.money += v; bumpMoney(); sfx('coin'); };
+    if (flyingBills > 40 || document.hidden) { land(); continue; }
+    const el = document.createElement('div');
+    el.className = 'flybill';
+    el.style.transform = `translate(${(sx + rand(-14, 14)).toFixed(1)}px, ${(sy + rand(-10, 10)).toFixed(1)}px)`;
+    document.body.appendChild(el);
+    void el.offsetWidth; // start from here, so the move to the wallet is animated
+    flyingBills++;
+    setTimeout(() => { el.style.transform = `translate(${tx}px, ${ty}px) scale(0.7)`; }, 40 + i * 70);
+    setTimeout(() => { el.remove(); flyingBills--; land(); }, 40 + i * 70 + 600);
+  }
+}
 
 // ================= Customers =================
 // A customer comes in through the gate, walks down the west side of the checkout, takes what is on their
@@ -1885,7 +1886,7 @@ class Customer {
   pay() {
     const l = this.lane;
     if (this.value > 0) {
-      addBillsTo(bank.pile, this.value, _tmp.set(l.x + 0.5, 0, l.z)); // from the counter to the money pile
+      payToWallet(this.value, _tmp.set(l.x + 0.5, 1.0, l.z)); // from the counter into the wallet
       popup('+' + fmt(this.value), _tmp.copy(this.pos).setY(2.1));
       sfx('cash');
     }
@@ -2041,7 +2042,7 @@ function applyUnlock(id, animate) {
       break;
     }
     case 'kasir': lanes[0]?.setCashier(animate); break;
-    case 'lanes': while (lanes.length < laneCount()) lanes.push(new Lane(lanes.length, animate)); bank.place(animate); break;
+    case 'lanes': while (lanes.length < laneCount()) lanes.push(new Lane(lanes.length, animate)); break;
     case 'up_rice': case 'up_egg': case 'up_milk': {
       const st = stalls[id.slice(3)];
       if (st) { st.setLevel(1 + levelOf(id), animate); if (animate) burst(new V3(st.x, 1.2, 0)); }
@@ -2129,7 +2130,6 @@ const groundArrow = new THREE.Group();
   m.rotation.x = -Math.PI / 2; groundArrow.add(m);
 }
 scene.add(groundArrow);
-function allPiles() { return bank.value(); }
 function guideTarget() {
   const pp = player.pos;
   // affordable pad?
@@ -2137,7 +2137,7 @@ function guideTarget() {
   for (const pad of buyPads.values()) {
     if (pad.locked || (pad.def.inf && levelOf(pad.def.id) > 0)) continue; // only point at new things
     const remain = priceOf(pad.def) - (state.paid[pad.def.id] || 0);
-    if (state.money >= remain || (state.money > 0 && state.money >= remain * 0.6 && allPiles() + state.money >= remain)) {
+    if (state.money >= remain || (state.money > 0 && state.money >= remain * 0.6 && pendingMoney + state.money >= remain)) {
       const d = Math.hypot(pad.x - pp.x, pad.z - pp.z);
       if (d < bd) { bd = d; best = pad; }
     }
@@ -2156,9 +2156,6 @@ function guideTarget() {
   // nobody at the checkout yet: serve the buyer waiting there
   const l0 = lanes[0];
   if (l0?.servePad && l0.queue.length && l0.queue[0].pos.distanceTo(l0.slot(0)) < 0.3) return { pos: new V3(l0.servePad.x, 0, l0.servePad.z), pad: l0.servePad };
-  if (st.count === 0) {
-    if (bank.pile.count > 0) return { pos: new V3(bank.pad.x, 0, bank.pad.z), pad: bank.pad };
-  }
   if (st.count > 0 && levelOf('worker_field') === 0) {
     // keep harvesting until full
     let p = null; bd = 1e9;
@@ -2235,7 +2232,7 @@ function readInput() {
 }
 
 // ================= Player update =================
-let collectT = 0, payT = 0, payDelay = 0, pickT = 0;
+let payT = 0, payDelay = 0, pickT = 0;
 let hintShown = true;
 function swayStack(stack, target, dt) {
   stack.sway = (stack.sway || 0) + (target - (stack.sway || 0)) * Math.min(1, dt * 6);
@@ -2283,22 +2280,6 @@ function updatePlayer(dt) {
     s.sellPad.setActive(s.playerOn);
     s.sellT -= dt;
     if (s.playerOn && s.sellT <= 0 && transferType(st, s.table, s.type, { dur: 0.28, arc: 1.0 }, batch(st.cap, 30))) { s.sellT = 0.06; sfx('drop'); }
-  }
-  // collect the money at the checkout
-  collectT -= dt;
-  const onMoney = bank.pad.contains(p, 0.15);
-  bank.pad.setActive(onMoney);
-  if (onMoney && collectT <= 0) {
-    collectT = 0.02;
-    for (let n = 0; n < 3; n++) {
-      const b = bank.pile.takeTop();
-      if (!b) break;
-      fly(b, () => _tmp.copy(player.pos).setY(1.2), {
-        dur: 0.25, arc: 0.8,
-        onDone: (o) => { scene.remove(o); state.money += o.userData.value; bumpMoney(); sfx('coin'); },
-      });
-    }
-    if (!bank.pile.count && bank.pile.extra > 0) { state.money += bank.pile.extra; bank.pile.extra = 0; bumpMoney(); }
   }
   // pay into unlock pads
   let onPad = null;
@@ -2380,12 +2361,11 @@ function updateCamera(dt) {
 function save() {
   if (resetting) return;
   for (const s of stallList()) state.tables[s.type] = s.table.count;
-  state.till = bank.value();
   state.stack = player.stack.items.map((o) => o.userData.type);
   state.tray = tray ? tray.count : 0;
   state.crate = crate ? crate.count : 0;
   state.pos = [+player.pos.x.toFixed(2), +player.pos.z.toFixed(2)];
-  try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch (e) { /* storage full or blocked */ }
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify({ ...state, money: state.money + pendingMoney })); } catch (e) { /* storage full or blocked */ }
 }
 setInterval(save, 4000);
 addEventListener('visibilitychange', () => { if (document.hidden) save(); });
@@ -2463,13 +2443,6 @@ refreshPads(false);
 for (const s of stallList()) {
   for (let i = 0; i < Math.min(state.tables[s.type] || 0, s.table.cap); i++) s.table.place(makeItem(s.type));
 }
-{
-  bank.place(false);
-  let v = state.till || 0;
-  const per = Math.max(4, v / 30);
-  while (v > 0 && bank.pile.count < 120) { const b = Math.min(v, per); bank.pile.place(makeBill(b)); v -= b; }
-  bank.pile.extra = v;
-}
 for (const t of state.stack || []) if (ITEMS[t] && player.stack.space > 0) player.stack.place(makeItem(t));
 if (tray) for (let i = 0; i < Math.min(state.tray || 0, tray.cap); i++) tray.place(makeItem('egg'));
 if (crate) for (let i = 0; i < Math.min(state.crate || 0, crate.cap); i++) crate.place(makeItem('milk'));
@@ -2480,7 +2453,7 @@ const intro = () => { if (!state.seenIntro) { state.seenIntro = true; setTimeout
 if (!HEROES.includes(state.hero)) openPicker(); else intro();
 
 // for automated checks only: index.html?debug exposes the game objects
-if (new URLSearchParams(location.search).has('debug')) window.PJ = { THREE, scene, camera, renderer, sun, player, customers, lanes, workers, stalls, state, setHero };
+if (new URLSearchParams(location.search).has('debug')) window.PJ = { THREE, scene, camera, renderer, sun, payToWallet, player, customers, lanes, workers, stalls, state, setHero };
 
 // ================= Main loop =================
 let last = performance.now();

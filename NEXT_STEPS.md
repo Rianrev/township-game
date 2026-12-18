@@ -286,6 +286,15 @@ Main harus terasa memuaskan. Terapkan di semua tahap, bukan di akhir saja:
 - Rantai olahan (penggilingan padi → beras, pabrik keju, toko kue) sebagai lapisan produksi dengan angka lebih besar.
 - Truk pesanan, event, hadiah harian, misi.
 
+## Uang langsung masuk dompet (keputusan pemilik, 18 Des 2026, selesai)
+- Tumpukan uang di sebelah kasir terakhir (`bank`, petaknya, `addBillsTo`, `state.till`) DIHAPUS. Pembayaran pembeli memanggil
+  `payToWallet(nilai, posisi meja)`: 1–5 lembar uang (div `.flybill`, CSS transition 0,6 dtk, sedikit turun lalu naik)
+  terbang dari meja kasir ke dompet di HUD; tiap lembar menambah bagiannya saat sampai (dompet berdenyut + bunyi koin).
+  Uang yang masih terbang (`pendingMoney`) ikut disimpan. Lebih dari 40 lembar terbang atau tab tersembunyi → langsung masuk.
+- Simpanan lama: `state.till` (dan `pile`/`piles`/`tills` yang lebih tua) dipindah ke `state.money` saat dimuat.
+- Panah petunjuk tidak lagi menunjuk tumpukan uang; `guideTarget` memakai `pendingMoney + state.money`.
+- Bagian "Pasar" di bawah masih menyebut tumpukan uang: itu sejarah, sekarang sudah tidak ada.
+
 ## Karakter ChatGPT (tugas 02 + 03) TERPASANG (18 Des 2026)
 - `js/main.js` bagian "People": `CHAR_FILES` memuat 10 GLB dari `assets/characters/` (cadangan untuk host tanpa .glb:
   `assets/characters/characters.json` = `{ nama: base64 }`, belum dibuat; buat saat memperbarui versi online, ±5,7 MB).

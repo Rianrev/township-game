@@ -139,3 +139,9 @@ html, body {
   background: #7cc95a; color: #fff; font-size: 26px; font-weight: 900;
 }
 #loading.gone { display: none; }
+/* bills flying from the checkout into the wallet (payToWallet) */
+.flybill {
+  position: fixed; left: 0; top: 0; width: 30px; height: 18px; margin: -9px 0 0 -15px;
+  border-radius: 4px; background: #5fd34a; border: 2px solid #2f8f25; box-shadow: 0 2px 4px rgba(0,0,0,.3);
+  transition: transform .6s cubic-bezier(.45, -0.35, .75, 1); will-change: transform; z-index: 50; pointer-events: none;
+}
