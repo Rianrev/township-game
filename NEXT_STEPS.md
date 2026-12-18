@@ -316,6 +316,11 @@ Main harus terasa memuaskan. Terapkan di semua tahap, bukan di akhir saja:
   (Pupuk); batas tumbuh fisik sekarang 2,5x perlu dinaikkan (misalnya 4x) supaya padi tidak kalah dari telur di akhir.
   Urutan usulan: mulai 4x3 → 6x6 di Farm Lv1 → 9x9 berikutnya. Sawah x -13..-4, z 3..12; pagar Lv1 diperpanjang sampai z 12.
   Pemilik menolak upgrade "Sabit Lebar" (panen 3 baris), jadi jangan ditambahkan.
+  **Prompt 05–10 sudah diperbarui untuk denah ini** (pemilik ingin ChatGPT membuat semua model tempat main; Claude hanya
+  memasang). Perubahannya: sawah maks 9x9; jarak meja 5,4 (skala paket = game ÷ 0,85); model uang dihapus; kandang ayam
+  dengan titik asal dan pintu hasil di tengah belakang (ban berjalan ke −Z, bagian belakang rendah); kandang sapi dengan
+  titik asal dan pintu hasil di sisi kiri (ban berjalan ke −X); wadah diputar game; petak ambil hanya bekerja saat pemain diam.
+  Saat memasang: kandang ayam perlu digeser sedikit ke selatan supaya wadah dan petak ambil di belakangnya terlihat kamera.
   Yang bisa dipakai dari ChatGPT: petak ambil di samping kandang, ukuran maksimum kandang/rak ditetapkan dari awal, roadmap fitur.
 
 ## Uang langsung masuk dompet (keputusan pemilik, 18 Des 2026, selesai)

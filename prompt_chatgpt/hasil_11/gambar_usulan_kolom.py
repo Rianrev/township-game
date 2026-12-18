@@ -60,7 +60,7 @@ rect(-7.6,1.2,2.1,1.6,(255,236,170),(170,130,40),'Perluas\nSawah',font=F(10))
 rect(-10.1,1.2,2.1,1.6,(255,236,170),(170,130,40),'Pupuk',font=F(10))
 # kandang ayam tepat di selatan rak telur, sisi ambil menghadap utara
 dashed(1.2-3.5,5.0,1.2+3.5,9.8,(120,90,30))
-rect(1.2,5.0+1.65,3.8,3.3,(232,207,122),(120,90,30),'KANDANG AYAM\n(diputar, pintu\nambil di utara)')
+rect(1.2,5.0+1.65,3.8,3.3,(232,207,122),(120,90,30),'KANDANG AYAM\n(pintu hasil\ndi belakang)')
 rect(1.2,4.15,2.0,1.0,(255,250,220),(200,150,40),'AMBIL TELUR',font=F(10))
 d.text(P(4.9,8.3),'garis putus =\nmaks 7x4.8',fill=(90,60,20),font=F(11))
 for x,n in [(-1.3,'Tambah\nAyam'),(1.2,'Pakan\nAyam'),(3.7,'Naik\nKandang')]:

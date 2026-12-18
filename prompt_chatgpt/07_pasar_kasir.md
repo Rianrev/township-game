@@ -1,12 +1,13 @@
-# Tugas 07: meja pasar (8 tingkat), meja kasir, dan uang
+# Tugas 07: meja pasar (8 tingkat) dan meja kasir
 
-Pasar di game bergaya swalayan. Tiga meja (padi, telur, susu) berjejer ke arah X dengan jarak 4,24 m (pusat ke pusat).
-Pemain menaruh barang dari **depan** (+Z, di sana ada petak TARUH). Pembeli mengambil barang dari **belakang** (-Z), lalu
+Pasar di game bergaya swalayan. Tiga meja (padi, telur, susu) berjejer ke arah X dengan jarak 5,4 m (pusat ke pusat).
+Pemain menaruh barang dari **depan** (+Z, di sana ada petak TARUH, dan di kiri depannya petak upgrade meja). Tepat di
+belakang petak TARUH ada sumber barangnya (sawah, kandang ayam, peternakan sapi). Pembeli mengambil barang dari **belakang** (-Z), lalu
 membayar di meja kasir. Meja bisa di-upgrade tanpa batas; tingkat 1–8 masing-masing punya model sendiri yang makin besar
 dan meriah. Game mewarnai setiap meja sesuai produknya: padi merah #D84A3C, telur jingga #F0A030, susu biru #3F8FE0.
 
 **Kerjakan bertahap dan tunggu saya bilang "lanjut" setelah tiap tahap:** (1) `stall_1`–`stall_4`, (2) `stall_5`–`stall_8`,
-(3) meja kasir dan uang.
+(3) meja kasir.
 
 ## A. Aturan semua meja (`stall_1` … `stall_8`)
 - **Titik asal** di tanah, di tengah bawah meja. Sisi pemain = depan (+Z), menghadap kamera.
@@ -19,10 +20,10 @@ dan meriah. Game mewarnai setiap meja sesuai produknya: padi merah #D84A3C, telu
 - **Badan meja** (bagian yang padat) kira-kira: Lv1–4 x ±1,24, z ±0,66; Lv5–6 x ±1,56, z −0,88 sampai +0,73; Lv7–8 boleh
   dengan tiang sampai x ±1,88.
 - **Batas tapak:**
-  - Depan: maks z +1,1 (di depan ada petak TARUH).
+  - Depan: maks z +1,1 (di depan ada petak TARUH, dan di kiri depan, x −3,4 sampai −1,3, petak upgrade meja).
   - Belakang: di bagian tengah selebar 2,4, maks z −1,05 (pembeli berdiri di z −1,47, tiga berjajar).
   - Lebar total (tiang, atap, tenda): Lv1–6 maks 3,8, Lv7–8 maks 4,1. Hiasan rendah (di bawah 1 m, seperti pot atau peti)
-    boleh sampai lebar 5,6 di Lv7–8.
+    boleh sampai lebar 5,0 di Lv7–8, tetapi hanya di separuh belakang (z < 0), karena kiri depan dipakai petak upgrade.
 - **Warna produk:** cat meja, tenda, dan bendera utama memakai material `StallPaint` (tekstur abu-abu, diwarnai game).
   Sisanya memakai `Fixed`. Pastikan bagus di ketiga warna: render ketiganya.
 - **`SignArea`** = tempat game menulis nama meja: ikon + nama produk + bintang tingkat, misalnya "🌾 PADI ★★★☆☆☆☆☆".
@@ -43,7 +44,7 @@ dan meriah. Game mewarnai setiap meja sesuai produknya: padi merah #D84A3C, telu
 | 5 | Kios Besar | meja lebar (Lv5–8), rak di belakang meja, empat tiang, tenda panjang, papan di atas, peti hasil bumi | 4,2 × 4,2 × 1,9 |
 | 6 | Kios Beratap | atap genteng miring (tinggi di depan), list emas, lampu, bendera, peti | 4,35 × 4,7 × 2,3 |
 | 7 | Los Pasar | aula terbuka beratap pelana di enam tiang, lampion, peti di samping | 4,6 × 5,0 × 2,3 |
-| 8 | Los Pasar Besar | atap tumpang dua bergaya joglo di tiang beralas batu, list emas, umbul-umbul, lampion, pot palem | 5,6 × 5,1 × 2,9 |
+| 8 | Los Pasar Besar | atap tumpang dua bergaya joglo di tiang beralas batu, list emas, umbul-umbul, lampion, pot palem | 5,0 × 5,1 × 2,9 |
 
 Setiap tingkat harus terasa jelas lebih "naik kelas" daripada tingkat sebelumnya, juga dari kamera game.
 
@@ -59,18 +60,12 @@ Saat ini meja kasir hanya kotak-kotak sederhana. Ada sampai 4 jalur kasir berjej
   y 2,41 menghadap depan. Game menulis angka 1–4 di sana.
 - Aksen merah #E8573F (sama dengan seragam kasir). Satu material. Maks 1.500 segitiga.
 
-## D. Uang (`money`)
-Uang dari pembeli terbang ke tumpukan uang di samping kasir, lalu pemain mengambilnya. Tumpukan berupa grid 2 ke X (jarak
-0,61) × 4 ke Z (jarak 0,33), sampai 15 lapis.
-- Satu gepok uang kertas diikat pita, berbaring. Tapak maks 0,59 (X) × 0,31 (Z), tinggi **tepat** 0,10. Titik asal di tengah
-  alas. Satu material. Maks 60 segitiga.
-- Hijau cerah (warna lama #4CB83C) supaya langsung terbaca sebagai uang. Desainnya umum: jangan meniru uang kertas negara
-  mana pun, tanpa angka atau tulisan. Simbol sederhana (koin, daun) boleh.
+Uang dari pembeli langsung terbang ke dompet di layar, jadi tidak ada tumpukan uang dan model uang tidak diperlukan.
 
 ## Uji
-- Tiga meja berjejer (jarak 4,24) dengan warna padi, telur, dan susu, untuk setiap tahap (Lv1–4, lalu Lv5–8), dengan kotak
+- Tiga meja berjejer (jarak 5,4) dengan warna padi, telur, dan susu, untuk setiap tahap (Lv1–4, lalu Lv5–8), dengan kotak
   dummy setinggi 1,7 di `StackBase` dan Nara berdiri di depan. Render dari kamera game dan dari depan.
-- Meja kasir dengan Nara di posisi pembeli dan di posisi kasir, plus tumpukan uang 2 × 4 × 5 lapis.
+- Meja kasir dengan Nara di posisi pembeli dan di posisi kasir.
 
 ## Serahkan
 Per tahap: `.glb` (node akar dengan nama persis seperti di atas), `.blend` sumber, gambar uji, dan catatan teknis (ukuran,

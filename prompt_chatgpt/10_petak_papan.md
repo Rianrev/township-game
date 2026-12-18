@@ -2,8 +2,9 @@
 
 **Petak** adalah zona di tanah yang diinjak pemain. Saat ini game menggambarnya sebagai persegi datar bersudut bulat dengan
 tulisan. Ada tiga jenis:
-1. **Petak tindakan**: TARUH (taruh barang di meja), KASIR (layani pembeli), ambil telur 🥚 atau susu 🥛 (di depan wadah),
-   dan ambil uang. Sekarang: garis tepi putih putus-putus dan isi putih transparan. Saat diinjak, petak berubah biru muda
+1. **Petak tindakan**: TARUH (taruh barang di meja), KASIR (layani pembeli), dan ambil telur 🥚 atau susu 🥛 (di samping wadah).
+   Barang hanya terambil kalau pemain berdiri diam sebentar di petak itu, jadi beri tanda kecil yang bisa terisi (misalnya
+   lingkaran kemajuan) saat pemain diam. Sekarang: garis tepi putih putus-putus dan isi putih transparan. Saat diinjak, petak berubah biru muda
    menyala. Ukuran 1,1 × 1,35 sampai 2,35 × 1,5.
 2. **Petak beli / upgrade**: ikon, nama, info (misalnya "muat 12"), dan harga dengan ikon uang. Latar gelap, garis tepi putih.
    Saat pemain berdiri di atasnya, uangnya mengalir dan isi hijau naik dari bawah sebagai tanda kemajuan. Ukuran 2,0 × 2,0

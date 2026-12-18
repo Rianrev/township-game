@@ -1,14 +1,15 @@
 # Tugas 06: petak sawah dan tanaman padi
 
-Sawah di game adalah grid petak dengan jarak 1,18 m (pusat ke pusat), mulai dari 4 × 3 petak dan bisa tumbuh sampai
-10 × 16 = 160 petak sekaligus. Setiap petak = `soil` + `rice_plant`. Padi tumbuh ±7 detik. Saat matang, pemain atau pegawai
-memanennya (ikat padi melompat ke punggung) dan tanaman kembali menjadi tunas. Karena 160 petak bisa tampil bersamaan,
-kedua aset ini harus sangat hemat.
+Sawah di game adalah grid petak dengan jarak 1,18 m (pusat ke pusat), tepat di belakang meja padi. Sawah mulai dari 4 × 3
+petak, lalu 6 × 6, dan paling besar 9 × 9 = 81 petak. Upgrade utamanya bukan memperluas sawah, tetapi mempercepat tumbuh
+(Pupuk), jadi padi bisa tumbuh jauh lebih cepat dari ±7 detik. Setiap petak = `soil` + `rice_plant`. Saat matang, pemain
+atau pegawai memanennya (ikat padi melompat ke punggung) dan tanaman kembali menjadi tunas. Karena 81 petak bisa tampil
+bersamaan dan sering berganti tahap, kedua aset ini harus hemat.
 
 ## `soil` (satu material, titik asal di tengah alas)
 - Tapak **tepat** 1,08 × 1,08 (antarpetak ada celah 0,1 supaya terlihat sebagai petak). Permukaan atas **tepat** di y 0,14.
 - Tanah sawah basah cokelat tua dengan 3 alur melintang ke X, tepi membulat. Maks 120 segitiga.
-- Harus tetap enak dilihat saat berderet rapat 10 × 16, dan menonjol di atas rumput (#86D063) dan jalan tanah (#E3B877).
+- Harus tetap enak dilihat saat berderet rapat 9 × 9, dan menonjol di atas rumput (#86D063) dan jalan tanah (#E3B877).
 
 ## `rice_plant` (satu material, titik asal di dasar rumpun)
 Game menaruhnya di atas `soil` (y 0,14) dan memutar setiap rumpun secara acak di sumbu Y, jadi bentuknya harus bagus dari
@@ -28,7 +29,7 @@ Game menampilkan satu per satu:
 - Bulir dan tangkai ada di dalam mesh tahap masing-masing (tanpa mesh tambahan).
 
 ## Uji
-Render grid 10 × 4 dengan campuran ketiga tahap dari kamera game, dengan Nara berdiri di tepi sawah, dan satu tampak dekat
+Render grid 9 × 9 dengan campuran ketiga tahap dari kamera game, dengan Nara berdiri di tepi sawah, dan satu tampak dekat
 satu petak per tahap.
 
 ## Serahkan

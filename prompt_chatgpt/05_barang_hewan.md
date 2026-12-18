@@ -16,10 +16,11 @@ bawahnya. Karena itu tingginya harus tepat dan alasnya datar, supaya tumpukan ti
 - Ketiganya harus langsung terbedakan dari atas: padi kuning emas, telur krem, susu putih + biru.
 - Boleh menawarkan satu alternatif untuk telur (misalnya wadah kecil berisi 3–4 telur) dengan ukuran dan tinggi yang sama.
 
-## B. Wadah di depan kandang (satu material, titik asal di tengah alas)
+## B. Wadah di ujung ban berjalan (satu material, titik asal di tengah alas)
 Hasil kandang keluar lewat pintu, berjalan di ban berjalan, lalu ditata di wadah ini. Pemain dan pegawai mengambilnya dari
 depan (+Z). Ban berjalan datang dari belakang (-Z) tepat di tengah dengan permukaan di y 0,37, jadi bagian tengah tepi
-belakang wadah tidak boleh lebih tinggi dari 0,37.
+belakang wadah tidak boleh lebih tinggi dari 0,37. Game memutar wadah sesuai letak kandang (wadah telur ada di belakang
+kandang ayam, wadah susu di sisi kiri kandang sapi), jadi wadah harus rapi dilihat dari semua sisi.
 
 | Aset | Bentuk | Tapak (tepat, X × Z) | `StackBase` | Tataan barang per lapis | Segitiga maks |
 | --- | --- | --- | --- | --- | --- |
