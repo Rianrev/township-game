@@ -94,11 +94,12 @@
 - Save: `state.tables` dan `state.piles` per barang. Save lama (`table`, `pile`) dipindahkan otomatis.
 - Versi online (artifact claude.ai) memakai three.js dari jsDelivr dan model sebagai
   `assets/models/assets.json` (GLB base64), karena `.glb` tidak bisa dilayani di sana.
-  Versi online (artifact "Panen Jaya", diperbarui 18 Des 2026, versi `1797572069-183b`) memuat semua yang ada di repo sampai
-  karakter ChatGPT tugas 02 + 03, cahaya baru, dan uang langsung masuk dompet. Untuk memperbaruinya lagi:
+  Versi online (artifact "Panen Jaya", diperbarui 18 Des 2026, versi `1797585574-ebda`) memuat semua yang ada di repo sampai
+  karakter ChatGPT tugas 02 + 03, cahaya baru, uang langsung masuk dompet, dan barang/hewan ChatGPT tugas 05. Untuk memperbaruinya lagi:
   salin `index.html` (ganti importmap ke jsDelivr three@0.187.0, `three/addons/` → `examples/jsm/`), `style.css`, `js/main.js`,
   buat `assets/models/assets.json` = `{"glb": "<base64 dari assets.glb>"}` dan `assets/characters/characters.json` =
-  `{ "<nama di CHAR_FILES>": "<base64 GLB>" }` (±5,7 MB), lalu publish_files ke slug `4451e95d-6135-42ee-8e89-eb26c33f7e4e`.
+  `{ "<nama di CHAR_FILES>": "<base64 GLB>" }` (±5,7 MB), `assets/models/tugas05/Panen_Jaya_05.json` = `{"glb": "<base64>"}`
+  (±0,4 MB), lalu publish_files (mode patch: cukup file yang berubah) ke slug `4451e95d-6135-42ee-8e89-eb26c33f7e4e`.
 
 ## Hewan sebagai bangunan bertingkat (Tahap 2, selesai)
 - `BARNS` di awal `js/main.js` (bagian "Animal buildings"): per produk (`egg`, `milk`) jenis hewan, jumlah awal
@@ -377,8 +378,8 @@ Main harus terasa memuaskan. Terapkan di semua tahap, bukan di akhir saja:
 
 ## Barang dan hewan ChatGPT (tugas 05) TERPASANG (18 Des 2026)
 - `js/main.js` bagian "Blender assets": setelah `assets.glb`, loader kedua memuat `assets/models/tugas05/Panen_Jaya_05.glb`
-  (cadangan host tanpa .glb: `assets/models/tugas05/Panen_Jaya_05.json` = `{"glb": base64}`, belum dibuat; buat saat memperbarui
-  versi online, ±0,4 MB). Tiap akar dibungkus grup (`ASSETS[nama]`, skala 1, digerakkan/di-popIn game) berisi akar GLB
+  (cadangan host tanpa .glb: `assets/models/tugas05/Panen_Jaya_05.json` = `{"glb": base64}`, ±0,4 MB, hanya ada di versi
+  online; jalur cadangan diuji lokal tanpa .glb dan berjalan). Tiap akar dibungkus grup (`ASSETS[nama]`, skala 1, digerakkan/di-popIn game) berisi akar GLB
   berskala `PACK_SCALE` 0,85. Nama yang sama di `assets.glb` (rice, egg, milk, egg_crate, milk_crate, chicken, cow) tertimpa;
   model lama itu masih dibuat `build_assets.py` tapi tidak dipakai lagi (boleh dihapus dari build agar unduhan lebih kecil).
 - Material asli GLB (PBR + palet 64 × 64 nearest) dipakai apa adanya, sama seperti karakter (bukan Lambert).
