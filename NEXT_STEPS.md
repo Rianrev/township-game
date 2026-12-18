@@ -305,6 +305,16 @@ Main harus terasa memuaskan. Terapkan di semua tahap, bukan di akhir saja:
     diminta ke ChatGPT (tugas 02). Pembeli dirakit acak dari kit modular (tugas 04: badan M/F, bagian kulit yang bisa
     disembunyikan, potongan Head/Hair/Top/Bottom/Shoes/Hat, material slot abu-abu yang diwarnai game, `manifest.json`).
     Prompt di `prompt_chatgpt/` sudah disesuaikan; pemilik akan mengirim hasil ChatGPT.
+  - **Ganti SEMUA aset ke gaya Pasar Pagi (keputusan pemilik 18 Des 2026, belum dikerjakan):** tata letak farm TETAP sama,
+    hanya tampilannya diganti. Setiap tingkat upgrade dapat model sendiri (stall_1..8, coop_1..5, barn_1..5). Gaya petak
+    bayar/ambil dan papan nama (kotak + huruf, dibuat di three.js) juga ikut diubah. Tugas sesi berikutnya: tulis prompt
+    ChatGPT per kelompok di `prompt_chatgpt/` (05_barang_hewan, 06_sawah, 07_pasar_kasir, 08_kandang, 09_lingkungan,
+    10_petak_papan) dengan ukuran dalam skala paket (ukuran game ÷ 0,85), titik asal, dan titik interaksi yang diukur dari
+    `blender/build_assets.py` dan `js/main.js` (mis. kandang: asal di tengah depan pintu, lubang produk y 0,32 ke ban
+    berjalan, badan ke -z; meja: petak TARUH di +z, pembeli mengambil dari -z; ukuran tumpukan barang `STALLS.layout`).
+    Daftar aset: chicken, cow, rice, egg, milk, egg_crate, milk_crate, soil, rice_plant, stall_1..8, meja kasir (three.js),
+    tumpukan uang, coop_1..5, barn_1..5, conveyor, hen_house, trough, hay, hall, truck, tree, bush, fence_post, fence_rail,
+    tanah/rumput/jalan, petak, papan nama. Urutan: karakter → barang & hewan → sawah → pasar & kasir → kandang → lingkungan.
   - Catatan untuk memasang kit modular: banyak SkinnedMesh per pembeli = banyak draw call; gabungkan potongan per pembeli saat
     dibuat (satu skeleton) bila HP terasa berat.
   - Pertanyaan lama (sudah dijawab kecuali Raka): pemain = Nara atau Raka; Raka (kumis + kaus merah + overall biru + topi) mirip tokoh game terkenal,
