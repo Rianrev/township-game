@@ -295,6 +295,8 @@ Main harus terasa memuaskan. Terapkan di semua tahap, bukan di akhir saja:
   mendekati mejanya dan petak ambil menghadap ke meja, tidak di jalur lewat; B) tata letak tetap, petak ambil telur/susu
   dipindah ke sisi yang tidak dilewati, dan petak ambil hanya mengambil saat pemain berhenti sebentar (tidak saat lewat);
   C) gabungan. Tanyakan juga apakah sawah ikut dipindah, apa yang mengganggu dari posisinya sekarang.
+- Pemilik meminta prompt ChatGPT untuk rekomendasi denah + fitur: `prompt_chatgpt/11_denah_dan_fitur.md` dengan gambar
+  `prompt_chatgpt/11_denah_sekarang.png` (dibuat dari posisi di kode). Tunggu hasil ChatGPT sebelum memilih A/B/C.
 - Ingat `LAYOUT_VERSION` dinaikkan bila posisi berubah, dan rute pegawai (`WORKER_JOBS`) serta petak upgrade ikut dipindah.
 
 ## Uang langsung masuk dompet (keputusan pemilik, 18 Des 2026, selesai)
