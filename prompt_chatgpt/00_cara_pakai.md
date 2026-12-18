@@ -7,4 +7,4 @@
 4. Minta hasil dalam satu ZIP: `.blend`, `.glb`, gambar pratinjau, dan catatan (jumlah segitiga, nama tulang, nama klip,
    tinggi). Kirim ZIP itu ke Claude Code; Claude yang memasang dan menguji di game.
 
-Urutan yang disarankan: 02 (klip lari, wajib sebelum karakter dipasang) → 03 (pegawai) → 04 (pembeli tambahan).
+Urutan yang disarankan: 02 (klip lari + cara membawa barang, wajib sebelum karakter dipasang) → 04 (kit pembeli acak) → 03 (pegawai).

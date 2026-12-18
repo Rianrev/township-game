@@ -25,15 +25,22 @@ Jangan mengubah enam aset asli kecuali saya minta. Jawab dalam bahasa Indonesia.
    Game menggambar dengan material Lambert (hanya warna difus): roughness, specular, normal map, emissive, dan vertex
    color DIABAIKAN. Semua warna harus ada di tekstur palet. Jangan memakai tekstur lain.
 4. **Rig karakter:** nama tulang sama dengan Bimo/Lila/Sari/Joko: Root, Hips, Spine, Head, CoinSocket, ItemSocket,
-   UpperArm/Forearm/Hand.L/.R, Thigh/Shin/Foot.L/.R. Tulang aksesori boleh ditambah (seperti Ponytail pada Nara) asal
-   yang lain tetap.
+   UpperArm/Forearm/Hand.L/.R, Thigh/Shin/Foot.L/.R, ditambah StackSocket atau BasketTop (lihat poin 6). Tulang aksesori
+   boleh ditambah (seperti Ponytail pada Nara) asal yang lain tetap.
 5. **Klip animasi (nama persis, huruf besar-kecil sama, di tempat/in place, 24 fps, berulang mulus):**
-   Idle (3 dtk), Walk (1 dtk), CarryIdle (3 dtk), CarryWalk (1 dtk), **Run** dan **CarryRun** (lihat tugas 02), dan Pay
-   (2 dtk, sekali main) untuk pembeli. Mulai dan akhiri setiap klip di pose yang sama.
-6. **Barang bawaan:** game membuat tumpukan barangnya sendiri (padi, telur, botol susu) di depan tangan. Keranjang, peti,
-   dan koin harus mesh TERPISAH yang menempel di ItemSocket/CoinSocket dan bisa disembunyikan tanpa merusak animasi.
-   Saat CarryIdle/CarryWalk/CarryRun kedua tangan menahan beban di depan dada, telapak menghadap ke atas, sekitar
-   0,35 m di depan badan.
+   - Semua orang: Idle (3 dtk), Walk (1 dtk), **Run** (lihat tugas 02).
+   - Pemain dan pegawai (barang ditumpuk di PUNGGUNG): **BackIdle** dan **BackRun**.
+   - Pembeli (barang ditumpuk di KERANJANG BELANJA yang dibawa di depan): **BasketIdle**, **BasketWalk**, **BasketRun**,
+     dan Pay (2 dtk, sekali main).
+   Mulai dan akhiri setiap klip di pose yang sama.
+6. **Barang bawaan:** game membuat tumpukan barangnya sendiri (ikat padi, telur, botol susu), jadi model TIDAK boleh berisi
+   barang dagangan.
+   - Pemain dan pegawai: tambahkan tulang **StackSocket** di punggung atas (titik dasar tumpukan, sumbu Y ke atas, ±0,12 m
+     di belakang punggung). Saat BackIdle/BackRun badan condong ke depan ±10° dan kedua tangan memegang tali ransel di
+     bahu. Tidak ada peti di tangan.
+   - Pembeli: keranjang belanja kosong (mesh terpisah, akhiran `Basket_`) di **ItemSocket**, dipegang kedua tangan di depan
+     perut, ±0,3 m di depan badan, alas datar ±0,45 × 0,3 m. Tambahkan tulang **BasketTop** di tengah mulut keranjang
+     (sumbu Y ke atas): game menumpuk barang mulai dari titik itu. Koin terpisah di **CoinSocket**.
 7. **Anggaran:** badan berpakaian ≤ 8.300 segitiga, properti terpisah ≤ 1.500. Ukuran `.glb` ≤ 700 KB. Puluhan karakter
    tampil bersamaan di HP.
 8. **Nama:** node akar = nama aset (mis. `Kasir_Rina`), mesh badan = nama yang sama tanpa spasi, properti diberi akhiran

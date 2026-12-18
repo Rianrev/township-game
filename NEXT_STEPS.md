@@ -299,7 +299,15 @@ Main harus terasa memuaskan. Terapkan di semua tahap, bukan di akhir saja:
     sapi/kasir) tetap model lama sampai tugas 03 selesai; versi online bertambah ±4 MB base64.
   - Masalah utama: klip Walk = 0,76 m/detik, padahal pembeli 3,0–3,4 dan pemain 4,2–6,6 m/detik → kaki tergelincir. Solusi:
     klip Run/CarryRun (prompt tugas 02).
-  - Pertanyaan ke pemilik: pemain = Nara atau Raka; Raka (kumis + kaus merah + overall biru + topi) mirip tokoh game terkenal,
+  - **Keputusan pemilik (18 Des 2026):** seluruh gaya game akan mengikuti gaya Pasar Pagi (lebih berwarna). Pemain memilih
+    sendiri Nara atau Raka. Pemain dan pegawai tetap menumpuk barang di punggung (tulang `StackSocket`, klip BackIdle/BackRun);
+    pembeli membawa keranjang belanja di depan dan barang ditumpuk di keranjang (tulang `BasketTop`, klip Basket*). Klip lari
+    diminta ke ChatGPT (tugas 02). Pembeli dirakit acak dari kit modular (tugas 04: badan M/F, bagian kulit yang bisa
+    disembunyikan, potongan Head/Hair/Top/Bottom/Shoes/Hat, material slot abu-abu yang diwarnai game, `manifest.json`).
+    Prompt di `prompt_chatgpt/` sudah disesuaikan; pemilik akan mengirim hasil ChatGPT.
+  - Catatan untuk memasang kit modular: banyak SkinnedMesh per pembeli = banyak draw call; gabungkan potongan per pembeli saat
+    dibuat (satu skeleton) bila HP terasa berat.
+  - Pertanyaan lama (sudah dijawab kecuali Raka): pemain = Nara atau Raka; Raka (kumis + kaus merah + overall biru + topi) mirip tokoh game terkenal,
     sebaiknya diubah; tumpukan pemain tetap di punggung atau pindah ke depan (sesuai animasi); pasang sekarang dengan Walk
     dipercepat atau tunggu klip lari.
 - **Model karakter baru (18 Des 2026): PREVIEW SUDAH DIBUAT, MENUNGGU PILIHAN PEMILIK. Game belum diubah.**
