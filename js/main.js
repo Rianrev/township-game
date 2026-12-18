@@ -544,7 +544,8 @@ class Stack {
   }
   place(obj) {
     this.anchor.add(obj);
-    obj.rotation.set(0, 0, 0);
+    obj.rotation.set(0, this.itemRot ? this.itemRot(obj.userData.type) : 0, 0);
+    obj.scale.setScalar(this.itemScale || 1);
     this.items.push(obj);
     this.relayout();
   }
@@ -664,7 +665,7 @@ function updateCarryLimits() {
   for (const l of stackLabels) {
     if (!l.head) continue;
     const st = l.stack, r = l.head.position;
-    _clipA.set(r.x, BACK_STACK.y, r.z, 1).applyMatrix4(_vp);
+    _clipA.set(r.x, STACK_Y, r.z, 1).applyMatrix4(_vp);
     _clipB.set(0, 1, 0, 0).applyMatrix4(_vp);
     const den = _clipB.y - SCREEN_EDGE * _clipB.w;
     let t = den > 1e-6 ? (SCREEN_EDGE * _clipA.w - _clipA.y) / den : 60;
@@ -816,39 +817,104 @@ class Pad {
 }
 
 // ================= People =================
-const SKINS = [0xf2c49b, 0xe0a878, 0xc68650, 0x9c6b43];
-const HAIRS = [0x3b2a1e, 0x5a3a22, 0x1e1a18, 0xb8752e, 0x7a4a2a];
-const SHIRTS = [0xe85d5d, 0x5d9ee8, 0xf2b84b, 0x8ad16b, 0xc77ae0, 0xf27fb0, 0x4fc7b6];
-const BACK_STACK = new V3(0, 0.62, -0.33); // items carried on the back (player, workers)
-const FRONT_STACK = new V3(0, 0.78, 0.36); // items held in front (customers)
-// Cartoon character from Blender (armature + Idle/Walk/CarryIdle/CarryWalk clips)
-function makePerson({ shirt, pants = 0x3d5a9c, skin = SKINS[0], hair = HAIRS[0], cap = null, apron = null, longHair = false } = {}) {
-  const root = cloneSkinned(ASSETS.person);
-  const get = (n) => root.getObjectByName(n);
-  recolor(root, 'Shirt', shirt); recolor(root, 'Pants', pants); recolor(root, 'Skin', skin); recolor(root, 'Hair', hair);
-  get('Cap').visible = !!cap; if (cap) recolor(root, 'Cap', cap);
-  get('Fringe').visible = !cap;
-  get('Apron').visible = !!apron; if (apron) recolor(root, 'Apron', apron);
-  get('LongHair').visible = longHair;
-  root.traverse((o) => { if (o.isSkinnedMesh) o.frustumCulled = false; });
-  const mixer = new THREE.AnimationMixer(root);
-  const actions = {};
-  for (const n of ['Idle', 'Walk', 'CarryIdle', 'CarryWalk']) actions[n] = mixer.clipAction(CLIPS[n]);
-  actions.Idle.play();
-  actions.Idle.time = rand(0, 2);
-  return { root, mixer, actions, cur: 'Idle' };
+// Pasar Pagi characters (assets/characters/, made in ChatGPT): one GLB per character with its own palette
+// texture, rig and clips. Each person = an outer group the game moves (and popIn scales) holding the model
+// at CHAR_SCALE. Clips run in place; the run clips cover RUN_SPEED m/s of game ground at timeScale 1.
+const CHAR_FILES = {
+  Nara: 'tugas02/Nara_Mobile', Raka: 'tugas02/Raka',
+  Bimo: 'tugas02/Bimo', Lila: 'tugas02/Lila', Sari: 'tugas02/Sari', Joko: 'tugas02/Joko',
+  Pegawai_Sawah: 'tugas03/Pegawai_Sawah', Pegawai_Ayam: 'tugas03/Pegawai_Ayam', Pegawai_Sapi: 'tugas03/Pegawai_Sapi',
+  Kasir: 'tugas03/Kasir',
+};
+const HEROES = ['Nara', 'Raka'];
+const BUYERS = ['Bimo', 'Lila', 'Sari', 'Joko'];
+const CHAR_SCALE = 0.85;
+const RUN_SPEED = 3.825; // m/s (game) of Run, BackRun and BasketRun at timeScale 1
+const WALK_SPEED = 0.646; // m/s (game) of Walk and BasketWalk at timeScale 1
+const WALK_MAX = 1.6; // slower than this: Walk instead of Run
+const RUNS = new Set(['Run', 'BackRun', 'BasketRun']);
+const STACK_Y = 0.89; // height of StackSocket (game units), where carried stacks start
+const CHARS = {};
+{
+  const loader = new GLTFLoader();
+  let packed = null; // hosts that can't serve .glb: every character base64-encoded in one JSON
+  await Promise.all(Object.entries(CHAR_FILES).map(async ([name, file]) => {
+    let gltf;
+    try {
+      gltf = await loader.loadAsync(`assets/characters/${file}.glb`);
+    } catch (e) {
+      packed ??= fetch('assets/characters/characters.json').then((r) => r.json());
+      const bytes = Uint8Array.from(atob((await packed)[name]), (c) => c.charCodeAt(0));
+      gltf = await loader.parseAsync(bytes.buffer, '');
+    }
+    // the GLB's own material (PBR, roughness 0.7, palette texture with nearest filtering) is kept as is:
+    // swapping it for Lambert made the characters flat and lost the look they have in ChatGPT's renders
+    gltf.scene.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+    CHARS[name] = { scene: gltf.scene, clips: Object.fromEntries(gltf.animations.map((c) => [c.name, c])) };
+  }));
 }
-function animatePerson(p, speed, dt, carrying = false) {
-  const moving = speed > 0.2;
-  const want = moving ? (carrying ? 'CarryWalk' : 'Walk') : (carrying ? 'CarryIdle' : 'Idle');
-  if (want !== p.cur) {
-    const next = p.actions[want];
-    next.reset().play();
-    p.actions[p.cur].crossFadeTo(next, 0.18, false);
-    p.cur = want;
-  }
-  if (moving) p.actions[want].timeScale = clamp(speed / 3.6, 0.6, 2.2);
+function makePerson(name) {
+  const src = CHARS[name];
+  const model = cloneSkinned(src.scene);
+  const body = new THREE.Group();
+  body.scale.setScalar(CHAR_SCALE);
+  body.add(model);
+  const root = new THREE.Group();
+  root.add(body);
+  const mixer = new THREE.AnimationMixer(model);
+  const actions = {};
+  for (const [n, clip] of Object.entries(src.clips)) actions[n] = mixer.clipAction(clip);
+  if (actions.Pay) { actions.Pay.setLoop(THREE.LoopOnce, 1); actions.Pay.clampWhenFinished = true; }
+  actions.Idle.play();
+  actions.Idle.time = rand(0, actions.Idle.getClip().duration);
+  return { name, root, body, model, mixer, actions, cur: 'Idle', bone: (n) => model.getObjectByName(n), stackAnchor: null };
+}
+// crossfade to another clip; between two run clips the step phase carries over (same 0.55 s cycle)
+function setClip(p, name, fade = 0.18) {
+  if (p.cur === name) return p.actions[name];
+  const prev = p.actions[p.cur], next = p.actions[name];
+  next.reset();
+  if (RUNS.has(p.cur) && RUNS.has(name)) next.time = prev.time % next.getClip().duration;
+  next.play();
+  prev.crossFadeTo(next, fade, false);
+  p.cur = name;
+  return next;
+}
+// `load`: something on the back (player, workers) or in the basket (buyers)
+function animatePerson(p, speed, dt, load = false) {
+  const basket = !!p.actions.BasketIdle;
+  let want;
+  if (speed < 0.2) want = load ? (basket ? 'BasketIdle' : 'BackIdle') : 'Idle';
+  else if (load) want = basket ? (speed < WALK_MAX ? 'BasketWalk' : 'BasketRun') : 'BackRun';
+  else want = speed < WALK_MAX ? 'Walk' : 'Run';
+  const a = setClip(p, want);
+  if (RUNS.has(want)) a.setEffectiveTimeScale(speed / RUN_SPEED);
+  else if (speed >= 0.2) a.setEffectiveTimeScale(clamp(speed / WALK_SPEED, 0.5, 2.5));
+  else a.setEffectiveTimeScale(1);
   p.mixer.update(dt);
+  // the back stack shows once the hands hold the straps (the pose is mostly in), not while it blends
+  if (p.stackAnchor) p.stackAnchor.visible = p.actions.BackIdle.getEffectiveWeight() + p.actions.BackRun.getEffectiveWeight() >= 0.5;
+}
+// a stack on a bone of the character; the anchor undoes CHAR_SCALE so items and layouts stay in game units
+function boneStack(p, boneName, cap, layout = null, maxShown = Infinity, maxH = Infinity) {
+  const st = new Stack(p.bone(boneName), new V3(), cap, layout, maxShown, maxH);
+  st.anchor.scale.setScalar(1 / CHAR_SCALE);
+  return st;
+}
+function backStack(p, cap) {
+  const st = boneStack(p, 'StackSocket', cap);
+  p.stackAnchor = st.anchor;
+  return st;
+}
+// The shopping basket (alas ±0.38 × 0.26 game): items at 60%, two side by side, at most two low layers
+// (the rest is counted on the badge); rice bundles turned front to back so two fit across
+const BASKET_SCALE = 0.6;
+const basketLayout = (i) => new V3(i % 2 ? 0.085 : -0.085, Math.floor(i / 2) * 0.15, 0);
+function basketStack(p, cap) {
+  const st = boneStack(p, 'BasketTop', cap, basketLayout, 4);
+  st.itemScale = BASKET_SCALE;
+  st.itemRot = (type) => (type === 'rice' ? Math.PI / 2 : 0);
+  return st;
 }
 function faceTowards(obj, dx, dz, dt, rate = 12) {
   if (Math.abs(dx) + Math.abs(dz) < 1e-4) return;
@@ -1285,12 +1351,12 @@ class Lane {
   setCashier(animate) {
     if (this.cashier) return;
     if (this.servePad) { this.servePad.dispose(); this.servePad = null; }
-    const long = Math.random() < 0.6;
-    const p = makePerson({ shirt: 0xe8573f, pants: 0x444466, skin: SKINS[randInt(0, 3)], hair: HAIRS[randInt(0, 4)], longHair: long, cap: long ? null : 0xffffff, apron: 0xffffff });
+    const p = makePerson('Kasir');
     p.root.position.set(this.x + 1.12, 0, this.z);
-    p.root.rotation.y = -Math.PI / 2 + 0.55; // facing the counter, face still in view
+    p.root.rotation.y = -Math.PI / 2 + 0.35; // facing the counter (west), face still in view
     scene.add(p.root);
-    this.cashier = { person: p, t: 0 };
+    // belt: items waiting at the pick-up point; hand: the item being scanned; phase: Scan cycles (1 item each)
+    this.cashier = { person: p, belt: [], hand: null, phase: 0, scanning: false };
     if (animate) popIn(p.root, 0.5, 0.2);
   }
   // the player serves lane 1 by standing on the KASIR pad
@@ -1298,9 +1364,43 @@ class Lane {
   slot(qi) { return new V3(this.x, 0, this.z + LANES.gap * qi); }
   update(dt) {
     if (this.servePad) this.servePad.setActive(this.served());
-    if (this.cashier) {
-      this.cashier.t -= dt;
-      animatePerson(this.cashier.person, 0, dt, this.cashier.t > 0);
+    if (this.cashier) this.updateCashier(dt);
+  }
+  // where the cashier's hand picks an item up (ItemSocket at Scan 0 s), in world space
+  pickPoint(out) { return this.cashier.person.root.localToWorld(out.set(0.133, 1.02, 0.524).multiplyScalar(CHAR_SCALE)); }
+  // The cashier scans the items on the belt with the Scan clip, one per cycle: picks up at 0 s, scans at
+  // 0.125 s, lets go at 0.25 s (from Scan.json), the hand returns empty. A cycle takes as long as the game
+  // takes per item (SCAN_TIME / Kecepatan Kasir), so the clip keeps pace with the checkout. Events are found
+  // by crossing their phase, so none is missed or done twice when a frame skips past it.
+  updateCashier(dt) {
+    const c = this.cashier, p = c.person;
+    const rate = KASIR_SPEEDS[levelOf('kasir_spd')] / SCAN_TIME; // cycles (items) per second
+    if (!c.scanning) {
+      if (c.belt.length) { c.scanning = true; c.phase = -0.12 * rate; setClip(p, 'Scan', 0.12).setEffectiveTimeScale(0); }
+      else setClip(p, 'Idle');
+    }
+    if (c.scanning) {
+      let end = c.phase + dt * rate;
+      for (let k = Math.floor(c.phase * 4) + 1; k / 4 <= end; k++) {
+        const ev = ((k % 4) + 4) % 4;
+        if (ev === 0) {
+          if (c.belt.length) c.hand = c.belt.shift();
+          else { c.scanning = false; end = k / 4; setClip(p, 'Idle', 0.15); break; }
+        } else if (ev === 1 && c.hand) sfx('scan');
+        else if (ev === 2 && c.hand) {
+          const it = c.hand; c.hand = null;
+          const down = it.position.clone().setY(0.86); // drops onto the counter and is gone
+          fly(it, () => down, { dur: 0.12, arc: 0.05 });
+        }
+      }
+      c.phase = end;
+      if (c.scanning) p.actions.Scan.time = Math.max(0, c.phase % 1) * p.actions.Scan.getClip().duration;
+    }
+    p.mixer.update(dt);
+    if (c.hand) {
+      const sock = p.bone('ItemSocket');
+      sock.updateWorldMatrix(true, false);
+      sock.getWorldPosition(c.hand.position);
     }
   }
 }
@@ -1334,13 +1434,29 @@ function bumpMoney() { moneyBox.classList.remove('bump'); void moneyBox.offsetWi
 
 // ================= Player =================
 const player = {
-  person: makePerson({ shirt: 0xe8573f, pants: 0x3b5fa8, hair: 0x4a2e1c, cap: 0x2f74d0 }),
+  person: null,
   pos: new V3(state.pos[0], 0, state.pos[1]),
   speed: SPEEDS[0], vel: 0, sway: 0,
 };
-scene.add(player.person.root);
-player.stack = new Stack(player.person.root, BACK_STACK, BAG_CAPS[0]);
-player.stack.label = stackLabel(player.stack, null, false, player.person.root);
+// the farmer the player picked (Nara or Raka, chosen at the first start, see the hero picker)
+function setHero(name) {
+  if (player.person?.name === name) return;
+  const old = player.person, p = makePerson(name);
+  p.root.position.copy(player.pos);
+  p.root.rotation.y = old ? old.root.rotation.y : 0;
+  scene.add(p.root);
+  if (old) scene.remove(old.root);
+  player.person = p;
+  if (!player.stack) {
+    player.stack = backStack(p, BAG_CAPS[0]);
+    player.stack.label = stackLabel(player.stack, null, false, p.root);
+  } else {
+    p.bone('StackSocket').add(player.stack.anchor);
+    p.stackAnchor = player.stack.anchor;
+    player.stack.label.head = p.root;
+  }
+}
+setHero(HEROES.includes(state.hero) ? state.hero : HEROES[0]);
 const maxLabel = makeLabel('max', 'PENUH');
 
 // ================= Coop / pasture (animal buildings) =================
@@ -1548,10 +1664,10 @@ function buildBarn(type, animate) {
 // ================= Workers =================
 // Each worker brings one product to its own stall; `via` keeps them clear of fences.
 const WORKER_JOBS = {
-  field: { type: 'rice', color: 0xf28c28, start: new V3(-4.6, 0, 5.6), via: [] },
-  coop: { type: 'egg', color: 0x7cb342, start: new V3(7.6, 0, COOP.front + 1.2), spot: new V3(COOP.x, 0, COOP.front + 0.65), via: [new V3(7.6, 0, COOP.front + 0.75)] },
+  field: { type: 'rice', who: 'Pegawai_Sawah', color: 0xf28c28, start: new V3(-4.6, 0, 5.6), via: [] },
+  coop: { type: 'egg', who: 'Pegawai_Ayam', color: 0x7cb342, start: new V3(7.6, 0, COOP.front + 1.2), spot: new V3(COOP.x, 0, COOP.front + 0.65), via: [new V3(7.6, 0, COOP.front + 0.75)] },
   // the pasture is east of the coop: walk along the strip between the coop's pick-up pad and its upgrade pads
-  cow: { type: 'milk', color: 0x8e6bd6, start: new V3(6.7, 0, 1.4), spot: new V3(PASTURE.x, 0, PASTURE.front + 0.65), via: [new V3(PASTURE.x - 3.6, 0, COOP.front + 1.35), new V3(6.9, 0, COOP.front + 1.35), new V3(6.7, 0, 1.4)] },
+  cow: { type: 'milk', who: 'Pegawai_Sapi', color: 0x8e6bd6, start: new V3(6.7, 0, 1.4), spot: new V3(PASTURE.x, 0, PASTURE.front + 0.65), via: [new V3(PASTURE.x - 3.6, 0, COOP.front + 1.35), new V3(6.9, 0, COOP.front + 1.35), new V3(6.7, 0, 1.4)] },
 };
 const workers = [];
 class Worker {
@@ -1559,11 +1675,11 @@ class Worker {
     this.kind = kind;
     this.job = WORKER_JOBS[kind];
     const c = this.job.color;
-    this.person = makePerson({ shirt: 0xffffff, pants: c, apron: c, cap: c, skin: SKINS[randInt(0, 3)], hair: HAIRS[randInt(0, 4)] });
+    this.person = makePerson(this.job.who);
     this.pos = this.job.start.clone();
     this.person.root.position.copy(this.pos);
     scene.add(this.person.root);
-    this.stack = new Stack(this.person.root, BACK_STACK, WORKER_CAPS[levelOf('wbag_' + kind)]);
+    this.stack = backStack(this.person, WORKER_CAPS[levelOf('wbag_' + kind)]);
     this.stack.label = stackLabel(this.stack, null, false, this.person.root);
     this.timer = 0; this.target = null;
     this.setState('collect');
@@ -1619,7 +1735,7 @@ class Worker {
     }
     this.person.root.position.copy(this.pos);
     if (r.speed > 0) faceTowards(this.person.root, r.dx, r.dz, dt);
-    animatePerson(this.person, r.speed, dt);
+    animatePerson(this.person, r.speed, dt, this.stack.count + this.stack.incoming > 0);
     swayStack(this.stack, r.speed > 0 ? 0.25 : 0, dt);
   }
 }
@@ -1659,7 +1775,7 @@ function shoppingList(u) {
 }
 class Customer {
   constructor(u) {
-    this.person = makePerson({ shirt: SHIRTS[randInt(0, SHIRTS.length - 1)], pants: [0x3d5a9c, 0x4a4a4a, 0x6b4a2e, 0x2e6b5a][randInt(0, 3)], skin: SKINS[randInt(0, 3)], hair: HAIRS[randInt(0, 4)], longHair: Math.random() < 0.45 });
+    this.person = makePerson(BUYERS[randInt(0, BUYERS.length - 1)]);
     this.list = shoppingList(u);
     this.want = this.list.reduce((s, e) => s + e.want, 0);
     this.li = 0; this.visited = new Set();
@@ -1668,7 +1784,7 @@ class Customer {
     this.path = [new V3(gx, 0, ROAD_Z + 0.8), new V3(gx, 0, FENCE.z0 + 0.7), new V3(AISLE_X, 0, FENCE.z0 + 1.5), new V3(AISLE_X, 0, SHOP_Z)];
     this.state = 'enter';
     this.value = 0; this.waitT = 0; this.takeT = 0; this.scan = 0; this.lane = null;
-    this.stack = new Stack(this.person.root, FRONT_STACK, this.want, null, 8, 1.6);
+    this.stack = basketStack(this.person, this.want);
     this.badge = makeLabel('badge', '');
     this.person.root.position.copy(this.pos);
     scene.add(this.person.root);
@@ -1687,9 +1803,11 @@ class Customer {
       }
     } else if (this.state === 'shop') r = this.shop(dt);
     else if (this.state === 'queue') r = this.waitInLine(dt);
+    else if (this.state === 'paying') r = this.paying(dt);
     this.person.root.position.copy(this.pos);
     if (r.speed > 0) faceTowards(this.person.root, r.dx, r.dz, dt);
-    animatePerson(this.person, r.speed, dt, this.stack.count > 0);
+    if (this.state === 'paying' && this.payT > 0) this.person.mixer.update(dt);
+    else animatePerson(this.person, r.speed, dt, this.basket > 0);
     this.updateBadge();
   }
   shop(dt) {
@@ -1746,10 +1864,13 @@ class Customer {
     while (this.scan >= 1 && this.stack.count) {
       this.scan--;
       const it = this.stack.takeTop();
-      if (flown++ < 3) fly(it, () => _tmp.set(l.x + 0.47, 0.92, l.z + 0.15), { dur: 0.2, arc: 0.5, onDone: (o) => scene.remove(o) });
-      else scene.remove(it);
-      if (l.cashier) l.cashier.t = 0.6;
-      sfx('scan');
+      if (flown++ >= 3) scene.remove(it);
+      else if (l.cashier) {
+        // onto the belt, where the cashier picks it up (and beeps it, see Lane.updateCashier)
+        const pt = l.pickPoint(new V3());
+        fly(it, () => pt, { dur: 0.2, arc: 0.5, onDone: (o) => { o.rotation.set(0, 0, 0); l.cashier.belt.push(o); } });
+      } else fly(it, () => _tmp.set(l.x + 0.47, 0.92, l.z + 0.15), { dur: 0.2, arc: 0.5, onDone: (o) => scene.remove(o) });
+      if (!l.cashier) sfx('scan');
     }
     if (!this.stack.count) this.pay();
   }
@@ -1761,9 +1882,25 @@ class Customer {
       sfx('cash');
     }
     l.queue.splice(l.queue.indexOf(this), 1);
-    this.state = 'leave';
-    const gx = GATE.x1 - 0.6;
-    this.path = [new V3(l.x, 0, l.z - 2.3), new V3(gx, 0, FENCE.z0 + 0.6), new V3(gx, 0, ROAD_Z + 0.6), new V3(-18, 0, ROAD_Z)];
+    // a step forward out of the queue (the next buyer moves up at once), then Pay towards the cashier
+    this.state = 'paying'; this.payT = 0;
+    this.paySpot = new V3(l.x, 0, l.z - 0.7);
+  }
+  paying(dt) {
+    if (this.payT <= 0) {
+      const r = moveTowards(this.pos, this.paySpot, 3.0, dt);
+      if (this.pos.distanceTo(this.paySpot) > 0.1) return r;
+      setClip(this.person, 'Pay', 0.15).setEffectiveTimeScale(2); // the 2 s clip in 1 s
+      this.payT = 1;
+    }
+    faceTowards(this.person.root, 1, 0, dt);
+    this.payT -= dt;
+    if (this.payT <= 0) {
+      const l = this.lane, gx = GATE.x1 - 0.6;
+      this.state = 'leave';
+      this.path = [new V3(l.x, 0, l.z - 2.3), new V3(gx, 0, FENCE.z0 + 0.6), new V3(gx, 0, ROAD_Z + 0.6), new V3(-18, 0, ROAD_Z)];
+    }
+    return { speed: 0, dx: 0, dz: 0 };
   }
   // the shopping list while shopping ("🌾 3/5  🥚 0/2"), what they pay while being served
   updateBadge() {
@@ -2058,7 +2195,7 @@ const joyEl = $('joy'), knobEl = $('joyKnob');
 const joy = { active: false, id: null, ox: 0, oy: 0, dx: 0, dy: 0 };
 const JOY_R = 50;
 addEventListener('pointerdown', (e) => {
-  if (e.target.closest('#buttons, #menu')) return;
+  if (e.target.closest('#buttons, #menu, #pick')) return;
   unlockAudio();
   Object.assign(joy, { active: true, id: e.pointerId, ox: e.clientX, oy: e.clientY, dx: 0, dy: 0 });
   joyEl.style.display = 'block'; joyEl.style.left = e.clientX + 'px'; joyEl.style.top = e.clientY + 'px';
@@ -2110,7 +2247,7 @@ function updatePlayer(dt) {
     if (hintShown) { hintShown = false; $('hint').classList.add('gone'); }
   }
   player.person.root.position.copy(p);
-  animatePerson(player.person, mag * player.speed, dt);
+  animatePerson(player.person, mag * player.speed, dt, player.stack.count + player.stack.incoming > 0);
   swayStack(player.stack, mag > 0 ? 0.35 : 0, dt);
 
   const st = player.stack;
@@ -2251,6 +2388,45 @@ const btnSound = $('btnSound');
 const syncSoundBtn = () => { btnSound.textContent = muted ? '🔇' : '🔊'; };
 syncSoundBtn();
 btnSound.addEventListener('click', () => { muted = !muted; localStorage.setItem(SAVE_KEY + '-mute', muted ? '1' : '0'); syncSoundBtn(); unlockAudio(); });
+// hero picker: shown at the first start, and from the 🧑‍🌾 button. Portraits are rendered once from the models.
+let portraitsDone = false;
+function renderPortraits() {
+  if (portraitsDone) return;
+  portraitsDone = true;
+  const r = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+  r.setSize(240, 320, false);
+  const sc = new THREE.Scene();
+  sc.add(new THREE.HemisphereLight(0xffffff, 0x9a8a6a, 2.0));
+  const dl = new THREE.DirectionalLight(0xfff4e0, 2.0); dl.position.set(1.5, 3, 4); sc.add(dl);
+  const cam = new THREE.PerspectiveCamera(24, 3 / 4, 0.1, 30);
+  cam.position.set(0, 1.0, 4.0); cam.lookAt(0, 0.8, 0);
+  for (const img of document.querySelectorAll('#pick img')) {
+    const p = makePerson(img.parentElement.dataset.hero);
+    p.actions.Idle.time = 0; p.mixer.update(0);
+    p.root.rotation.y = 0.35;
+    sc.add(p.root);
+    r.render(sc, cam);
+    img.src = r.domElement.toDataURL();
+    sc.remove(p.root);
+  }
+  r.dispose(); r.forceContextLoss();
+}
+function openPicker() {
+  renderPortraits();
+  for (const b of document.querySelectorAll('#pick .hero')) b.classList.toggle('on', state.hero === b.dataset.hero);
+  $('pick').classList.remove('hidden');
+}
+for (const b of document.querySelectorAll('#pick .hero')) {
+  b.addEventListener('click', () => {
+    unlockAudio();
+    state.hero = b.dataset.hero;
+    setHero(state.hero);
+    $('pick').classList.add('hidden');
+    intro();
+    save();
+  });
+}
+$('btnHero').addEventListener('click', openPicker);
 $('btnMenu').addEventListener('click', () => $('menu').classList.remove('hidden'));
 $('btnResume').addEventListener('click', () => $('menu').classList.add('hidden'));
 $('btnResume').addEventListener('click', () => { $('btnReset').textContent = 'Mulai Ulang'; });
@@ -2289,10 +2465,11 @@ if (crate) for (let i = 0; i < Math.min(state.crate || 0, crate.cap); i++) crate
 player.person.root.position.copy(player.pos);
 player.person.root.rotation.y = 0; // facing the camera
 resize();
-if (!state.seenIntro) {
-  state.seenIntro = true;
-  setTimeout(() => toast('Panen padi, taruh di meja, lalu layani pembeli di kasir! 🌾', 3.2), 600);
-}
+const intro = () => { if (!state.seenIntro) { state.seenIntro = true; setTimeout(() => toast('Panen padi, taruh di meja, lalu layani pembeli di kasir! 🌾', 3.2), 600); } };
+if (!HEROES.includes(state.hero)) openPicker(); else intro();
+
+// for automated checks only: index.html?debug exposes the game objects
+if (new URLSearchParams(location.search).has('debug')) window.PJ = { THREE, scene, camera, player, customers, lanes, workers, stalls, state, setHero };
 
 // ================= Main loop =================
 let last = performance.now();
@@ -2300,6 +2477,12 @@ let firstFrame = true;
 function frame(now) {
   const dt = Math.min(0.05, (now - last) / 1000);
   last = now;
+  for (let i = 0; i < (window.PJ?.steps || 1); i++) step(dt);
+  renderer.render(scene, camera);
+  if (firstFrame) { firstFrame = false; $('loading').classList.add('gone'); }
+  requestAnimationFrame(frame);
+}
+function step(dt) {
   updatePlots(dt);
   updateFarmAnim(dt);
   updatePlayer(dt);
@@ -2317,8 +2500,5 @@ function frame(now) {
   updateRateLabels();
   updateStackLabels();
   if (toastTimer > 0) { toastTimer -= dt; if (toastTimer <= 0) $('toast').classList.remove('show'); }
-  renderer.render(scene, camera);
-  if (firstFrame) { firstFrame = false; $('loading').classList.add('gone'); }
-  requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);

@@ -284,6 +284,33 @@ Main harus terasa memuaskan. Terapkan di semua tahap, bukan di akhir saja:
 - Rantai olahan (penggilingan padi → beras, pabrik keju, toko kue) sebagai lapisan produksi dengan angka lebih besar.
 - Truk pesanan, event, hadiah harian, misi.
 
+## Karakter ChatGPT (tugas 02 + 03) TERPASANG (18 Des 2026)
+- `js/main.js` bagian "People": `CHAR_FILES` memuat 10 GLB dari `assets/characters/` (cadangan untuk host tanpa .glb:
+  `assets/characters/characters.json` = `{ nama: base64 }`, belum dibuat; buat saat memperbarui versi online, ±5,7 MB).
+  Material asli GLB dipakai apa adanya (PBR + palet): Lambert membuat karakter datar, lihat `preview/8_perbandingan_cahaya.jpg`
+  (A = Lambert, B = material asli → dipilih, C = AgX + cahaya lembut, warnanya pucat). `preview/compare_light.html?mode=A|B|C`.
+- `makePerson(nama)`: grup luar (digerakkan game, di-popIn) → `body` skala 0,85 → model. `setClip` (crossfade, fase langkah
+  dibawa antar-klip lari), `animatePerson(p, speed, dt, load)`: Idle/Walk (< 1,6 m/dtk)/Run, BackIdle/BackRun bila ada muatan,
+  pembeli BasketIdle/BasketWalk/BasketRun bila keranjang berisi; Run timeScale = kecepatan / 3,825.
+- Tumpukan: `backStack` (tulang `StackSocket`, anchor skala 1/0,85 → ukuran game), tampil saat bobot pose Back ≥ 0,5.
+  `basketStack` (tulang `BasketTop`): barang 60%, 2 berdampingan, maks 2 lapis, padi diputar depan-belakang (`itemScale`/`itemRot`
+  di `Stack.place`). `STACK_Y` 0,89 menggantikan `BACK_STACK.y` di `updateCarryLimits`.
+- Pemain: `state.hero` ('Nara'/'Raka'), layar `#pick` saat pertama main (potret dirender dari model), tombol 🧑‍🌾 untuk ganti
+  (`setHero` memindahkan tumpukan ke model baru). Pembeli acak dari Bimo/Lila/Sari/Joko. Pegawai: `WORKER_JOBS.who`.
+- Kasir (`Lane.updateCashier`): barang terbang ke titik ambil (ItemSocket Scan 0 dtk) → antre di `belt` → klip Scan dikendalikan
+  manual, 1 siklus per barang (siklus = SCAN_TIME / Kecepatan Kasir): ambil di 0, bunyi scan di 0,125, lepas di 0,25 dtk;
+  kejadian dideteksi dengan melintasi fase (tidak terlewat/ganda). Saat pemain melayani di petak KASIR, tetap cara lama.
+- Pembeli setelah bayar: maju 0,7 m keluar antrean (pembeli berikutnya langsung maju, waktu transaksi tetap), main Pay
+  (2 dtk diputar 2×), lalu pulang. Uang tetap dibayar saat keranjang kosong.
+- `index.html?debug` membuka `window.PJ` (objek game; `PJ.steps = 8` mempercepat simulasi) untuk uji otomatis.
+- Uji (Chromium headless, renderer perangkat lunak, ±4 FPS): tanpa error; layar pilih, pemain + tumpukan 14 padi, pegawai
+  sawah/ayam membawa muatan, 4 kasir, pembeli belanja → antre → Scan → Pay → pulang. BELUM diuji: HP sungguhan (performa
+  puluhan SkinnedMesh PBR), tampilan dekat isi keranjang dan sapuan Scan, kaki saat belok. Model `person` lama di
+  `assets.glb` tidak dipakai lagi (masih dibuat `build_assets.py`).
+- Versi online BELUM diperbarui dengan karakter ini.
+- Pertanyaan terbuka ke pemilik: gaya ChatGPT "hilang" di three.js. Karakter sudah memakai material asli. Apakah cahaya
+  seluruh game juga perlu diubah? Minta pemilik mengirim gambar pratinjau ChatGPT (`Preview/01_Panen_Jaya.png`) sebagai acuan.
+
 ## Permintaan pemilik untuk sesi berikutnya
 - **Karakter dari ChatGPT, paket "Pasar Pagi" (18 Des 2026, MENUNGGU JAWABAN PEMILIK, kode belum diubah).** Pemilik membuat
   6 karakter di ChatGPT (Nara, Raka = petani; Bimo, Lila, Sari, Joko = pembeli; ZIP `Pasar_Pagi_Claude.zip`, belum disalin
@@ -320,7 +347,7 @@ Main harus terasa memuaskan. Terapkan di semua tahap, bukan di akhir saja:
       < padi 0,72 m), sisanya dihitung di label. Tumpukan tegak menutupi wajah pembeli.
     - Cara pasang: lihat `Catatan_Teknis.md` (timeScale lari = kecepatan game / 3,825, sinkron fase saat ganti klip,
       `ItemSocket` mengecil ke 0,0001 di luar klip Basket, koin muncul saat Pay).
-  - **Hasil tugas 03 DITERIMA (18 Des 2026) → SEKARANG PASANG SEMUA KARAKTER (tugas 02 + 03) DI SESI BARU.**
+  - **Hasil tugas 03 DITERIMA (18 Des 2026). SUDAH DIPASANG, lihat "Karakter ChatGPT (tugas 02 + 03) TERPASANG" di atas.**
     File: `assets/characters/tugas03/` (Pegawai_Sawah = padi #F28C28, Pegawai_Ayam = telur #7CB342, Pegawai_Sapi = susu
     #8E6BD6, Kasir #E8573F; `Catatan_Teknis.md`, `Pegawai.json`, `Scan.json`, `Prompt_Claude_Code.md` dari ChatGPT; tugas 02
     juga punya `Prompt_Claude_Code.md`). Uji three.js (`preview/7_uji_tugas03.jpg`): tinggi 1,8525 semua, klip Idle/Walk/Run/
