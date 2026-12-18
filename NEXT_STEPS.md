@@ -94,9 +94,11 @@
 - Save: `state.tables` dan `state.piles` per barang. Save lama (`table`, `pile`) dipindahkan otomatis.
 - Versi online (artifact claude.ai) memakai three.js dari jsDelivr dan model sebagai
   `assets/models/assets.json` (GLB base64), karena `.glb` tidak bisa dilayani di sana.
-  Versi online sudah memuat Tahap 1, 2, 2b, dan 2c, perbaikan tumpukan berbayang, dan sawah di selatan meja (artifact "Panen Jaya", diperbarui 17 Des 2026, hanya `js/main.js` yang diganti). Pupuk di dekat sawah dan pasar (18 Des 2026) BELUM ada di versi online. Untuk memperbaruinya lagi:
-  salin `index.html` (ganti importmap ke jsDelivr three@0.187.0), `style.css`, `js/main.js`, dan buat
-  `assets/models/assets.json` = `{"glb": "<base64 dari assets.glb>"}`.
+  Versi online (artifact "Panen Jaya", diperbarui 18 Des 2026, versi `1797567416-4b74`) memuat semua yang ada di repo sampai
+  karakter ChatGPT tugas 02 + 03 dan cahaya baru. Untuk memperbaruinya lagi:
+  salin `index.html` (ganti importmap ke jsDelivr three@0.187.0, `three/addons/` → `examples/jsm/`), `style.css`, `js/main.js`,
+  buat `assets/models/assets.json` = `{"glb": "<base64 dari assets.glb>"}` dan `assets/characters/characters.json` =
+  `{ "<nama di CHAR_FILES>": "<base64 GLB>" }` (±5,7 MB), lalu publish_files ke slug `4451e95d-6135-42ee-8e89-eb26c33f7e4e`.
 
 ## Hewan sebagai bangunan bertingkat (Tahap 2, selesai)
 - `BARNS` di awal `js/main.js` (bagian "Animal buildings"): per produk (`egg`, `milk`) jenis hewan, jumlah awal
@@ -307,7 +309,7 @@ Main harus terasa memuaskan. Terapkan di semua tahap, bukan di akhir saja:
   sawah/ayam membawa muatan, 4 kasir, pembeli belanja → antre → Scan → Pay → pulang. BELUM diuji: HP sungguhan (performa
   puluhan SkinnedMesh PBR), tampilan dekat isi keranjang dan sapuan Scan, kaki saat belok. Model `person` lama di
   `assets.glb` tidak dipakai lagi (masih dibuat `build_assets.py`).
-- Versi online BELUM diperbarui dengan karakter ini.
+- Versi online SUDAH diperbarui (18 Des 2026) dengan karakter ini dan cahaya baru.
 - Gaya ChatGPT "hilang" di three.js (18 Des 2026). **Pemilik memilih "Pasang cahaya baru": SUDAH DIPASANG** di `js/main.js`
   (renderer/scene + potret layar pilih). Catatan: `PCFSoftShadowMap` sudah dihapus di three.js 0.187, jadi dipakai
   `PCFShadowMap` + `sun.shadow.radius = 3`. Langkah berikutnya untuk gaya: aset lingkungan ChatGPT (tugas 05–10). Pemilik mengirim
