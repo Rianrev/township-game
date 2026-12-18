@@ -1,0 +1,148 @@
+{
+  "file": "Panen_Jaya_08A_v2.glb",
+  "units": "m",
+  "up": "+Y",
+  "front": "+Z",
+  "models": [
+    {
+      "root": "coop_1",
+      "sizeXYZ": [
+        2.5065,
+        1.8065,
+        1.6035
+      ],
+      "minXYZ": [
+        -1.2395,
+        0.0,
+        -0.065
+      ],
+      "maxXYZ": [
+        1.267,
+        1.8065,
+        1.5385
+      ],
+      "triangles": 1018,
+      "budget": 1200,
+      "ProductExit": [
+        0,
+        0.38,
+        0.05
+      ],
+      "rearMaxHeight": 1.8065,
+      "clearWidthAt82": 0.70028,
+      "clearHeightAt82": 0.7954
+    },
+    {
+      "root": "coop_2",
+      "sizeXYZ": [
+        3.205,
+        2.096,
+        2.1405
+      ],
+      "minXYZ": [
+        -1.68,
+        0.0,
+        -0.05
+      ],
+      "maxXYZ": [
+        1.525,
+        2.096,
+        2.0905
+      ],
+      "triangles": 1186,
+      "budget": 1200,
+      "ProductExit": [
+        0,
+        0.38,
+        0.05
+      ],
+      "rearMaxHeight": 1.9845,
+      "clearWidthAt82": 0.75686,
+      "clearHeightAt82": 0.85116
+    },
+    {
+      "root": "coop_3",
+      "sizeXYZ": [
+        3.56267,
+        3.74756,
+        2.6605
+      ],
+      "minXYZ": [
+        -1.78133,
+        0.0,
+        -0.061
+      ],
+      "maxXYZ": [
+        1.78133,
+        3.74756,
+        2.5995
+      ],
+      "triangles": 1586,
+      "budget": 1800,
+      "ProductExit": [
+        0,
+        0.38,
+        0.05
+      ],
+      "rearMaxHeight": 1.8805,
+      "clearWidthAt82": 0.8118,
+      "clearHeightAt82": 0.8077
+    },
+    {
+      "root": "coop_4",
+      "sizeXYZ": [
+        4.89765,
+        4.075,
+        3.0905
+      ],
+      "minXYZ": [
+        -2.236,
+        0.0,
+        -0.061
+      ],
+      "maxXYZ": [
+        2.66165,
+        4.075,
+        3.0295
+      ],
+      "triangles": 2318,
+      "budget": 2500,
+      "ProductExit": [
+        0,
+        0.38,
+        0.05
+      ],
+      "rearMaxHeight": 1.8805,
+      "clearWidthAt82": 0.8938,
+      "clearHeightAt82": 0.8077
+    },
+    {
+      "root": "coop_5",
+      "sizeXYZ": [
+        6.6884,
+        4.075,
+        3.6445
+      ],
+      "minXYZ": [
+        -3.3442,
+        0.0,
+        -0.0655
+      ],
+      "maxXYZ": [
+        3.3442,
+        4.075,
+        3.579
+      ],
+      "triangles": 2462,
+      "budget": 2500,
+      "ProductExit": [
+        0,
+        0.38,
+        0.05
+      ],
+      "rearMaxHeight": 1.82253,
+      "clearWidthAt82": 1.0742,
+      "clearHeightAt82": 0.8856
+    }
+  ]
+}

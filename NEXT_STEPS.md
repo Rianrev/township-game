@@ -328,6 +328,15 @@ Main harus terasa memuaskan. Terapkan di semua tahap, bukan di akhir saja:
   - `assets/models/tugas08A/`: coop_1–5. **Masih memakai aturan lama** (pintu hasil di depan, titik asal di depan pintu),
     lihat Uji_depan_dan_belakang.jpg: kalau diputar, belakangnya polos. Pemilik diberi `prompt_chatgpt/08A_revisi.md`
     untuk meminta ChatGPT memindahkan pintu hasil ke belakang. Tunggu hasil revisi sebelum memasang kandang ayam.
+  - **Revisi 08A v2 MASUK (18 Des 2026), belum dipasang:** `assets/models/tugas08A_v2/` (GLB, .blend, CATATAN.md,
+    Prompt_Claude_Code.md, Ukuran.json). Titik asal di tanah tengah belakang, badan ke +Z, fasad tetap +Z, pintu hasil di
+    belakang (−Z), `ProductExit` (0; 0,38; +0,05) paket di kelima akar, belakang ≤ 2,0 m. Ban diputar 180° (ke −Z), wadah
+    telur juga diputar 180°, petak ambil di SAMPING wadah. Dicek Claude (`Uji_depan_dan_belakang_Claude.jpg`, kamera ±35°,
+    lebih rendah dari kamera game 53°): pintu belakang + ban + wadah benar; dari depan wadah di belakang Lv3–5 sebagian
+    tertutup, perlu dicek dengan kamera game sesungguhnya. Dinding belakang Lv3–5 cukup polos (hanya atap merah).
+    Model ini HANYA cocok untuk denah "kolom produk" (kandang di selatan meja telur, pintu hasil menghadap meja), jadi
+    pemasangannya = pindah denah. Tanyakan pemilik dulu: pindah semua sekaligus atau bertahap (sapi masih model barn lama,
+    08B belum ada).
   Yang bisa dipakai dari ChatGPT: petak ambil di samping kandang, ukuran maksimum kandang/rak ditetapkan dari awal, roadmap fitur.
 
 ## Uang langsung masuk dompet (keputusan pemilik, 18 Des 2026, selesai)
