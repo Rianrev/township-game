@@ -308,6 +308,10 @@ Main harus terasa memuaskan. Terapkan di semua tahap, bukan di akhir saja:
      bolak-balik lurus dan tidak melewati petak produk lain.
   2) Upgrade "sabuk konveyor" dari kandang ke peti di samping rak (posisi tetap, cocok untuk gaya idle).
   3) Apa pun denahnya: petak ambil hanya mengambil saat pemain diam sebentar, dan letaknya di sisi kandang, bukan di jalur lewat.
+  Gambar usulan kolom produk: `prompt_chatgpt/12_usulan_kolom_produk.png` (skrip `prompt_chatgpt/hasil_11/gambar_usulan_kolom.py`).
+  Isinya: rak di x -3,4 / 1,2 / 5,8 (z 0); sawah x -14..-4, z 3..19, mulai 4x3 di pojok kanan atas; kandang ayam di x 1,2,
+  sisi utara z 5, diputar agar pintu ambil (z 4,15) menghadap rak; peternakan sapi sisi barat x 9,6, z 2,2..; pintu ambil susu
+  di sisi barat (8,7, 4). Petak "Meja" pindah ke kiri TARUH; Perluas Sawah dan Pupuk di baris z 1,2 barat; pegawai sawah ke x -13,9.
   Yang bisa dipakai dari ChatGPT: petak ambil di samping kandang, ukuran maksimum kandang/rak ditetapkan dari awal, roadmap fitur.
 
 ## Uang langsung masuk dompet (keputusan pemilik, 18 Des 2026, selesai)
