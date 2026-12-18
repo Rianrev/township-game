@@ -41,15 +41,18 @@
   Label di atas kepala: daftar belanja ("🌾 3/5  🥚 0/2"), lalu "💵 X" saat dilayani.
 - Kasir (`Lane`, `LANES`): 4 jalur berjajar di utara meja (x -1,9 / 0 / 1,9 / 3,8, meja kasir di z -7,4), antrean ke selatan
   (jarak 0,8). Tiap jalur punya meja kasir (dibuat di three.js, bukan Blender: badan kayu, ban berjalan, mesin kasir, tiang
-  nomor), pegawai kasir di timurnya, dan tumpukan uang + petak ambil uang di utara pegawai. Kasir memindai barang satu per
-  satu ke ban berjalan (`SCAN_TIME` 0,25 detik / barang ÷ `KASIR_SPEEDS`), lalu pembeli membayar total belanjanya.
+  nomor) dan pegawai kasir di timurnya. Kasir memindai barang satu per satu ke ban berjalan (`SCAN_TIME` 0,25 detik / barang
+  ÷ `KASIR_SPEEDS`), lalu pembeli membayar total belanjanya.
+- **Satu tempat uang** (`bank`, permintaan pemilik): tumpukan uang + petak ambil uang di timur kasir jalur terakhir
+  (x jalur terakhir + 2,4, z -7,4). Uang terbang dari meja kasir ke sana. Saat Tambah Kasir dibeli, jalur baru muncul di
+  tempat uang itu dan tempat uang bergeser ke timur jalur baru (`bank.place`).
 - Jalur 1 ada sejak awal dengan petak KASIR: pembeli hanya dilayani saat pemain berdiri di sana (panah pemandu menunjuk ke
   sana saat ada pembeli menunggu). Upgrade: `kasir` (Pegawai Kasir, 80, butuh Kandang Ayam) di (-5,4, -7,5), lalu `kasir_spd`
   (Kecepatan Kasir, 5 level: 300 / 1,5 rb / 8 rb / 60 rb / 500 rb) di tempat yang sama; `lanes` (Tambah Kasir, 250 / 2 rb / 20 rb)
-  berdiri di tempat jalur berikutnya (`padPlace`, `LANE_PLACES`). Pegawai Sawah dan Sepatu Cepat sekarang butuh Pegawai Kasir.
+  berdiri di selatan tempat jalur berikutnya, di tempat antreannya nanti (`padPlace`, `LANE_PLACES`). Pegawai Sawah dan Sepatu Cepat sekarang butuh Pegawai Kasir.
 - Jumlah pembeli di pasar maks min(2 + 5 × jalur, 1 + jumlah `queue` semua meja); yang sedang pulang tidak dihitung.
 - Save lama: Kasir Padi/Telur/Susu (atau `cashier` lama) menjadi Pegawai Kasir + jalur sebanyak kasirnya; uang di petak kasir
-  lama dikembalikan; uang yang masih di meja pindah ke jalur 1 (`state.tills`). `LAYOUT_VERSION` = 6.
+  lama dikembalikan; uang yang masih di meja (atau di tiap jalur, versi pasar pertama) pindah ke tempat uang (`state.till`). `LAYOUT_VERSION` = 6.
 - Petak kasir lama di bawah meja (z 4,9) dan petak Pupuk lama (-11,4, -2,4) sekarang kosong.
 - Belum dicek di HP sungguhan; harga upgrade kasir belum dicek dengan simulasi (diambil dari harga kasir lama).
 
