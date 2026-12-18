@@ -286,6 +286,17 @@ Main harus terasa memuaskan. Terapkan di semua tahap, bukan di akhir saja:
 - Rantai olahan (penggilingan padi → beras, pabrik keju, toko kue) sebagai lapisan produksi dengan angka lebih besar.
 - Truk pesanan, event, hadiah harian, misi.
 
+## Masukan pemilik setelah uji di HP (18 Des 2026, MENUNGGU JAWABAN PEMILIK, kode belum diubah)
+- Di HP lancar. Pemilik ingin tata letak kandang, sawah, dan rak barang diubah karena:
+  1. Peternakan sapi (x 20) terlalu jauh dari meja susu (x 4,8): ±15 m bolak-balik.
+  2. Jalan dari peternakan sapi ke meja susu melewati petak ambil telur di depan kandang ayam (x 11,2, z 4,75), jadi telur
+     ikut terambil setiap kali membawa susu.
+- Pilihan yang ditawarkan ke pemilik (menunggu jawaban): A) tiap produk punya "jalur" sendiri: kandang/peternakan pindah
+  mendekati mejanya dan petak ambil menghadap ke meja, tidak di jalur lewat; B) tata letak tetap, petak ambil telur/susu
+  dipindah ke sisi yang tidak dilewati, dan petak ambil hanya mengambil saat pemain berhenti sebentar (tidak saat lewat);
+  C) gabungan. Tanyakan juga apakah sawah ikut dipindah, apa yang mengganggu dari posisinya sekarang.
+- Ingat `LAYOUT_VERSION` dinaikkan bila posisi berubah, dan rute pegawai (`WORKER_JOBS`) serta petak upgrade ikut dipindah.
+
 ## Uang langsung masuk dompet (keputusan pemilik, 18 Des 2026, selesai)
 - Tumpukan uang di sebelah kasir terakhir (`bank`, petaknya, `addBillsTo`, `state.till`) DIHAPUS. Pembayaran pembeli memanggil
   `payToWallet(nilai, posisi meja)`: 1–5 lembar uang (div `.flybill`, CSS transition 0,6 dtk, sedikit turun lalu naik)
