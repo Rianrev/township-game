@@ -285,6 +285,23 @@ Main harus terasa memuaskan. Terapkan di semua tahap, bukan di akhir saja:
 - Truk pesanan, event, hadiah harian, misi.
 
 ## Permintaan pemilik untuk sesi berikutnya
+- **Karakter dari ChatGPT, paket "Pasar Pagi" (18 Des 2026, MENUNGGU JAWABAN PEMILIK, kode belum diubah).** Pemilik membuat
+  6 karakter di ChatGPT (Nara, Raka = petani; Bimo, Lila, Sari, Joko = pembeli; ZIP `Pasar_Pagi_Claude.zip`, belum disalin
+  ke repo) dan mulai sekarang ingin membuat aset di ChatGPT; Claude menulis promptnya (`prompt_chatgpt/`). Model v2 buatan
+  Claude (`blender/preview_character.py`) tidak dilanjutkan.
+  - Uji (`preview/5_uji_pasar_pagi.jpg`): keenam GLB terbaca di three.js 0.187 dengan lampu game, tampil bagus di jarak kamera
+    game. Tiap GLB: 1 material + tekstur palet 64 × 64, ±7–8,3 rb segitiga, ±0,5 MB, klip Idle/Walk/CarryIdle/CarryWalk
+    (+ Pay untuk pembeli), tulang Root/Hips/Spine/Head/ItemSocket/CoinSocket/UpperArm/Forearm/Hand/Thigh/Shin/Foot, menghadap +Z,
+    tinggi 1,83–1,91 m (pakai skala 0,85 di game).
+  - Yang harus diubah saat memasang: loader (`loadAssets`) mengganti material dengan Lambert berwarna saja, jadi harus
+    menyimpan `map` (tekstur palet); `recolor` tidak bisa dipakai (warna di tekstur) → tiap model = satu karakter tetap;
+    sembunyikan `Basket_*`/`EggCrate*`/`Coin_*`; `BACK_STACK`/`FRONT_STACK` dan tinggi label disesuaikan; pegawai (sawah/kandang/
+    sapi/kasir) tetap model lama sampai tugas 03 selesai; versi online bertambah ±4 MB base64.
+  - Masalah utama: klip Walk = 0,76 m/detik, padahal pembeli 3,0–3,4 dan pemain 4,2–6,6 m/detik → kaki tergelincir. Solusi:
+    klip Run/CarryRun (prompt tugas 02).
+  - Pertanyaan ke pemilik: pemain = Nara atau Raka; Raka (kumis + kaus merah + overall biru + topi) mirip tokoh game terkenal,
+    sebaiknya diubah; tumpukan pemain tetap di punggung atau pindah ke depan (sesuai animasi); pasang sekarang dengan Walk
+    dipercepat atau tunggu klip lari.
 - **Model karakter baru (18 Des 2026): PREVIEW SUDAH DIBUAT, MENUNGGU PILIHAN PEMILIK. Game belum diubah.**
   - Skrip: `blender/preview_character.py` (memakai helper `build_assets.py` tanpa menjalankan build-nya). Jalankan
     `python3 blender/preview_character.py . preview/person_v2.glb` (varian A) dan
