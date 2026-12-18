@@ -13,9 +13,10 @@ const easeOutBack = (t) => { const c = 1.7; return 1 + (c + 1) * Math.pow(t - 1,
 
 // ================= Balance / config =================
 const ITEMS = {
-  rice: { value: 2, h: 0.26 },
-  egg: { value: 5, h: 0.3 },
-  milk: { value: 10, h: 0.36 },
+  // h = height of one item (task 05 models: 0.31 / 0.35 / 0.42 package units × 0.85)
+  rice: { value: 2, h: 0.2635 },
+  egg: { value: 5, h: 0.2975 },
+  milk: { value: 10, h: 0.357 },
 };
 const BAG_CAPS = [8, 12, 16, 22, 30, 45, 65, 90, 120, 150];
 const SPEEDS = [4.2, 5.0, 5.8, 6.6];
@@ -397,7 +398,49 @@ const namedMats = new Map();
   }
   for (const clip of gltf.animations) CLIPS[clip.name] = clip;
 }
-function asset(name) { return ASSETS[name].clone(); }
+// ChatGPT task 05 (assets/models/tugas05/Panen_Jaya_05.glb): rice, egg, milk, egg_crate, milk_crate and the
+// chicken and cow (+ _brown) with their own rigs. They replace the assets.glb models of the same name.
+// Each asset = a group the game moves, scales and pops in, holding the GLB root at PACK_SCALE (package units
+// are game ÷ 0.85). The GLB's own material (PBR + 64 × 64 palette, nearest) is kept, as for the characters.
+const PACK_SCALE = 0.85;
+// crate grids from the package's Aset.json (package units): columns × rows and spacing in x × z
+// game ground covered per second by Walk at timeScale 1 (package speed × 0.85)
+const ANIMAL_GAIT = { chicken: 1.06 * PACK_SCALE, cow: 0.59 * PACK_SCALE };
+const CRATE_GRID = { egg: [5, 2, 0.39, 0.35], milk: [4, 2, 0.38, 0.33] };
+const ANIMAL_CLIPS = {}; // root name → { Idle, Walk, Peck | Graze }
+{
+  const loader = new GLTFLoader();
+  let gltf;
+  try {
+    gltf = await loader.loadAsync('assets/models/tugas05/Panen_Jaya_05.glb');
+  } catch (e) {
+    const { glb } = await (await fetch('assets/models/tugas05/Panen_Jaya_05.json')).json();
+    const bytes = Uint8Array.from(atob(glb), (c) => c.charCodeAt(0));
+    gltf = await loader.parseAsync(bytes.buffer, '');
+  }
+  const roots = [...gltf.scene.children];
+  for (const root of roots) {
+    const g = new THREE.Group();
+    g.name = root.name;
+    root.scale.setScalar(PACK_SCALE);
+    g.add(root);
+    root.traverse((o) => {
+      if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; }
+      if (o.isSkinnedMesh) g.userData.skinned = true;
+      // the loader may add a suffix to the second marker (StackBase_1)
+      if (/^StackBase(?:[._]?\d+)?$/.test(o.name)) g.userData.stackBase = o.position.y * PACK_SCALE;
+    });
+    ASSETS[root.name] = g;
+  }
+  // clip names repeat (every animal has Idle and Walk): match each clip to its rig by the bone it animates
+  const byLength = roots.map((r) => r.name).sort((a, b) => b.length - a.length);
+  for (const clip of gltf.animations) {
+    const bone = clip.tracks[0].name.split('.')[0];
+    const root = byLength.find((n) => bone.startsWith(n + '_'));
+    if (root) (ANIMAL_CLIPS[root] ??= {})[clip.name] = clip;
+  }
+}
+function asset(name) { const a = ASSETS[name]; return a.userData.skinned ? cloneSkinned(a) : a.clone(); }
 // give every mesh using material `name` a new colour
 function recolor(obj, name, color) {
   obj.traverse((o) => { if (o.isMesh && o.material.name === name) { o.material = mat(color); } });
@@ -918,7 +961,8 @@ function backStack(p, cap) {
 // The shopping basket (alas ±0.38 × 0.26 game): items at 60%, two side by side, at most two low layers
 // (the rest is counted on the badge); rice bundles turned front to back so two fit across
 const BASKET_SCALE = 0.6;
-const basketLayout = (i) => new V3(i % 2 ? 0.085 : -0.085, Math.floor(i / 2) * 0.15, 0);
+// (0.051 game = 6 cm package forward of BasketTop, so the items don't touch the buyer's body, task 05)
+const basketLayout = (i) => new V3(i % 2 ? 0.085 : -0.085, Math.floor(i / 2) * 0.15, 0.06 * PACK_SCALE);
 function basketStack(p, cap) {
   const st = boneStack(p, 'BasketTop', cap, basketLayout, 4);
   st.itemScale = BASKET_SCALE;
@@ -1129,7 +1173,7 @@ function buildWorld() {
 
   // decorative truck by the road
   const truck = asset('truck'); truck.position.set(-8, 0, ROAD_Z - 0.2); scene.add(truck);
-  for (let i = 0; i < 3; i++) truck.add(at(makeItem('rice'), -0.9 + i * 0.4, 0.96, 0));
+  for (let i = 0; i < 3; i++) { const r = at(makeItem('rice'), -0.9 + i * 0.4, 0.96, 0); r.rotation.y = Math.PI / 2; truck.add(r); }
 }
 
 // ----- Perluas Farm animation -----
@@ -1461,6 +1505,8 @@ const maxLabel = makeLabel('max', 'PENUH');
 // to the crate, the crate and the pick-up pad never move. A few animals roam the yard as decoration;
 // the products come out of the door on the conveyor.
 let tray = null, trayPad = null, crate = null, cratePad = null;
+// the crate's grid (CRATE_GRID, package units → game), centred on the crate's StackBase
+const crateLayout = (type) => { const [c, r, dx, dz] = CRATE_GRID[type]; return gridLayout(c, r, dx * PACK_SCALE, dz * PACK_SCALE, ITEMS[type].h); };
 const barns = {};
 const _box = new THREE.Box3();
 const assetBounds = new Map();
@@ -1478,12 +1524,12 @@ class Barn {
     this.home = new THREE.Group(); this.home.position.z = -cfg.yard; this.group.add(this.home);
     if (type === 'egg') {
       this.crateObj = at(asset('egg_crate'), 0, 0, -0.55);
-      this.stack = new Stack(this.crateObj, new V3(0, 0.24, 0), 30, gridLayout(5, 2, 0.33, 0.3, 0.3), 60);
+      this.stack = new Stack(this.crateObj, new V3(0, ASSETS.egg_crate.userData.stackBase, 0), 30, crateLayout('egg'), 60);
       this.crateBox = { hw: 0.95, z0: -0.93 };
       this.pad = new Pad({ x: cfg.x, z: cfg.front + 0.75, w: 2, d: 1.1, icon: '🥚', text: '' });
     } else {
-      this.crateObj = at(asset('milk_crate'), 0, 0, -0.45); this.crateObj.rotation.y = Math.PI / 2;
-      this.stack = new Stack(this.crateObj, new V3(0, 0.22, 0), 20, gridLayout(2, 4, 0.28, 0.32, 0.36), 48);
+      this.crateObj = at(asset('milk_crate'), 0, 0, -0.45); // long side along x, like the egg crate
+      this.stack = new Stack(this.crateObj, new V3(0, ASSETS.milk_crate.userData.stackBase, 0), 20, crateLayout('milk'), 48);
       this.crateBox = { hw: 0.8, z0: -0.82 };
       this.pad = new Pad({ x: cfg.x, z: cfg.front + 0.65, w: 2, d: 0.9, icon: '🥛', text: '' });
     }
@@ -1567,9 +1613,14 @@ class Barn {
     return out;
   }
   addAnimal() {
-    const cow = this.cfg.kind === 'cow';
+    const kind = this.cfg.kind, cow = kind === 'cow';
     const r = cow ? 0.45 : 0.18;
-    const a = { obj: asset(this.cfg.kind), r, pos: new V3(), target: new V3(), wait: rand(0, 2), speed: cow ? 0.5 : 0.9, walkT: 0 };
+    // about a third are brown; each animal has its own mixer and starts at a random phase
+    const name = Math.random() < 0.35 ? kind + '_brown' : kind;
+    const obj = asset(name), mixer = new THREE.AnimationMixer(obj), actions = {};
+    for (const [n, clip] of Object.entries(ANIMAL_CLIPS[name])) actions[n] = mixer.clipAction(clip);
+    const a = { obj, r, pos: new V3(), target: new V3(), wait: rand(0, 2), speed: cow ? 0.5 : 0.9, walkT: 0, mixer, actions, cur: 'Idle', rest: 'Idle' };
+    actions.Idle.play(); actions.Idle.time = rand(0, actions.Idle.getClip().duration);
     this.randomSpot(r, a.pos); a.target.copy(a.pos);
     a.obj.position.copy(a.pos); a.obj.rotation.y = rand(0, 6);
     this.group.add(a.obj);
@@ -1617,12 +1668,18 @@ class Barn {
       else {
         const r = moveTowards(a.pos, a.target, a.speed, dt);
         a.walkT += dt; // another animal may be standing on the target
-        if (r.arrived || a.walkT > 5) { a.walkT = 0; a.wait = rand(0.5, 2.5); this.randomSpot(a.r, a.target); }
-        else faceTowards(a.obj, r.dx, r.dz, dt, 6);
+        if (r.arrived || a.walkT > 5) {
+          a.walkT = 0; a.wait = rand(0.5, 2.5); this.randomSpot(a.r, a.target);
+          // while it stands: idle, or peck / graze in place
+          a.rest = Math.random() < 0.5 ? 'Idle' : cfg.kind === 'cow' ? 'Graze' : 'Peck';
+        } else faceTowards(a.obj, r.dx, r.dz, dt, 6);
       }
       this.pushOut(a);
       a.obj.position.copy(a.pos);
-      a.obj.position.y = a.wait <= 0 && cfg.kind === 'chicken' ? Math.abs(Math.sin(performance.now() / 90)) * 0.05 : 0;
+      // Walk runs in place: its speed follows the game's walking speed (ANIMAL_GAIT m/s at timeScale 1)
+      const act = setClip(a, a.wait > 0 ? a.rest : 'Walk', 0.2);
+      act.setEffectiveTimeScale(a.wait > 0 ? 1 : a.speed / ANIMAL_GAIT[cfg.kind]);
+      a.mixer.update(dt);
     }
     // products come out of the door onto the conveyor, then hop into the crate
     const P = PRODUCERS[this.type]();
@@ -2453,7 +2510,7 @@ const intro = () => { if (!state.seenIntro) { state.seenIntro = true; setTimeout
 if (!HEROES.includes(state.hero)) openPicker(); else intro();
 
 // for automated checks only: index.html?debug exposes the game objects
-if (new URLSearchParams(location.search).has('debug')) window.PJ = { THREE, scene, camera, renderer, sun, payToWallet, DEFS, STALL_TYPES, BARNS, LANES, FIELD, FARM_LEVELS, GATE, player, customers, lanes, workers, stalls, state, setHero };
+if (new URLSearchParams(location.search).has('debug')) window.PJ = { THREE, scene, camera, renderer, sun, payToWallet, DEFS, STALL_TYPES, BARNS, LANES, FIELD, FARM_LEVELS, GATE, player, customers, lanes, workers, stalls, barns, state, setHero };
 
 // ================= Main loop =================
 let last = performance.now();

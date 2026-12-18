@@ -323,7 +323,7 @@ Main harus terasa memuaskan. Terapkan di semua tahap, bukan di akhir saja:
   Saat memasang: kandang ayam perlu digeser sedikit ke selatan supaya wadah dan petak ambil di belakangnya terlihat kamera.
   **Hasil ChatGPT yang sudah masuk (belum dipasang):**
   - `assets/models/tugas05/`: padi, telur, susu, egg_crate, milk_crate, chicken(+_brown), cow(+_brown) dengan klip
-    Idle/Walk/Peck/Graze. Bagus dan sesuai prompt. Baca Catatan_Teknis.md dan Prompt_Claude_Code.md di folder itu.
+    Idle/Walk/Peck/Graze. **SUDAH DIPASANG 18 Des 2026**, lihat "Barang dan hewan ChatGPT (tugas 05) TERPASANG".
   - `assets/models/tugas08A/`: coop_1–5. **Masih memakai aturan lama** (pintu hasil di depan, titik asal di depan pintu),
     lihat Uji_depan_dan_belakang.jpg: kalau diputar, belakangnya polos. Pemilik diberi `prompt_chatgpt/08A_revisi.md`
     untuk meminta ChatGPT memindahkan pintu hasil ke belakang. Tunggu hasil revisi sebelum memasang kandang ayam.
@@ -374,6 +374,33 @@ Main harus terasa memuaskan. Terapkan di semua tahap, bukan di akhir saja:
   `PCFSoftShadowMap`. Di kamera game perbedaannya halus (warna lebih dalam, bayangan lebih jelas); tanah/bangunan tetap
   kotak polos sampai aset 05–10 datang. Opsi lain yang ditawarkan: SSAO/GTAO (mirip Blender, berat di HP), kamera lebih dekat.
   `window.PJ` (debug) sekarang juga berisi `renderer` dan `sun` untuk mencoba cahaya langsung.
+
+## Barang dan hewan ChatGPT (tugas 05) TERPASANG (18 Des 2026)
+- `js/main.js` bagian "Blender assets": setelah `assets.glb`, loader kedua memuat `assets/models/tugas05/Panen_Jaya_05.glb`
+  (cadangan host tanpa .glb: `assets/models/tugas05/Panen_Jaya_05.json` = `{"glb": base64}`, belum dibuat; buat saat memperbarui
+  versi online, ±0,4 MB). Tiap akar dibungkus grup (`ASSETS[nama]`, skala 1, digerakkan/di-popIn game) berisi akar GLB
+  berskala `PACK_SCALE` 0,85. Nama yang sama di `assets.glb` (rice, egg, milk, egg_crate, milk_crate, chicken, cow) tertimpa;
+  model lama itu masih dibuat `build_assets.py` tapi tidak dipakai lagi (boleh dihapus dari build agar unduhan lebih kecil).
+- Material asli GLB (PBR + palet 64 × 64 nearest) dipakai apa adanya, sama seperti karakter (bukan Lambert).
+- `ITEMS.h` = 0,2635 / 0,2975 / 0,357 (0,31 / 0,35 / 0,42 paket × 0,85). Ukuran baru hampir sama dengan model lama,
+  jadi tata meja (`STALL_TYPES.layout/big`) tidak diubah. Padi sekarang berpusat.
+- Wadah: anchor tumpukan di `StackBase` (`ASSETS.*_crate.userData.stackBase`, 0,238 / 0,221 game), grid dari `CRATE_GRID`
+  (salinan `Aset.json`: telur 5 × 2, 0,39 × 0,35; susu 4 × 2, 0,38 × 0,33; paket × 0,85) lewat `crateLayout`. `milk_crate`
+  sudah memanjang ke X, jadi `rotation.y = PI/2` dihapus. Kapasitas tampil tetap 60 / 48 (6 lapis).
+- Hewan: `asset()` memakai `SkeletonUtils.clone` untuk aset berkulit. `ANIMAL_CLIPS[akar]` dipasangkan lewat nama tulang
+  di trek pertama (nama klip berulang). Tiap hewan punya `AnimationMixer`, mulai Idle di fase acak, ±35% varian cokelat.
+  Saat jalan: Walk dengan timeScale = kecepatan / `ANIMAL_GAIT` (ayam 0,901, sapi 0,5015 m/dtk game); saat diam: Idle atau
+  Peck (ayam) / Graze (sapi) acak 50:50. Lompatan y ayam yang lama dihapus.
+- Keranjang pembeli: barang 0,051 game (= 6 cm paket) ke depan dari `BasketTop` (`basketLayout`). Truk hiasan: ikat padi
+  diputar melintang supaya tidak saling tumpang.
+- `window.PJ` (debug) sekarang juga berisi `barns`.
+- Uji (Chromium headless, `preview/10_uji_tugas05.jpg`): tanpa error; kandang ayam/sapi dengan wadah penuh, meja, tumpukan
+  campuran di punggung pemain dan pegawai, keranjang pembeli, truk. Draw call di save penuh turun ±985 → ±653 (tiap barang
+  satu mesh), segitiga hampir sama. Animasi Idle/Peck/Walk/Graze berganti sesuai gerak. BELUM diuji: HP sungguhan, tampilan
+  dekat Scan kasir dengan model baru, ratusan barang per meja (InstancedMesh belum dipakai; belum perlu selama tampilan
+  meja dibatasi `layers`).
+- Belum dipasang (menunggu): kandang ayam 08A (menunggu revisi pintu hasil, `prompt_chatgpt/08A_revisi.md`). Pemindahan denah
+  "kolom produk" dikerjakan SETELAH revisi kandang masuk (keputusan pemilik 18 Des 2026).
 
 ## Permintaan pemilik untuk sesi berikutnya
 - **Karakter dari ChatGPT, paket "Pasar Pagi" (18 Des 2026, MENUNGGU JAWABAN PEMILIK, kode belum diubah).** Pemilik membuat
