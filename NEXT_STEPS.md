@@ -305,6 +305,21 @@ Main harus terasa memuaskan. Terapkan di semua tahap, bukan di akhir saja:
     diminta ke ChatGPT (tugas 02). Pembeli dirakit acak dari kit modular (tugas 04: badan M/F, bagian kulit yang bisa
     disembunyikan, potongan Head/Hair/Top/Bottom/Shoes/Hat, material slot abu-abu yang diwarnai game, `manifest.json`).
     Prompt di `prompt_chatgpt/` sudah disesuaikan; pemilik akan mengirim hasil ChatGPT.
+  - **Hasil tugas 02 DITERIMA (18 Des 2026), BELUM DIPASANG.** File: `assets/characters/tugas02/` (6 GLB + `Catatan_Teknis.md`
+    + `Karakter.json` dari ChatGPT; `.blend`, video, dan pratinjau tidak disalin). Uji three.js 0.187 dengan lampu game
+    (`preview/6_uji_tugas02.jpg`): semua klip sesuai (Nara/Raka: Idle, Walk, Run, BackIdle, BackRun; pembeli: + BasketIdle,
+    BasketWalk, BasketRun, Pay; Run 0,55 dtk = 3,825 m/dtk game pada 1×), tulang `StackSocket` / `BasketTop` ada (nama tulang
+    di three.js tanpa titik: `UpperArmL`), 1 material + palet 64 × 64 nearest, tumpukan 4 kotak di punggung tidak menembus
+    kepala/topi/kuncir. Raka tanpa kumis, topi kuning berpita hijau. Nara/Raka punya mesh `Harness_*` (ransel tetap).
+    Nama node di GLB: akar `Nara_1`, badan `Nara_2` (loader menambah akhiran karena nama ganda).
+    **Keputusan pemilik (18 Des 2026):**
+    - Pasang SEMUA karakter sekaligus setelah tugas 03 (pegawai) selesai; jangan pasang tugas 02 sendirian.
+    - Pemain: layar pilih Nara / Raka saat pertama main, disimpan di save, bisa diganti lewat tombol kecil.
+    - Pembeli: sampai kit 04 ada, acak dari Bimo/Lila/Sari/Joko (klon dengan `SkeletonUtils.clone`).
+    - Isi keranjang pembeli: rendah di keranjang, maks 2 lapis kecil (ikat padi diputar melintang karena keranjang 0,45 m
+      < padi 0,72 m), sisanya dihitung di label. Tumpukan tegak menutupi wajah pembeli.
+    - Cara pasang: lihat `Catatan_Teknis.md` (timeScale lari = kecepatan game / 3,825, sinkron fase saat ganti klip,
+      `ItemSocket` mengecil ke 0,0001 di luar klip Basket, koin muncul saat Pay).
   - **Ganti SEMUA aset ke gaya Pasar Pagi (keputusan pemilik 18 Des 2026, belum dikerjakan):** tata letak farm TETAP sama,
     hanya tampilannya diganti. Setiap tingkat upgrade dapat model sendiri (stall_1..8, coop_1..5, barn_1..5). Gaya petak
     bayar/ambil dan papan nama (kotak + huruf, dibuat di three.js) juga ikut diubah. Tugas sesi berikutnya: tulis prompt

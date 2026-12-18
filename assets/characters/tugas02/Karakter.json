@@ -1,0 +1,355 @@
+{
+  "gameScale": 0.85,
+  "runCycleSeconds": 0.55,
+  "runCycleMeters": 2.475,
+  "runGameMetersPerSecond": 3.825,
+  "characters": [
+    {
+      "name": "Nara",
+      "file": "Nara_Mobile.glb",
+      "bytes": 439176,
+      "sha256": "8e54a36548179207794fd055759e542979ab7a71f768fdf98368da718c0f971a",
+      "restHeightMeters": 1.8341,
+      "triangles": {
+        "Harness_Nara": 772,
+        "Nara": 7950
+      },
+      "bones": [
+        "Root",
+        "Hips",
+        "Spine",
+        "Head",
+        "Ponytail",
+        "CoinSocket",
+        "ItemSocket",
+        "StackSocket",
+        "UpperArm.R",
+        "Forearm.R",
+        "Hand.R",
+        "UpperArm.L",
+        "Forearm.L",
+        "Hand.L",
+        "Thigh.R",
+        "Shin.R",
+        "Foot.R",
+        "Thigh.L",
+        "Shin.L",
+        "Foot.L"
+      ],
+      "clipsSeconds": {
+        "BackIdle": 3.0,
+        "BackRun": 0.55,
+        "Idle": 3.0,
+        "Run": 0.55,
+        "Walk": 1.0
+      },
+      "runContactMaxHorizontalDeviationMmByRate": {
+        "BackRun": {
+          "0.8": 0.6988,
+          "1": 0.6988,
+          "1.75": 0.6988
+        },
+        "Run": {
+          "0.8": 0.7126,
+          "1": 0.7126,
+          "1.75": 0.7126
+        }
+      },
+      "legacyChannelMaxAbsDelta": {
+        "Idle": 3.5762786865234375e-07,
+        "Walk": 3.5762786865234375e-07
+      }
+    },
+    {
+      "name": "Raka",
+      "file": "Raka.glb",
+      "bytes": 402808,
+      "sha256": "1f639713f3dc6e2ed118860829158c8e30095ab0cae522f945beb58a11e0f95a",
+      "restHeightMeters": 1.8362,
+      "triangles": {
+        "Harness_Raka": 772,
+        "Raka": 7056
+      },
+      "bones": [
+        "Root",
+        "Hips",
+        "Spine",
+        "Head",
+        "CoinSocket",
+        "ItemSocket",
+        "StackSocket",
+        "UpperArm.R",
+        "Forearm.R",
+        "Hand.R",
+        "UpperArm.L",
+        "Forearm.L",
+        "Hand.L",
+        "Thigh.R",
+        "Shin.R",
+        "Foot.R",
+        "Thigh.L",
+        "Shin.L",
+        "Foot.L"
+      ],
+      "clipsSeconds": {
+        "BackIdle": 3.0,
+        "BackRun": 0.55,
+        "Idle": 3.0,
+        "Run": 0.55,
+        "Walk": 1.0
+      },
+      "runContactMaxHorizontalDeviationMmByRate": {
+        "BackRun": {
+          "0.8": 0.6988,
+          "1": 0.6988,
+          "1.75": 0.6988
+        },
+        "Run": {
+          "0.8": 0.7126,
+          "1": 0.7126,
+          "1.75": 0.7126
+        }
+      },
+      "legacyChannelMaxAbsDelta": {
+        "Idle": 3.5762786865234375e-07,
+        "Walk": 3.5762786865234375e-07
+      }
+    },
+    {
+      "name": "Bimo",
+      "file": "Bimo.glb",
+      "bytes": 426756,
+      "sha256": "5175ffe0eae5d713d47643f29b786b0daa4e2d2fdd61e262c27d7101ef114fd9",
+      "restHeightMeters": 1.907,
+      "triangles": {
+        "Bimo": 7128,
+        "Coin_Bimo": 224,
+        "Basket_Bimo": 540
+      },
+      "bones": [
+        "Root",
+        "Hips",
+        "Spine",
+        "Head",
+        "CoinSocket",
+        "ItemSocket",
+        "BasketTop",
+        "UpperArm.R",
+        "Forearm.R",
+        "Hand.R",
+        "UpperArm.L",
+        "Forearm.L",
+        "Hand.L",
+        "Thigh.R",
+        "Shin.R",
+        "Foot.R",
+        "Thigh.L",
+        "Shin.L",
+        "Foot.L"
+      ],
+      "clipsSeconds": {
+        "BasketIdle": 3.0,
+        "BasketRun": 0.55,
+        "BasketWalk": 1.0,
+        "Idle": 3.0,
+        "Pay": 2.0,
+        "Run": 0.55,
+        "Walk": 1.0
+      },
+      "runContactMaxHorizontalDeviationMmByRate": {
+        "BasketRun": {
+          "0.8": 0.7126,
+          "1": 0.7126,
+          "1.75": 0.7126
+        },
+        "Run": {
+          "0.8": 0.7126,
+          "1": 0.7126,
+          "1.75": 0.7126
+        }
+      },
+      "legacyChannelMaxAbsDelta": {
+        "Idle": 3.5762786865234375e-07,
+        "Pay": 3.5762786865234375e-07,
+        "Walk": 3.5762786865234375e-07
+      }
+    },
+    {
+      "name": "Lila",
+      "file": "Lila.glb",
+      "bytes": 423920,
+      "sha256": "ac0d44af06b5f22b6d48f97d058a3d553f68d4bd2a0b62c7ad5dc658e320db08",
+      "restHeightMeters": 1.8872,
+      "triangles": {
+        "Lila": 7106,
+        "Coin_Lila": 224,
+        "Basket_Lila": 540
+      },
+      "bones": [
+        "Root",
+        "Hips",
+        "Spine",
+        "Head",
+        "CoinSocket",
+        "ItemSocket",
+        "BasketTop",
+        "UpperArm.R",
+        "Forearm.R",
+        "Hand.R",
+        "UpperArm.L",
+        "Forearm.L",
+        "Hand.L",
+        "Thigh.R",
+        "Shin.R",
+        "Foot.R",
+        "Thigh.L",
+        "Shin.L",
+        "Foot.L"
+      ],
+      "clipsSeconds": {
+        "BasketIdle": 3.0,
+        "BasketRun": 0.55,
+        "BasketWalk": 1.0,
+        "Idle": 3.0,
+        "Pay": 2.0,
+        "Run": 0.55,
+        "Walk": 1.0
+      },
+      "runContactMaxHorizontalDeviationMmByRate": {
+        "BasketRun": {
+          "0.8": 0.7126,
+          "1": 0.7126,
+          "1.75": 0.7126
+        },
+        "Run": {
+          "0.8": 0.7126,
+          "1": 0.7126,
+          "1.75": 0.7126
+        }
+      },
+      "legacyChannelMaxAbsDelta": {
+        "Idle": 3.5762786865234375e-07,
+        "Pay": 3.5762786865234375e-07,
+        "Walk": 3.5762786865234375e-07
+      }
+    },
+    {
+      "name": "Sari",
+      "file": "Sari.glb",
+      "bytes": 418648,
+      "sha256": "2f95cf140686b1732ccba85406d378980016e1fa68097037533cddb925fee976",
+      "restHeightMeters": 1.9169,
+      "triangles": {
+        "Sari": 7060,
+        "Coin_Sari": 224,
+        "Basket_Sari": 540
+      },
+      "bones": [
+        "Root",
+        "Hips",
+        "Spine",
+        "Head",
+        "CoinSocket",
+        "ItemSocket",
+        "BasketTop",
+        "UpperArm.R",
+        "Forearm.R",
+        "Hand.R",
+        "UpperArm.L",
+        "Forearm.L",
+        "Hand.L",
+        "Thigh.R",
+        "Shin.R",
+        "Foot.R",
+        "Thigh.L",
+        "Shin.L",
+        "Foot.L"
+      ],
+      "clipsSeconds": {
+        "BasketIdle": 3.0,
+        "BasketRun": 0.55,
+        "BasketWalk": 1.0,
+        "Idle": 3.0,
+        "Pay": 2.0,
+        "Run": 0.55,
+        "Walk": 1.0
+      },
+      "runContactMaxHorizontalDeviationMmByRate": {
+        "BasketRun": {
+          "0.8": 0.7126,
+          "1": 0.7126,
+          "1.75": 0.7126
+        },
+        "Run": {
+          "0.8": 0.7126,
+          "1": 0.7126,
+          "1.75": 0.7126
+        }
+      },
+      "legacyChannelMaxAbsDelta": {
+        "Idle": 3.5762786865234375e-07,
+        "Pay": 3.5762786865234375e-07,
+        "Walk": 3.5762786865234375e-07
+      }
+    },
+    {
+      "name": "Joko",
+      "file": "Joko.glb",
+      "bytes": 467364,
+      "sha256": "f4ea3c6c67e47a48e25fb2e38cef9a04c439d2b43bf79f2f5dfcbcd64c523cf3",
+      "restHeightMeters": 1.8595,
+      "triangles": {
+        "Joko": 8254,
+        "Coin_Joko": 224,
+        "Basket_Joko": 540
+      },
+      "bones": [
+        "Root",
+        "Hips",
+        "Spine",
+        "Head",
+        "CoinSocket",
+        "ItemSocket",
+        "BasketTop",
+        "UpperArm.R",
+        "Forearm.R",
+        "Hand.R",
+        "UpperArm.L",
+        "Forearm.L",
+        "Hand.L",
+        "Thigh.R",
+        "Shin.R",
+        "Foot.R",
+        "Thigh.L",
+        "Shin.L",
+        "Foot.L"
+      ],
+      "clipsSeconds": {
+        "BasketIdle": 3.0,
+        "BasketRun": 0.55,
+        "BasketWalk": 1.0,
+        "Idle": 3.0,
+        "Pay": 2.0,
+        "Run": 0.55,
+        "Walk": 1.0
+      },
+      "runContactMaxHorizontalDeviationMmByRate": {
+        "BasketRun": {
+          "0.8": 0.7126,
+          "1": 0.7126,
+          "1.75": 0.7126
+        },
+        "Run": {
+          "0.8": 0.7126,
+          "1": 0.7126,
+          "1.75": 0.7126
+        }
+      },
+      "legacyChannelMaxAbsDelta": {
+        "Idle": 3.5762786865234375e-07,
+        "Pay": 3.5762786865234375e-07,
+        "Walk": 3.5762786865234375e-07
+      }
+    }
+  ]
+}
