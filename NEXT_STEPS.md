@@ -335,8 +335,12 @@ Main harus terasa memuaskan. Terapkan di semua tahap, bukan di akhir saja:
     lebih rendah dari kamera game 53°): pintu belakang + ban + wadah benar; dari depan wadah di belakang Lv3–5 sebagian
     tertutup, perlu dicek dengan kamera game sesungguhnya. Dinding belakang Lv3–5 cukup polos (hanya atap merah).
     Model ini HANYA cocok untuk denah "kolom produk" (kandang di selatan meja telur, pintu hasil menghadap meja), jadi
-    pemasangannya = pindah denah. Tanyakan pemilik dulu: pindah semua sekaligus atau bertahap (sapi masih model barn lama,
-    08B belum ada).
+    pemasangannya = pindah denah.
+    **Keputusan pemilik (18 Des 2026): PINDAH SEMUA SEKALIGUS** (meja, sawah 9×9, kandang ayam v2, peternakan sapi, petak
+    upgrade, rute pegawai, `LAYOUT_VERSION` + simpanan lama), dikerjakan di sesi baru. Peternakan sapi sementara tetap model
+    barn lama (08B belum ada). Acuan: `prompt_chatgpt/12_usulan_kolom_produk.png` + skripnya
+    `prompt_chatgpt/hasil_11/gambar_usulan_kolom.py` (koordinat), bagian "Masukan pemilik setelah uji di HP" di atas, dan
+    `assets/models/tugas08A_v2/Prompt_Claude_Code.md`. Petak ambil hanya mengambil saat pemain diam sebentar.
   Yang bisa dipakai dari ChatGPT: petak ambil di samping kandang, ukuran maksimum kandang/rak ditetapkan dari awal, roadmap fitur.
 
 ## Uang langsung masuk dompet (keputusan pemilik, 18 Des 2026, selesai)
