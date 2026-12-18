@@ -1,0 +1,2326 @@
+{
+  "units": "meters",
+  "origin": "same as original",
+  "axis": {
+    "x": "east",
+    "z": "south"
+  },
+  "bounds": {
+    "1": [
+      -15.5,
+      3.4,
+      -11,
+      11
+    ],
+    "2": [
+      -15.5,
+      15.1,
+      -11,
+      11
+    ],
+    "3": [
+      -15.5,
+      24.5,
+      -11,
+      11
+    ],
+    "4": [
+      -15.5,
+      24.5,
+      -11,
+      15
+    ],
+    "5": [
+      -15.5,
+      29.5,
+      -11,
+      15
+    ],
+    "6": [
+      -15.5,
+      29.5,
+      -11,
+      19
+    ],
+    "7": [
+      -15.5,
+      35,
+      -11,
+      19
+    ],
+    "8": [
+      -15.5,
+      35,
+      -11,
+      23
+    ]
+  },
+  "layouts": {
+    "A": [
+      {
+        "id": "RD",
+        "nama": "Jalan umum",
+        "x": 9.75,
+        "z": -13.2,
+        "lebar_x": 51,
+        "dalam_z": 2.2,
+        "hadap": "E/W",
+        "farm_lv": 1,
+        "jenis": "road",
+        "catatan": "Pintu masuk pembeli dari barat.",
+        "label": "JALAN"
+      },
+      {
+        "id": "GT",
+        "nama": "Gerbang utama",
+        "x": -1,
+        "z": -11,
+        "lebar_x": 4,
+        "dalam_z": 0.25,
+        "hadap": "S",
+        "farm_lv": 1,
+        "jenis": "gate",
+        "catatan": "Dua jalur NPC virtual (masuk / keluar); lebar 4 m.",
+        "label": "GERBANG"
+      },
+      {
+        "id": "K1",
+        "nama": "Meja kasir 1",
+        "x": -12.8,
+        "z": -8.75,
+        "lebar_x": 1.05,
+        "dalam_z": 1.15,
+        "hadap": "S",
+        "farm_lv": 1,
+        "jenis": "cashier",
+        "catatan": "K1 awal; K2–4 setelah pembelian, tidak membutuhkan perluasan farm.",
+        "label": "K1"
+      },
+      {
+        "id": "Q1.1",
+        "nama": "Titik antre kasir 1, slot 1",
+        "x": -12.8,
+        "z": -7.35,
+        "lebar_x": 0.55,
+        "dalam_z": 0.55,
+        "hadap": "N",
+        "farm_lv": 1,
+        "jenis": "queue",
+        "catatan": "Waypoint virtual, bukan objek fisik.",
+        "label": "1·1"
+      },
+      {
+        "id": "Q1.2",
+        "nama": "Titik antre kasir 1, slot 2",
+        "x": -12.8,
+        "z": -6.4,
+        "lebar_x": 0.55,
+        "dalam_z": 0.55,
+        "hadap": "N",
+        "farm_lv": 1,
+        "jenis": "queue",
+        "catatan": "Waypoint virtual, bukan objek fisik.",
+        "label": "1·2"
+      },
+      {
+        "id": "Q1.3",
+        "nama": "Titik antre kasir 1, slot 3",
+        "x": -12.8,
+        "z": -5.45,
+        "lebar_x": 0.55,
+        "dalam_z": 0.55,
+        "hadap": "N",
+        "farm_lv": 1,
+        "jenis": "queue",
+        "catatan": "Waypoint virtual, bukan objek fisik.",
+        "label": "1·3"
+      },
+      {
+        "id": "Q1.4",
+        "nama": "Titik antre kasir 1, slot 4",
+        "x": -12.8,
+        "z": -4.5,
+        "lebar_x": 0.55,
+        "dalam_z": 0.55,
+        "hadap": "N",
+        "farm_lv": 1,
+        "jenis": "queue",
+        "catatan": "Waypoint virtual, bukan objek fisik.",
+        "label": "1·4"
+      },
+      {
+        "id": "K2",
+        "nama": "Meja kasir 2",
+        "x": -10.1,
+        "z": -8.75,
+        "lebar_x": 1.05,
+        "dalam_z": 1.15,
+        "hadap": "S",
+        "farm_lv": 1,
+        "jenis": "cashier",
+        "catatan": "K1 awal; K2–4 setelah pembelian, tidak membutuhkan perluasan farm.",
+        "label": "K2"
+      },
+      {
+        "id": "Q2.1",
+        "nama": "Titik antre kasir 2, slot 1",
+        "x": -10.1,
+        "z": -7.35,
+        "lebar_x": 0.55,
+        "dalam_z": 0.55,
+        "hadap": "N",
+        "farm_lv": 1,
+        "jenis": "queue",
+        "catatan": "Waypoint virtual, bukan objek fisik.",
+        "label": "2·1"
+      },
+      {
+        "id": "Q2.2",
+        "nama": "Titik antre kasir 2, slot 2",
+        "x": -10.1,
+        "z": -6.4,
+        "lebar_x": 0.55,
+        "dalam_z": 0.55,
+        "hadap": "N",
+        "farm_lv": 1,
+        "jenis": "queue",
+        "catatan": "Waypoint virtual, bukan objek fisik.",
+        "label": "2·2"
+      },
+      {
+        "id": "Q2.3",
+        "nama": "Titik antre kasir 2, slot 3",
+        "x": -10.1,
+        "z": -5.45,
+        "lebar_x": 0.55,
+        "dalam_z": 0.55,
+        "hadap": "N",
+        "farm_lv": 1,
+        "jenis": "queue",
+        "catatan": "Waypoint virtual, bukan objek fisik.",
+        "label": "2·3"
+      },
+      {
+        "id": "Q2.4",
+        "nama": "Titik antre kasir 2, slot 4",
+        "x": -10.1,
+        "z": -4.5,
+        "lebar_x": 0.55,
+        "dalam_z": 0.55,
+        "hadap": "N",
+        "farm_lv": 1,
+        "jenis": "queue",
+        "catatan": "Waypoint virtual, bukan objek fisik.",
+        "label": "2·4"
+      },
+      {
+        "id": "K3",
+        "nama": "Meja kasir 3",
+        "x": -7.4,
+        "z": -8.75,
+        "lebar_x": 1.05,
+        "dalam_z": 1.15,
+        "hadap": "S",
+        "farm_lv": 1,
+        "jenis": "cashier",
+        "catatan": "K1 awal; K2–4 setelah pembelian, tidak membutuhkan perluasan farm.",
+        "label": "K3"
+      },
+      {
+        "id": "Q3.1",
+        "nama": "Titik antre kasir 3, slot 1",
+        "x": -7.4,
+        "z": -7.35,
+        "lebar_x": 0.55,
+        "dalam_z": 0.55,
+        "hadap": "N",
+        "farm_lv": 1,
+        "jenis": "queue",
+        "catatan": "Waypoint virtual, bukan objek fisik.",
+        "label": "3·1"
+      },
+      {
+        "id": "Q3.2",
+        "nama": "Titik antre kasir 3, slot 2",
+        "x": -7.4,
+        "z": -6.4,
+        "lebar_x": 0.55,
+        "dalam_z": 0.55,
+        "hadap": "N",
+        "farm_lv": 1,
+        "jenis": "queue",
+        "catatan": "Waypoint virtual, bukan objek fisik.",
+        "label": "3·2"
+      },
+      {
+        "id": "Q3.3",
+        "nama": "Titik antre kasir 3, slot 3",
+        "x": -7.4,
+        "z": -5.45,
+        "lebar_x": 0.55,
+        "dalam_z": 0.55,
+        "hadap": "N",
+        "farm_lv": 1,
+        "jenis": "queue",
+        "catatan": "Waypoint virtual, bukan objek fisik.",
+        "label": "3·3"
+      },
+      {
+        "id": "Q3.4",
+        "nama": "Titik antre kasir 3, slot 4",
+        "x": -7.4,
+        "z": -4.5,
+        "lebar_x": 0.55,
+        "dalam_z": 0.55,
+        "hadap": "N",
+        "farm_lv": 1,
+        "jenis": "queue",
+        "catatan": "Waypoint virtual, bukan objek fisik.",
+        "label": "3·4"
+      },
+      {
+        "id": "K4",
+        "nama": "Meja kasir 4",
+        "x": -4.7,
+        "z": -8.75,
+        "lebar_x": 1.05,
+        "dalam_z": 1.15,
+        "hadap": "S",
+        "farm_lv": 1,
+        "jenis": "cashier",
+        "catatan": "K1 awal; K2–4 setelah pembelian, tidak membutuhkan perluasan farm.",
+        "label": "K4"
+      },
+      {
+        "id": "Q4.1",
+        "nama": "Titik antre kasir 4, slot 1",
+        "x": -4.7,
+        "z": -7.35,
+        "lebar_x": 0.55,
+        "dalam_z": 0.55,
+        "hadap": "N",
+        "farm_lv": 1,
+        "jenis": "queue",
+        "catatan": "Waypoint virtual, bukan objek fisik.",
+        "label": "4·1"
+      },
+      {
+        "id": "Q4.2",
+        "nama": "Titik antre kasir 4, slot 2",
+        "x": -4.7,
+        "z": -6.4,
+        "lebar_x": 0.55,
+        "dalam_z": 0.55,
+        "hadap": "N",
+        "farm_lv": 1,
+        "jenis": "queue",
+        "catatan": "Waypoint virtual, bukan objek fisik.",
+        "label": "4·2"
+      },
+      {
+        "id": "Q4.3",
+        "nama": "Titik antre kasir 4, slot 3",
+        "x": -4.7,
+        "z": -5.45,
+        "lebar_x": 0.55,
+        "dalam_z": 0.55,
+        "hadap": "N",
+        "farm_lv": 1,
+        "jenis": "queue",
+        "catatan": "Waypoint virtual, bukan objek fisik.",
+        "label": "4·3"
+      },
+      {
+        "id": "Q4.4",
+        "nama": "Titik antre kasir 4, slot 4",
+        "x": -4.7,
+        "z": -4.5,
+        "lebar_x": 0.55,
+        "dalam_z": 0.55,
+        "hadap": "N",
+        "farm_lv": 1,
+        "jenis": "queue",
+        "catatan": "Waypoint virtual, bukan objek fisik.",
+        "label": "4·4"
+      },
+      {
+        "id": "BD",
+        "nama": "Balai desa",
+        "x": -12.5,
+        "z": -1.2,
+        "lebar_x": 4.5,
+        "dalam_z": 2.7,
+        "hadap": "S",
+        "farm_lv": 1,
+        "jenis": "building",
+        "catatan": "Bangunan administrasi. Jangan gunakan atap tinggi yang menutupi pad.",
+        "label": "BALAI"
+      },
+      {
+        "id": "U01",
+        "nama": "Perluas Farm",
+        "x": -14.1,
+        "z": 1.5,
+        "lebar_x": 2.2,
+        "dalam_z": 1.7,
+        "hadap": "S",
+        "farm_lv": 1,
+        "jenis": "upgrade",
+        "catatan": "Membuka level berikutnya.",
+        "label": "U01"
+      },
+      {
+        "id": "U02",
+        "nama": "Sepatu cepat",
+        "x": -11.5,
+        "z": 1.5,
+        "lebar_x": 2.2,
+        "dalam_z": 1.7,
+        "hadap": "S",
+        "farm_lv": 1,
+        "jenis": "upgrade",
+        "catatan": "Kecepatan pemain.",
+        "label": "U02"
+      },
+      {
+        "id": "U03",
+        "nama": "Tas besar",
+        "x": -8.9,
+        "z": 1.5,
+        "lebar_x": 2.2,
+        "dalam_z": 1.7,
+        "hadap": "S",
+        "farm_lv": 1,
+        "jenis": "upgrade",
+        "catatan": "Kapasitas pemain.",
+        "label": "U03"
+      },
+      {
+        "id": "U04",
+        "nama": "Pegawai kasir",
+        "x": -14.1,
+        "z": 3.6,
+        "lebar_x": 2.2,
+        "dalam_z": 1.7,
+        "hadap": "S",
+        "farm_lv": 1,
+        "jenis": "upgrade",
+        "catatan": "Otomatisasi kasir.",
+        "label": "U04"
+      },
+      {
+        "id": "U05",
+        "nama": "Kecepatan kasir",
+        "x": -11.5,
+        "z": 3.6,
+        "lebar_x": 2.2,
+        "dalam_z": 1.7,
+        "hadap": "S",
+        "farm_lv": 1,
+        "jenis": "upgrade",
+        "catatan": "Setelah perekrutan kasir.",
+        "label": "U05"
+      },
+      {
+        "id": "U06",
+        "nama": "Tambah kasir",
+        "x": -8.9,
+        "z": 3.6,
+        "lebar_x": 2.2,
+        "dalam_z": 1.7,
+        "hadap": "S",
+        "farm_lv": 1,
+        "jenis": "upgrade",
+        "catatan": "K2–4 dibeli bertahap.",
+        "label": "U06"
+      },
+      {
+        "id": "U07",
+        "nama": "Pegawai sawah",
+        "x": -14.1,
+        "z": 5.7,
+        "lebar_x": 2.2,
+        "dalam_z": 1.7,
+        "hadap": "S",
+        "farm_lv": 1,
+        "jenis": "upgrade",
+        "catatan": "Otomatisasi padi.",
+        "label": "U07"
+      },
+      {
+        "id": "U08",
+        "nama": "Pupuk",
+        "x": -11.5,
+        "z": 5.7,
+        "lebar_x": 2.2,
+        "dalam_z": 1.7,
+        "hadap": "S",
+        "farm_lv": 1,
+        "jenis": "upgrade",
+        "catatan": "Produktivitas padi.",
+        "label": "U08"
+      },
+      {
+        "id": "U09",
+        "nama": "Perluas sawah",
+        "x": -8.9,
+        "z": 5.7,
+        "lebar_x": 2.2,
+        "dalam_z": 1.7,
+        "hadap": "S",
+        "farm_lv": 1,
+        "jenis": "upgrade",
+        "catatan": "Pertumbuhan dibatasi batas pagar aktual.",
+        "label": "U09"
+      },
+      {
+        "id": "U10",
+        "nama": "Tas pegawai sawah",
+        "x": -14.1,
+        "z": 7.8,
+        "lebar_x": 2.2,
+        "dalam_z": 1.7,
+        "hadap": "S",
+        "farm_lv": 1,
+        "jenis": "upgrade",
+        "catatan": "Setelah pegawai sawah.",
+        "label": "U10"
+      },
+      {
+        "id": "U11",
+        "nama": "Kecepatan pegawai sawah",
+        "x": -11.5,
+        "z": 7.8,
+        "lebar_x": 2.2,
+        "dalam_z": 1.7,
+        "hadap": "S",
+        "farm_lv": 1,
+        "jenis": "upgrade",
+        "catatan": "Setelah pegawai sawah.",
+        "label": "U11"
+      },
+      {
+        "id": "U12",
+        "nama": "Meja/rak padi",
+        "x": -8.9,
+        "z": 7.8,
+        "lebar_x": 2.2,
+        "dalam_z": 1.7,
+        "hadap": "S",
+        "farm_lv": 1,
+        "jenis": "upgrade",
+        "catatan": "Lv1–8; ruang ukuran maks. sudah disediakan.",
+        "label": "U12"
+      },
+      {
+        "id": "U13",
+        "nama": "Pegawai kandang ayam",
+        "x": -14.1,
+        "z": 9.9,
+        "lebar_x": 2.2,
+        "dalam_z": 1.7,
+        "hadap": "S",
+        "farm_lv": 2,
+        "jenis": "upgrade",
+        "catatan": "Aktif bersama ayam.",
+        "label": "U13"
+      },
+      {
+        "id": "U14",
+        "nama": "Pegawai sapi",
+        "x": -11.5,
+        "z": 9.9,
+        "lebar_x": 2.2,
+        "dalam_z": 1.7,
+        "hadap": "S",
+        "farm_lv": 3,
+        "jenis": "upgrade",
+        "catatan": "Aktif bersama sapi.",
+        "label": "U14"
+      },
+      {
+        "id": "FMAX",
+        "nama": "Sawah — batas maksimum",
+        "x": -2.7,
+        "z": 11.8,
+        "lebar_x": 10,
+        "dalam_z": 16,
+        "hadap": "N",
+        "farm_lv": 8,
+        "jenis": "field",
+        "catatan": "Amplop ekspansi; bukan collider dan bukan area aktif sekaligus. Z 3.8–19.8; bertambah hanya setelah tile berada dalam pagar.",
+        "label": "SAWAH MAKS"
+      },
+      {
+        "id": "F01",
+        "nama": "Sawah awal 4 × 3 petak",
+        "x": -2.7,
+        "z": 5.3,
+        "lebar_x": 4,
+        "dalam_z": 3,
+        "hadap": "N",
+        "farm_lv": 1,
+        "jenis": "field",
+        "catatan": "Aktif awal; anchor baris utara z=3.8. Tile 1×1 m.",
+        "label": "PADI 4×3"
+      },
+      {
+        "id": "RP",
+        "nama": "Rak padi",
+        "x": -2.7,
+        "z": -0.8,
+        "lebar_x": 3.2,
+        "dalam_z": 1.1,
+        "hadap": "S",
+        "farm_lv": 1,
+        "jenis": "rack",
+        "catatan": "Amplop maksimum 3.2 m; lebar awal 2.1 m; pelanggan dari utara.",
+        "label": "PADI"
+      },
+      {
+        "id": "DP",
+        "nama": "Taruh padi",
+        "x": -2.7,
+        "z": 0.9,
+        "lebar_x": 1.9,
+        "dalam_z": 1.5,
+        "hadap": "S",
+        "farm_lv": 1,
+        "jenis": "put",
+        "catatan": "Khusus padi.",
+        "label": "TARUH P"
+      },
+      {
+        "id": "RE",
+        "nama": "Rak telur",
+        "x": 5.8,
+        "z": -0.8,
+        "lebar_x": 3.2,
+        "dalam_z": 1.1,
+        "hadap": "S",
+        "farm_lv": 2,
+        "jenis": "rack",
+        "catatan": "Amplop maksimum; pelanggan dari utara.",
+        "label": "TELUR"
+      },
+      {
+        "id": "DE",
+        "nama": "Taruh telur",
+        "x": 5.8,
+        "z": 0.9,
+        "lebar_x": 1.9,
+        "dalam_z": 1.5,
+        "hadap": "S",
+        "farm_lv": 2,
+        "jenis": "put",
+        "catatan": "Khusus telur.",
+        "label": "TARUH E"
+      },
+      {
+        "id": "TE",
+        "nama": "Ambil telur",
+        "x": 5.8,
+        "z": 3.7,
+        "lebar_x": 2.2,
+        "dalam_z": 1.7,
+        "hadap": "E",
+        "farm_lv": 2,
+        "jenis": "take",
+        "catatan": "Sisi barat kandang (bukan di depan selatan).",
+        "label": "AMBIL E"
+      },
+      {
+        "id": "CH",
+        "nama": "Kandang ayam",
+        "x": 10.8,
+        "z": 4.7,
+        "lebar_x": 7,
+        "dalam_z": 4.8,
+        "hadap": "W",
+        "farm_lv": 2,
+        "jenis": "pen",
+        "catatan": "Amplop maksimum; model Lv1 3.8×3.3. Geser model kecil ke sisi barat / snap outlet tetap.",
+        "label": "AYAM"
+      },
+      {
+        "id": "E1",
+        "nama": "Tambah ayam",
+        "x": 8.0,
+        "z": 8.15,
+        "lebar_x": 2.2,
+        "dalam_z": 1.7,
+        "hadap": "S",
+        "farm_lv": 2,
+        "jenis": "upgrade",
+        "catatan": "Jumlah hewan",
+        "label": "E1"
+      },
+      {
+        "id": "E2",
+        "nama": "Pakan ayam",
+        "x": 10.7,
+        "z": 8.15,
+        "lebar_x": 2.2,
+        "dalam_z": 1.7,
+        "hadap": "S",
+        "farm_lv": 2,
+        "jenis": "upgrade",
+        "catatan": "Produktivitas",
+        "label": "E2"
+      },
+      {
+        "id": "E3",
+        "nama": "Upgrade kandang ayam",
+        "x": 13.4,
+        "z": 8.15,
+        "lebar_x": 2.2,
+        "dalam_z": 1.7,
+        "hadap": "S",
+        "farm_lv": 2,
+        "jenis": "upgrade",
+        "catatan": "Model Lv1–5",
+        "label": "E3"
+      },
+      {
+        "id": "E4",
+        "nama": "Kecepatan pegawai ayam",
+        "x": 8.0,
+        "z": 9.95,
+        "lebar_x": 2.2,
+        "dalam_z": 1.7,
+        "hadap": "S",
+        "farm_lv": 2,
+        "jenis": "upgrade",
+        "catatan": "Otomatisasi",
+        "label": "E4"
+      },
+      {
+        "id": "E5",
+        "nama": "Tas pegawai ayam",
+        "x": 10.7,
+        "z": 9.95,
+        "lebar_x": 2.2,
+        "dalam_z": 1.7,
+        "hadap": "S",
+        "farm_lv": 2,
+        "jenis": "upgrade",
+        "catatan": "Otomatisasi",
+        "label": "E5"
+      },
+      {
+        "id": "E6",
+        "nama": "Meja/rak telur",
+        "x": 13.4,
+        "z": 9.95,
+        "lebar_x": 2.2,
+        "dalam_z": 1.7,
+        "hadap": "S",
+        "farm_lv": 2,
+        "jenis": "upgrade",
+        "catatan": "Lv1–8",
+        "label": "E6"
+      },
+      {
+        "id": "RM",
+        "nama": "Rak susu",
+        "x": 15.8,
+        "z": -0.8,
+        "lebar_x": 3.2,
+        "dalam_z": 1.1,
+        "hadap": "S",
+        "farm_lv": 3,
+        "jenis": "rack",
+        "catatan": "Amplop maks.; pelanggan dari utara.",
+        "label": "SUSU"
+      },
+      {
+        "id": "DM",
+        "nama": "Taruh susu",
+        "x": 15.8,
+        "z": 0.9,
+        "lebar_x": 1.9,
+        "dalam_z": 1.5,
+        "hadap": "S",
+        "farm_lv": 3,
+        "jenis": "put",
+        "catatan": "Khusus susu.",
+        "label": "TARUH S"
+      },
+      {
+        "id": "TM",
+        "nama": "Ambil susu",
+        "x": 15.8,
+        "z": 3.7,
+        "lebar_x": 2.2,
+        "dalam_z": 1.7,
+        "hadap": "E",
+        "farm_lv": 3,
+        "jenis": "take",
+        "catatan": "Sisi barat peternakan.",
+        "label": "AMBIL S"
+      },
+      {
+        "id": "CO",
+        "nama": "Peternakan sapi",
+        "x": 20.6,
+        "z": 4.7,
+        "lebar_x": 7,
+        "dalam_z": 4.7,
+        "hadap": "W",
+        "farm_lv": 3,
+        "jenis": "pen",
+        "catatan": "Amplop maksimum; model Lv1 4.4×3.6; snap sisi barat ke outlet.",
+        "label": "SAPI"
+      },
+      {
+        "id": "RB",
+        "nama": "Rak beras",
+        "x": 5.1,
+        "z": 13.4,
+        "lebar_x": 1.1,
+        "dalam_z": 3.2,
+        "hadap": "E",
+        "farm_lv": 4,
+        "jenis": "rack",
+        "catatan": "Pelanggan dari barat; di cabang pasar.",
+        "label": "BERAS"
+      },
+      {
+        "id": "DB",
+        "nama": "Taruh beras",
+        "x": 6.8,
+        "z": 13.4,
+        "lebar_x": 1.5,
+        "dalam_z": 1.9,
+        "hadap": "E",
+        "farm_lv": 4,
+        "jenis": "put",
+        "catatan": "Khusus beras.",
+        "label": "TB"
+      },
+      {
+        "id": "OB",
+        "nama": "Ambil beras (output)",
+        "x": 9.0,
+        "z": 13.4,
+        "lebar_x": 1.7,
+        "dalam_z": 2.2,
+        "hadap": "E",
+        "farm_lv": 4,
+        "jenis": "take",
+        "catatan": "Keluaran mesin; boleh pakai buffer.",
+        "label": "OB"
+      },
+      {
+        "id": "ML",
+        "nama": "Penggilingan padi",
+        "x": 11.7,
+        "z": 13.4,
+        "lebar_x": 3.2,
+        "dalam_z": 2.6,
+        "hadap": "E/W",
+        "farm_lv": 4,
+        "jenis": "machine",
+        "catatan": "Input timur; output barat. Prototype, dimensi usulan.",
+        "label": "GILING"
+      },
+      {
+        "id": "IB",
+        "nama": "Masukkan padi",
+        "x": 14.4,
+        "z": 13.4,
+        "lebar_x": 1.7,
+        "dalam_z": 2.2,
+        "hadap": "W",
+        "farm_lv": 4,
+        "jenis": "put",
+        "catatan": "Khusus padi; sumber bahan baku.",
+        "label": "IN"
+      },
+      {
+        "id": "M1",
+        "nama": "Tambah sapi",
+        "x": 18,
+        "z": 8.15,
+        "lebar_x": 2.2,
+        "dalam_z": 1.7,
+        "hadap": "S",
+        "farm_lv": 3,
+        "jenis": "upgrade",
+        "catatan": "Jumlah hewan",
+        "label": "M1"
+      },
+      {
+        "id": "M2",
+        "nama": "Pakan sapi",
+        "x": 20.7,
+        "z": 8.15,
+        "lebar_x": 2.2,
+        "dalam_z": 1.7,
+        "hadap": "S",
+        "farm_lv": 3,
+        "jenis": "upgrade",
+        "catatan": "Produktivitas",
+        "label": "M2"
+      },
+      {
+        "id": "M3",
+        "nama": "Upgrade kandang sapi",
+        "x": 23.4,
+        "z": 8.15,
+        "lebar_x": 2.2,
+        "dalam_z": 1.7,
+        "hadap": "S",
+        "farm_lv": 3,
+        "jenis": "upgrade",
+        "catatan": "Model Lv1–5",
+        "label": "M3"
+      },
+      {
+        "id": "M4",
+        "nama": "Kecepatan pegawai sapi",
+        "x": 18,
+        "z": 9.95,
+        "lebar_x": 2.2,
+        "dalam_z": 1.7,
+        "hadap": "S",
+        "farm_lv": 3,
+        "jenis": "upgrade",
+        "catatan": "Otomatisasi",
+        "label": "M4"
+      },
+      {
+        "id": "M5",
+        "nama": "Tas pegawai sapi",
+        "x": 20.7,
+        "z": 9.95,
+        "lebar_x": 2.2,
+        "dalam_z": 1.7,
+        "hadap": "S",
+        "farm_lv": 3,
+        "jenis": "upgrade",
+        "catatan": "Otomatisasi",
+        "label": "M5"
+      },
+      {
+        "id": "M6",
+        "nama": "Meja/rak susu",
+        "x": 23.4,
+        "z": 9.95,
+        "lebar_x": 2.2,
+        "dalam_z": 1.7,
+        "hadap": "S",
+        "farm_lv": 3,
+        "jenis": "upgrade",
+        "catatan": "Lv1–8",
+        "label": "M6"
+      },
+      {
+        "id": "TR",
+        "nama": "Truk pesanan (parkir)",
+        "x": 26.9,
+        "z": -8.65,
+        "lebar_x": 4.0,
+        "dalam_z": 2.2,
+        "hadap": "S",
+        "farm_lv": 5,
+        "jenis": "service",
+        "catatan": "Usulan truk statis di area servis; akses jalan visual terpisah.",
+        "label": "TRUK"
+      },
+      {
+        "id": "OP",
+        "nama": "Papan pesanan",
+        "x": 26.9,
+        "z": -6.8,
+        "lebar_x": 1.8,
+        "dalam_z": 1.25,
+        "hadap": "S",
+        "farm_lv": 5,
+        "jenis": "service",
+        "catatan": "Tampilkan pesanan dan batas waktu.",
+        "label": "PESAN"
+      },
+      {
+        "id": "TD",
+        "nama": "Titik serah pesanan",
+        "x": 26.9,
+        "z": -5.15,
+        "lebar_x": 2.2,
+        "dalam_z": 1.7,
+        "hadap": "S",
+        "farm_lv": 5,
+        "jenis": "put",
+        "catatan": "Multi-produk hanya jika pesanan aktif dan pemain memilih mengirim.",
+        "label": "KIRIM"
+      },
+      {
+        "id": "RC",
+        "nama": "Rak jagung",
+        "x": 26.7,
+        "z": -0.8,
+        "lebar_x": 3.2,
+        "dalam_z": 1.1,
+        "hadap": "S",
+        "farm_lv": 5,
+        "jenis": "rack",
+        "catatan": "Opsional jika jagung dijual; jalur pakan internal jangan kurangi stok jual otomatis.",
+        "label": "JAGUNG"
+      },
+      {
+        "id": "DC",
+        "nama": "Taruh jagung",
+        "x": 26.7,
+        "z": 0.9,
+        "lebar_x": 1.9,
+        "dalam_z": 1.5,
+        "hadap": "S",
+        "farm_lv": 5,
+        "jenis": "put",
+        "catatan": "Khusus jagung.",
+        "label": "TARUH J"
+      },
+      {
+        "id": "FC",
+        "nama": "Lahan jagung awal",
+        "x": 26.7,
+        "z": 5.3,
+        "lebar_x": 3.4,
+        "dalam_z": 3.6,
+        "hadap": "N",
+        "farm_lv": 5,
+        "jenis": "field",
+        "catatan": "Jika jagung masih untuk pakan saja, rak dapat tetap terkunci.",
+        "label": "JAGUNG"
+      },
+      {
+        "id": "ZK",
+        "nama": "Reservasi pengolahan keju + rak",
+        "x": 20.8,
+        "z": 12.65,
+        "lebar_x": 6.8,
+        "dalam_z": 2.6,
+        "hadap": "S",
+        "farm_lv": 6,
+        "jenis": "reserve",
+        "catatan": "Amplop zona; masukan susu dari utara, pelanggan dari selatan via jalur z≈15.2. Detail mesin & rak menyusul aset.",
+        "label": "KEJU"
+      },
+      {
+        "id": "ZC",
+        "nama": "Reservasi bakery/kue + rak",
+        "x": 10.4,
+        "z": 16.6,
+        "lebar_x": 8.4,
+        "dalam_z": 2.4,
+        "hadap": "S",
+        "farm_lv": 6,
+        "jenis": "reserve",
+        "catatan": "Bahan dari telur + beras, pelanggan dari selatan via jalur z≈19.0.",
+        "label": "KUE"
+      },
+      {
+        "id": "ZF",
+        "nama": "Reservasi kolam ikan + rak",
+        "x": 21.5,
+        "z": 16.9,
+        "lebar_x": 7,
+        "dalam_z": 2.8,
+        "hadap": "S",
+        "farm_lv": 8,
+        "jenis": "reserve",
+        "catatan": "Kolam memanjang; rak/ambil di sisi yang tidak bertabrakan dengan jalur. Buka setelah validasi model.",
+        "label": "IKAN"
+      },
+      {
+        "id": "ZG",
+        "nama": "Reservasi kambing + rak",
+        "x": 32,
+        "z": 4.65,
+        "lebar_x": 4,
+        "dalam_z": 7,
+        "hadap": "N",
+        "farm_lv": 7,
+        "jenis": "reserve",
+        "catatan": "Zona barat–timur sempit, pilih model kandang yang muat. Pelanggan dari utara.",
+        "label": "KAMBING"
+      },
+      {
+        "id": "ZH",
+        "nama": "Reservasi lebah/madu + rak",
+        "x": 32,
+        "z": 13.1,
+        "lebar_x": 4,
+        "dalam_z": 7,
+        "hadap": "W",
+        "farm_lv": 7,
+        "jenis": "reserve",
+        "catatan": "Pelanggan dari koridor timur x≈29.4.",
+        "label": "MADU"
+      },
+      {
+        "id": "ZT",
+        "nama": "Reservasi tebu + rak",
+        "x": 5.9,
+        "z": 21.35,
+        "lebar_x": 5.0,
+        "dalam_z": 2.7,
+        "hadap": "N",
+        "farm_lv": 8,
+        "jenis": "reserve",
+        "catatan": "Bay kompak; sisakan koridor pelanggan z≈19.0, rak di utara.",
+        "label": "TEBU"
+      },
+      {
+        "id": "ZV",
+        "nama": "Reservasi sayur + rak",
+        "x": 11.8,
+        "z": 21.35,
+        "lebar_x": 5.4,
+        "dalam_z": 2.7,
+        "hadap": "N",
+        "farm_lv": 8,
+        "jenis": "reserve",
+        "catatan": "Bay kompak; rak di utara, sumber kecil atau greenhouse pendek.",
+        "label": "SAYUR"
+      }
+    ],
+    "B": [
+      {
+        "id": "RD",
+        "nama": "Jalan umum",
+        "x": 9.75,
+        "z": -13.2,
+        "lebar_x": 51,
+        "dalam_z": 2.2,
+        "hadap": "E/W",
+        "farm_lv": 1,
+        "jenis": "road",
+        "catatan": "Pintu masuk pembeli dari barat.",
+        "label": "JALAN"
+      },
+      {
+        "id": "GT",
+        "nama": "Gerbang utama",
+        "x": -1,
+        "z": -11,
+        "lebar_x": 4,
+        "dalam_z": 0.25,
+        "hadap": "S",
+        "farm_lv": 1,
+        "jenis": "gate",
+        "catatan": "Dua jalur NPC virtual (masuk / keluar); lebar 4 m.",
+        "label": "GERBANG"
+      },
+      {
+        "id": "K1",
+        "nama": "Meja kasir 1",
+        "x": -12.8,
+        "z": -8.75,
+        "lebar_x": 1.05,
+        "dalam_z": 1.15,
+        "hadap": "S",
+        "farm_lv": 1,
+        "jenis": "cashier",
+        "catatan": "K1 awal; K2–4 setelah pembelian, tidak membutuhkan perluasan farm.",
+        "label": "K1"
+      },
+      {
+        "id": "Q1.1",
+        "nama": "Titik antre kasir 1, slot 1",
+        "x": -12.8,
+        "z": -7.35,
+        "lebar_x": 0.55,
+        "dalam_z": 0.55,
+        "hadap": "N",
+        "farm_lv": 1,
+        "jenis": "queue",
+        "catatan": "Waypoint virtual, bukan objek fisik.",
+        "label": "1·1"
+      },
+      {
+        "id": "Q1.2",
+        "nama": "Titik antre kasir 1, slot 2",
+        "x": -12.8,
+        "z": -6.4,
+        "lebar_x": 0.55,
+        "dalam_z": 0.55,
+        "hadap": "N",
+        "farm_lv": 1,
+        "jenis": "queue",
+        "catatan": "Waypoint virtual, bukan objek fisik.",
+        "label": "1·2"
+      },
+      {
+        "id": "Q1.3",
+        "nama": "Titik antre kasir 1, slot 3",
+        "x": -12.8,
+        "z": -5.45,
+        "lebar_x": 0.55,
+        "dalam_z": 0.55,
+        "hadap": "N",
+        "farm_lv": 1,
+        "jenis": "queue",
+        "catatan": "Waypoint virtual, bukan objek fisik.",
+        "label": "1·3"
+      },
+      {
+        "id": "Q1.4",
+        "nama": "Titik antre kasir 1, slot 4",
+        "x": -12.8,
+        "z": -4.5,
+        "lebar_x": 0.55,
+        "dalam_z": 0.55,
+        "hadap": "N",
+        "farm_lv": 1,
+        "jenis": "queue",
+        "catatan": "Waypoint virtual, bukan objek fisik.",
+        "label": "1·4"
+      },
+      {
+        "id": "K2",
+        "nama": "Meja kasir 2",
+        "x": -10.1,
+        "z": -8.75,
+        "lebar_x": 1.05,
+        "dalam_z": 1.15,
+        "hadap": "S",
+        "farm_lv": 1,
+        "jenis": "cashier",
+        "catatan": "K1 awal; K2–4 setelah pembelian, tidak membutuhkan perluasan farm.",
+        "label": "K2"
+      },
+      {
+        "id": "Q2.1",
+        "nama": "Titik antre kasir 2, slot 1",
+        "x": -10.1,
+        "z": -7.35,
+        "lebar_x": 0.55,
+        "dalam_z": 0.55,
+        "hadap": "N",
+        "farm_lv": 1,
+        "jenis": "queue",
+        "catatan": "Waypoint virtual, bukan objek fisik.",
+        "label": "2·1"
+      },
+      {
+        "id": "Q2.2",
+        "nama": "Titik antre kasir 2, slot 2",
+        "x": -10.1,
+        "z": -6.4,
+        "lebar_x": 0.55,
+        "dalam_z": 0.55,
+        "hadap": "N",
+        "farm_lv": 1,
+        "jenis": "queue",
+        "catatan": "Waypoint virtual, bukan objek fisik.",
+        "label": "2·2"
+      },
+      {
+        "id": "Q2.3",
+        "nama": "Titik antre kasir 2, slot 3",
+        "x": -10.1,
+        "z": -5.45,
+        "lebar_x": 0.55,
+        "dalam_z": 0.55,
+        "hadap": "N",
+        "farm_lv": 1,
+        "jenis": "queue",
+        "catatan": "Waypoint virtual, bukan objek fisik.",
+        "label": "2·3"
+      },
+      {
+        "id": "Q2.4",
+        "nama": "Titik antre kasir 2, slot 4",
+        "x": -10.1,
+        "z": -4.5,
+        "lebar_x": 0.55,
+        "dalam_z": 0.55,
+        "hadap": "N",
+        "farm_lv": 1,
+        "jenis": "queue",
+        "catatan": "Waypoint virtual, bukan objek fisik.",
+        "label": "2·4"
+      },
+      {
+        "id": "K3",
+        "nama": "Meja kasir 3",
+        "x": -7.4,
+        "z": -8.75,
+        "lebar_x": 1.05,
+        "dalam_z": 1.15,
+        "hadap": "S",
+        "farm_lv": 1,
+        "jenis": "cashier",
+        "catatan": "K1 awal; K2–4 setelah pembelian, tidak membutuhkan perluasan farm.",
+        "label": "K3"
+      },
+      {
+        "id": "Q3.1",
+        "nama": "Titik antre kasir 3, slot 1",
+        "x": -7.4,
+        "z": -7.35,
+        "lebar_x": 0.55,
+        "dalam_z": 0.55,
+        "hadap": "N",
+        "farm_lv": 1,
+        "jenis": "queue",
+        "catatan": "Waypoint virtual, bukan objek fisik.",
+        "label": "3·1"
+      },
+      {
+        "id": "Q3.2",
+        "nama": "Titik antre kasir 3, slot 2",
+        "x": -7.4,
+        "z": -6.4,
+        "lebar_x": 0.55,
+        "dalam_z": 0.55,
+        "hadap": "N",
+        "farm_lv": 1,
+        "jenis": "queue",
+        "catatan": "Waypoint virtual, bukan objek fisik.",
+        "label": "3·2"
+      },
+      {
+        "id": "Q3.3",
+        "nama": "Titik antre kasir 3, slot 3",
+        "x": -7.4,
+        "z": -5.45,
+        "lebar_x": 0.55,
+        "dalam_z": 0.55,
+        "hadap": "N",
+        "farm_lv": 1,
+        "jenis": "queue",
+        "catatan": "Waypoint virtual, bukan objek fisik.",
+        "label": "3·3"
+      },
+      {
+        "id": "Q3.4",
+        "nama": "Titik antre kasir 3, slot 4",
+        "x": -7.4,
+        "z": -4.5,
+        "lebar_x": 0.55,
+        "dalam_z": 0.55,
+        "hadap": "N",
+        "farm_lv": 1,
+        "jenis": "queue",
+        "catatan": "Waypoint virtual, bukan objek fisik.",
+        "label": "3·4"
+      },
+      {
+        "id": "K4",
+        "nama": "Meja kasir 4",
+        "x": -4.7,
+        "z": -8.75,
+        "lebar_x": 1.05,
+        "dalam_z": 1.15,
+        "hadap": "S",
+        "farm_lv": 1,
+        "jenis": "cashier",
+        "catatan": "K1 awal; K2–4 setelah pembelian, tidak membutuhkan perluasan farm.",
+        "label": "K4"
+      },
+      {
+        "id": "Q4.1",
+        "nama": "Titik antre kasir 4, slot 1",
+        "x": -4.7,
+        "z": -7.35,
+        "lebar_x": 0.55,
+        "dalam_z": 0.55,
+        "hadap": "N",
+        "farm_lv": 1,
+        "jenis": "queue",
+        "catatan": "Waypoint virtual, bukan objek fisik.",
+        "label": "4·1"
+      },
+      {
+        "id": "Q4.2",
+        "nama": "Titik antre kasir 4, slot 2",
+        "x": -4.7,
+        "z": -6.4,
+        "lebar_x": 0.55,
+        "dalam_z": 0.55,
+        "hadap": "N",
+        "farm_lv": 1,
+        "jenis": "queue",
+        "catatan": "Waypoint virtual, bukan objek fisik.",
+        "label": "4·2"
+      },
+      {
+        "id": "Q4.3",
+        "nama": "Titik antre kasir 4, slot 3",
+        "x": -4.7,
+        "z": -5.45,
+        "lebar_x": 0.55,
+        "dalam_z": 0.55,
+        "hadap": "N",
+        "farm_lv": 1,
+        "jenis": "queue",
+        "catatan": "Waypoint virtual, bukan objek fisik.",
+        "label": "4·3"
+      },
+      {
+        "id": "Q4.4",
+        "nama": "Titik antre kasir 4, slot 4",
+        "x": -4.7,
+        "z": -4.5,
+        "lebar_x": 0.55,
+        "dalam_z": 0.55,
+        "hadap": "N",
+        "farm_lv": 1,
+        "jenis": "queue",
+        "catatan": "Waypoint virtual, bukan objek fisik.",
+        "label": "4·4"
+      },
+      {
+        "id": "BD",
+        "nama": "Balai desa",
+        "x": -12.5,
+        "z": -1.2,
+        "lebar_x": 4.5,
+        "dalam_z": 2.7,
+        "hadap": "S",
+        "farm_lv": 1,
+        "jenis": "building",
+        "catatan": "Bangunan administrasi. Jangan gunakan atap tinggi yang menutupi pad.",
+        "label": "BALAI"
+      },
+      {
+        "id": "U01",
+        "nama": "Perluas Farm",
+        "x": -2.5,
+        "z": 1.5,
+        "lebar_x": 2.2,
+        "dalam_z": 1.7,
+        "hadap": "S",
+        "farm_lv": 1,
+        "jenis": "upgrade",
+        "catatan": "Membuka level berikutnya.",
+        "label": "U01"
+      },
+      {
+        "id": "U02",
+        "nama": "Sepatu cepat",
+        "x": -0.1,
+        "z": 1.5,
+        "lebar_x": 2.2,
+        "dalam_z": 1.7,
+        "hadap": "S",
+        "farm_lv": 1,
+        "jenis": "upgrade",
+        "catatan": "Kecepatan pemain.",
+        "label": "U02"
+      },
+      {
+        "id": "U03",
+        "nama": "Tas besar",
+        "x": 2.3,
+        "z": 1.5,
+        "lebar_x": 2.2,
+        "dalam_z": 1.7,
+        "hadap": "S",
+        "farm_lv": 1,
+        "jenis": "upgrade",
+        "catatan": "Kapasitas pemain.",
+        "label": "U03"
+      },
+      {
+        "id": "U04",
+        "nama": "Pegawai kasir",
+        "x": -2.5,
+        "z": 3.6,
+        "lebar_x": 2.2,
+        "dalam_z": 1.7,
+        "hadap": "S",
+        "farm_lv": 1,
+        "jenis": "upgrade",
+        "catatan": "Otomatisasi kasir.",
+        "label": "U04"
+      },
+      {
+        "id": "U05",
+        "nama": "Kecepatan kasir",
+        "x": -0.1,
+        "z": 3.6,
+        "lebar_x": 2.2,
+        "dalam_z": 1.7,
+        "hadap": "S",
+        "farm_lv": 1,
+        "jenis": "upgrade",
+        "catatan": "Setelah perekrutan kasir.",
+        "label": "U05"
+      },
+      {
+        "id": "U06",
+        "nama": "Tambah kasir",
+        "x": 2.3,
+        "z": 3.6,
+        "lebar_x": 2.2,
+        "dalam_z": 1.7,
+        "hadap": "S",
+        "farm_lv": 1,
+        "jenis": "upgrade",
+        "catatan": "K2–4 dibeli bertahap.",
+        "label": "U06"
+      },
+      {
+        "id": "U07",
+        "nama": "Pegawai sawah",
+        "x": -2.5,
+        "z": 5.7,
+        "lebar_x": 2.2,
+        "dalam_z": 1.7,
+        "hadap": "S",
+        "farm_lv": 1,
+        "jenis": "upgrade",
+        "catatan": "Otomatisasi padi.",
+        "label": "U07"
+      },
+      {
+        "id": "U08",
+        "nama": "Pupuk",
+        "x": -0.1,
+        "z": 5.7,
+        "lebar_x": 2.2,
+        "dalam_z": 1.7,
+        "hadap": "S",
+        "farm_lv": 1,
+        "jenis": "upgrade",
+        "catatan": "Produktivitas padi.",
+        "label": "U08"
+      },
+      {
+        "id": "U09",
+        "nama": "Perluas sawah",
+        "x": 2.3,
+        "z": 5.7,
+        "lebar_x": 2.2,
+        "dalam_z": 1.7,
+        "hadap": "S",
+        "farm_lv": 1,
+        "jenis": "upgrade",
+        "catatan": "Pertumbuhan dibatasi batas pagar aktual.",
+        "label": "U09"
+      },
+      {
+        "id": "U10",
+        "nama": "Tas pegawai sawah",
+        "x": -2.5,
+        "z": 7.8,
+        "lebar_x": 2.2,
+        "dalam_z": 1.7,
+        "hadap": "S",
+        "farm_lv": 1,
+        "jenis": "upgrade",
+        "catatan": "Setelah pegawai sawah.",
+        "label": "U10"
+      },
+      {
+        "id": "U11",
+        "nama": "Kecepatan pegawai sawah",
+        "x": -0.1,
+        "z": 7.8,
+        "lebar_x": 2.2,
+        "dalam_z": 1.7,
+        "hadap": "S",
+        "farm_lv": 1,
+        "jenis": "upgrade",
+        "catatan": "Setelah pegawai sawah.",
+        "label": "U11"
+      },
+      {
+        "id": "U12",
+        "nama": "Meja/rak padi",
+        "x": 2.3,
+        "z": 7.8,
+        "lebar_x": 2.2,
+        "dalam_z": 1.7,
+        "hadap": "S",
+        "farm_lv": 1,
+        "jenis": "upgrade",
+        "catatan": "Lv1–8; ruang ukuran maks. sudah disediakan.",
+        "label": "U12"
+      },
+      {
+        "id": "U13",
+        "nama": "Pegawai kandang ayam",
+        "x": -2.5,
+        "z": 9.9,
+        "lebar_x": 2.2,
+        "dalam_z": 1.7,
+        "hadap": "S",
+        "farm_lv": 2,
+        "jenis": "upgrade",
+        "catatan": "Aktif bersama ayam.",
+        "label": "U13"
+      },
+      {
+        "id": "U14",
+        "nama": "Pegawai sapi",
+        "x": -0.1,
+        "z": 9.9,
+        "lebar_x": 2.2,
+        "dalam_z": 1.7,
+        "hadap": "S",
+        "farm_lv": 3,
+        "jenis": "upgrade",
+        "catatan": "Aktif bersama sapi.",
+        "label": "U14"
+      },
+      {
+        "id": "FMAX",
+        "nama": "Sawah — batas maksimum",
+        "x": -8.7,
+        "z": 11.8,
+        "lebar_x": 10,
+        "dalam_z": 16,
+        "hadap": "N",
+        "farm_lv": 8,
+        "jenis": "field",
+        "catatan": "Amplop ekspansi; bukan collider dan bukan area aktif sekaligus. Z 3.8–19.8; bertambah hanya setelah tile berada dalam pagar.",
+        "label": "SAWAH MAKS"
+      },
+      {
+        "id": "F01",
+        "nama": "Sawah awal 4 × 3 petak",
+        "x": -6.7,
+        "z": 5.3,
+        "lebar_x": 4,
+        "dalam_z": 3,
+        "hadap": "N",
+        "farm_lv": 1,
+        "jenis": "field",
+        "catatan": "Aktif awal; anchor baris utara z=3.8. Tile 1×1 m.",
+        "label": "PADI 4×3"
+      },
+      {
+        "id": "RP",
+        "nama": "Rak padi",
+        "x": -6.7,
+        "z": -0.8,
+        "lebar_x": 3.2,
+        "dalam_z": 1.1,
+        "hadap": "S",
+        "farm_lv": 1,
+        "jenis": "rack",
+        "catatan": "Amplop maksimum 3.2 m; lebar awal 2.1 m; pelanggan dari utara.",
+        "label": "PADI"
+      },
+      {
+        "id": "DP",
+        "nama": "Taruh padi",
+        "x": -6.7,
+        "z": 0.9,
+        "lebar_x": 1.9,
+        "dalam_z": 1.5,
+        "hadap": "S",
+        "farm_lv": 1,
+        "jenis": "put",
+        "catatan": "Khusus padi.",
+        "label": "TARUH P"
+      },
+      {
+        "id": "RE",
+        "nama": "Rak telur",
+        "x": 6.3,
+        "z": -0.8,
+        "lebar_x": 3.2,
+        "dalam_z": 1.1,
+        "hadap": "S",
+        "farm_lv": 2,
+        "jenis": "rack",
+        "catatan": "Amplop maksimum; pelanggan dari utara.",
+        "label": "TELUR"
+      },
+      {
+        "id": "DE",
+        "nama": "Taruh telur",
+        "x": 6.3,
+        "z": 0.9,
+        "lebar_x": 1.9,
+        "dalam_z": 1.5,
+        "hadap": "S",
+        "farm_lv": 2,
+        "jenis": "put",
+        "catatan": "Khusus telur.",
+        "label": "TARUH E"
+      },
+      {
+        "id": "TE",
+        "nama": "Ambil telur",
+        "x": 6.3,
+        "z": 3.7,
+        "lebar_x": 2.2,
+        "dalam_z": 1.7,
+        "hadap": "E",
+        "farm_lv": 2,
+        "jenis": "take",
+        "catatan": "Sisi barat kandang (bukan di depan selatan).",
+        "label": "AMBIL E"
+      },
+      {
+        "id": "CH",
+        "nama": "Kandang ayam",
+        "x": 11.1,
+        "z": 4.7,
+        "lebar_x": 7,
+        "dalam_z": 4.8,
+        "hadap": "W",
+        "farm_lv": 2,
+        "jenis": "pen",
+        "catatan": "Amplop maksimum; model Lv1 3.8×3.3. Geser model kecil ke sisi barat / snap outlet tetap.",
+        "label": "AYAM"
+      },
+      {
+        "id": "E1",
+        "nama": "Tambah ayam",
+        "x": 8.0,
+        "z": 8.15,
+        "lebar_x": 2.2,
+        "dalam_z": 1.7,
+        "hadap": "S",
+        "farm_lv": 2,
+        "jenis": "upgrade",
+        "catatan": "Jumlah hewan",
+        "label": "E1"
+      },
+      {
+        "id": "E2",
+        "nama": "Pakan ayam",
+        "x": 10.7,
+        "z": 8.15,
+        "lebar_x": 2.2,
+        "dalam_z": 1.7,
+        "hadap": "S",
+        "farm_lv": 2,
+        "jenis": "upgrade",
+        "catatan": "Produktivitas",
+        "label": "E2"
+      },
+      {
+        "id": "E3",
+        "nama": "Upgrade kandang ayam",
+        "x": 13.4,
+        "z": 8.15,
+        "lebar_x": 2.2,
+        "dalam_z": 1.7,
+        "hadap": "S",
+        "farm_lv": 2,
+        "jenis": "upgrade",
+        "catatan": "Model Lv1–5",
+        "label": "E3"
+      },
+      {
+        "id": "E4",
+        "nama": "Kecepatan pegawai ayam",
+        "x": 8.0,
+        "z": 9.95,
+        "lebar_x": 2.2,
+        "dalam_z": 1.7,
+        "hadap": "S",
+        "farm_lv": 2,
+        "jenis": "upgrade",
+        "catatan": "Otomatisasi",
+        "label": "E4"
+      },
+      {
+        "id": "E5",
+        "nama": "Tas pegawai ayam",
+        "x": 10.7,
+        "z": 9.95,
+        "lebar_x": 2.2,
+        "dalam_z": 1.7,
+        "hadap": "S",
+        "farm_lv": 2,
+        "jenis": "upgrade",
+        "catatan": "Otomatisasi",
+        "label": "E5"
+      },
+      {
+        "id": "E6",
+        "nama": "Meja/rak telur",
+        "x": 13.4,
+        "z": 9.95,
+        "lebar_x": 2.2,
+        "dalam_z": 1.7,
+        "hadap": "S",
+        "farm_lv": 2,
+        "jenis": "upgrade",
+        "catatan": "Lv1–8",
+        "label": "E6"
+      },
+      {
+        "id": "RM",
+        "nama": "Rak susu",
+        "x": 12.7,
+        "z": -3,
+        "lebar_x": 1.1,
+        "dalam_z": 3.2,
+        "hadap": "E",
+        "farm_lv": 3,
+        "jenis": "rack",
+        "catatan": "Diputar 90°; pelanggan dari barat.",
+        "label": "SUSU"
+      },
+      {
+        "id": "DM",
+        "nama": "Taruh susu",
+        "x": 14.35,
+        "z": -3,
+        "lebar_x": 1.5,
+        "dalam_z": 1.9,
+        "hadap": "E",
+        "farm_lv": 3,
+        "jenis": "put",
+        "catatan": "Khusus susu.",
+        "label": "TARUH S"
+      },
+      {
+        "id": "TM",
+        "nama": "Ambil susu",
+        "x": 16.35,
+        "z": -3,
+        "lebar_x": 1.7,
+        "dalam_z": 2.2,
+        "hadap": "E",
+        "farm_lv": 3,
+        "jenis": "take",
+        "catatan": "Sisi barat peternakan; pad berada dekat batas Lv2/3.",
+        "label": "AMBIL S"
+      },
+      {
+        "id": "CO",
+        "nama": "Peternakan sapi",
+        "x": 20.85,
+        "z": -3,
+        "lebar_x": 7,
+        "dalam_z": 4.7,
+        "hadap": "W",
+        "farm_lv": 3,
+        "jenis": "pen",
+        "catatan": "Amplop maksimum; model Lv1 4.4×3.6.",
+        "label": "SAPI"
+      },
+      {
+        "id": "IB",
+        "nama": "Masukkan padi",
+        "x": -2.8,
+        "z": 13,
+        "lebar_x": 1.7,
+        "dalam_z": 2.2,
+        "hadap": "E",
+        "farm_lv": 4,
+        "jenis": "put",
+        "catatan": "Khusus padi (di sebelah sawah).",
+        "label": "IN"
+      },
+      {
+        "id": "ML",
+        "nama": "Penggilingan padi",
+        "x": -0.25,
+        "z": 13,
+        "lebar_x": 3.0,
+        "dalam_z": 2.6,
+        "hadap": "E/W",
+        "farm_lv": 4,
+        "jenis": "machine",
+        "catatan": "Input barat; output timur.",
+        "label": "GILING"
+      },
+      {
+        "id": "OB",
+        "nama": "Ambil beras (output)",
+        "x": 2.2,
+        "z": 13,
+        "lebar_x": 1.7,
+        "dalam_z": 2.2,
+        "hadap": "W",
+        "farm_lv": 4,
+        "jenis": "take",
+        "catatan": "Keluaran mesin; buffer.",
+        "label": "OB"
+      },
+      {
+        "id": "DB",
+        "nama": "Taruh beras",
+        "x": 4.25,
+        "z": 13,
+        "lebar_x": 1.5,
+        "dalam_z": 1.9,
+        "hadap": "W",
+        "farm_lv": 4,
+        "jenis": "put",
+        "catatan": "Khusus beras.",
+        "label": "TB"
+      },
+      {
+        "id": "RB",
+        "nama": "Rak beras",
+        "x": 5.95,
+        "z": 13,
+        "lebar_x": 1.1,
+        "dalam_z": 3.2,
+        "hadap": "W",
+        "farm_lv": 4,
+        "jenis": "rack",
+        "catatan": "Pelanggan dari timur; di cabang pasar.",
+        "label": "BERAS"
+      },
+      {
+        "id": "M1",
+        "nama": "Tambah sapi",
+        "x": 18,
+        "z": 1.0,
+        "lebar_x": 2.2,
+        "dalam_z": 1.7,
+        "hadap": "S",
+        "farm_lv": 3,
+        "jenis": "upgrade",
+        "catatan": "Jumlah hewan",
+        "label": "M1"
+      },
+      {
+        "id": "M2",
+        "nama": "Pakan sapi",
+        "x": 20.7,
+        "z": 1.0,
+        "lebar_x": 2.2,
+        "dalam_z": 1.7,
+        "hadap": "S",
+        "farm_lv": 3,
+        "jenis": "upgrade",
+        "catatan": "Produktivitas",
+        "label": "M2"
+      },
+      {
+        "id": "M3",
+        "nama": "Upgrade kandang sapi",
+        "x": 23.4,
+        "z": 1.0,
+        "lebar_x": 2.2,
+        "dalam_z": 1.7,
+        "hadap": "S",
+        "farm_lv": 3,
+        "jenis": "upgrade",
+        "catatan": "Model Lv1–5",
+        "label": "M3"
+      },
+      {
+        "id": "M4",
+        "nama": "Kecepatan pegawai sapi",
+        "x": 18,
+        "z": 3.1,
+        "lebar_x": 2.2,
+        "dalam_z": 1.7,
+        "hadap": "S",
+        "farm_lv": 3,
+        "jenis": "upgrade",
+        "catatan": "Otomatisasi",
+        "label": "M4"
+      },
+      {
+        "id": "M5",
+        "nama": "Tas pegawai sapi",
+        "x": 20.7,
+        "z": 3.1,
+        "lebar_x": 2.2,
+        "dalam_z": 1.7,
+        "hadap": "S",
+        "farm_lv": 3,
+        "jenis": "upgrade",
+        "catatan": "Otomatisasi",
+        "label": "M5"
+      },
+      {
+        "id": "M6",
+        "nama": "Meja/rak susu",
+        "x": 23.4,
+        "z": 3.1,
+        "lebar_x": 2.2,
+        "dalam_z": 1.7,
+        "hadap": "S",
+        "farm_lv": 3,
+        "jenis": "upgrade",
+        "catatan": "Lv1–8",
+        "label": "M6"
+      },
+      {
+        "id": "TR",
+        "nama": "Truk pesanan (parkir)",
+        "x": 26.9,
+        "z": -8.65,
+        "lebar_x": 4.0,
+        "dalam_z": 2.2,
+        "hadap": "S",
+        "farm_lv": 5,
+        "jenis": "service",
+        "catatan": "Usulan truk statis di area servis; akses jalan visual terpisah.",
+        "label": "TRUK"
+      },
+      {
+        "id": "OP",
+        "nama": "Papan pesanan",
+        "x": 26.9,
+        "z": -6.8,
+        "lebar_x": 1.8,
+        "dalam_z": 1.25,
+        "hadap": "S",
+        "farm_lv": 5,
+        "jenis": "service",
+        "catatan": "Tampilkan pesanan dan batas waktu.",
+        "label": "PESAN"
+      },
+      {
+        "id": "TD",
+        "nama": "Titik serah pesanan",
+        "x": 26.9,
+        "z": -5.15,
+        "lebar_x": 2.2,
+        "dalam_z": 1.7,
+        "hadap": "S",
+        "farm_lv": 5,
+        "jenis": "put",
+        "catatan": "Multi-produk hanya jika pesanan aktif dan pemain memilih mengirim.",
+        "label": "KIRIM"
+      },
+      {
+        "id": "RC",
+        "nama": "Rak jagung",
+        "x": 26.7,
+        "z": -0.8,
+        "lebar_x": 3.2,
+        "dalam_z": 1.1,
+        "hadap": "S",
+        "farm_lv": 5,
+        "jenis": "rack",
+        "catatan": "Opsional jika jagung dijual; jalur pakan internal jangan kurangi stok jual otomatis.",
+        "label": "JAGUNG"
+      },
+      {
+        "id": "DC",
+        "nama": "Taruh jagung",
+        "x": 26.7,
+        "z": 0.9,
+        "lebar_x": 1.9,
+        "dalam_z": 1.5,
+        "hadap": "S",
+        "farm_lv": 5,
+        "jenis": "put",
+        "catatan": "Khusus jagung.",
+        "label": "TARUH J"
+      },
+      {
+        "id": "FC",
+        "nama": "Lahan jagung awal",
+        "x": 26.7,
+        "z": 5.3,
+        "lebar_x": 3.4,
+        "dalam_z": 3.6,
+        "hadap": "N",
+        "farm_lv": 5,
+        "jenis": "field",
+        "catatan": "Jika jagung masih untuk pakan saja, rak dapat tetap terkunci.",
+        "label": "JAGUNG"
+      },
+      {
+        "id": "ZK",
+        "nama": "Reservasi pengolahan keju + rak",
+        "x": 20.8,
+        "z": 12.65,
+        "lebar_x": 6.8,
+        "dalam_z": 2.6,
+        "hadap": "S",
+        "farm_lv": 6,
+        "jenis": "reserve",
+        "catatan": "Amplop zona; masukan susu dari utara, pelanggan dari selatan via jalur z≈15.2. Detail mesin & rak menyusul aset.",
+        "label": "KEJU"
+      },
+      {
+        "id": "ZC",
+        "nama": "Reservasi bakery/kue + rak",
+        "x": 10.4,
+        "z": 16.6,
+        "lebar_x": 8.4,
+        "dalam_z": 2.4,
+        "hadap": "S",
+        "farm_lv": 6,
+        "jenis": "reserve",
+        "catatan": "Bahan dari telur + beras, pelanggan dari selatan via jalur z≈19.0.",
+        "label": "KUE"
+      },
+      {
+        "id": "ZF",
+        "nama": "Reservasi kolam ikan + rak",
+        "x": 21.5,
+        "z": 16.9,
+        "lebar_x": 7,
+        "dalam_z": 2.8,
+        "hadap": "S",
+        "farm_lv": 8,
+        "jenis": "reserve",
+        "catatan": "Kolam memanjang; rak/ambil di sisi yang tidak bertabrakan dengan jalur. Buka setelah validasi model.",
+        "label": "IKAN"
+      },
+      {
+        "id": "ZG",
+        "nama": "Reservasi kambing + rak",
+        "x": 32,
+        "z": 4.65,
+        "lebar_x": 4,
+        "dalam_z": 7,
+        "hadap": "N",
+        "farm_lv": 7,
+        "jenis": "reserve",
+        "catatan": "Zona barat–timur sempit, pilih model kandang yang muat. Pelanggan dari utara.",
+        "label": "KAMBING"
+      },
+      {
+        "id": "ZH",
+        "nama": "Reservasi lebah/madu + rak",
+        "x": 32,
+        "z": 13.1,
+        "lebar_x": 4,
+        "dalam_z": 7,
+        "hadap": "W",
+        "farm_lv": 7,
+        "jenis": "reserve",
+        "catatan": "Pelanggan dari koridor timur x≈29.4.",
+        "label": "MADU"
+      },
+      {
+        "id": "ZT",
+        "nama": "Reservasi tebu + rak",
+        "x": 5.9,
+        "z": 21.35,
+        "lebar_x": 5.0,
+        "dalam_z": 2.7,
+        "hadap": "N",
+        "farm_lv": 8,
+        "jenis": "reserve",
+        "catatan": "Bay kompak; sisakan koridor pelanggan z≈19.0, rak di utara.",
+        "label": "TEBU"
+      },
+      {
+        "id": "ZV",
+        "nama": "Reservasi sayur + rak",
+        "x": 11.8,
+        "z": 21.35,
+        "lebar_x": 5.4,
+        "dalam_z": 2.7,
+        "hadap": "N",
+        "farm_lv": 8,
+        "jenis": "reserve",
+        "catatan": "Bay kompak; rak di utara, sumber kecil atau greenhouse pendek.",
+        "label": "SAYUR"
+      }
+    ]
+  },
+  "routes": {
+    "A": {
+      "padi": [
+        [
+          -3.2,
+          4.3
+        ],
+        [
+          -2.7,
+          0.9
+        ]
+      ],
+      "telur": [
+        [
+          5.8,
+          3.7
+        ],
+        [
+          5.8,
+          0.9
+        ]
+      ],
+      "susu": [
+        [
+          15.8,
+          3.7
+        ],
+        [
+          15.8,
+          0.9
+        ]
+      ],
+      "beras": [
+        [
+          9,
+          13.4
+        ],
+        [
+          6.8,
+          13.4
+        ]
+      ],
+      "buyer": [
+        [
+          -1,
+          -12.3
+        ],
+        [
+          -1,
+          -3.5
+        ],
+        [
+          27.0,
+          -3.5
+        ]
+      ],
+      "branch1": [
+        [
+          3.5,
+          -3.5
+        ],
+        [
+          3.5,
+          13.4
+        ]
+      ],
+      "future": [
+        [
+          3.5,
+          13.4
+        ],
+        [
+          3.5,
+          19
+        ],
+        [
+          29.4,
+          19
+        ],
+        [
+          29.4,
+          -3.5
+        ]
+      ]
+    },
+    "B": {
+      "padi": [
+        [
+          -7.2,
+          4.3
+        ],
+        [
+          -6.7,
+          0.9
+        ]
+      ],
+      "telur": [
+        [
+          6.3,
+          3.7
+        ],
+        [
+          6.3,
+          0.9
+        ]
+      ],
+      "susu": [
+        [
+          16.35,
+          -3
+        ],
+        [
+          14.35,
+          -3
+        ]
+      ],
+      "beras": [
+        [
+          2.2,
+          13
+        ],
+        [
+          4.25,
+          13
+        ]
+      ],
+      "buyer": [
+        [
+          -1,
+          -12.3
+        ],
+        [
+          -1,
+          -3.5
+        ],
+        [
+          11.65,
+          -3.5
+        ]
+      ],
+      "branch1": [
+        [
+          10.7,
+          -3.5
+        ],
+        [
+          10.7,
+          -0.0
+        ],
+        [
+          15.8,
+          -0.0
+        ],
+        [
+          15.8,
+          13
+        ],
+        [
+          7.6,
+          13
+        ]
+      ],
+      "corn_bypass": [
+        [
+          10.7,
+          -3.5
+        ],
+        [
+          10.7,
+          -6.5
+        ],
+        [
+          25.15,
+          -6.5
+        ],
+        [
+          25.15,
+          -2.6
+        ],
+        [
+          27,
+          -2.6
+        ]
+      ],
+      "future": [
+        [
+          15.8,
+          13
+        ],
+        [
+          15.8,
+          19
+        ],
+        [
+          29.4,
+          19
+        ],
+        [
+          29.4,
+          -2.6
+        ],
+        [
+          27,
+          -2.6
+        ]
+      ]
+    }
+  }
+}

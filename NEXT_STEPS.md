@@ -298,6 +298,17 @@ Main harus terasa memuaskan. Terapkan di semua tahap, bukan di akhir saja:
 - Pemilik meminta prompt ChatGPT untuk rekomendasi denah + fitur: `prompt_chatgpt/11_denah_dan_fitur.md` dengan gambar
   `prompt_chatgpt/11_denah_sekarang.png` (dibuat dari posisi di kode). Tunggu hasil ChatGPT sebelum memilih A/B/C.
 - Ingat `LAYOUT_VERSION` dinaikkan bila posisi berubah, dan rute pegawai (`WORKER_JOBS`) serta petak upgrade ikut dipindah.
+- **Hasil ChatGPT sudah masuk** (`prompt_chatgpt/hasil_11/`: laporan HTML + koordinat JSON). Usulnya A "lajur produk sejajar"
+  dan B "hub pasar bercabang" (direkomendasikan): rak disebar ke timur (sampai x 15–27), kasir dipindah ke barat (x -12,8..-4,7).
+  Jarak pemain memang pendek (susu 2 m), tapi **pemilik menolak: perjalanan pembeli jadi jauh sekali**. Perkiraan saya:
+  ±25 m di dalam pagar sekarang menjadi ±50–60 m, jadi penjualan per menit turun dan pasar tidak muat satu layar HP.
+- Usulan Claude ke pemilik (MENUNGGU JAWABAN): pasar pembeli tetap ringkas dekat gerbang, yang dipendekkan rute pemain.
+  1) "Kolom produk": tiap rak punya kolom utara–selatan sendiri (rak menghadap pembeli di utara, petak TARUH di selatan rak,
+     kandang/sawah tepat di selatannya). Jarak antar-rak dilebarkan sekitar 7 m, kasir tetap dekat gerbang. Pemain hanya
+     bolak-balik lurus dan tidak melewati petak produk lain.
+  2) Upgrade "sabuk konveyor" dari kandang ke peti di samping rak (posisi tetap, cocok untuk gaya idle).
+  3) Apa pun denahnya: petak ambil hanya mengambil saat pemain diam sebentar, dan letaknya di sisi kandang, bukan di jalur lewat.
+  Yang bisa dipakai dari ChatGPT: petak ambil di samping kandang, ukuran maksimum kandang/rak ditetapkan dari awal, roadmap fitur.
 
 ## Uang langsung masuk dompet (keputusan pemilik, 18 Des 2026, selesai)
 - Tumpukan uang di sebelah kasir terakhir (`bank`, petaknya, `addBillsTo`, `state.till`) DIHAPUS. Pembayaran pembeli memanggil
