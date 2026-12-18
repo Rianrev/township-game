@@ -320,6 +320,27 @@ Main harus terasa memuaskan. Terapkan di semua tahap, bukan di akhir saja:
       < padi 0,72 m), sisanya dihitung di label. Tumpukan tegak menutupi wajah pembeli.
     - Cara pasang: lihat `Catatan_Teknis.md` (timeScale lari = kecepatan game / 3,825, sinkron fase saat ganti klip,
       `ItemSocket` mengecil ke 0,0001 di luar klip Basket, koin muncul saat Pay).
+  - **Hasil tugas 03 DITERIMA (18 Des 2026) → SEKARANG PASANG SEMUA KARAKTER (tugas 02 + 03) DI SESI BARU.**
+    File: `assets/characters/tugas03/` (Pegawai_Sawah = padi #F28C28, Pegawai_Ayam = telur #7CB342, Pegawai_Sapi = susu
+    #8E6BD6, Kasir #E8573F; `Catatan_Teknis.md`, `Pegawai.json`, `Scan.json`, `Prompt_Claude_Code.md` dari ChatGPT; tugas 02
+    juga punya `Prompt_Claude_Code.md`). Uji three.js (`preview/7_uji_tugas03.jpg`): tinggi 1,8525 semua, klip Idle/Walk/Run/
+    BackIdle/BackRun (+ Scan 0,5 dtk untuk Kasir), `StackSocket` + `Harness_*` (Kasir tanpa harness), tumpukan 4 kotak
+    tidak menembus kepala/topi. Pemilik memilih memakai pegawai apa adanya, meski pegawai sapi (topi ungu berlambang +
+    kumis + celemek ungu) dan pegawai ayam (topi hijau) agak mirip tokoh game terkenal (sudah diperingatkan).
+    Rencana pemasangan (ikuti keputusan pemilik di atas):
+    - Loader terpisah untuk `assets/characters/**.glb` (simpan `map`, nearest, Lambert putih); `SkeletonUtils.clone` per orang;
+      grup skala 0,85; badan = SkinnedMesh bukan `Harness_*`. Versi online (`assets.json` base64) ikut bertambah ±5 MB.
+    - Ganti `makePerson` / `animatePerson`: AnimationMixer per orang; pilih klip dari kecepatan (Idle / Walk lambat / Run, atau
+      BackIdle / BackRun saat tumpukan > 0; pembeli Basket* saat keranjang berisi); timeScale lari = kecepatan game / 3,825;
+      sinkron fase saat ganti antar-klip lari; Pay sekali main saat bayar.
+    - Tumpukan: anchor `Stack` = tulang `StackSocket` (ganti `BACK_STACK`), barang pakai ukuran game ÷ 0,85 karena mewarisi
+      skala karakter; pembeli: `BasketTop`, maks 2 lapis rendah, padi diputar melintang. Label di atas kepala
+      (`CARRY_LABEL_Y`) disesuaikan dengan tinggi 1,57 m game.
+    - Kasir: berdiri di sisi kanan meja (lokal +0,62 game), Idle saat menunggu, Scan saat memindai (game: 1 barang per
+      `SCAN_TIME / KASIR_SPEEDS` dtk → timeScale = 0,5 / waktu itu); barang mengikuti `ItemSocket` antara 0 dan 0,25 dtk klip.
+    - Layar pilih Nara / Raka saat pertama main (`state.hero`), tombol kecil untuk ganti. Pembeli acak dari Bimo/Lila/Sari/Joko.
+    - Uji dari kamera game: lari 3,0–6,6 m/dtk, berhenti/belok, tumpukan tinggi, antrean, 4 kasir, performa (puluhan
+      SkinnedMesh; `frustumCulled` di SkinnedMesh perlu dicek).
   - **Ganti SEMUA aset ke gaya Pasar Pagi (keputusan pemilik 18 Des 2026, belum dikerjakan):** tata letak farm TETAP sama,
     hanya tampilannya diganti. Setiap tingkat upgrade dapat model sendiri (stall_1..8, coop_1..5, barn_1..5). Gaya petak
     bayar/ambil dan papan nama (kotak + huruf, dibuat di three.js) juga ikut diubah. Tugas sesi berikutnya: tulis prompt

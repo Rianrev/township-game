@@ -1,0 +1,216 @@
+{
+  "gameScale": 0.85,
+  "runCycleSeconds": 0.55,
+  "runCycleMeters": 2.475,
+  "runGameMetersPerSecond": 3.825,
+  "characters": [
+    {
+      "name": "Pegawai_Sawah",
+      "file": "Pegawai_Sawah.glb",
+      "bytes": 432956,
+      "sha256": "d6611e50dd5499ab2a27b3ab73c5da682a3b3cb2d9f260195eed5a927193d2a9",
+      "restHeightMeters": 1.8525,
+      "triangles": {
+        "Harness_Pegawai_Sawah": 772,
+        "Pegawai_Sawah": 8030
+      },
+      "bones": [
+        "Root",
+        "Hips",
+        "Spine",
+        "Head",
+        "CoinSocket",
+        "ItemSocket",
+        "StackSocket",
+        "UpperArm.R",
+        "Forearm.R",
+        "Hand.R",
+        "UpperArm.L",
+        "Forearm.L",
+        "Hand.L",
+        "Thigh.R",
+        "Shin.R",
+        "Foot.R",
+        "Thigh.L",
+        "Shin.L",
+        "Foot.L"
+      ],
+      "clipsSeconds": {
+        "BackIdle": 3.0,
+        "BackRun": 0.55,
+        "Idle": 3.0,
+        "Run": 0.55,
+        "Walk": 1.0
+      },
+      "runContactMaxHorizontalDeviationMmByRate": {
+        "BackRun": {
+          "0.8": 0.6988,
+          "1": 0.6988,
+          "1.75": 0.6988
+        },
+        "Run": {
+          "0.8": 0.7126,
+          "1": 0.7126,
+          "1.75": 0.7126
+        }
+      },
+      "uniformHex": "#F28C28"
+    },
+    {
+      "name": "Pegawai_Ayam",
+      "file": "Pegawai_Ayam.glb",
+      "bytes": 422828,
+      "sha256": "009c8a1d03cb565d41d0a177407094d95457242f91368c91f54d41c728d6eeae",
+      "restHeightMeters": 1.8525,
+      "triangles": {
+        "Harness_Pegawai_Ayam": 772,
+        "Pegawai_Ayam": 7729
+      },
+      "bones": [
+        "Root",
+        "Hips",
+        "Spine",
+        "Head",
+        "CoinSocket",
+        "ItemSocket",
+        "StackSocket",
+        "UpperArm.R",
+        "Forearm.R",
+        "Hand.R",
+        "UpperArm.L",
+        "Forearm.L",
+        "Hand.L",
+        "Thigh.R",
+        "Shin.R",
+        "Foot.R",
+        "Thigh.L",
+        "Shin.L",
+        "Foot.L"
+      ],
+      "clipsSeconds": {
+        "BackIdle": 3.0,
+        "BackRun": 0.55,
+        "Idle": 3.0,
+        "Run": 0.55,
+        "Walk": 1.0
+      },
+      "runContactMaxHorizontalDeviationMmByRate": {
+        "BackRun": {
+          "0.8": 0.6988,
+          "1": 0.6988,
+          "1.75": 0.6988
+        },
+        "Run": {
+          "0.8": 0.7126,
+          "1": 0.7126,
+          "1.75": 0.7126
+        }
+      },
+      "uniformHex": "#7CB342"
+    },
+    {
+      "name": "Pegawai_Sapi",
+      "file": "Pegawai_Sapi.glb",
+      "bytes": 412384,
+      "sha256": "ac620fc92e99e692f612915bda69d7e88798a987a27a2e1aaa9e1790c3ee8628",
+      "restHeightMeters": 1.8525,
+      "triangles": {
+        "Harness_Pegawai_Sapi": 772,
+        "Pegawai_Sapi": 7444
+      },
+      "bones": [
+        "Root",
+        "Hips",
+        "Spine",
+        "Head",
+        "CoinSocket",
+        "ItemSocket",
+        "StackSocket",
+        "UpperArm.R",
+        "Forearm.R",
+        "Hand.R",
+        "UpperArm.L",
+        "Forearm.L",
+        "Hand.L",
+        "Thigh.R",
+        "Shin.R",
+        "Foot.R",
+        "Thigh.L",
+        "Shin.L",
+        "Foot.L"
+      ],
+      "clipsSeconds": {
+        "BackIdle": 3.0,
+        "BackRun": 0.55,
+        "Idle": 3.0,
+        "Run": 0.55,
+        "Walk": 1.0
+      },
+      "runContactMaxHorizontalDeviationMmByRate": {
+        "BackRun": {
+          "0.8": 0.6988,
+          "1": 0.6988,
+          "1.75": 0.6988
+        },
+        "Run": {
+          "0.8": 0.7126,
+          "1": 0.7126,
+          "1.75": 0.7126
+        }
+      },
+      "uniformHex": "#8E6BD6"
+    },
+    {
+      "name": "Kasir",
+      "file": "Kasir.glb",
+      "bytes": 417892,
+      "sha256": "612880f78855ba96b03e1647253bef7185971809dd9a1f46d744208e6596ee75",
+      "restHeightMeters": 1.8525,
+      "triangles": {
+        "Kasir": 8262
+      },
+      "bones": [
+        "Root",
+        "Hips",
+        "Spine",
+        "Head",
+        "CoinSocket",
+        "ItemSocket",
+        "StackSocket",
+        "UpperArm.R",
+        "Forearm.R",
+        "Hand.R",
+        "UpperArm.L",
+        "Forearm.L",
+        "Hand.L",
+        "Thigh.R",
+        "Shin.R",
+        "Foot.R",
+        "Thigh.L",
+        "Shin.L",
+        "Foot.L"
+      ],
+      "clipsSeconds": {
+        "BackIdle": 3.0,
+        "BackRun": 0.55,
+        "Idle": 3.0,
+        "Run": 0.55,
+        "Scan": 0.5,
+        "Walk": 1.0
+      },
+      "runContactMaxHorizontalDeviationMmByRate": {
+        "BackRun": {
+          "0.8": 0.6988,
+          "1": 0.6988,
+          "1.75": 0.6988
+        },
+        "Run": {
+          "0.8": 0.7126,
+          "1": 0.7126,
+          "1.75": 0.7126
+        }
+      },
+      "uniformHex": "#E8573F"
+    }
+  ]
+}
