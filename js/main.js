@@ -2469,7 +2469,7 @@ const intro = () => { if (!state.seenIntro) { state.seenIntro = true; setTimeout
 if (!HEROES.includes(state.hero)) openPicker(); else intro();
 
 // for automated checks only: index.html?debug exposes the game objects
-if (new URLSearchParams(location.search).has('debug')) window.PJ = { THREE, scene, camera, player, customers, lanes, workers, stalls, state, setHero };
+if (new URLSearchParams(location.search).has('debug')) window.PJ = { THREE, scene, camera, renderer, sun, player, customers, lanes, workers, stalls, state, setHero };
 
 // ================= Main loop =================
 let last = performance.now();

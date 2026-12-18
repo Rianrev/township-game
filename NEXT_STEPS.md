@@ -308,8 +308,16 @@ Main harus terasa memuaskan. Terapkan di semua tahap, bukan di akhir saja:
   puluhan SkinnedMesh PBR), tampilan dekat isi keranjang dan sapuan Scan, kaki saat belok. Model `person` lama di
   `assets.glb` tidak dipakai lagi (masih dibuat `build_assets.py`).
 - Versi online BELUM diperbarui dengan karakter ini.
-- Pertanyaan terbuka ke pemilik: gaya ChatGPT "hilang" di three.js. Karakter sudah memakai material asli. Apakah cahaya
-  seluruh game juga perlu diubah? Minta pemilik mengirim gambar pratinjau ChatGPT (`Preview/01_Panen_Jaya.png`) sebagai acuan.
+- Gaya ChatGPT "hilang" di three.js (18 Des 2026, MENUNGGU PILIHAN PEMILIK, cahaya game belum diubah). Pemilik mengirim
+  3 render ChatGPT (Nara membawa peti telur di jalan tanah; 5 pembeli dengan keranjang di depan pagar; Nara/Raka dengan kotak
+  di punggung + 4 pembeli). Ciri render itu: cahaya lembut dari segala arah, bayangan lembut + gelap kontak (AO), warna dalam,
+  dan lingkungan bergaya sama (tanah berbintik, rumput runcing, bunga, pagar oranye membulat = aset tugas 05–10).
+  Usulan cahaya (`preview/9_usulan_cahaya.jpg`, `preview/compare_light.html?mode=D&exp=0.8&hemi=0.35&env=0.45&sun=3`):
+  `scene.environment` = PMREM dari `RoomEnvironment` (disalin ke `lib/addons/environments/`) intensitas 0,45,
+  `NeutralToneMapping` eksposur 0,8, Hemisphere 0,35 (langit 0xfff2dc, tanah 0x9ab86a), matahari 3,0 hangat (0xffe6c4),
+  `PCFSoftShadowMap`. Di kamera game perbedaannya halus (warna lebih dalam, bayangan lebih jelas); tanah/bangunan tetap
+  kotak polos sampai aset 05–10 datang. Opsi lain yang ditawarkan: SSAO/GTAO (mirip Blender, berat di HP), kamera lebih dekat.
+  `window.PJ` (debug) sekarang juga berisi `renderer` dan `sun` untuk mencoba cahaya langsung.
 
 ## Permintaan pemilik untuk sesi berikutnya
 - **Karakter dari ChatGPT, paket "Pasar Pagi" (18 Des 2026, MENUNGGU JAWABAN PEMILIK, kode belum diubah).** Pemilik membuat
