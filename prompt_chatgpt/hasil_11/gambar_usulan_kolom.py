@@ -1,6 +1,6 @@
 from PIL import Image, ImageDraw, ImageFont
 S=26; X0,X1,Z0,Z1=-17,27,-15,21
-W,H=int((X1-X0)*S),int((Z1-Z0)*S)+150
+W,H=int((X1-X0)*S),int((Z1-Z0)*S)+176
 im=Image.new('RGB',(W,H),(120,196,96)); d=ImageDraw.Draw(im)
 F=lambda n: ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',n)
 f1,f2,f3=F(12),F(14),F(16)
@@ -25,7 +25,7 @@ def arrow(pts,col,w=4):
     for s in(0.5,-0.5):
         d.line([(bx,bz),(bx-14*math.cos(ang+s),bz-14*math.sin(ang+s))],fill=col,width=w)
 # pagar
-for i,(x1,z1) in enumerate([(3.4,11),(15.5,11),(25,11),(25,15),(30,15),(30,19)]):
+for i,(x1,z1) in enumerate([(3.4,12),(15.5,12),(25,12),(25,15),(30,15),(30,19)]):
     a=P(-15.5,-11); b=P(min(x1,X1-0.2),z1)
     d.rectangle([a,b],outline=(90,60,30) if i==0 else (150,110,60),width=3 if i==0 else 1)
     if x1<X1: d.text((b[0]-40,b[1]-16),f'Lv{i+1}',fill=(80,50,20),font=f1)
@@ -52,9 +52,10 @@ for k,x,n,ux in [('rice',-3.4,'RAK PADI',-5.4),('egg',1.2,'RAK TELUR',-0.8),('mi
     rect(x,1.6,1.6,1.2,(255,255,255),(150,150,150),'TARUH')
     rect(ux,1.6,1.7,1.2,(255,236,170),(170,130,40),'Meja',font=F(10))
 # sawah barat daya
-a=P(-14,3);b=P(-4,19); d.rectangle([a,b],fill=(170,120,70),outline=(110,70,30),width=2)
+a=P(-13,3);b=P(-4,12); d.rectangle([a,b],fill=(170,120,70),outline=(110,70,30),width=2)
 a=P(-8,3);b=P(-4,6); d.rectangle([a,b],fill=(140,95,50),outline=(90,55,25),width=2)
-d.text(P(-13.4,10),'SAWAH (maks 10x16)\nmulai 4x3 di pojok\nkanan atas (gelap),\nmelebar ke barat\ndan ke selatan',fill='white',font=f2)
+dashed(-10,3,-4,9,(255,215,60),3)
+d.text(P(-12.6,9.3),'SAWAH maks 9x9 (81 petak)\nmulai 4x3 (gelap) -> 6x6 (kuning)\n-> 9x9. Petak terjauh ±12 m',fill='white',font=F(13))
 rect(-7.6,1.2,2.1,1.6,(255,236,170),(170,130,40),'Perluas\nSawah',font=F(10))
 rect(-10.1,1.2,2.1,1.6,(255,236,170),(170,130,40),'Pupuk',font=F(10))
 # kandang ayam tepat di selatan rak telur, sisi ambil menghadap utara
@@ -82,14 +83,15 @@ arrow([(1.2,3.6),(1.2,2.35)],G,5); d.text(P(1.6,2.7),'±2,6 m',fill=G,font=f3)
 arrow([(8.1,3.6),(6.5,2.2)],G,5); d.text(P(7.5,1.0),'±3,5 m',fill=G,font=f3)
 # layar HP
 dashed(-5.5,-6,8.5,6,(255,255,255),3,10)
-d.text(P(-13.6,4.0),'kotak putus putih =\nkira-kira 1 layar HP (14 m)',fill='white',font=f1)
+d.text(P(-15.2,-1.0),'kotak putus putih =\nkira-kira 1 layar HP (14 m)',fill='white',font=f1)
 for gx in range(-15,27,5):
     d.text((P(gx,Z0)[0]+2,P(gx,Z0)[1]+2),f'x{gx}',fill='black',font=f1)
 for gz in range(-10,21,5):
     d.text((P(X0,gz)[0]+2,P(X0,gz)[1]-14),f'z{gz}',fill='black',font=f1)
-y=H-140
+y=H-166
 for t in ['USULAN "KOLOM PRODUK" (tampak atas, angka = meter, utara = atas, kamera dari selatan).',
           'Gerbang, kasir, dan pasar tetap ringkas. Sawah, kandang ayam, dan peternakan sapi menempel di belakang raknya.',
+          'Sawah maks 9x9, upgrade utamanya kecepatan tumbuh (Pupuk). Pagar Lv1 diperpanjang sampai z 12.',
           'Panah hijau = rute pemain. Dulu: padi 5,5 m, telur 10,5 m, susu 15,5 m (lewat petak telur).',
           'Tidak ada rute yang melewati petak ambil produk lain. Petak kuning = petak upgrade/beli.',
           'Tambahan: petak AMBIL hanya mengambil kalau pemain diam sebentar, tidak saat sekadar lewat.']:

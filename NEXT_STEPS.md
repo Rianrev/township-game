@@ -312,6 +312,10 @@ Main harus terasa memuaskan. Terapkan di semua tahap, bukan di akhir saja:
   Isinya: rak di x -3,4 / 1,2 / 5,8 (z 0); sawah x -14..-4, z 3..19, mulai 4x3 di pojok kanan atas; kandang ayam di x 1,2,
   sisi utara z 5, diputar agar pintu ambil (z 4,15) menghadap rak; peternakan sapi sisi barat x 9,6, z 2,2..; pintu ambil susu
   di sisi barat (8,7, 4). Petak "Meja" pindah ke kiri TARUH; Perluas Sawah dan Pupuk di baris z 1,2 barat; pegawai sawah ke x -13,9.
+  **Keputusan pemilik soal sawah:** maksimum 9x9 (81 petak), tidak dibuat lebih lebar. Upgrade utamanya kecepatan tumbuh
+  (Pupuk); batas tumbuh fisik sekarang 2,5x perlu dinaikkan (misalnya 4x) supaya padi tidak kalah dari telur di akhir.
+  Urutan usulan: mulai 4x3 → 6x6 di Farm Lv1 → 9x9 berikutnya. Sawah x -13..-4, z 3..12; pagar Lv1 diperpanjang sampai z 12.
+  Pemilik menolak upgrade "Sabit Lebar" (panen 3 baris), jadi jangan ditambahkan.
   Yang bisa dipakai dari ChatGPT: petak ambil di samping kandang, ukuran maksimum kandang/rak ditetapkan dari awal, roadmap fitur.
 
 ## Uang langsung masuk dompet (keputusan pemilik, 18 Des 2026, selesai)
