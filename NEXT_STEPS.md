@@ -2,6 +2,8 @@
 
 ## Status sekarang
 - Game: `index.html`, `style.css`, `js/main.js` (three.js 0.187, lokal di `lib/`).
+- Versi online (artifact "Panen Jaya") = kode commit `810e923`, versi `1797646569-6928` (19 Des 2026). Lihat "Versi online"
+  di bagian Ekonomi incremental; setiap `.glb` punya `.json` base64 di sampingnya.
 - Model: `blender/build_assets.py` → `blender/panen_jaya_assets.blend` + `assets/models/assets.glb`.
   Jalankan: `blender -b -P blender/build_assets.py -- .` atau `pip install bpy` (5.3.1, Python 3.13) lalu
   `python3 blender/build_assets.py .` (impor `bpy` sebelum `bmesh`).
@@ -40,7 +42,7 @@
   dalam pagar yang tertimpa sawah dipindah.
 - **Kandang ayam 08A v2** (`assets/models/tugas08A_v2/`) di selatan rak telur. **Kandang sapi 08B** (`assets/models/tugas08B/`,
   dari ZIP pemilik `Panen_Jaya_08B.zip`) di timur rak susu. Keduanya dimuat oleh `loadPack` bersama paket tugas 05 (cadangan
-  `.json` base64 untuk host tanpa .glb, belum dibuat), menimpa `coop_*` / `barn_*` lama dari `assets.glb`.
+  `.json` base64 untuk host tanpa .glb, dibuat 19 Des 2026), menimpa `coop_*` / `barn_*` lama dari `assets.glb`.
 - `Barn` sekarang punya kerangka sendiri (`group` di tengah pagar depan, diputar `BARNS.*.rot`): +z kerangka = arah produk ke
   rak (kandang ayam π → utara, kandang sapi -π/2 → barat), kandang ke -z sampai `d`. Model diputar `modelRot` (π / +π/2)
   sehingga putaran dunianya 0: fasad tetap menghadap kamera, pintu hasil menghadap wadah. Pintu = titik asal `home`
@@ -58,8 +60,8 @@
   uangnya (save penuh lama Lv30 → 18). Isi meja/wadah/tas tetap.
 - Uji headless (Chromium, ±4 FPS): tanpa error di save baru, Farm Lv2, Farm Lv3 dengan kandang Lv1, save penuh Lv5/Lv5.
   BELUM dicek: HP sungguhan; keseimbangan padi (maks 81 petak, dulu 160: produksi padi akhir kira-kira separuh, mungkin perlu
-  harga Pupuk/meja padi disesuaikan); bagian ban dekat pintu yang tertutup atap; versi online belum diperbarui
-  (perlu `Panen_Jaya_08A_v2.json` dan `Panen_Jaya_08B.json` base64 seperti tugas 05).
+  harga Pupuk/meja padi disesuaikan); bagian ban dekat pintu yang tertutup atap; versi online sudah diperbarui
+  19 Des 2026 (lihat "Versi online" di bagian Ekonomi incremental).
 - **Ban berjalan modular 08C TERPASANG (19 Des 2026)**: `assets/models/tugas08C/` (`conveyor`, `conveyor_leg`, `conveyor_slat`,
   dimuat `loadPack`, menimpa `conveyor` lama dari `assets.glb`). Kelas `Conveyor` (konstanta `BELT`, satuan paket): badan
   hanya diregang di z, mulai di bawah `ProductExit` sesuai skala bangunan sekarang (`Barn.beltStart`, ban sendiri tidak ikut
@@ -83,7 +85,7 @@
   (81 petak, Pupuk 40 → growTime 1,75 dtk, pegawai sawah) 150 frame × 8 langkah tanpa petak ganda/hilang; muat ulang dan tab
   tersembunyi → kembali tanpa error. Draw call: 9×9 lama ±763 → 283 (semua matang), 4×3 364 → 294. `window.PJ` (debug) berisi
   `plots`, `fieldMeshes`, `updatePlots`, `growTime` (`PJ.steps = -1` membekukan simulasi).
-  BELUM dicek: HP sungguhan (waktu frame headless ±4 FPS tidak bermakna); versi online (`Panen_Jaya_06.json` base64 belum dibuat);
+  BELUM dicek: HP sungguhan (waktu frame headless ±4 FPS tidak bermakna); versi online sudah diperbarui 19 Des 2026 (`Panen_Jaya_06.json`);
   `soil` / `rice_plant` lama sudah dihapus dari build (19 Des 2026).
 
 - **Meja pasar 07A/B TERPASANG (19 Des 2026)**: `assets/models/tugas07AB/` (ZIP pemilik `Panen_Jaya_07AB.zip`: `GLB/stall_1..8.glb`,
@@ -103,7 +105,7 @@
   Uji headless (`preview/14_meja_07AB_kamera.jpg`, `preview/14_meja_07AB_papan.jpg`): Lv 1/2/3, 4/5/6, 7/8/9 penuh dan 1/4/8 kosong,
   upgrade 4→5 dan 8→9 stok tetap, muat ulang, TARUH (pemain menaruh padi), pembeli mengambil dari belakang, tanpa error.
   Draw call (meja penuh, tanpa pembeli) 868 → 837 di Lv 7/8/9, segitiga +2%. BELUM dicek: HP sungguhan; versi online
-  (`.json` base64 tiap stall belum dibuat); dari dekat apakah peti belakang Lv7–8 bersentuhan dengan pembeli di samping;
+  (`stall_1..8.json` dibuat 19 Des 2026, sudah online); dari dekat apakah peti belakang Lv7–8 bersentuhan dengan pembeli di samping;
   barang di meja masih satu mesh per barang (penyebab utama draw call, kandidat InstancedMesh). Meja kasir: lihat 07C di bawah.
 
 - **Meja kasir 07C TERPASANG (19 Des 2026)**: `assets/models/tugas07C/` (ZIP pemilik `Panen_Jaya_07C.zip`: `checkout.glb`, `Ukuran.json`,
@@ -200,14 +202,29 @@
   20–45 menit (tunggu 1–2 menit per upgrade), cocok untuk prestise di Tahap 3. Uang disimpan sebagai float.
 - Save lama tetap jalan (level lama dipakai apa adanya; angka efeknya sedikit berubah).
 - Save: `state.tables` dan `state.piles` per barang. Save lama (`table`, `pile`) dipindahkan otomatis.
-- Versi online (artifact claude.ai) memakai three.js dari jsDelivr dan model sebagai
-  `assets/models/assets.json` (GLB base64), karena `.glb` tidak bisa dilayani di sana.
-  Versi online (artifact "Panen Jaya", diperbarui 18 Des 2026, versi `1797585574-ebda`) memuat semua yang ada di repo sampai
-  karakter ChatGPT tugas 02 + 03, cahaya baru, uang langsung masuk dompet, dan barang/hewan ChatGPT tugas 05. Untuk memperbaruinya lagi:
-  salin `index.html` (ganti importmap ke jsDelivr three@0.187.0, `three/addons/` → `examples/jsm/`), `style.css`, `js/main.js`,
-  buat `assets/models/assets.json` = `{"glb": "<base64 dari assets.glb>"}` dan `assets/characters/characters.json` =
-  `{ "<nama di CHAR_FILES>": "<base64 GLB>" }` (±5,7 MB), `assets/models/tugas05/Panen_Jaya_05.json` = `{"glb": "<base64>"}`
-  (±0,4 MB), lalu publish_files (mode patch: cukup file yang berubah) ke slug `4451e95d-6135-42ee-8e89-eb26c33f7e4e`.
+- **Versi online** (artifact claude.ai "Panen Jaya", slug `4451e95d-6135-42ee-8e89-eb26c33f7e4e`) memakai three.js dari jsDelivr
+  dan model sebagai `.json` (GLB base64), karena `.glb` tidak bisa dilayani di sana. Kode sudah punya cadangan `.json` di setiap
+  loader (`assets.glb`, `loadPack`, karakter), jadi `js/main.js` disalin apa adanya.
+  - **Diperbarui 19 Des 2026, versi `1797646569-6928`** (sebelumnya `1797585574-ebda`, 18 Des 2026): sama dengan kode commit
+    `810e923` (sawah 06, meja pasar 07A/B, meja kasir 07C, kandang ayam 08A v2, kandang sapi 08B, ban 08C, tanpa model lama;
+    `assets.json` 2,36 MB → 176 KB). Total artifact ±9,7 MB (20 file).
+  - Semua file `.json` cadangan sekarang ada di repo, di samping `.glb`-nya: `assets/models/assets.json`,
+    `assets/characters/characters.json` (`{ "<nama di CHAR_FILES>": "<base64>" }`), dan `{"glb": "<base64>"}` untuk
+    `tugas05/Panen_Jaya_05`, `tugas06/Panen_Jaya_06`, `tugas07AB/GLB/stall_1..8`, `tugas07C/checkout`, `tugas08A_v2/Panen_Jaya_08A_v2`,
+    `tugas08B/Panen_Jaya_08B`, `tugas08C/Panen_Jaya_08C`. **Kalau sebuah `.glb` berubah, buat ulang `.json`-nya** (Python:
+    `json.dump({'glb': base64.b64encode(open(p + '.glb', 'rb').read()).decode()}, open(p + '.json', 'w'), separators=(',', ':'))`).
+  - Isi artifact: `index.html` (importmap diganti ke `https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js` dan
+    `.../three@0.187.0/examples/jsm/` untuk `three/addons/`), `style.css`, `js/main.js`, `assets/models/tugas07AB/Ukuran.json`
+    (dibaca game), dan semua `.json` di atas dengan path yang sama seperti di repo. `.glb`, `.blend`, `lib/` tidak diunggah.
+  - Cara memperbarui: salin file ke folder staging, ganti importmap, lalu `publish_files` mode patch (cukup file yang berubah;
+    `get_artifact` dulu untuk `base_version`).
+  - Uji sebelum publish (19 Des 2026): staging dilayani `python3 -m http.server`, Playwright memblokir semua `*.glb` dan
+    mengarahkan URL jsDelivr ke `lib/` lokal (jsDelivr tidak bisa dijangkau dari sandbox). Empat skenario: save baru, save penuh
+    dengan meja Lv1/2/3, Lv4/5/6, Lv7/8/9 (kandang Lv5, sapi Lv5, 4 jalur kasir, semua pegawai). Hasil: setiap `.glb` gagal
+    dan `.json`-nya dimuat (19–21 `.glb` diblokir per skenario, stall_1..8 semua terpakai), meja memakai model 1–8 sesuai level,
+    4 jalur punya model kasir, `coop_5`/`barn_5`, ban, ayam, sapi, sawah, karakter tampil, pembeli datang; tidak ada error
+    selain penolakan `.glb` yang disengaja (save baru: hanya pesan performa driver GPU headless saat foto pilih petani dibuat).
+    Belum dicek di HP sungguhan dan di artifact langsung (jsDelivr asli).
 
 ## Hewan sebagai bangunan bertingkat (Tahap 2, selesai)
 - `BARNS` di awal `js/main.js` (bagian "Animal buildings"): per produk (`egg`, `milk`) jenis hewan, jumlah awal
@@ -462,7 +479,7 @@ Main harus terasa memuaskan. Terapkan di semua tahap, bukan di akhir saja:
 
 ## Karakter ChatGPT (tugas 02 + 03) TERPASANG (18 Des 2026)
 - `js/main.js` bagian "People": `CHAR_FILES` memuat 10 GLB dari `assets/characters/` (cadangan untuk host tanpa .glb:
-  `assets/characters/characters.json` = `{ nama: base64 }`, belum dibuat; buat saat memperbarui versi online, ±5,7 MB).
+  `assets/characters/characters.json` = `{ nama: base64 }`, ±5,7 MB, ada di repo sejak 19 Des 2026).
   Material asli GLB dipakai apa adanya (PBR + palet): Lambert membuat karakter datar, lihat `preview/8_perbandingan_cahaya.jpg`
   (A = Lambert, B = material asli → dipilih, C = AgX + cahaya lembut, warnanya pucat). `preview/compare_light.html?mode=A|B|C`.
 - `makePerson(nama)`: grup luar (digerakkan game, di-popIn) → `body` skala 0,85 → model. `setClip` (crossfade, fase langkah
