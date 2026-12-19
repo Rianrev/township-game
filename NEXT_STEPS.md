@@ -121,6 +121,7 @@
   (9 pembeli), muat ulang, GLB ditunda 6 dtk (meja lama lalu tukar), GLB gagal (meja lama tetap, tanpa error selain peringatan muat).
   BELUM dicek: HP sungguhan; versi online (`checkout.json` base64 belum dibuat); apakah barang yang lepas dari tangan saat pindai
   terlihat aneh dari dekat (pilihan lain: kasir sedikit lebih dekat ke meja, tapi layar mesin menonjol sampai x 0,58).
+  Keputusan pemilik (19 Des 2026): biarkan dulu (kasir tetap di 0,73), pemilik akan mengecek di HP.
 
 ## Bug yang dilaporkan pemilik (kerjakan dulu di sesi berikutnya)
 1. **Perluas Sawah tidak berfungsi.** DIPERBAIKI 17 Des 2026 (lihat "Sawah di selatan meja" di bawah). Penyebab: setelah
