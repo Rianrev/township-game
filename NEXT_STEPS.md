@@ -2,21 +2,41 @@
 
 ## Status sekarang
 - Game: `index.html`, `style.css`, `js/main.js` (three.js 0.187, lokal di `lib/`).
-- Versi online (artifact "Panen Jaya") = kode commit `810e923`, versi `1797646569-6928` (19 Des 2026). Lihat "Versi online"
+- Versi online (artifact "Panen Jaya") = kode dengan lingkungan 09, versi `1797655787-35fa` (19 Des 2026). Lihat "Versi online"
   di bagian Ekonomi incremental; setiap `.glb` punya `.json` base64 di sampingnya.
-- Model: `blender/build_assets.py` → `blender/panen_jaya_assets.blend` + `assets/models/assets.glb`.
-  Jalankan: `blender -b -P blender/build_assets.py -- .` atau `pip install bpy` (5.3.1, Python 3.13) lalu
-  `python3 blender/build_assets.py .` (impor `bpy` sebelum `bmesh`).
-- **Model lama tidak dipakai lagi (keputusan pemilik, 19 Des 2026).** `build_assets.py` sekarang hanya membuat yang tidak punya
-  pengganti ChatGPT: `fence_post`, `fence_rail`, `hay`, `hall`, `tree`, `bush`, `truck` (dicek: mesh sama persis dengan sebelumnya).
-  Dihapus: karakter `person` (+ klip `Idle`/`Walk`/`CarryIdle`/`CarryWalk`, `CLIPS` di game), `chicken`, `cow`, `rice`, `egg`, `milk`,
-  `rice_plant`, `soil`, `hen_house`, `egg_crate`, `milk_crate`, `trough`, `stall_1..8`, `coop_1..5`, `barn_1..5`, `conveyor`;
-  `assets.glb` 1,77 MB → 132 KB. `blender/preview_character.py` (pratinjau karakter Blender v2 yang tidak dilanjutkan, memakai kode
-  `person` itu) ikut dihapus. Di game tidak ada cadangan model lama lagi: meja pasar yang file levelnya gagal dimuat tampil tanpa
-  model (barang, papan TARUH, collider tetap), meja kasir 07C ditunggu sebelum jalur dibuat (`await checkoutLoad`), gagal → jalur
-  tanpa model meja (antrean, kasir, pembayaran tetap jalan). Kotak meja kasir three.js lama, papan meja lama (`stallSign`) dihapus.
-  Uji headless: 4 jalur normal, GLB kasir gagal (11 pembeli dilayani), meja padi Lv1–9 dengan `stall_5` gagal (Lv5 tanpa model,
-  level lain normal), tanpa error selain peringatan muat.
+- Model: semuanya dari ChatGPT (`assets/models/tugasNN/`, `assets/characters/`), lihat README "Model 3D". **Blender tidak dipakai
+  lagi (keputusan pemilik, 19 Des 2026):** `blender/` (`build_assets.py`, `.blend`), `assets/models/assets.glb` + `assets.json`,
+  dan alat pratinjau karakter Blender lama `preview/viewer.html` + `preview/shot.js` dihapus setelah lingkungan 09 terpasang.
+  Sejarah: sebelumnya `build_assets.py` masih membuat `fence_post`, `fence_rail`, `hay`, `hall`, `tree`, `bush`, `truck`.
+- **Lingkungan 09 TERPASANG (19 Des 2026)**: `assets/models/tugas09/` (ZIP pemilik `Panen_Jaya_09.zip`: 13 GLB di `GLB/`, 8 tekstur
+  tanah 256 × 256 di `Tekstur/`, `Palet.json`, `Ukuran.json`, `CATATAN.md`, `.blend`; contoh susunan dari ChatGPT dikirim pemilik
+  sebagai gambar, tidak disimpan). Keputusan pemilik: material asli GLB (bukan Lambert seperti saran ChatGPT), pasang hiasan
+  kecil, hapus Blender. Kode (`js/main.js`, bagian "World"):
+  - 13 GLB dimuat `loadPack` bersama paket lain (`ENV_MODELS`, `ENV_DIR`), cadangan `.json` base64 per GLB.
+  - Tanah: `SURFACES` (warna `Palet.json`) + `surfaceMats` (Lambert). Tekstur PNG dimuat di latar belakang; setelah termuat warna
+    jadi putih × tekstur (sRGB, RepeatWrapping), gagal → tetap warna polos (uji: PNG diblokir → hanya peringatan, tampilan mirip).
+    UV dari koordinat dunia (`setSurfaceUV`, 1 ubin = 2,35 × 0,85 m), jadi petak yang bertumpuk menyatu tanpa kedip. Rumput luar,
+    rumput dalam (`lightGrass`, UV dihitung ulang di `setFence`), jalan tanah (`DIRT`), aspal + marka putus-putus + trotoar di
+    KEDUA sisi jalan (0,5 m, baru, mengikuti contoh ChatGPT), lantai halaman ayam (`chicken_yard`) dan padang sapi (`pasture`).
+  - Pagar: tiang tiap `POST_GAP` 1,18 × 0,85 m, palang di `RAIL_Y` 0,38 / 0,71 paket, `scale.x = panjang / 0,85`; ruas terakhir = sisa.
+    `paintFence` = klon material `Paint` per warna: `FENCE_WOOD` #C58247 (pagar luar, kandang ayam), `FENCE_WHITE` #FFF9E9 (sapi).
+  - Pohon (`tree_1..3`), semak (`bush_1..2`), jerami, hiasan: satu `InstancedMesh` per model (`place`, `buildScatter`, `syncScatter`;
+    tiap benda Object3D di luar scene, matriks ditulis ulang di `setFence`). `frustumCulled` dimatikan (tersebar di seluruh peta).
+    Hiasan kecil (`decorate`): 170 rumpun `tuft` / `flowers` / `stone` (1–3 per rumpun, skala 0,9–1,3), RNG ber-seed (posisi sama
+    tiap sesi), tidak di jalan tanah, petak, sawah maks, kandang Lv5, rak, balai desa, jalan, garis pagar semua level; tanpa
+    collider dan tanpa bayangan.
+  - Balai desa di tempat lama (`HALL`), `SignArea` disembunyikan, bidang `HallName` (ukuran SignArea, +0,003 z) "BALAI DESA" tebal
+    #623622 berlatar transparan (`hallSignMat`). Collider = badan ±4,09 × ±1,3 paket (sama dengan collider lama).
+  - Truk dipindah ke lajur utara jalan (z `ROAD_Z` − 0,75, dulu −0,2) supaya tidak tertembus pembeli yang berjalan di sisi selatan;
+    3 ikat padi tugas 05 di `StackBase` + x −0,464 / 0 / +0,464 paket, diputar 90°. Roda diam.
+  - `recolor`, `textSign`, kotak loader `assets.glb` dihapus.
+  - Uji headless (`preview/16_lingkungan_09_*.jpg`): save baru, balai desa, gerbang, Farm Lv2 kandang, Lv3 sudut, Lv7 sapi, Lv8 tenggara
+    tanpa error. Draw call: save baru 289 → 174, balai desa 299 → 189, gerbang 296 → 166, Lv2 399 → 293, Lv3 426 → 335,
+    Lv7 399 → 289, Lv8 376 → 125. Segitiga naik di area kecil (55 rb → 106 rb save baru) karena semua pohon dan hiasan selalu
+    digambar; turun di area besar (Lv8 283 rb → 159 rb). ±70 pohon + 14 semak + 3 jerami + ±330 hiasan = 11 draw call.
+    Perluas Farm 1→2: pohon tepi timur ikut bergeser (x maks 8,97 → 21,07), muat ulang sama, papan nama tetap di (−8,5, 2,0, −8,5).
+    BELUM dicek: HP sungguhan (frame time headless tidak bermakna); pagar masih satu mesh per tiang (kandidat InstancedMesh kalau
+    berat); apakah segitiga tambahan dari pohon yang selalu digambar terasa di HP.
 - Pasar swalayan (18 Des 2026): meja (`Stall`) hanya tempat menyimpan barang, kasir terpisah (`Lane`). Lihat "Pasar" di bawah.
   Meja telur dibuat saat kandang ayam dibuka, meja susu saat peternakan sapi dibuka. Petak TARUH hanya menerima barangnya
   sendiri (diambil dari mana pun di tumpukan pemain).
@@ -204,7 +224,12 @@
 - Save: `state.tables` dan `state.piles` per barang. Save lama (`table`, `pile`) dipindahkan otomatis.
 - **Versi online** (artifact claude.ai "Panen Jaya", slug `4451e95d-6135-42ee-8e89-eb26c33f7e4e`) memakai three.js dari jsDelivr
   dan model sebagai `.json` (GLB base64), karena `.glb` tidak bisa dilayani di sana. Kode sudah punya cadangan `.json` di setiap
-  loader (`assets.glb`, `loadPack`, karakter), jadi `js/main.js` disalin apa adanya.
+  loader (`loadPack`, karakter), jadi `js/main.js` disalin apa adanya.
+  - **Diperbarui lagi 19 Des 2026, versi `1797655787-35fa`**: lingkungan 09 (13 `tugas09/GLB/*.json` + 8 `tugas09/Tekstur/*.png`,
+    PNG dilayani artifact sebagai `image/png`), `assets/models/assets.json` dihapus dari artifact. Total ±10,1 MB, 40 file.
+    Uji staging sebelum unggah: 7 skenario (save baru sampai Farm Lv8) dengan semua `.glb` diblokir (31–32 per skenario) tanpa
+    error; PNG ikut diblokir → hanya peringatan "plain colour kept". Staging dibuat seperti sebelumnya: index.html (importmap
+    jsDelivr), style.css, js/, semua `.json` model, `tugas07AB/Ukuran.json`, `tugas09/Tekstur/*.png`.
   - **Diperbarui 19 Des 2026, versi `1797646569-6928`** (sebelumnya `1797585574-ebda`, 18 Des 2026): sama dengan kode commit
     `810e923` (sawah 06, meja pasar 07A/B, meja kasir 07C, kandang ayam 08A v2, kandang sapi 08B, ban 08C, tanpa model lama;
     `assets.json` 2,36 MB → 176 KB). Total artifact ±9,7 MB (20 file).

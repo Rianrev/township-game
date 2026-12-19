@@ -19,24 +19,16 @@ Game idle arcade 3D di browser: panen padi, taruh di meja, layani pembeli di kas
 
 Dibuat dengan [three.js](https://threejs.org) (lisensi MIT, ada di `lib/`).
 
-## Model 3D (Blender)
+## Model 3D
 
-Semua model dibuat di Blender lewat script `blender/build_assets.py`:
+Semua model dibuat di ChatGPT dalam paket per tugas (prompt di `prompt_chatgpt/`), disimpan di `assets/models/tugasNN/`
+dan `assets/characters/tugas02`, `tugas03` (GLB + `.blend` sumber + catatan). Tiap `.glb` punya `.json` (GLB base64) di
+sampingnya untuk host yang tidak bisa melayani `.glb` (versi online). Kalau sebuah `.glb` diganti, buat ulang `.json`-nya.
 
-- `blender/panen_jaya_assets.blend`: file Blender yang bisa dibuka dan diedit.
-- `assets/models/assets.glb`: hasil ekspor yang dipakai game.
+- Karakter: `tugas02` (Nara, Raka, pembeli), `tugas03` (pegawai, kasir).
+- Barang dan hewan: `tugas05`. Sawah: `tugas06`. Meja pasar `stall_1..8`: `tugas07AB`. Meja kasir: `tugas07C`.
+- Kandang ayam `coop_1..5`: `tugas08A_v2`. Kandang sapi `barn_1..5`: `tugas08B`. Ban berjalan: `tugas08C`.
+- Lingkungan (balai desa, truk, pohon, semak, jerami, pagar, hiasan kecil, tekstur tanah): `tugas09`.
 
-Membuat ulang model setelah script diubah:
-
-```
-blender -b -P blender/build_assets.py -- .
-```
-
-Karakter manusia bergaya kartun (kepala besar, badan gempal, mata besar, pipi merah, senyum): satu mesh badan menyambung (Skin + Subdivision) dengan bobot tulang halus, memakai armature `PersonRig` (11 tulang: Hips, Spine, Head, UpperArm/LowerArm/UpperLeg/LowerLeg .L/.R) dengan animasi `Idle`, `Walk`, `CarryIdle`, `CarryWalk`.
-
-Kandang punya 5 model per hewan: `coop_1`..`coop_5` (kandang kecil, kandang besar, lumbung ayam, lumbung dengan silo, peternakan modern) dan `barn_1`..`barn_5` (gubuk sapi sampai peternakan susu modern), plus `conveyor` (ban berjalan, panjang 1, direntangkan oleh game). Titik asal tiap kandang ada di pintunya (depan tengah), bangunan memanjang ke belakang.
-
-Meja jual punya 8 model, `stall_1` sampai `stall_8` (`stall_5`..`stall_8` memakai meja lebar 2,5 m); tiap model punya empty `SignAnchor` (skalanya = ukuran papan nama). Game mewarnai ulang material `StallPaint` dan `Awning` per barang.
-
-Nama objek, tulang, dan animasi seperti `Cap`, `Fringe`, `Apron`, `LongHair`, `Stalks`, `Grains`, `SignAnchor`, `Walk` dipakai oleh game. Jangan diganti namanya.
-Warna baju, celana, kulit, rambut, dan topi diatur ulang oleh game lewat nama material (`Shirt`, `Pants`, `Skin`, `Hair`, `Cap`).
+Nama objek dan penanda di GLB (`StackBase`, `SignArea`, `ScanPoint`, `ProductExit`, `StackSocket`, ...) dan nama klip
+animasi dipakai oleh game. Jangan diganti namanya.

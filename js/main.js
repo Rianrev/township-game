@@ -62,6 +62,7 @@ function fieldSlot(k) {
 const COOP = { x: 1.2, z: 4.6 };
 const PASTURE = { x: 9.0, z: 4.6 };
 const GATE = { x0: -3, x1: 1 }; // gap in the top fence
+const FENCE_WOOD = 0xc58247, FENCE_WHITE = 0xfff9e9; // fence colours (task 09 Palet.json): outer fence and coop, pasture
 // Market (pasar swalayan): the stalls are shelves; buyers take what is on their shopping list from the
 // back of the shelves (-z), then pay at a checkout lane north of the stalls, near the gate. Up to 4 lanes,
 // side by side: x = the lane where buyers queue (going south from the counter at z), the counter is just
@@ -181,7 +182,7 @@ const STALL_TYPES = {
 const BARNS = {
   egg: {
     kind: 'chicken', icon: '🐔', item: '🥚', at: COOP, rot: Math.PI, modelRot: Math.PI, yard: 1.5, start: 4, roam: 6, model: 'coop',
-    tierId: 'coop_lv', addId: 'more_hen', floor: 0xe8cf7a, fence: null, unit: 'ayam',
+    tierId: 'coop_lv', addId: 'more_hen', floor: 'chicken_yard', fence: FENCE_WOOD, unit: 'ayam',
     tiers: [
       { cap: 10, w: 3.8, d: 3.3, farm: 2, crate: 30, name: 'Kandang Kecil' },
       { cap: 25, w: 4.6, d: 3.6, farm: 2, crate: 60, name: 'Kandang Besar' },
@@ -192,7 +193,7 @@ const BARNS = {
   },
   milk: {
     kind: 'cow', icon: '🐄', item: '🥛', at: PASTURE, rot: -Math.PI / 2, modelRot: Math.PI / 2, yard: 1.4, start: 2, roam: 3, model: 'barn',
-    tierId: 'barn_lv', addId: 'more_cow', floor: 0x9ad46e, fence: 0xffffff, unit: 'sapi',
+    tierId: 'barn_lv', addId: 'more_cow', floor: 'pasture', fence: FENCE_WHITE, unit: 'sapi',
     tiers: [
       { cap: 5, w: 3.6, d: 4.4, farm: 3, crate: 20, name: 'Gubuk Sapi' },
       { cap: 12, w: 3.9, d: 5.0, farm: 3, crate: 50, name: 'Kandang Kayu' },
@@ -397,33 +398,8 @@ const sphM = (r, c, seg = 14, s) => mesh(geo(`s${r},${seg}`, () => new THREE.Sph
 const coneM = (r, h, c, seg = 8, s) => mesh(geo(`k${r},${h},${seg}`, () => new THREE.ConeGeometry(r, h, seg)), c, s);
 function at(obj, x, y, z) { obj.position.set(x, y, z); return obj; }
 
-// ================= Blender assets (assets/models/assets.glb) =================
-// Only what ChatGPT's packages don't replace: fence_post, fence_rail, hay, hall, tree, bush, truck.
+// ================= ChatGPT model packages =================
 const ASSETS = {};
-const namedMats = new Map();
-{
-  const loader = new GLTFLoader();
-  let gltf;
-  try {
-    gltf = await loader.loadAsync('assets/models/assets.glb');
-  } catch (e) {
-    // hosts that can't serve .glb get the same file base64-encoded in JSON
-    const { glb } = await (await fetch('assets/models/assets.json')).json();
-    const bytes = Uint8Array.from(atob(glb), (c) => c.charCodeAt(0));
-    gltf = await loader.parseAsync(bytes.buffer, '');
-  }
-  for (const root of [...gltf.scene.children]) {
-    root.traverse((o) => {
-      if (!o.isMesh) return;
-      o.castShadow = true; o.receiveShadow = true;
-      const src = o.material;
-      let m = namedMats.get(src.name);
-      if (!m) { m = new THREE.MeshLambertMaterial({ color: src.color, name: src.name }); namedMats.set(src.name, m); }
-      o.material = m;
-    });
-    ASSETS[root.name] = root;
-  }
-}
 // ChatGPT task 05 (assets/models/tugas05/Panen_Jaya_05.glb): rice, egg, milk, egg_crate, milk_crate and the
 // chicken and cow (+ _brown) with their own rigs.
 // Each asset = a group the game moves, scales and pops in, holding the GLB root at PACK_SCALE (package units
@@ -434,8 +410,9 @@ const PACK_SCALE = 0.85;
 const ANIMAL_GAIT = { chicken: 1.06 * PACK_SCALE, cow: 0.59 * PACK_SCALE };
 const CRATE_GRID = { egg: [5, 2, 0.39, 0.35], milk: [4, 2, 0.38, 0.33] };
 const ANIMAL_CLIPS = {}; // root name → { Idle, Walk, Peck | Graze }
-// ChatGPT packages: task 05 (items, crates, animals), 06 (soil, rice_plant), 08A v2 (coop_1..5), 08B (barn_1..5) and 08C (the modular
-// conveyor: conveyor, conveyor_leg, conveyor_slat). Hosts that can't serve .glb get the same file as base64 in .json.
+// ChatGPT packages: task 05 (items, crates, animals), 06 (soil, rice_plant), 08A v2 (coop_1..5), 08B (barn_1..5), 08C (the modular
+// conveyor: conveyor, conveyor_leg, conveyor_slat) and 09 (the surroundings, one GLB per model, see ENV_MODELS).
+// Hosts that can't serve .glb get the same file as base64 in .json.
 async function loadPack(path) {
   const loader = new GLTFLoader();
   try {
@@ -446,7 +423,13 @@ async function loadPack(path) {
     return loader.parseAsync(bytes.buffer, '');
   }
 }
-const packs = await Promise.all(['tugas05/Panen_Jaya_05', 'tugas06/Panen_Jaya_06', 'tugas08A_v2/Panen_Jaya_08A_v2', 'tugas08B/Panen_Jaya_08B', 'tugas08C/Panen_Jaya_08C'].map((p) => loadPack('assets/models/' + p)));
+// task 09 (assets/models/tugas09/): every model in its own GLB, names as in its Ukuran.json
+const ENV_DIR = 'assets/models/tugas09/';
+const ENV_MODELS = ['hall', 'truck', 'tree_1', 'tree_2', 'tree_3', 'bush_1', 'bush_2', 'hay', 'fence_post', 'fence_rail', 'tuft', 'flowers', 'stone'];
+const packs = await Promise.all([
+  ...['tugas05/Panen_Jaya_05', 'tugas06/Panen_Jaya_06', 'tugas08A_v2/Panen_Jaya_08A_v2', 'tugas08B/Panen_Jaya_08B', 'tugas08C/Panen_Jaya_08C'].map((p) => 'assets/models/' + p),
+  ...ENV_MODELS.map((n) => ENV_DIR + 'GLB/' + n),
+].map(loadPack));
 for (const gltf of packs) {
   const roots = [...gltf.scene.children];
   for (const root of roots) {
@@ -531,9 +514,15 @@ const checkoutLoad = loadPack('assets/models/tugas07C/checkout').then((gltf) => 
   root.userData = { signW: bb.max.x - bb.min.x, signH: bb.max.y - bb.min.y };
   checkoutTpl = root;
 }).catch((e) => console.warn(e));
-// give every mesh using material `name` a new colour
-function recolor(obj, name, color) {
-  obj.traverse((o) => { if (o.isMesh && o.material.name === name) { o.material = mat(color); } });
+// task 09 fences: the GLB's Paint (grey wood grain) times a colour, one material per colour (Palet.json fenceTint)
+const paintMats = new Map();
+function paintFence(obj, color = FENCE_WOOD) {
+  obj.traverse((o) => {
+    if (!o.isMesh || o.material.name !== 'Paint') return;
+    let m = paintMats.get(color);
+    if (!m) { m = o.material.clone(); m.color.set(color); paintMats.set(color, m); }
+    o.material = m;
+  });
   return obj;
 }
 
@@ -1095,75 +1084,115 @@ function moveTowards(pos, target, speed, dt, collide = false) {
 }
 
 // ================= World =================
-function fenceLine(parent, x1, z1, x2, z2, color = null) {
-  const len = Math.hypot(x2 - x1, z2 - z1);
-  const n = Math.max(1, Math.round(len / 1.0));
-  const paint = (o) => (color ? recolor(o, 'Wood', color) : o);
-  for (let i = 0; i <= n; i++) {
-    const t = i / n;
-    parent.add(at(paint(asset('fence_post')), x1 + (x2 - x1) * t, 0, z1 + (z2 - z1) * t));
-  }
-  const ang = -Math.atan2(z2 - z1, x2 - x1);
-  for (const y of [0.32, 0.6]) {
-    const rail = paint(asset('fence_rail'));
-    rail.position.set((x1 + x2) / 2, y, (z1 + z2) / 2); rail.rotation.y = ang; rail.scale.x = len;
-    parent.add(rail);
+// Surroundings from ChatGPT task 09 (assets/models/tugas09/, see its CATATAN.md): hall, truck, tree_1..3, bush_1..2,
+// hay, fence_post / fence_rail and the small decorations tuft, flowers and stone, all at PACK_SCALE with the GLB's
+// own material (palette texture, nearest), as for the other packages; the fences multiply Paint by a colour.
+
+// ----- Ground surfaces -----
+// Palet.json: a colour per surface, shown until (and instead of, if it can't be loaded) the surface's 256 × 256
+// tile, which then replaces it (white × texture). One tile covers 2.35 package m; every patch takes its UVs from
+// world x / z, so the tiles line up across patches and overlapping patches of one surface look like one.
+const TILE = 2.35 * PACK_SCALE;
+const SURFACES = {
+  grass_outer: 0x7eba59, grass_inner: 0x96cb65, dirt: 0xe9bb79, asphalt: 0x78828b,
+  marking: 0xfff2cf, sidewalk: 0xd7ceb8, chicken_yard: 0xeacd82, pasture: 0xa1cf70,
+};
+const surfaceMats = {};
+{
+  const loader = new THREE.TextureLoader();
+  for (const [name, color] of Object.entries(SURFACES)) {
+    const m = surfaceMats[name] = new THREE.MeshLambertMaterial({ color });
+    loader.load(`${ENV_DIR}Tekstur/${name}.png`, (t) => {
+      t.colorSpace = THREE.SRGBColorSpace;
+      t.wrapS = t.wrapT = THREE.RepeatWrapping;
+      t.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
+      m.map = t; m.color.set(0xffffff); m.needsUpdate = true;
+    }, undefined, () => console.warn(`${name}.png not loaded, plain colour kept`));
   }
 }
-function fenceRect(parent, cx, cz, w, d, color, gap = null) {
-  const x0 = cx - w / 2, x1 = cx + w / 2, z0 = cz - d / 2, z1 = cz + d / 2;
-  if (gap) { fenceLine(parent, x0, z0, gap[0], z0, color); fenceLine(parent, gap[1], z0, x1, z0, color); }
-  else fenceLine(parent, x0, z0, x1, z0, color);
-  fenceLine(parent, x1, z0, x1, z1, color);
-  fenceLine(parent, x1, z1, x0, z1, color);
-  fenceLine(parent, x0, z1, x0, z0, color);
+// UVs of a PlaneGeometry lying flat (rotation.x = -π/2) with its centre at world (x, z), scaled sx × sz
+function setSurfaceUV(g, x, z, sx = 1, sz = 1) {
+  const pos = g.attributes.position, uv = g.attributes.uv;
+  for (let i = 0; i < pos.count; i++) uv.setXY(i, (x + pos.getX(i) * sx) / TILE, (pos.getY(i) * sz - z) / TILE);
+  uv.needsUpdate = true;
+  return g;
 }
-function groundPatch(x, z, w, d, color, y = 0.005) {
-  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), mat(color));
+function groundPatch(x, z, w, d, surface, y = 0.005) {
+  const m = new THREE.Mesh(setSurfaceUV(new THREE.PlaneGeometry(w, d), x, z), surfaceMats[surface]);
   m.rotation.x = -Math.PI / 2; m.position.set(x, y, z); m.receiveShadow = true;
   scene.add(m); return m;
 }
-function tree(x, z, s = 1) {
-  const g = asset('tree');
-  recolor(g, 'Leaf', [0x4fa83a, 0x5cb845, 0x3f9a34][randInt(0, 2)]);
-  g.position.set(x, 0, z); g.scale.setScalar(s); g.rotation.y = rand(0, 6);
-  scene.add(g);
-  return g;
-}
-function bush(x, z, s = 1) {
-  const g = asset('bush');
-  g.position.set(x, 0, z); g.scale.setScalar(s); g.rotation.y = rand(0, 6);
-  scene.add(g);
-  return g;
-}
-function hayBale(x, z, rot = 0) {
-  const g = asset('hay');
-  g.position.set(x, 0, z); g.rotation.y = rot; scene.add(g);
-}
-function textSign(text, w, h, bg = '#7a4a24', fg = '#fff') {
-  const c = document.createElement('canvas'); c.width = 512; c.height = Math.round(512 * h / w);
-  const g = c.getContext('2d');
-  g.fillStyle = bg; roundRect(g, 0, 0, c.width, c.height, 30); g.fill();
-  g.strokeStyle = 'rgba(255,255,255,.7)'; g.lineWidth = 10; roundRect(g, 10, 10, c.width - 20, c.height - 20, 24); g.stroke();
-  g.fillStyle = fg; g.font = `bold ${Math.round(c.height * 0.5)}px "Trebuchet MS", sans-serif`;
-  g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, c.width / 2, c.height / 2 + 4);
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
-  return new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: t }));
+
+// ----- Fences -----
+// posts every 1.18 package m, rails (1 package m long, stretched in x) at y 0.38 and 0.71
+const POST_GAP = 1.18 * PACK_SCALE;
+const RAIL_Y = [0.38 * PACK_SCALE, 0.71 * PACK_SCALE];
+function fenceLine(parent, x1, z1, x2, z2, color = FENCE_WOOD) {
+  const len = Math.hypot(x2 - x1, z2 - z1);
+  const n = Math.max(1, Math.round(len / POST_GAP));
+  for (let i = 0; i <= n; i++) {
+    const t = i / n;
+    parent.add(at(paintFence(asset('fence_post'), color), x1 + (x2 - x1) * t, 0, z1 + (z2 - z1) * t));
+  }
+  const ang = -Math.atan2(z2 - z1, x2 - x1);
+  for (const y of RAIL_Y) {
+    const rail = paintFence(asset('fence_rail'), color);
+    rail.position.set((x1 + x2) / 2, y, (z1 + z2) / 2); rail.rotation.y = ang; rail.scale.x = len / PACK_SCALE;
+    parent.add(rail);
+  }
 }
 
+// ----- Trees, bushes, hay and small decorations: one InstancedMesh per model -----
+// Each placed thing is a plain Object3D (not in the scene) that the game moves as before; syncScatter writes
+// their matrices into their model's InstancedMesh (built once by buildScatter, at the end of buildWorld).
+const scatterItems = {}; // model name → [Object3D]
+const scatter = []; // { mesh, items, base }
+const NO_SHADOW = new Set(['tuft', 'flowers', 'stone']);
+function place(name, x, z, s = 1, rot = rand(0, Math.PI * 2)) {
+  const o = new THREE.Object3D();
+  o.position.set(x, 0, z); o.scale.setScalar(s); o.rotation.y = rot;
+  (scatterItems[name] ??= []).push(o);
+  return o;
+}
+function buildScatter() {
+  for (const [name, items] of Object.entries(scatterItems)) {
+    const tpl = ASSETS[name];
+    tpl.updateMatrixWorld(true);
+    let src = null;
+    tpl.traverse((o) => { if (o.isMesh && !src) src = o; });
+    const mesh = new THREE.InstancedMesh(src.geometry, src.material, items.length);
+    mesh.name = name + '_instances';
+    mesh.castShadow = !NO_SHADOW.has(name); mesh.receiveShadow = true;
+    mesh.frustumCulled = false; // the instances spread over the whole map (and the border ones move)
+    scene.add(mesh);
+    scatter.push({ mesh, items, base: src.matrixWorld.clone() });
+  }
+  syncScatter();
+}
+const scatterM = new THREE.Matrix4();
+function syncScatter() {
+  for (const { mesh, items, base } of scatter) {
+    items.forEach((o, i) => { o.updateMatrix(); mesh.setMatrixAt(i, scatterM.multiplyMatrices(o.matrix, base)); });
+    mesh.instanceMatrix.needsUpdate = true;
+  }
+}
+const tree = (x, z, s = 1) => place('tree_' + randInt(1, 3), x, z, s);
+const bush = (x, z, s = 1) => place('bush_' + randInt(1, 2), x, z, s);
+const hayBale = (x, z, rot = 0) => place('hay', x, z, 1, rot);
+
 // ----- Outer fence, grass and border trees that move with the farm level -----
-// Each fence side is a row of posts at 1 m spacing (hidden past its end) plus an end post and two rails
-// stretched to its length, so the fence can slide smoothly when the farm grows.
+// Each fence side is a row of posts POST_GAP apart (hidden past its end) plus an end post and two rails
+// stretched to its length, so the fence can slide smoothly when the farm grows; the last gap is what is left.
 const fenceSides = [];
 function fenceSide(maxLen, start, dir) {
   const g = new THREE.Group(); scene.add(g);
   const posts = [];
-  for (let i = 0; i <= Math.ceil(maxLen); i++) { const p = asset('fence_post'); g.add(p); posts.push(p); }
-  const endPost = asset('fence_post'); g.add(endPost);
-  const rails = [0.32, 0.6].map((y) => { const r = asset('fence_rail'); r.position.y = y; r.rotation.y = -Math.atan2(dir[1], dir[0]); g.add(r); return r; });
+  for (let i = 0; i <= Math.ceil(maxLen / POST_GAP); i++) { const p = paintFence(asset('fence_post')); g.add(p); posts.push(p); }
+  const endPost = paintFence(asset('fence_post')); g.add(endPost);
+  const rails = RAIL_Y.map((y) => { const r = paintFence(asset('fence_rail')); r.position.y = y; r.rotation.y = -Math.atan2(dir[1], dir[0]); g.add(r); return r; });
   fenceSides.push({ posts, endPost, rails, start, dir });
 }
-const lightGrass = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), mat(0x86d063));
+const lightGrass = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), surfaceMats.grass_inner);
 lightGrass.rotation.x = -Math.PI / 2; lightGrass.position.y = 0.002; lightGrass.receiveShadow = true;
 // trees and bushes outside the fence: side, position along it (0..1) and distance from it
 const border = [];
@@ -1178,18 +1207,21 @@ function setFence(x1, z1) {
   for (const sd of fenceSides) {
     const [sx, sz, len] = sd.start(F);
     const [dx, dz] = sd.dir;
-    sd.posts.forEach((p, i) => { p.visible = i < len - 0.45; p.position.set(sx + dx * i, 0, sz + dz * i); });
+    sd.posts.forEach((p, i) => { const a = i * POST_GAP; p.visible = a < len - 0.45; p.position.set(sx + dx * a, 0, sz + dz * a); });
     sd.endPost.position.set(sx + dx * len, 0, sz + dz * len);
-    for (const r of sd.rails) { r.position.x = sx + dx * len / 2; r.position.z = sz + dz * len / 2; r.scale.x = Math.max(0.01, len); }
+    for (const r of sd.rails) { r.position.x = sx + dx * len / 2; r.position.z = sz + dz * len / 2; r.scale.x = Math.max(0.01, len) / PACK_SCALE; }
   }
-  lightGrass.position.x = (F.x0 + F.x1) / 2; lightGrass.position.z = (F.z0 + F.z1) / 2;
-  lightGrass.scale.set(F.x1 - F.x0, F.z1 - F.z0, 1);
+  const cx = (F.x0 + F.x1) / 2, cz = (F.z0 + F.z1) / 2, w = F.x1 - F.x0, d = F.z1 - F.z0;
+  lightGrass.position.x = cx; lightGrass.position.z = cz;
+  lightGrass.scale.set(w, d, 1);
+  setSurfaceUV(lightGrass.geometry, cx, cz, w, d);
   for (const b of border) {
     const p = b.obj.position;
     if (b.side === 'east') p.set(F.x1 + b.off, 0, F.z0 - 1 + b.along * (F.z1 - F.z0 + 5));
     else if (b.side === 'south') p.set(F.x0 - 6 + b.along * (F.x1 - F.x0 + 9), 0, F.z1 + b.off);
     else p.set(F.x0 - b.off, 0, F.z0 + 1 + b.along * (F.z1 - F.z0 + 1));
   }
+  syncScatter();
 }
 // dirt paths and yards: [farm level that shows it, x, z, w, d]
 const DIRT = [
@@ -1219,18 +1251,58 @@ function showLand(lv, animate) {
   }
 }
 
+// ----- Small decorations -----
+// tuft, flowers and stone in small clumps on the grass, the same places every session (seeded), never on a path,
+// pad, the field, a pen, a shelf, the hall, the road or a fence line of any farm level; no colliders.
+function seeded(seed) {
+  return () => { seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t ^= t + Math.imul(t ^ (t >>> 7), 61 | t); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+}
+const HALL = { x: -8.5, z: FENCE.z0 + 1.4 };
+function decorate(fixed) {
+  const rnd = seeded(909), r = (a, b) => a + rnd() * (b - a);
+  const keepOut = [];
+  const box = (x, z, w, d, m = 0.35) => keepOut.push([x - w / 2 - m, x + w / 2 + m, z - d / 2 - m, z + d / 2 + m]);
+  for (const [, x, z, w, d] of DIRT) box(x, z, w, d);
+  for (const d of DEFS) box(d.x, d.z, d.w, d.d);
+  for (const p of LANE_PLACES) box(p.x, p.z, p.w, p.d);
+  for (let k = 0; k < FIELD_MAX; k++) { const [x, z] = fieldSlot(k); box(x, z, FIELD.pitch, FIELD.pitch, 0.25); }
+  const egg = BARNS.egg.tiers.at(-1), milk = BARNS.milk.tiers.at(-1);
+  box(COOP.x, COOP.z + egg.d / 2, egg.w, egg.d, 0.6);
+  box(PASTURE.x + milk.d / 2, PASTURE.z, milk.d, milk.w, 0.6);
+  box(1.2, 0, 15, 3.4); // the shelves
+  box(HALL.x, HALL.z + 0.2, 7.2, 3.4);
+  box(10, ROAD_Z, 200, 4.4); // road and pavements
+  for (const [x, z] of fixed) box(x, z, 1.2, 1.2, 0);
+  const fx = [FENCE.x0, ...FARM_LEVELS.map((f) => f.x1)], fz = [FENCE.z0, ...FARM_LEVELS.map((f) => f.z1)];
+  const free = (x, z) => !keepOut.some(([x0, x1, z0, z1]) => x > x0 && x < x1 && z > z0 && z < z1) &&
+    !fx.some((v) => Math.abs(x - v) < 0.5) && !fz.some((v) => Math.abs(z - v) < 0.5);
+  const KINDS = [['tuft', 0.55], ['flowers', 0.8], ['stone', 1]];
+  let placed = 0;
+  for (let tries = 0; placed < 170 && tries < 4000; tries++) {
+    const x = r(-34, 45), z = rnd() < 0.15 ? r(-24, -15.6) : r(-10.6, 33);
+    if (!free(x, z)) continue;
+    const roll = rnd(), kind = KINDS.find(([, p]) => roll < p)[0];
+    const n = 1 + Math.floor(rnd() * (kind === 'stone' ? 2 : 3));
+    for (let i = 0; i < n; i++) {
+      const px = x + (i ? r(-0.6, 0.6) : 0), pz = z + (i ? r(-0.6, 0.6) : 0);
+      if (free(px, pz)) place(kind, px, pz, r(0.9, 1.3), r(0, Math.PI * 2));
+    }
+    placed++;
+  }
+}
+
 function buildWorld() {
-  const ground = new THREE.Mesh(new THREE.PlaneGeometry(200, 200), mat(0x7cc95a));
+  const ground = new THREE.Mesh(setSurfaceUV(new THREE.PlaneGeometry(200, 200), 0, 0), surfaceMats.grass_outer);
   ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
   scene.add(lightGrass); // lighter grass inside the farm
   const F = FENCE;
 
-  for (const [lv, x, z, w, d] of DIRT) { const m = groundPatch(x, z, w, d, 0xe3b877); m.visible = false; dirtPatches.push({ m, lv }); }
+  for (const [lv, x, z, w, d] of DIRT) { const m = groundPatch(x, z, w, d, 'dirt'); m.visible = false; dirtPatches.push({ m, lv }); }
 
-  // road
-  groundPatch(10, ROAD_Z, 160, 3, 0x6b6f78, 0.006);
-  for (let x = -60; x < 80; x += 3) groundPatch(x, ROAD_Z, 1.4, 0.18, 0xf4f1e6, 0.008);
-  groundPatch(10, ROAD_Z + 1.65, 160, 0.3, 0xcfcfcf, 0.007);
+  // road: asphalt (3 m), a dashed line down the middle and a pavement on each side
+  groundPatch(10, ROAD_Z, 160, 3, 'asphalt', 0.006);
+  for (let x = -60; x < 80; x += 3) groundPatch(x, ROAD_Z, 1.4, 0.16, 'marking', 0.008);
+  for (const s of [-1, 1]) groundPatch(10, ROAD_Z + s * 1.75, 160, 0.5, 'sidewalk', 0.007);
 
   // outer fence: the part west of the gate never moves; the rest follows the farm level
   const fg = new THREE.Group(); scene.add(fg);
@@ -1248,20 +1320,42 @@ function buildWorld() {
   for (let i = 0; i < 7; i++) borderTree('south', (i + 0.5) / 7, 1.0 + rand(0, 0.3), 'bush');
   for (let i = 0; i < 20; i++) tree(-28 + i * 4 + rand(-1, 1), ROAD_Z - 3.3 - rand(0, 3), rand(0.9, 1.3));
   // a few inside the fence, in the corners
+  const fixed = [[14.6, -10.4], [-14.5, 0.6], [-14.6, 4.2], [-14.7, 10.9], [-14.4, -9.9], [-13.3, -10.2], [-14.6, 7.6]];
   for (const [x, z, sc] of [[14.6, -10.4, 0.8], [-14.5, 0.6, 0.85]]) tree(x, z, sc);
-
   for (const [x, z] of [[-14.6, 4.2], [-14.7, 10.9]]) bush(x, z, rand(0.9, 1.2));
   hayBale(-14.4, -9.9, 0.3); hayBale(-13.3, -10.2, 1.2);
   hayBale(-14.6, 7.6, 1.4);
+  decorate(fixed);
+  buildScatter();
 
-  // village hall ("kota")
-  const hall = asset('hall'); hall.position.set(-8.5, 0, F.z0 + 1.4); scene.add(hall);
-  const sign = textSign('BALAI DESA', 3.1, 0.62); sign.position.set(0, 2.0, 1.17); hall.add(sign);
-  colliders.push({ x0: -12, x1: -5, z0: F.z0 + 0.3, z1: F.z0 + 2.5 });
+  // village hall ("kota"), front +z, its low steps reach +1.78 package m; the body is 8.18 × 2.6
+  const hall = asset('hall'); hall.position.set(HALL.x, 0, HALL.z); scene.add(hall);
+  const area = hall.getObjectByName('SignArea');
+  const bb = new THREE.Box3().setFromBufferAttribute(area.geometry.attributes.position);
+  const sign = new THREE.Mesh(new THREE.PlaneGeometry(bb.max.x - bb.min.x, bb.max.y - bb.min.y), hallSignMat());
+  sign.position.copy(area.position); sign.quaternion.copy(area.quaternion); sign.scale.copy(area.scale);
+  sign.translateZ(0.003); sign.name = 'HallName';
+  area.parent.add(sign); area.visible = false;
+  colliders.push({ x0: HALL.x - 4.09 * PACK_SCALE, x1: HALL.x + 4.09 * PACK_SCALE, z0: HALL.z - 1.3 * PACK_SCALE, z1: HALL.z + 1.3 * PACK_SCALE });
 
-  // decorative truck by the road
-  const truck = asset('truck'); truck.position.set(-8, 0, ROAD_Z - 0.2); scene.add(truck);
-  for (let i = 0; i < 3; i++) { const r = at(makeItem('rice'), -0.9 + i * 0.4, 0.96, 0); r.rotation.y = Math.PI / 2; truck.add(r); }
+  // decorative pickup in the road's north lane (clear of the buyers walking along its south side), cab to +x,
+  // three bundles of rice across its bed around StackBase; the wheels stay still while it is parked
+  const truck = asset('truck'); truck.position.set(-8, 0, ROAD_Z - 0.75); scene.add(truck);
+  let base = null;
+  truck.traverse((o) => { if (!base && o.name.startsWith('StackBase')) base = o.position; });
+  for (const dx of [-0.464, 0, 0.464]) {
+    const r = at(makeItem('rice'), (base.x + dx) * PACK_SCALE, base.y * PACK_SCALE, base.z * PACK_SCALE);
+    r.rotation.y = Math.PI / 2; truck.add(r);
+  }
+}
+// "BALAI DESA" in bold dark brown on a transparent plane over the hall's cream board
+function hallSignMat() {
+  const c = document.createElement('canvas'); c.width = 1024; c.height = 205;
+  const g = c.getContext('2d');
+  g.fillStyle = '#623622'; g.font = 'bold 128px "Trebuchet MS", sans-serif';
+  g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('BALAI DESA', 512, 110, 940);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+  return new THREE.MeshBasicMaterial({ map: t, transparent: true, polygonOffset: true, polygonOffsetFactor: -1 });
 }
 
 // ----- Perluas Farm animation -----
@@ -1856,7 +1950,7 @@ class Barn {
     // pen: floor and fence sized for this level, a gap in the front fence for the conveyor
     if (this.pen) { this.group.remove(this.pen); this.pen.children[0].geometry.dispose(); }
     this.pen = new THREE.Group(); this.group.add(this.pen);
-    const floor = new THREE.Mesh(new THREE.PlaneGeometry(w - 0.1, d - 0.1), mat(cfg.floor));
+    const floor = new THREE.Mesh(setSurfaceUV(new THREE.PlaneGeometry(w - 0.1, d - 0.1), 0, -d / 2), surfaceMats[cfg.floor]);
     floor.rotation.x = -Math.PI / 2; floor.position.set(0, 0.01, -d / 2); floor.receiveShadow = true; this.pen.add(floor);
     const x0 = -w / 2, x1 = w / 2, gap = 0.42;
     fenceLine(this.pen, x0, 0, -gap, 0, cfg.fence); fenceLine(this.pen, gap, 0, x1, 0, cfg.fence);

@@ -1,0 +1,42 @@
+{
+  "tileSizeMeters": 2.35,
+  "sRGB": true,
+  "surfaces": {
+    "grass_outer": {
+      "hex": "#7EBA59",
+      "texture": "Tekstur/grass_outer.png"
+    },
+    "grass_inner": {
+      "hex": "#96CB65",
+      "texture": "Tekstur/grass_inner.png"
+    },
+    "dirt": {
+      "hex": "#E9BB79",
+      "texture": "Tekstur/dirt.png"
+    },
+    "asphalt": {
+      "hex": "#78828B",
+      "texture": "Tekstur/asphalt.png"
+    },
+    "marking": {
+      "hex": "#FFF2CF",
+      "texture": "Tekstur/marking.png"
+    },
+    "sidewalk": {
+      "hex": "#D7CEB8",
+      "texture": "Tekstur/sidewalk.png"
+    },
+    "chicken_yard": {
+      "hex": "#EACD82",
+      "texture": "Tekstur/chicken_yard.png"
+    },
+    "pasture": {
+      "hex": "#A1CF70",
+      "texture": "Tekstur/pasture.png"
+    }
+  },
+  "fenceTint": {
+    "wood": "#C58247",
+    "white": "#FFF9E9"
+  }
+}
