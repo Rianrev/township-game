@@ -2,8 +2,10 @@
 
 ## Status sekarang
 - Game: `index.html`, `style.css`, `js/main.js` (three.js 0.187, lokal di `lib/`).
-- Versi online (artifact "Panen Jaya") = kode dengan lingkungan 09 + Lambert + jalan membulat, versi `1797659431-581f` (19 Des 2026). Lihat "Versi online"
-  di bagian Ekonomi incremental; setiap `.glb` punya `.json` base64 di sampingnya.
+- Versi online (artifact "Panen Jaya") = kode dengan denah rapat + desa hidup (13A/13B), versi `1797721177-9adb` (19 Des 2026).
+  Lihat "Versi online" di bagian Ekonomi incremental; setiap `.glb` punya `.json` base64 di sampingnya.
+- **Denah rapat + desa hidup TERPASANG (19 Des 2026)**, lihat bagian "Denah rapat" di bawah. Posisi di bagian "Denah kolom
+  produk" yang berbeda dengan bagian itu adalah sejarah.
 - Model: semuanya dari ChatGPT (`assets/models/tugasNN/`, `assets/characters/`), lihat README "Model 3D". **Blender tidak dipakai
   lagi (keputusan pemilik, 19 Des 2026):** `blender/` (`build_assets.py`, `.blend`), `assets/models/assets.glb` + `assets.json`,
   dan alat pratinjau karakter Blender lama `preview/viewer.html` + `preview/shot.js` dihapus setelah lingkungan 09 terpasang.
@@ -73,6 +75,49 @@
 
 - **Denah "kolom produk" + kandang ayam 08A v2 + kandang sapi 08B TERPASANG (18 Des 2026)**, lihat bagian di bawah.
   Bagian lama "Sawah di selatan meja", "Tata letak", posisi di "Hewan sebagai bangunan bertingkat" dan "Pegawai" adalah sejarah.
+
+## Denah rapat + desa hidup TERPASANG (19 Des 2026, disetujui pemilik)
+- Rencana yang disetujui: `preview/18_denah_sebelum.png`, `preview/18_denah_sesudah.png`, `preview/18_denah_lv1_banding.png`
+  (skrip PIL di `preview/denah/`, jalankan `python3 sesudah.py` dari folder itu). Hasil: `preview/18_hasil_atas_lv1.jpg`,
+  `18_hasil_atas_lv4.jpg`, `18_hasil_desa_luas.jpg`, `18_hasil_hp.jpg` (HP tegak: save baru, gerbang, kandang).
+- **Pagar tumbuh ke 3 arah** (`FARM_LEVELS` sekarang punya `x0`; utara tetap). 9 level (dulu 8), harga Perluas Farm
+  15 / 30 / 250 / 1.500 / 5.000 / 30 rb / 1 jt / 100 jt:
+  Lv1 x −11,3..2, z −11..7,8 (13 × 19 m, dulu 19 × 24) · Lv2 z1 10 (baru, sawah 6×6) · Lv3 x −14,2..6,4, z1 12,4 (kandang ayam,
+  sawah 9×6) · Lv4 x1 18,5, z1 15 (sapi, sawah 9×9, baris belakang) · Lv5–9 hanya jalur 2–3 m (z1 17, x1 21,5, z1 19, x1 24,5,
+  z1 21) untuk fitur berikut (penggilingan). `FIELD_CAPS` 16 / 36 / 54 / 81. `farm` tier kandang semua +1 (ayam 3,3,5,7,9; sapi
+  4,4,6,7,8). `setFence(x0, x1, z1)`; sisi utara barat gerbang sekarang `fenceSide` ke-5 (geser), animasi Perluas Farm juga
+  membingkai sisi barat. `FENCE_X0_MIN` untuk ukuran tetap (mask jalan tanah, panjang pagar).
+- **Plaza upgrade** barat laut (`PLAZA_X` −6,6 / −9,6 / −12,6, `PLAZA_Z` −8,6 / −6,05 / −3,5 / −0,95, petak 2,2 × 1,7, jarak
+  0,8 / 0,85 m, helper `plaza(kolom, baris)`): A = Pegawai Kasir/Kec. Kasir, Meja Susu, Meja Telur, Meja Padi; B = Perluas Farm,
+  Tas Besar, Pupuk, Perluas Sawah; C (Lv3) = Pegawai Sapi, Pegawai Kandang, Sepatu, Pegawai Sawah. Tidak ada jalur sibuk lewat.
+- **Di belakang bangunan**: upgrade ayam z 10,9 (x COOP ± 3), pegawai ayam z 13,5; upgrade sapi z 8,6, pegawai sapi z 11,1;
+  Kec./Tas Pegawai Sawah di selatan sawah z 13,6 (x −6,6 / −9,6). Semua upgrade pegawai `farm: 4`.
+- Sawah `FIELD.x` −5,0 (dulu −4,6): celah 2,2 m antara sawah dan kandang ayam (jalan ke baris belakang). Kandang sapi
+  `PASTURE.x` 10 (dulu 9). **AMBIL TELUR di barat peti** (`CRATES.egg.side` 1, pusat x −0,56), jadi jalan ke sapi tidak lewat.
+- **Petak bayar baru mengambil uang setelah diam 0,4 dtk** (`PAY_STILL`, memakai `stillT` yang sama dengan petak ambil).
+  Uji: berjalan melintasi Perluas Farm → 0 terbayar; diam → terbayar.
+- Balai desa pindah ke seberang jalan di depan gerbang (`HALL` x −1, z `ROAD_Z` − 3,8); truk parkir di barat balai (z
+  `ROAD_Z` − 3,0, collider). `START_POS` (−3,4, 2,8). Jalan tanah (`DIRT`) dan hiasan dalam pagar (`inside`) disusun ulang;
+  kebun pohon buah di timur laut (lahan kosong Lv4+, sampai ada fitur baru).
+- Simpanan lama: `LAYOUT_VERSION` 8, `levels.farm` + 1 (Lv lama n = Lv baru n + 1, sawah/kandang tidak kehilangan lahan).
+- **Desa (`js/main.js` bagian "Village")**: ZIP pemilik `Panen_Jaya_13A.zip` (rumah) dan `13B.zip` (mobil) disalin ke
+  `assets/models/tugas13A/`, `tugas13B/` (+ `.json` base64). **13C (hiasan desa, `tree_4/5`, burung, kupu-kupu) BELUM ADA**:
+  pemilik belum mengirim; belum dijawab apakah ditunggu atau dibuat sederhana di kode.
+  - `layoutVillage`: RNG ber-seed 1313 (sama tiap sesi), baris rumah menghadap jalan di utara (bagian balai + truk dikosongkan),
+    baris kedua berlubang, kelompok barat (x −46..−22,5) dan timur (x1 maks + 9..+33) menghadap +z. 38 rumah, warna dinding acak
+    dari `Palet.json`. `villageGreen`: pohon/semak/jerami di sela (ikut `place`/scatter, jadi tanpa draw call tambahan).
+  - Rumah digabung per area (30 m di utara jalan, barat, timur) jadi satu mesh per material (`mergeGeometries`; Fixed, WallPaint
+    dengan warna per verteks; keenam GLB memakai palet yang sama) → 12 mesh, tiap area terpotong frustum (kamera dan bayangan).
+  - Lalu lintas: 6 kendaraan (`TRAFFIC.kinds`), lajur kiri (ke timur di lajur utara z `ROAD_Z` − 0,75, ke barat di selatan),
+    jaga jarak 7 m, roda diputar −jarak / radius, roda tanpa bayangan, CarPaint satu material per warna `carTint`.
+  - Warga: 4 model pembeli berjalan di trotoar (3 di utara, 1 di selatan), disembunyikan dan tidak dianimasi bila > 24 m dari
+    kamera. **Pembeli sekarang berjalan di trotoar selatan** (`SIDEWALK_Z`), bukan di tengah jalan.
+  - Rumah dan mobil dimuat di latar belakang setelah game jalan (gagal → hanya peringatan).
+- Uji headless: save baru, Lv2, Lv3 (animasi Perluas Farm 2→3), Lv4, Lv9 penuh, simpanan layout 7 → farm +1, versi online dengan
+  semua `.glb` diblokir (41 per skenario) → model desa dari `.json`, tanpa error. Draw call vs versi sebelumnya (HP tegak):
+  save baru 167 → 172, gerbang 231 → 242, kandang 293 → 293; segitiga +40–60 rb (warga, mobil, pohon desa).
+  BELUM dicek: HP sungguhan (berat/tidak), apakah warga tampak bertabrakan dengan pembeli di trotoar selatan, papan kosong
+  `SignArea` warung (house_3) belum diisi tulisan.
 
 ## Denah "kolom produk" TERPASANG (18 Des 2026, keputusan pemilik: pindah semua sekaligus)
 - Acuan: `prompt_chatgpt/12_usulan_kolom_produk.png`. Uji: `preview/11_kolom_produk_atas.jpg` (tampak atas, save penuh),
@@ -590,23 +635,12 @@ Main harus terasa memuaskan. Terapkan di semua tahap, bukan di akhir saja:
 - Kandang ayam 08A v2 dan kandang sapi 08B sudah dipasang bersama denah "kolom produk" (18 Des 2026).
 
 ## Permintaan pemilik untuk sesi berikutnya
-- **KERJAKAN DULU (permintaan pemilik 19 Des 2026, kode belum diubah):**
-  1. **Farm awal terlalu besar:** yang mengganggu adalah **area kosong yang terlihat di layar** (bukan jarak jalan). Usulan
-     yang disampaikan: pagar Lv1 dibuat rapat di sekeliling yang sudah terbuka (sawah kecil, meja padi, kasir, balai desa),
-     farm tumbuh lebih sering di awal (1–2 level Perluas Farm tambahan yang murah). Sekarang pagar Lv1 x −15,5..3,4,
-     z −11..13 (±19 × 24 m). Tunjukkan rencana denah (gambar tampak atas) dan tunggu persetujuan sebelum mengubah.
-  2. **Petak upgrade sering terinjak dan barang salah terambil** (mis. jalan ke sapi malah mengambil telur): pemilik memilih
-     **menata ulang**: bangunan/petak agak dijauhkan supaya ada jarak antarbangunan, tapi tetap padat (tidak banyak ruang
-     kosong). Petak ambil telur dan petak upgrade jangan di jalur yang sering dilewati (mis. jalur ke kandang sapi). Opsi lain
-     yang ditawarkan tapi belum dipilih: "tahan untuk bayar" (diam ±0,7 dtk dengan lingkaran progres, keluar = batal) dan
-     waktu diam ambil 0,3 → 0,6 dtk di tengah petak; tanyakan apakah tetap mau ditambahkan. Gabungkan dengan poin 1 dalam
-     satu rencana denah.
-  3. **Desa yang hidup (prosedural, "seperti GTA" versi ringan):** pemilik mau SEMUA: mobil lewat di jalan, warga berjalan di
-     trotoar (model pembeli yang ada), desa di luar pagar (rumah, kebun, lampu jalan, dll., disusun otomatis tapi sama tiap
-     sesi), burung dan kupu-kupu. Prompt `prompt_chatgpt/13_desa_hidup.md` SUDAH DITULIS (3 tahap: rumah `house_1..6`, kendaraan
-     `car_1..3` + `scooter`, hiasan desa + `tree_4/5` + `bird`/`butterfly` tanpa rig, sayap diputar game); pemilik akan
-     mengirim ZIP `Panen_Jaya_13.zip` di sesi baru. Saat memasang: hemat (game sudah terasa berat di HP), InstancedMesh/
-     culling per area, hanya dekat kamera, jumlah dibatasi; warna `WallPaint` / `CarPaint` dari `Palet.json`.
+- **SELESAI 19 Des 2026** (lihat "Denah rapat + desa hidup TERPASANG"): farm awal rapat + Perluas Farm lebih sering,
+  tata ulang petak (plaza + baris belakang, pengaman diam 0,4 dtk), desa hidup dari 13A/13B.
+- **Masih menunggu jawaban pemilik:**
+  1. Paket 13C (hiasan desa, `tree_4/5`, burung, kupu-kupu) belum dikirim: tunggu, atau buat burung/kupu-kupu sederhana di kode?
+  2. Kit petak dan papan nama `Panen_Jaya_10.zip` (dilampirkan pemilik 19 Des 2026, belum disalin ke repo, berisi `pad_corner`,
+     `pad_edge`, `pad_dash`, `pad_fill`, 24 ikon PNG, `spesifikasi_petak_papan.md`): pasang?
 - **Karakter dari ChatGPT, paket "Pasar Pagi" (18 Des 2026, MENUNGGU JAWABAN PEMILIK, kode belum diubah).** Pemilik membuat
   6 karakter di ChatGPT (Nara, Raka = petani; Bimo, Lila, Sari, Joko = pembeli; ZIP `Pasar_Pagi_Claude.zip`, belum disalin
   ke repo) dan mulai sekarang ingin membuat aset di ChatGPT; Claude menulis promptnya (`prompt_chatgpt/`). Model v2 buatan

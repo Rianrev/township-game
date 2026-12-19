@@ -29,6 +29,7 @@ sampingnya untuk host yang tidak bisa melayani `.glb` (versi online). Kalau sebu
 - Barang dan hewan: `tugas05`. Sawah: `tugas06`. Meja pasar `stall_1..8`: `tugas07AB`. Meja kasir: `tugas07C`.
 - Kandang ayam `coop_1..5`: `tugas08A_v2`. Kandang sapi `barn_1..5`: `tugas08B`. Ban berjalan: `tugas08C`.
 - Lingkungan (balai desa, truk, pohon, semak, jerami, pagar, hiasan kecil, tekstur tanah): `tugas09`.
+- Desa di luar pagar: rumah `house_1..6` (`tugas13A`), kendaraan `car_1..3` + `scooter` (`tugas13B`).
 
 Nama objek dan penanda di GLB (`StackBase`, `SignArea`, `ScanPoint`, `ProductExit`, `StackSocket`, ...) dan nama klip
 animasi dipakai oleh game. Jangan diganti namanya.
