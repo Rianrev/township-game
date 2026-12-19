@@ -3,13 +3,18 @@
 ## Status sekarang
 - Game: `index.html`, `style.css`, `js/main.js` (three.js 0.187, lokal di `lib/`).
 - Model: `blender/build_assets.py` → `blender/panen_jaya_assets.blend` + `assets/models/assets.glb`.
-  Jalankan: `blender -b -P blender/build_assets.py -- .` atau `pip install bpy` lalu
+  Jalankan: `blender -b -P blender/build_assets.py -- .` atau `pip install bpy` (5.3.1, Python 3.13) lalu
   `python3 blender/build_assets.py .` (impor `bpy` sebelum `bmesh`).
-- Karakter kartun: kepala bulat besar (`PersonHead`, wajah ada di sini), badan gempal satu mesh
-  (Skin + Subdivision), tangan/sepatu/kerah di `PersonBits`. Armature `PersonRig` (11 tulang),
-  animasi `Idle`, `Walk`, `CarryIdle`, `CarryWalk`. Game mewarnai ulang lewat nama material
-  (`Shirt`, `Pants`, `Skin`, `Hair`, `Cap`, `Apron`) dan menampilkan/menyembunyikan `Cap`, `Fringe`
-  (poni, disembunyikan saat pakai topi), `Apron`, `LongHair`.
+- **Model lama tidak dipakai lagi (keputusan pemilik, 19 Des 2026).** `build_assets.py` sekarang hanya membuat yang tidak punya
+  pengganti ChatGPT: `fence_post`, `fence_rail`, `hay`, `hall`, `tree`, `bush`, `truck` (dicek: mesh sama persis dengan sebelumnya).
+  Dihapus: karakter `person` (+ klip `Idle`/`Walk`/`CarryIdle`/`CarryWalk`, `CLIPS` di game), `chicken`, `cow`, `rice`, `egg`, `milk`,
+  `rice_plant`, `soil`, `hen_house`, `egg_crate`, `milk_crate`, `trough`, `stall_1..8`, `coop_1..5`, `barn_1..5`, `conveyor`;
+  `assets.glb` 1,77 MB → 132 KB. `blender/preview_character.py` (pratinjau karakter Blender v2 yang tidak dilanjutkan, memakai kode
+  `person` itu) ikut dihapus. Di game tidak ada cadangan model lama lagi: meja pasar yang file levelnya gagal dimuat tampil tanpa
+  model (barang, papan TARUH, collider tetap), meja kasir 07C ditunggu sebelum jalur dibuat (`await checkoutLoad`), gagal → jalur
+  tanpa model meja (antrean, kasir, pembayaran tetap jalan). Kotak meja kasir three.js lama, papan meja lama (`stallSign`) dihapus.
+  Uji headless: 4 jalur normal, GLB kasir gagal (11 pembeli dilayani), meja padi Lv1–9 dengan `stall_5` gagal (Lv5 tanpa model,
+  level lain normal), tanpa error selain peringatan muat.
 - Pasar swalayan (18 Des 2026): meja (`Stall`) hanya tempat menyimpan barang, kasir terpisah (`Lane`). Lihat "Pasar" di bawah.
   Meja telur dibuat saat kandang ayam dibuka, meja susu saat peternakan sapi dibuka. Petak TARUH hanya menerima barangnya
   sendiri (diambil dari mana pun di tumpukan pemain).
@@ -79,7 +84,7 @@
   tersembunyi → kembali tanpa error. Draw call: 9×9 lama ±763 → 283 (semua matang), 4×3 364 → 294. `window.PJ` (debug) berisi
   `plots`, `fieldMeshes`, `updatePlots`, `growTime` (`PJ.steps = -1` membekukan simulasi).
   BELUM dicek: HP sungguhan (waktu frame headless ±4 FPS tidak bermakna); versi online (`Panen_Jaya_06.json` base64 belum dibuat);
-  `soil` / `rice_plant` lama masih dibuat `build_assets.py` (boleh dihapus dari build).
+  `soil` / `rice_plant` lama sudah dihapus dari build (19 Des 2026).
 
 - **Meja pasar 07A/B TERPASANG (19 Des 2026)**: `assets/models/tugas07AB/` (ZIP pemilik `Panen_Jaya_07AB.zip`: `GLB/stall_1..8.glb`,
   `Ukuran.json` = manifest, `.blend`). Pemilik: **material asli GLB dulu; kalau nanti berat di HP, ganti ke Lambert** (berlaku
@@ -94,7 +99,7 @@
   Papan: bidang baru `PlaneGeometry(width, height)` manifest, anak `SignArea` di z +0,003, tekstur canvas transparan (teks
   putih/kuning bergaris cokelat); `SignArea` asli jadi latar. Saat ganti model/level: klon `StallPaint`, material + tekstur
   papan lama di-dispose (uji: 20 upgrade di atas Lv8, jumlah tekstur tetap). Collider tidak diubah (badan meja di model sama
-  dengan collider lama ±1,05 / ±1,33 / ±1,6). Gagal muat → model lama `stall_N` dari `assets.glb` dengan papan lama.
+  dengan collider lama ±1,05 / ±1,33 / ±1,6). Gagal muat → meja tanpa model (sejak 19 Des 2026; dulu model lama `stall_N`).
   Uji headless (`preview/14_meja_07AB_kamera.jpg`, `preview/14_meja_07AB_papan.jpg`): Lv 1/2/3, 4/5/6, 7/8/9 penuh dan 1/4/8 kosong,
   upgrade 4→5 dan 8→9 stok tetap, muat ulang, TARUH (pemain menaruh padi), pembeli mengambil dari belakang, tanpa error.
   Draw call (meja penuh, tanpa pembeli) 868 → 837 di Lv 7/8/9, segitiga +2%. BELUM dicek: HP sungguhan; versi online
@@ -105,9 +110,8 @@
   `CATATAN.md`, `.blend`). Material asli GLB (Fixed, PBR + palet nearest), sesuai keputusan pemilik. Kode (`js/main.js`): konstanta
   `CHECKOUT` (angka `Ukuran.json`, satuan paket, kerangka meja), `checkoutLoad` memuat satu GLB di latar belakang (`loadPack`,
   cadangan `.json`), `checkoutTpl` = root `checkout` skala 0,85 tanpa geser pivot; `ScanPoint` dibaca dari GLB. `Lane` sekarang
-  punya `cx` (pusat meja = x antrean + 0,59 × 0,85); jarak jalur `LANES.x` = −1,9 + i × 2,24 × 0,85 (1,904, dulu 1,9). Meja dibuat
-  `oldCounter()` (kotak three.js lama) bila GLB belum siap/gagal, lalu `useModel(tpl)` menukar (satu model per jalur, tekstur papan
-  lama di-dispose). Nomor: `SignArea` disembunyikan, bidang baru `LaneNumber` (transformasi sama, +0,003 di z) dengan teks tebal
+  punya `cx` (pusat meja = x antrean + 0,59 × 0,85); jarak jalur `LANES.x` = −1,9 + i × 2,24 × 0,85 (1,904, dulu 1,9). Satu klon
+  per jalur (`useModel`); kotak three.js lama sebagai cadangan dihapus 19 Des 2026 (lihat "Model lama tidak dipakai lagi"). Nomor: `SignArea` disembunyikan, bidang baru `LaneNumber` (transformasi sama, +0,003 di z) dengan teks tebal
   #8a1c14 berlatar transparan (`laneSignMat`, satu material per nomor) di depan papan krem model. Collider = badan meja
   (±0,32, z −0,794..0,75 paket). Kasir di x +0,73 menghadap −X (dulu diputar +0,35 ke kamera), z = ScanPoint + 0,025 (sapuan Scan
   melewati pemindai). Barang dari keranjang terbang ke ban (`addToBelt`, `layoutBelt`): baris dari ujung belakang (−0,195) ke depan
@@ -498,7 +502,7 @@ Main harus terasa memuaskan. Terapkan di semua tahap, bukan di akhir saja:
   (cadangan host tanpa .glb: `assets/models/tugas05/Panen_Jaya_05.json` = `{"glb": base64}`, ±0,4 MB, hanya ada di versi
   online; jalur cadangan diuji lokal tanpa .glb dan berjalan). Tiap akar dibungkus grup (`ASSETS[nama]`, skala 1, digerakkan/di-popIn game) berisi akar GLB
   berskala `PACK_SCALE` 0,85. Nama yang sama di `assets.glb` (rice, egg, milk, egg_crate, milk_crate, chicken, cow) tertimpa;
-  model lama itu masih dibuat `build_assets.py` tapi tidak dipakai lagi (boleh dihapus dari build agar unduhan lebih kecil).
+  model lama itu sudah dihapus dari `build_assets.py` (19 Des 2026).
 - Material asli GLB (PBR + palet 64 × 64 nearest) dipakai apa adanya, sama seperti karakter (bukan Lambert).
 - `ITEMS.h` = 0,2635 / 0,2975 / 0,357 (0,31 / 0,35 / 0,42 paket × 0,85). Ukuran baru hampir sama dengan model lama,
   jadi tata meja (`STALL_TYPES.layout/big`) tidak diubah. Padi sekarang berpusat.
@@ -614,7 +618,7 @@ Main harus terasa memuaskan. Terapkan di semua tahap, bukan di akhir saja:
     sebaiknya diubah; tumpukan pemain tetap di punggung atau pindah ke depan (sesuai animasi); pasang sekarang dengan Walk
     dipercepat atau tunggu klip lari.
 - **Model karakter baru (18 Des 2026): PREVIEW SUDAH DIBUAT, MENUNGGU PILIHAN PEMILIK. Game belum diubah.**
-  - Skrip: `blender/preview_character.py` (memakai helper `build_assets.py` tanpa menjalankan build-nya). Jalankan
+  - Skrip (DIHAPUS 19 Des 2026): `blender/preview_character.py` (memakai helper `build_assets.py` tanpa menjalankan build-nya). Jalankan
     `python3 blender/preview_character.py . preview/person_v2.glb` (varian A) dan
     `HEADK=1.3 python3 blender/preview_character.py . preview/person_v2b.glb` (varian B, kepala ±30% lebih besar).
   - Lihat/render: `python3 -m http.server 8765` di root repo, buka `preview/viewer.html?view=front|side|three|game`

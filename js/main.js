@@ -398,8 +398,8 @@ const coneM = (r, h, c, seg = 8, s) => mesh(geo(`k${r},${h},${seg}`, () => new T
 function at(obj, x, y, z) { obj.position.set(x, y, z); return obj; }
 
 // ================= Blender assets (assets/models/assets.glb) =================
+// Only what ChatGPT's packages don't replace: fence_post, fence_rail, hay, hall, tree, bush, truck.
 const ASSETS = {};
-const CLIPS = {};
 const namedMats = new Map();
 {
   const loader = new GLTFLoader();
@@ -423,10 +423,9 @@ const namedMats = new Map();
     });
     ASSETS[root.name] = root;
   }
-  for (const clip of gltf.animations) CLIPS[clip.name] = clip;
 }
 // ChatGPT task 05 (assets/models/tugas05/Panen_Jaya_05.glb): rice, egg, milk, egg_crate, milk_crate and the
-// chicken and cow (+ _brown) with their own rigs. They replace the assets.glb models of the same name.
+// chicken and cow (+ _brown) with their own rigs.
 // Each asset = a group the game moves, scales and pops in, holding the GLB root at PACK_SCALE (package units
 // are game ÷ 0.85). The GLB's own material (PBR + 64 × 64 palette, nearest) is kept, as for the characters.
 const PACK_SCALE = 0.85;
@@ -436,7 +435,7 @@ const ANIMAL_GAIT = { chicken: 1.06 * PACK_SCALE, cow: 0.59 * PACK_SCALE };
 const CRATE_GRID = { egg: [5, 2, 0.39, 0.35], milk: [4, 2, 0.38, 0.33] };
 const ANIMAL_CLIPS = {}; // root name → { Idle, Walk, Peck | Graze }
 // ChatGPT packages: task 05 (items, crates, animals), 06 (soil, rice_plant), 08A v2 (coop_1..5), 08B (barn_1..5) and 08C (the modular
-// conveyor: conveyor, conveyor_leg, conveyor_slat); they replace the assets.glb models of the same name. Hosts that can't serve .glb get the same file as base64 in .json.
+// conveyor: conveyor, conveyor_leg, conveyor_slat). Hosts that can't serve .glb get the same file as base64 in .json.
 async function loadPack(path) {
   const loader = new GLTFLoader();
   try {
@@ -478,7 +477,7 @@ function asset(name) { const a = ASSETS[name]; return a.userData.skinned ? clone
 // .json base64 fallback like the other packs). Ukuran.json (the manifest) gives each level's free counter area
 // (clearXZ) and SignArea size. A file is loaded the first time a stall needs that level and cached (one promise
 // per file; `stallTpl` holds the finished ones); every stall clones the template. If a file can't be loaded the
-// stall falls back to the old assets.glb model of that level.
+// stall shows no model at that level (the items, sign pad and collider stay).
 const STALL_DIR = 'assets/models/tugas07AB/';
 const STALL_SPEC = await fetch(STALL_DIR + 'Ukuran.json').then((r) => r.json()).catch(() => null);
 const stallSpec = (n) => STALL_SPEC?.models?.find((m) => m.root === 'stall_' + n);
@@ -509,9 +508,9 @@ await Promise.all(['rice', 'egg', 'milk'].map((t) => loadStallModel(Math.min(8, 
 // ChatGPT task 07C: the checkout counter, one GLB for every lane (assets/models/tugas07C/checkout.glb, .json base64
 // fallback like the other packs). Its root `checkout` stands in the middle of the footprint on the ground, front (+z)
 // towards the queue; it is used as it is (no re-centring), at PACK_SCALE once. Every lane clones it (geometry and the
-// Fixed material, the GLB's own PBR + 64 × 64 palette with nearest filtering, stay shared). It loads in the background:
-// a lane built before it is ready shows the old three.js counter and swaps when it is; if it can't be loaded the old
-// counter stays. Sizes from Ukuran.json (package units, counter frame); ScanPoint and SignArea are read from the GLB.
+// Fixed material, the GLB's own PBR + 64 × 64 palette with nearest filtering, stay shared). It loads alongside the
+// characters and is ready before the lanes are built; if it can't be loaded the lanes have no counter model (the
+// collider, cashier and queue still work). Sizes from Ukuran.json (package units, counter frame); ScanPoint and SignArea are read from the GLB.
 const CHECKOUT = {
   customerX: -0.59, cashierX: 0.73, // where the buyer at the counter and the cashier stand
   body: { hw: 0.32, z0: -0.794, z1: 0.75 }, // the solid counter (lip ±0.32, back of the pole frame, front end)
@@ -1423,25 +1422,11 @@ function harvest(p, stack) {
 // ================= Market stalls =================
 const stalls = {};
 const stallList = () => Object.values(stalls);
-// sign for the old assets.glb stalls (only used when a task 07 file can't be loaded)
-const signTex = new Map();
-function stallSign(def, lvl, w, h) {
-  const key = `${def.name}${lvl}${w}`;
-  let t = signTex.get(key);
-  if (!t) { t = signTexture(def, lvl, w / h, true); signTex.set(key, t); }
-  const m = new THREE.Mesh(geo('sign', () => new THREE.PlaneGeometry(1, 1)), new THREE.MeshBasicMaterial({ map: t }));
-  m.position.z = 0.012;
-  return m;
-}
-// icon + name and the level stars ("🌾 PADI" / "★★★☆☆☆☆☆", past level 8 "★ Lv 9 ★"); `bg` paints the old opaque
-// board, otherwise the texture is transparent and the model's own SignArea is the background
-function signTexture(def, lvl, aspect, bg) {
+// icon + name and the level stars ("🌾 PADI" / "★★★☆☆☆☆☆", past level 8 "★ Lv 9 ★") on a transparent texture;
+// the model's own SignArea is the background
+function signTexture(def, lvl, aspect) {
   const c = document.createElement('canvas'); c.width = 512; c.height = Math.round(512 / aspect);
   const g = c.getContext('2d'), H = c.height;
-  if (bg) {
-    g.fillStyle = '#' + def.color.toString(16).padStart(6, '0'); roundRect(g, 0, 0, 512, H, H * 0.22); g.fill();
-    g.strokeStyle = '#fff'; g.lineWidth = 10; roundRect(g, 9, 9, 494, H - 18, H * 0.18); g.stroke();
-  }
   g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
   const n = STALL_LEVELS.length;
   const lines = [
@@ -1497,9 +1482,9 @@ class Stall {
   }
   useModel(n, tpl, animate) {
     const lvl = this.level;
-    if (this.model && this.modelN === n && this.signLevel === lvl) return;
-    if (!(this.model && this.modelN === n)) {
+    if (this.modelN !== n) {
       this.dropModel();
+      this.modelN = n; this.tpl = tpl;
       if (tpl) {
         const m = tpl.clone(); // geometry and the Fixed material stay shared with the template
         // StallPaint (on every mesh using it, also primitives split into their own meshes): one clone per stall,
@@ -1514,46 +1499,35 @@ class Stall {
         this.signArea = m.getObjectByName('SignArea');
         this.table.anchor.position.y = tpl.userData.stackBase; // items sit on StackBase (the counter top)
         this.model = m;
-      } else { // old assets.glb model
-        const m = asset('stall_' + n);
-        recolor(m, 'StallPaint', this.def.color); recolor(m, 'Awning', this.def.color);
-        this.table.anchor.position.y = 0.9;
-        this.model = m;
+        this.group.add(m);
+        if (animate) popIn(m, 0.6);
       }
-      this.modelN = n; this.tpl = tpl;
-      this.group.add(this.model);
-      if (animate) popIn(this.model, 0.6);
-    }
+    } else if (this.signLevel === lvl) return;
     this.setSign(lvl);
   }
   // the board: a new plane the size of SignArea (manifest), just in front of it, with a transparent texture
   setSign(lvl) {
     this.dropSign();
     this.signLevel = lvl;
-    if (this.tpl) {
-      const { signW: w, signH: h } = this.tpl.userData;
-      const mat = new THREE.MeshBasicMaterial({ map: signTexture(this.def, lvl, w / h, false), transparent: true, polygonOffset: true, polygonOffsetFactor: -1 });
-      const sign = new THREE.Mesh(geo(`sign${w},${h}`, () => new THREE.PlaneGeometry(w, h)), mat);
-      sign.position.z = 0.003;
-      this.signArea.add(sign); this.sign = sign;
-    } else {
-      let anchor = null;
-      this.model.traverse((o) => { if (!anchor && o.name.startsWith('SignAnchor')) anchor = o; });
-      if (anchor) { this.sign = stallSign(this.def, lvl, anchor.scale.x, anchor.scale.y); anchor.add(this.sign); this.legacySign = true; }
-    }
+    if (!this.tpl) return;
+    const { signW: w, signH: h } = this.tpl.userData;
+    const mat = new THREE.MeshBasicMaterial({ map: signTexture(this.def, lvl, w / h), transparent: true, polygonOffset: true, polygonOffsetFactor: -1 });
+    const sign = new THREE.Mesh(geo(`sign${w},${h}`, () => new THREE.PlaneGeometry(w, h)), mat);
+    sign.position.z = 0.003;
+    this.signArea.add(sign); this.sign = sign;
   }
   dropSign() {
     if (!this.sign) return;
     this.sign.removeFromParent();
-    if (!this.legacySign) { this.sign.material.map.dispose(); this.sign.material.dispose(); } // the old signs share a cache
-    this.sign = null; this.legacySign = false;
+    this.sign.material.map.dispose(); this.sign.material.dispose();
+    this.sign = null;
   }
   // remove the old model; only what belongs to this stall is disposed (the template's geometry and Fixed stay)
   dropModel() {
     this.dropSign();
     if (this.model) this.group.remove(this.model);
     if (this.paint) this.paint.dispose();
-    this.model = this.paint = this.signArea = null; this.modelN = 0;
+    this.model = this.paint = this.signArea = this.tpl = null; this.modelN = 0;
   }
   // where the k-th buyer at this shelf stands: three side by side behind it, then a second row
   spot(k) {
@@ -1565,7 +1539,7 @@ class Stall {
 }
 
 // ================= Checkout lanes =================
-// The counter (task 07C, or the old three.js counter until it has loaded) with a belt, a register and the lane
+// The counter (task 07C) with a belt, a register and the lane
 // number; the buyer at the counter stands west of it, the cashier east of it. Lane 1 has the KASIR pad until
 // Pegawai Kasir is hired. What buyers pay flies straight into the wallet (payToWallet).
 const lanes = [];
@@ -1587,44 +1561,21 @@ function laneSignMat(n) {
   }
   return m;
 }
-// the old counter, shown while checkout.glb loads (or for good if it can't be loaded)
-function oldCounter(n) {
-  const g = new THREE.Group();
-  g.add(at(boxM(0.46, 0.78, 1.2, 0xa8743f), 0, 0.39, 0));
-  g.add(at(boxM(0.5, 0.05, 1.24, 0x8a5a2e), 0, 0.06, 0)); // kick plate
-  g.add(at(boxM(0.54, 0.06, 1.28, 0xf3ead6), 0, 0.81, 0));
-  g.add(at(boxM(0.34, 0.03, 0.74, 0x3a3a40), -0.03, 0.855, 0.2)); // belt
-  g.add(at(boxM(0.3, 0.2, 0.3, 0x55606e), 0.05, 0.94, -0.36)); // register
-  const scr = at(boxM(0.24, 0.15, 0.03, 0x8fe8ff, false), 0.05, 1.12, -0.27); scr.rotation.x = -0.35; g.add(scr);
-  g.add(at(cylM(0.035, 0.035, 2.0, 0xd8d8d8, 8), 0.2, 1.0, -0.62));
-  const sign = textSign(String(n), 0.46, 0.46, '#e8573f'); sign.position.set(0.2, 2.05, -0.6); g.add(sign);
-  g.userData.sign = sign;
-  return g;
-}
 class Lane {
   constructor(i, animate) {
     const S = PACK_SCALE, x = LANES.x[i], z = LANES.z, cx = x - CHECKOUT.customerX * S; // queue x → counter x
-    Object.assign(this, { i, x, z, cx, queue: [], cashier: null, servePad: null, model: null, modelTpl: undefined });
+    Object.assign(this, { i, x, z, cx, queue: [], cashier: null, servePad: null, model: null });
     const g = new THREE.Group(); g.position.set(cx, 0, z); scene.add(g); this.group = g;
     // the counter body only (the board up on the pole needs no wider collider)
     const b = CHECKOUT.body;
     colliders.push({ x0: cx - b.hw * S, x1: cx + b.hw * S, z0: z + b.z0 * S, z1: z + b.z1 * S });
-    this.useModel(checkoutTpl);
-    if (!checkoutTpl) checkoutLoad.then(() => { if (checkoutTpl) this.useModel(checkoutTpl); });
+    if (checkoutTpl) this.useModel(checkoutTpl);
     if (i > 0 || levelOf('kasir') > 0) this.setCashier(false);
     else this.servePad = new Pad({ x: x + 1.1, z, w: 0.95, d: 1.15, text: 'KASIR' });
     if (animate) { popIn(g, 0.6); burst(new V3(cx, 1, z)); }
   }
-  // the 07C counter (`tpl`) or the old one (null); the old counter's own sign texture is disposed when it goes
+  // the 07C counter, one clone per lane
   useModel(tpl) {
-    if (this.modelTpl === tpl) return;
-    if (this.model) {
-      this.group.remove(this.model);
-      const old = this.model.userData.sign;
-      if (old) { old.material.map.dispose(); old.material.dispose(); old.geometry.dispose(); }
-    }
-    this.modelTpl = tpl;
-    if (!tpl) { this.model = oldCounter(this.i + 1); this.group.add(this.model); return; }
     const m = tpl.clone(); // geometry and Fixed shared with the template
     // the number: a new full-UV plane where SignArea is (same transform), SignArea itself hidden
     const area = m.getObjectByName('SignArea'), { signW: w, signH: h } = tpl.userData;
@@ -2847,6 +2798,7 @@ buildWorld();
 { const f = FARM_LEVELS[farmLevel() - 1]; setFence(f.x1, f.z1); showLand(farmLevel(), false); }
 syncField(false);
 stalls.rice = new Stall('rice', false);
+await checkoutLoad;
 for (let i = 0; i < laneCount(); i++) lanes.push(new Lane(i, false));
 // restore unlocks
 for (const d of DEFS) if (levelOf(d.id) > 0) applyUnlock(d.id, false);
