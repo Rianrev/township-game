@@ -119,7 +119,8 @@
   nomor unik 1–4, satu model per jalur, antrean sampai 5, 9–23 pembeli tiap uji tanpa pay() ganda (uang = nilai stok terjual),
   barang di ban x 0,036–0,052 / y 1,02 / z −0,047..0,165 paket, jarak barang–ScanPoint saat pindai 0–5 mm, pemain melayani jalur 1
   (9 pembeli), muat ulang, GLB ditunda 6 dtk (meja lama lalu tukar), GLB gagal (meja lama tetap, tanpa error selain peringatan muat).
-  BELUM dicek: HP sungguhan; versi online (`checkout.json` base64 belum dibuat); apakah barang yang lepas dari tangan saat pindai
+  `checkout.json` (base64, `{ glb }`) dibuat 19 Des 2026; uji: `.glb` diblokir → model 07C tetap dimuat dari `.json`.
+  BELUM dicek: HP sungguhan; apakah barang yang lepas dari tangan saat pindai
   terlihat aneh dari dekat (pilihan lain: kasir sedikit lebih dekat ke meja, tapi layar mesin menonjol sampai x 0,58).
   Keputusan pemilik (19 Des 2026): biarkan dulu (kasir tetap di 0,73), pemilik akan mengecek di HP.
 
