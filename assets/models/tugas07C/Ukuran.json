@@ -1,0 +1,81 @@
+{
+  "root": "checkout",
+  "file": "checkout.glb",
+  "units": "m",
+  "up": "+Y",
+  "front": "+Z",
+  "triangles": {
+    "checkout_mesh": 1400,
+    "SignArea": 2
+  },
+  "totalTriangles": 1402,
+  "material": "Fixed",
+  "accent": "#E8573F",
+  "table": {
+    "widthX": 0.64,
+    "depthZ": 1.51,
+    "surfaceY": 0.99,
+    "centerZ": -0.005
+  },
+  "belt": {
+    "centerXYZ": [
+      0,
+      1.02,
+      0.24
+    ],
+    "sizeXZ": [
+      0.4,
+      0.87
+    ]
+  },
+  "ScanPoint": [
+    0,
+    1.105,
+    -0.281
+  ],
+  "SignArea": {
+    "centerXYZ": [
+      0.24,
+      2.41,
+      -0.615
+    ],
+    "sizeXY": [
+      0.54,
+      0.54
+    ],
+    "normal": [
+      0,
+      0,
+      1
+    ]
+  },
+  "poleXZ": [
+    0.24,
+    -0.73
+  ],
+  "lanePitchX": 2.24,
+  "previewOnly": {
+    "customerXYZ": [
+      -0.59,
+      0,
+      0.24
+    ],
+    "cashierXYZ": [
+      0.73,
+      0,
+      -0.281
+    ]
+  },
+  "boundsXYZ": {
+    "min": [
+      -0.32,
+      0,
+      -0.794
+    ],
+    "max": [
+      0.5825,
+      2.834,
+      0.75
+    ]
+  }
+}

@@ -67,7 +67,8 @@ const GATE = { x0: -3, x1: 1 }; // gap in the top fence
 // side by side: x = the lane where buyers queue (going south from the counter at z), the counter is just
 // east of it and the cashier east of the counter. Lane 1 is there from the start (the player serves it
 // until Pegawai Kasir is hired); Tambah Kasir opens lanes 2-4, each with its own cashier.
-const LANES = { x: [-1.9, 0.0, 1.9, 3.8], z: -7.4, gap: 0.8 };
+// The lanes are 2.24 package units apart (task 07C, lanePitchX × 0.85 = 1.904 m).
+const LANES = { x: [0, 1, 2, 3].map((i) => -1.9 + i * 2.24 * 0.85), z: -7.4, gap: 0.8 };
 const AISLE_X = -3.7; // buyers walk in along the west side of the lanes, then along z = SHOP_Z behind the shelves
 const SHOP_Z = -1.95;
 const KASIR_SPEEDS = [1, 1.4, 1.9, 2.5, 3.2, 4]; // Kecepatan Kasir: scan speed of every cashier
@@ -505,6 +506,32 @@ function loadStallModel(n) {
 }
 // the levels the stalls show at the start, before the first frame (the other levels load when needed)
 await Promise.all(['rice', 'egg', 'milk'].map((t) => loadStallModel(Math.min(8, 1 + (state.levels['up_' + t] || 0)))));
+// ChatGPT task 07C: the checkout counter, one GLB for every lane (assets/models/tugas07C/checkout.glb, .json base64
+// fallback like the other packs). Its root `checkout` stands in the middle of the footprint on the ground, front (+z)
+// towards the queue; it is used as it is (no re-centring), at PACK_SCALE once. Every lane clones it (geometry and the
+// Fixed material, the GLB's own PBR + 64 × 64 palette with nearest filtering, stay shared). It loads in the background:
+// a lane built before it is ready shows the old three.js counter and swaps when it is; if it can't be loaded the old
+// counter stays. Sizes from Ukuran.json (package units, counter frame); ScanPoint and SignArea are read from the GLB.
+const CHECKOUT = {
+  customerX: -0.59, cashierX: 0.73, // where the buyer at the counter and the cashier stand
+  body: { hw: 0.32, z0: -0.794, z1: 0.75 }, // the solid counter (lip ±0.32, back of the pole frame, front end)
+  belt: { y: 1.02, hw: 0.2, front: 0.675, back: -0.195 }, // belt top: x ±0.2, items come from the front end
+  surfaceY: 0.99, // counter top, where a scanned item is put down
+  scan: new V3(0, 1.105, -0.281), // ScanPoint, replaced by the GLB's own
+};
+let checkoutTpl = null;
+const checkoutLoad = loadPack('assets/models/tugas07C/checkout').then((gltf) => {
+  const root = gltf.scene.getObjectByName('checkout');
+  const scan = root?.getObjectByName('ScanPoint'), sign = root?.getObjectByName('SignArea');
+  if (!scan || !sign) throw new Error('checkout.glb: checkout / ScanPoint / SignArea missing');
+  root.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+  sign.castShadow = false;
+  CHECKOUT.scan.copy(scan.position);
+  root.scale.setScalar(PACK_SCALE);
+  const bb = new THREE.Box3().setFromBufferAttribute(sign.geometry.attributes.position);
+  root.userData = { signW: bb.max.x - bb.min.x, signH: bb.max.y - bb.min.y };
+  checkoutTpl = root;
+}).catch((e) => console.warn(e));
 // give every mesh using material `name` a new colour
 function recolor(obj, name, color) {
   obj.traverse((o) => { if (o.isMesh && o.material.name === name) { o.material = mat(color); } });
@@ -1538,51 +1565,127 @@ class Stall {
 }
 
 // ================= Checkout lanes =================
-// A counter with a belt, a register and the lane number; the cashier stands east of it. Lane 1 has the KASIR
-// pad until Pegawai Kasir is hired. What buyers pay flies straight into the wallet (payToWallet).
-// which moves east when Tambah Kasir opens the next lane on its spot.
+// The counter (task 07C, or the old three.js counter until it has loaded) with a belt, a register and the lane
+// number; the buyer at the counter stands west of it, the cashier east of it. Lane 1 has the KASIR pad until
+// Pegawai Kasir is hired. What buyers pay flies straight into the wallet (payToWallet).
 const lanes = [];
 const laneCount = () => 1 + levelOf('lanes');
 // Tambah Kasir stands south of where its lane will come, where its queue will be
 const LANE_PLACES = LANES.x.map((x) => ({ x: x + 0.45, z: LANES.z + 1.9, w: 1.7, d: 1.5 }));
+// the lane numbers on the 07C board: bold dark red on a transparent plane in front of the counter's cream board
+const laneSignMats = new Map();
+function laneSignMat(n) {
+  let m = laneSignMats.get(n);
+  if (!m) {
+    const c = document.createElement('canvas'); c.width = c.height = 256;
+    const g = c.getContext('2d');
+    g.fillStyle = '#8a1c14'; g.font = 'bold 200px "Trebuchet MS", sans-serif';
+    g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(String(n), 128, 140);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+    m = new THREE.MeshBasicMaterial({ map: t, transparent: true, polygonOffset: true, polygonOffsetFactor: -1 });
+    laneSignMats.set(n, m);
+  }
+  return m;
+}
+// the old counter, shown while checkout.glb loads (or for good if it can't be loaded)
+function oldCounter(n) {
+  const g = new THREE.Group();
+  g.add(at(boxM(0.46, 0.78, 1.2, 0xa8743f), 0, 0.39, 0));
+  g.add(at(boxM(0.5, 0.05, 1.24, 0x8a5a2e), 0, 0.06, 0)); // kick plate
+  g.add(at(boxM(0.54, 0.06, 1.28, 0xf3ead6), 0, 0.81, 0));
+  g.add(at(boxM(0.34, 0.03, 0.74, 0x3a3a40), -0.03, 0.855, 0.2)); // belt
+  g.add(at(boxM(0.3, 0.2, 0.3, 0x55606e), 0.05, 0.94, -0.36)); // register
+  const scr = at(boxM(0.24, 0.15, 0.03, 0x8fe8ff, false), 0.05, 1.12, -0.27); scr.rotation.x = -0.35; g.add(scr);
+  g.add(at(cylM(0.035, 0.035, 2.0, 0xd8d8d8, 8), 0.2, 1.0, -0.62));
+  const sign = textSign(String(n), 0.46, 0.46, '#e8573f'); sign.position.set(0.2, 2.05, -0.6); g.add(sign);
+  g.userData.sign = sign;
+  return g;
+}
 class Lane {
   constructor(i, animate) {
-    const x = LANES.x[i], z = LANES.z;
-    Object.assign(this, { i, x, z, queue: [], cashier: null, servePad: null });
-    const g = new THREE.Group(); g.position.set(x + 0.5, 0, z); scene.add(g); this.group = g;
-    g.add(at(boxM(0.46, 0.78, 1.2, 0xa8743f), 0, 0.39, 0));
-    g.add(at(boxM(0.5, 0.05, 1.24, 0x8a5a2e), 0, 0.06, 0)); // kick plate
-    g.add(at(boxM(0.54, 0.06, 1.28, 0xf3ead6), 0, 0.81, 0));
-    g.add(at(boxM(0.34, 0.03, 0.74, 0x3a3a40), -0.03, 0.855, 0.2)); // belt
-    g.add(at(boxM(0.3, 0.2, 0.3, 0x55606e), 0.05, 0.94, -0.36)); // register
-    const scr = at(boxM(0.24, 0.15, 0.03, 0x8fe8ff, false), 0.05, 1.12, -0.27); scr.rotation.x = -0.35; g.add(scr);
-    g.add(at(cylM(0.035, 0.035, 2.0, 0xd8d8d8, 8), 0.2, 1.0, -0.62));
-    const sign = textSign(String(i + 1), 0.46, 0.46, '#e8573f'); sign.position.set(0.2, 2.05, -0.6); g.add(sign);
-    colliders.push({ x0: x + 0.24, x1: x + 0.76, z0: z - 0.68, z1: z + 0.64 });
+    const S = PACK_SCALE, x = LANES.x[i], z = LANES.z, cx = x - CHECKOUT.customerX * S; // queue x → counter x
+    Object.assign(this, { i, x, z, cx, queue: [], cashier: null, servePad: null, model: null, modelTpl: undefined });
+    const g = new THREE.Group(); g.position.set(cx, 0, z); scene.add(g); this.group = g;
+    // the counter body only (the board up on the pole needs no wider collider)
+    const b = CHECKOUT.body;
+    colliders.push({ x0: cx - b.hw * S, x1: cx + b.hw * S, z0: z + b.z0 * S, z1: z + b.z1 * S });
+    this.useModel(checkoutTpl);
+    if (!checkoutTpl) checkoutLoad.then(() => { if (checkoutTpl) this.useModel(checkoutTpl); });
     if (i > 0 || levelOf('kasir') > 0) this.setCashier(false);
     else this.servePad = new Pad({ x: x + 1.1, z, w: 0.95, d: 1.15, text: 'KASIR' });
-    if (animate) { popIn(g, 0.6); burst(new V3(x + 0.5, 1, z)); }
+    if (animate) { popIn(g, 0.6); burst(new V3(cx, 1, z)); }
+  }
+  // the 07C counter (`tpl`) or the old one (null); the old counter's own sign texture is disposed when it goes
+  useModel(tpl) {
+    if (this.modelTpl === tpl) return;
+    if (this.model) {
+      this.group.remove(this.model);
+      const old = this.model.userData.sign;
+      if (old) { old.material.map.dispose(); old.material.dispose(); old.geometry.dispose(); }
+    }
+    this.modelTpl = tpl;
+    if (!tpl) { this.model = oldCounter(this.i + 1); this.group.add(this.model); return; }
+    const m = tpl.clone(); // geometry and Fixed shared with the template
+    // the number: a new full-UV plane where SignArea is (same transform), SignArea itself hidden
+    const area = m.getObjectByName('SignArea'), { signW: w, signH: h } = tpl.userData;
+    const sign = new THREE.Mesh(geo(`laneSign${w},${h}`, () => new THREE.PlaneGeometry(w, h)), laneSignMat(this.i + 1));
+    sign.position.copy(area.position); sign.quaternion.copy(area.quaternion); sign.scale.copy(area.scale);
+    sign.translateZ(0.003);
+    sign.name = 'LaneNumber';
+    area.parent.add(sign);
+    area.visible = false;
+    this.model = m;
+    this.group.add(m);
   }
   setCashier(animate) {
     if (this.cashier) return;
     if (this.servePad) { this.servePad.dispose(); this.servePad = null; }
     const p = makePerson('Kasir');
-    p.root.position.set(this.x + 1.12, 0, this.z);
-    p.root.rotation.y = -Math.PI / 2 + 0.35; // facing the counter (west), face still in view
+    // east of the counter facing it (-x). At 0.125 s of Scan the package is 0.025 to the cashier's right
+    // (Catatan_Teknis tugas 03), so standing 0.025 south of ScanPoint the sweep passes over the scanner.
+    p.root.position.set(this.cx + CHECKOUT.cashierX * PACK_SCALE, 0, this.z + (CHECKOUT.scan.z + 0.025) * PACK_SCALE);
+    p.root.rotation.y = -Math.PI / 2;
     scene.add(p.root);
-    // belt: items waiting at the pick-up point; hand: the item being scanned; phase: Scan cycles (1 item each)
-    this.cashier = { person: p, belt: [], hand: null, phase: 0, scanning: false };
+    // belt: items on the belt, the first nearest the scanner; hand: the item being scanned (from: where it was
+    // picked up); phase: Scan cycles (1 item each)
+    this.cashier = { person: p, belt: [], hand: null, from: new V3(), phase: 0, scanning: false };
     if (animate) popIn(p.root, 0.5, 0.2);
   }
   // the player serves lane 1 by standing on the KASIR pad
   served() { return !!this.cashier || (!!this.servePad && this.servePad.contains(player.pos)); }
   slot(qi) { return new V3(this.x, 0, this.z + LANES.gap * qi); }
+  // counter frame (package units) → world
+  toWorld(out, x, y, z) { const S = PACK_SCALE; return out.set(this.cx + x * S, y * S, this.z + z * S); }
+  scanPoint(out) { return this.toWorld(out, CHECKOUT.scan.x, CHECKOUT.scan.y, CHECKOUT.scan.z); }
   update(dt) {
     if (this.servePad) this.servePad.setActive(this.served());
     if (this.cashier) this.updateCashier(dt);
   }
-  // where the cashier's hand picks an item up (ItemSocket at Scan 0 s), in world space
-  pickPoint(out) { return this.cashier.person.root.localToWorld(out.set(0.133, 1.02, 0.524).multiplyScalar(CHAR_SCALE)); }
+  // An item from the buyer's basket flies onto the belt; it can be scanned once it has landed.
+  addToBelt(it) {
+    const c = this.cashier;
+    it.userData.landing = true;
+    c.belt.push(it);
+    this.layoutBelt();
+    fly(it, () => it.userData.beltAt, { dur: 0.2, arc: 0.5, onDone: (o) => {
+      o.userData.landing = false;
+      o.rotation.set(0, o.userData.type === 'rice' ? Math.PI / 2 : 0, 0); // the rice bundle lengthwise
+    } });
+  }
+  // Belt places, in a row from the back end (at the scanner) to the front end, on the cashier's side of the belt
+  // (x up to +0.2), standing on the belt top (y 1.02; the items' origin is the middle of their base). If the row
+  // is full the next ones go on top.
+  layoutBelt() {
+    const B = CHECKOUT.belt, S = PACK_SCALE;
+    let z = B.back * S, y = B.y * S;
+    for (const it of this.cashier.belt) {
+      const d = ITEMS[it.userData.type], rice = it.userData.type === 'rice';
+      const along = rice ? d.w : d.d, across = rice ? d.d : d.w;
+      if (z > B.back * S && z + along > B.front * S) { z = B.back * S; y += 0.36; }
+      it.userData.beltAt = (it.userData.beltAt ?? new V3()).set(this.cx + B.hw * S - across / 2, y, this.z + z + along / 2);
+      z += along + 0.02;
+    }
+  }
   // The cashier scans the items on the belt with the Scan clip, one per cycle: picks up at 0 s, scans at
   // 0.125 s, lets go at 0.25 s (from Scan.json), the hand returns empty. A cycle takes as long as the game
   // takes per item (SCAN_TIME / Kecepatan Kasir), so the clip keeps pace with the checkout. Events are found
@@ -1590,8 +1693,9 @@ class Lane {
   updateCashier(dt) {
     const c = this.cashier, p = c.person;
     const rate = KASIR_SPEEDS[levelOf('kasir_spd')] / SCAN_TIME; // cycles (items) per second
+    const ready = () => c.belt.length && !c.belt[0].userData.landing;
     if (!c.scanning) {
-      if (c.belt.length) { c.scanning = true; c.phase = -0.12 * rate; setClip(p, 'Scan', 0.12).setEffectiveTimeScale(0); }
+      if (ready()) { c.scanning = true; c.phase = -0.12 * rate; setClip(p, 'Scan', 0.12).setEffectiveTimeScale(0); }
       else setClip(p, 'Idle');
     }
     if (c.scanning) {
@@ -1599,12 +1703,13 @@ class Lane {
       for (let k = Math.floor(c.phase * 4) + 1; k / 4 <= end; k++) {
         const ev = ((k % 4) + 4) % 4;
         if (ev === 0) {
-          if (c.belt.length) c.hand = c.belt.shift();
-          else { c.scanning = false; end = k / 4; setClip(p, 'Idle', 0.15); break; }
+          if (ready()) { c.hand = c.belt.shift(); c.from.copy(c.hand.position); this.layoutBelt(); }
+          else if (!c.belt.length) { c.scanning = false; end = k / 4; setClip(p, 'Idle', 0.15); break; }
+          // (an item still landing: this sweep goes empty)
         } else if (ev === 1 && c.hand) sfx('scan');
         else if (ev === 2 && c.hand) {
           const it = c.hand; c.hand = null;
-          const down = it.position.clone().setY(0.86); // drops onto the counter and is gone
+          const down = it.position.clone().setY(CHECKOUT.surfaceY * PACK_SCALE); // put down on the counter and gone
           fly(it, () => down, { dur: 0.12, arc: 0.05 });
         }
       }
@@ -1612,10 +1717,22 @@ class Lane {
       if (c.scanning) p.actions.Scan.time = Math.max(0, c.phase % 1) * p.actions.Scan.getClip().duration;
     }
     p.mixer.update(dt);
+    // the belt moves the waiting items up to their places
+    const step = 0.8 * dt;
+    for (const it of c.belt) {
+      if (it.userData.landing) continue;
+      const d = _tmp.subVectors(it.userData.beltAt, it.position), len = d.length();
+      if (len > 1e-4) it.position.addScaledVector(d, Math.min(1, step / len));
+    }
+    // The held item follows ItemSocket, drawn to ScanPoint at the scan moment: the cashier stands at 0.73, so the
+    // hand alone passes 0.177 east of the scanner. u: 0 pick-up … 0.5 scan … 1 let go; from the belt into the hand.
     if (c.hand) {
       const sock = p.bone('ItemSocket');
       sock.updateWorldMatrix(true, false);
-      sock.getWorldPosition(c.hand.position);
+      const pos = sock.getWorldPosition(c.hand.position);
+      const u = Math.min(1, Math.max(0, (c.phase - Math.floor(c.phase)) / 0.5));
+      pos.lerp(this.scanPoint(_tmp), Math.sin(Math.PI * u));
+      if (u < 0.4) { const k = u / 0.4; pos.lerpVectors(c.from, pos, k * k * (3 - 2 * k)); }
     }
   }
 }
@@ -2171,11 +2288,8 @@ class Customer {
       this.scan--;
       const it = this.stack.takeTop();
       if (flown++ >= 3) scene.remove(it);
-      else if (l.cashier) {
-        // onto the belt, where the cashier picks it up (and beeps it, see Lane.updateCashier)
-        const pt = l.pickPoint(new V3());
-        fly(it, () => pt, { dur: 0.2, arc: 0.5, onDone: (o) => { o.rotation.set(0, 0, 0); l.cashier.belt.push(o); } });
-      } else fly(it, () => _tmp.set(l.x + 0.47, 0.92, l.z + 0.15), { dur: 0.2, arc: 0.5, onDone: (o) => scene.remove(o) });
+      else if (l.cashier) l.addToBelt(it); // the cashier picks it up from the belt (and beeps it, see Lane.updateCashier)
+      else { const pt = l.scanPoint(new V3()); fly(it, () => pt, { dur: 0.2, arc: 0.5 }); } // the player: over the scanner, gone
       if (!l.cashier) sfx('scan');
     }
     if (!this.stack.count) this.pay();
@@ -2183,7 +2297,7 @@ class Customer {
   pay() {
     const l = this.lane;
     if (this.value > 0) {
-      payToWallet(this.value, _tmp.set(l.x + 0.5, 1.0, l.z)); // from the counter into the wallet
+      payToWallet(this.value, _tmp.set(l.cx, 1.0, l.z)); // from the counter into the wallet
       popup('+' + fmt(this.value), _tmp.copy(this.pos).setY(2.1));
       sfx('cash');
     }

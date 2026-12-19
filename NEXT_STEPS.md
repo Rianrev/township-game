@@ -99,7 +99,28 @@
   upgrade 4→5 dan 8→9 stok tetap, muat ulang, TARUH (pemain menaruh padi), pembeli mengambil dari belakang, tanpa error.
   Draw call (meja penuh, tanpa pembeli) 868 → 837 di Lv 7/8/9, segitiga +2%. BELUM dicek: HP sungguhan; versi online
   (`.json` base64 tiap stall belum dibuat); dari dekat apakah peti belakang Lv7–8 bersentuhan dengan pembeli di samping;
-  barang di meja masih satu mesh per barang (penyebab utama draw call, kandidat InstancedMesh). Meja kasir (07C) belum.
+  barang di meja masih satu mesh per barang (penyebab utama draw call, kandidat InstancedMesh). Meja kasir: lihat 07C di bawah.
+
+- **Meja kasir 07C TERPASANG (19 Des 2026)**: `assets/models/tugas07C/` (ZIP pemilik `Panen_Jaya_07C.zip`: `checkout.glb`, `Ukuran.json`,
+  `CATATAN.md`, `.blend`). Material asli GLB (Fixed, PBR + palet nearest), sesuai keputusan pemilik. Kode (`js/main.js`): konstanta
+  `CHECKOUT` (angka `Ukuran.json`, satuan paket, kerangka meja), `checkoutLoad` memuat satu GLB di latar belakang (`loadPack`,
+  cadangan `.json`), `checkoutTpl` = root `checkout` skala 0,85 tanpa geser pivot; `ScanPoint` dibaca dari GLB. `Lane` sekarang
+  punya `cx` (pusat meja = x antrean + 0,59 × 0,85); jarak jalur `LANES.x` = −1,9 + i × 2,24 × 0,85 (1,904, dulu 1,9). Meja dibuat
+  `oldCounter()` (kotak three.js lama) bila GLB belum siap/gagal, lalu `useModel(tpl)` menukar (satu model per jalur, tekstur papan
+  lama di-dispose). Nomor: `SignArea` disembunyikan, bidang baru `LaneNumber` (transformasi sama, +0,003 di z) dengan teks tebal
+  #8a1c14 berlatar transparan (`laneSignMat`, satu material per nomor) di depan papan krem model. Collider = badan meja
+  (±0,32, z −0,794..0,75 paket). Kasir di x +0,73 menghadap −X (dulu diputar +0,35 ke kamera), z = ScanPoint + 0,025 (sapuan Scan
+  melewati pemindai). Barang dari keranjang terbang ke ban (`addToBelt`, `layoutBelt`): baris dari ujung belakang (−0,195) ke depan
+  (+0,675) di sisi kasir (x ≤ +0,2), y 1,02, padi diputar memanjang; ban menggeser barang ke tempatnya (0,8 m/dtk); barang yang masih
+  terbang tidak diambil. Saat Scan barang di tangan = ItemSocket ditarik ke ScanPoint dengan bobot sin(π u) (u 0 ambil, 0,5 pindai,
+  1 lepas) dan dari ban ke tangan di u < 0,4; tangan sendiri hanya sampai x 0,177 (kasir di 0,73), jadi saat pindai barang lepas
+  dari tangan ±15 cm game. Pemain di KASIR: barang terbang ke ScanPoint lalu hilang. Pembayaran, antrean, harga, save tidak diubah.
+  Uji headless (`preview/15_kasir_07C_kamera.jpg`, `preview/15_kasir_07C_dekat.jpg`): 1 / 2 / 4 jalur, buka jalur 2→4 saat main,
+  nomor unik 1–4, satu model per jalur, antrean sampai 5, 9–23 pembeli tiap uji tanpa pay() ganda (uang = nilai stok terjual),
+  barang di ban x 0,036–0,052 / y 1,02 / z −0,047..0,165 paket, jarak barang–ScanPoint saat pindai 0–5 mm, pemain melayani jalur 1
+  (9 pembeli), muat ulang, GLB ditunda 6 dtk (meja lama lalu tukar), GLB gagal (meja lama tetap, tanpa error selain peringatan muat).
+  BELUM dicek: HP sungguhan; versi online (`checkout.json` base64 belum dibuat); apakah barang yang lepas dari tangan saat pindai
+  terlihat aneh dari dekat (pilihan lain: kasir sedikit lebih dekat ke meja, tapi layar mesin menonjol sampai x 0,58).
 
 ## Bug yang dilaporkan pemilik (kerjakan dulu di sesi berikutnya)
 1. **Perluas Sawah tidak berfungsi.** DIPERBAIKI 17 Des 2026 (lihat "Sawah di selatan meja" di bawah). Penyebab: setelah

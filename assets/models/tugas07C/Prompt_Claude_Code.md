@@ -1,0 +1,10 @@
+# Pasang meja kasir Panen Jaya 07C
+
+Baca CATATAN.md dan Ukuran.json, kemudian periksa pemuat GLB, konstruksi kasir, antrean dan proses pembayaran di proyek Three.js. Ganti visual meja kasir sementara dengan checkout.glb. Pertahankan logika buka jalur, petak, sesi simpan, harga, pembayaran, urutan antrean dan animasi uang ke dompet.
+
+1. Muat satu GLB, simpan di cache dan gunakan instans terpisah untuk setiap jalur aktif, maksimal empat. Gunakan root checkout tanpa menggeser pivot ke tengah bounding box. Terapkan skala global 0,85 sekali saja. Semua ukuran manifest memakai satuan lokal aset. Pertahankan jarak antarpusat 2,24 dalam satuan tersebut.
+2. Gunakan tekstur palet Fixed sRGB dengan filter nearest. Saat mengubah material menjadi Lambert, gunakan map bawaan dan warna pengali putih. Berbagi geometri dan material antarmeja boleh dilakukan.
+3. Temukan SignArea di dalam setiap instans. Salin transformasinya, sembunyikan bidang itu dan pasang bidang baru ber-UV penuh pada posisi yang sama untuk angka 1–4. Pakai teks tebal merah gelap berlatar transparan di atas papan krem. Jangan mengubah peta warna Fixed. Pastikan nomor unik per jalur.
+4. Pertahankan antrean dari +Z. Pembeli di X −0,59, kasir di X +0,73 menghadap −X. Pakai badan meja untuk collider. Papan di ketinggian tidak perlu memperlebar collider.
+5. Susun barang di permukaan ban dari Z +0,675 ke −0,195, dengan X antara −0,20 dan +0,20, Y dasar 1,02. Perhitungkan pivot dan dimensi barang. Gerakkan barang melalui kode transaksi yang sudah ada. Gunakan ScanPoint sebagai sasaran tangan kasir pada tahap pemindaian. Ubah ke ruang dunia lalu ke ruang lokal induk tangan bila diperlukan. Jangan menambahkan tinggi ban dua kali.
+6. Uji satu hingga empat jalur, pergantian nomor, antrean penuh, proses pindai, pembayaran, pemuatan ulang dan kegagalan muat GLB. Pertahankan visual lama sebagai cadangan selama proses muat. Pastikan tidak ada dua meja bertumpuk atau transaksi yang terhitung ganda. Laporkan perubahan, hasil tes dan hal yang masih perlu diuji pada HP.
