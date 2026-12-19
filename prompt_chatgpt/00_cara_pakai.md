@@ -1,9 +1,9 @@
 # Cara memakai prompt ChatGPT untuk aset Panen Jaya
 
 1. Buka chat baru di ChatGPT untuk setiap file tugas (chat yang panjang membuat gaya melenceng).
-2. Lampirkan `Referensi_6_Karakter.png` dari paket Pasar Pagi. Untuk bangunan dan lingkungan (05–10), lampirkan juga
-   `Referensi/Pasar_Pagi.png` dan `assets/models/assets.glb` dari repo (model lama, hanya sebagai acuan ukuran dan tata
-   letak). Untuk 05–10, lampirkan juga denah baru `prompt_chatgpt/12_usulan_kolom_produk.png`. Kalau ChatGPT bisa membaca file, lampirkan juga GLB karakter yang paling mirip sebagai acuan skala.
+2. Lampirkan `Referensi_6_Karakter.png` dari paket Pasar Pagi. Untuk bangunan dan lingkungan (05–10, 13), lampirkan juga
+   `Referensi/Pasar_Pagi.png`. (`assets/models/assets.glb`, model Blender lama, sudah dihapus 19 Des 2026; untuk tugas 13
+   lampirkan GLB tugas 09 yang disebut di tugasnya sebagai acuan gaya dan ukuran.) Untuk 05–10, lampirkan juga denah baru `prompt_chatgpt/12_usulan_kolom_produk.png`. Kalau ChatGPT bisa membaca file, lampirkan juga GLB karakter yang paling mirip sebagai acuan skala.
 3. Tempel isi `01_prompt_dasar.md`, lalu langsung di bawahnya tempel SATU file tugas (`02_...`, `03_...`, dan seterusnya).
 4. Minta hasil dalam satu ZIP: `.blend`, `.glb`, gambar pratinjau, dan catatan (jumlah segitiga, ukuran, nama tulang/klip
    atau penanda). Kirim ZIP itu ke Claude Code; Claude yang memasang dan menguji di game.
@@ -22,6 +22,7 @@
 | `08_kandang.md` | kandang ayam Lv1–5, kandang sapi Lv1–5, ban berjalan |
 | `09_lingkungan.md` | balai desa, truk, pohon, semak, jerami, pagar, warna tanah |
 | `10_petak_papan.md` | gaya petak di tanah, papan nama, ikon (opsional) |
+| `13_desa_hidup.md` | desa prosedural di luar pagar: rumah, kendaraan, hiasan desa, pohon kelapa/pisang, burung, kupu-kupu (3 tahap) |
 
 Urutan yang disarankan: 02 (wajib sebelum karakter dipasang) → 04 → 03 → 05 → 06 → 07 → 08 → 09 → 10.
 Tata letak farm memakai denah baru "kolom produk" (`12_usulan_kolom_produk.png`): sawah maks 9 × 9 di belakang meja

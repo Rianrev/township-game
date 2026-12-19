@@ -590,6 +590,23 @@ Main harus terasa memuaskan. Terapkan di semua tahap, bukan di akhir saja:
 - Kandang ayam 08A v2 dan kandang sapi 08B sudah dipasang bersama denah "kolom produk" (18 Des 2026).
 
 ## Permintaan pemilik untuk sesi berikutnya
+- **KERJAKAN DULU (permintaan pemilik 19 Des 2026, kode belum diubah):**
+  1. **Farm awal terlalu besar:** yang mengganggu adalah **area kosong yang terlihat di layar** (bukan jarak jalan). Usulan
+     yang disampaikan: pagar Lv1 dibuat rapat di sekeliling yang sudah terbuka (sawah kecil, meja padi, kasir, balai desa),
+     farm tumbuh lebih sering di awal (1–2 level Perluas Farm tambahan yang murah). Sekarang pagar Lv1 x −15,5..3,4,
+     z −11..13 (±19 × 24 m). Tunjukkan rencana denah (gambar tampak atas) dan tunggu persetujuan sebelum mengubah.
+  2. **Petak upgrade sering terinjak dan barang salah terambil** (mis. jalan ke sapi malah mengambil telur): pemilik memilih
+     **menata ulang**: bangunan/petak agak dijauhkan supaya ada jarak antarbangunan, tapi tetap padat (tidak banyak ruang
+     kosong). Petak ambil telur dan petak upgrade jangan di jalur yang sering dilewati (mis. jalur ke kandang sapi). Opsi lain
+     yang ditawarkan tapi belum dipilih: "tahan untuk bayar" (diam ±0,7 dtk dengan lingkaran progres, keluar = batal) dan
+     waktu diam ambil 0,3 → 0,6 dtk di tengah petak; tanyakan apakah tetap mau ditambahkan. Gabungkan dengan poin 1 dalam
+     satu rencana denah.
+  3. **Desa yang hidup (prosedural, "seperti GTA" versi ringan):** pemilik mau SEMUA: mobil lewat di jalan, warga berjalan di
+     trotoar (model pembeli yang ada), desa di luar pagar (rumah, kebun, lampu jalan, dll., disusun otomatis tapi sama tiap
+     sesi), burung dan kupu-kupu. Prompt `prompt_chatgpt/13_desa_hidup.md` SUDAH DITULIS (3 tahap: rumah `house_1..6`, kendaraan
+     `car_1..3` + `scooter`, hiasan desa + `tree_4/5` + `bird`/`butterfly` tanpa rig, sayap diputar game); pemilik akan
+     mengirim ZIP `Panen_Jaya_13.zip` di sesi baru. Saat memasang: hemat (game sudah terasa berat di HP), InstancedMesh/
+     culling per area, hanya dekat kamera, jumlah dibatasi; warna `WallPaint` / `CarPaint` dari `Palet.json`.
 - **Karakter dari ChatGPT, paket "Pasar Pagi" (18 Des 2026, MENUNGGU JAWABAN PEMILIK, kode belum diubah).** Pemilik membuat
   6 karakter di ChatGPT (Nara, Raka = petani; Bimo, Lila, Sari, Joko = pembeli; ZIP `Pasar_Pagi_Claude.zip`, belum disalin
   ke repo) dan mulai sekarang ingin membuat aset di ChatGPT; Claude menulis promptnya (`prompt_chatgpt/`). Model v2 buatan
