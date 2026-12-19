@@ -1,0 +1,373 @@
+{
+  "units": "m",
+  "up": "+Y",
+  "front": "+Z",
+  "pitch": 5.4,
+  "paint": {
+    "rice": "#D84A3C",
+    "egg": "#F0A030",
+    "milk": "#3F8FE0"
+  },
+  "models": [
+    {
+      "root": "stall_1",
+      "file": "GLB/stall_1.glb",
+      "sizeXYZ": [
+        3.575,
+        2.706,
+        2.002
+      ],
+      "minXYZ": [
+        -1.242,
+        0.0,
+        -1.014
+      ],
+      "maxXYZ": [
+        2.333,
+        2.706,
+        0.988
+      ],
+      "triangles": 1158,
+      "limit": 1500,
+      "StackBase": [
+        0,
+        1.06,
+        0
+      ],
+      "clearXZ": [
+        2.2,
+        1.05
+      ],
+      "SignArea": {
+        "position": [
+          0,
+          0.535962,
+          0.776581
+        ],
+        "width": 1.7,
+        "height": 0.449735,
+        "rotationQuaternionXYZW": [
+          -0.156434,
+          0,
+          0,
+          0.987688
+        ]
+      }
+    },
+    {
+      "root": "stall_2",
+      "file": "GLB/stall_2.glb",
+      "sizeXYZ": [
+        2.802,
+        3.096,
+        1.855457
+      ],
+      "minXYZ": [
+        -1.401,
+        0.0,
+        -1.006
+      ],
+      "maxXYZ": [
+        1.401,
+        3.096,
+        0.849456
+      ],
+      "triangles": 1134,
+      "limit": 1500,
+      "StackBase": [
+        0,
+        1.06,
+        0
+      ],
+      "clearXZ": [
+        2.2,
+        1.05
+      ],
+      "SignArea": {
+        "position": [
+          0,
+          0.538961,
+          0.773581
+        ],
+        "width": 1.79,
+        "height": 0.473545,
+        "rotationQuaternionXYZW": [
+          -0.156434,
+          0,
+          0,
+          0.987688
+        ]
+      }
+    },
+    {
+      "root": "stall_3",
+      "file": "GLB/stall_3.glb",
+      "sizeXYZ": [
+        3.52,
+        3.739763,
+        1.6955
+      ],
+      "minXYZ": [
+        -1.76,
+        0.0,
+        -1.019
+      ],
+      "maxXYZ": [
+        1.76,
+        3.739763,
+        0.6765
+      ],
+      "triangles": 2486,
+      "limit": 3000,
+      "StackBase": [
+        0,
+        1.06,
+        0
+      ],
+      "clearXZ": [
+        2.2,
+        1.05
+      ],
+      "SignArea": {
+        "position": [
+          0,
+          3.423961,
+          -0.440419
+        ],
+        "width": 1.9,
+        "height": 0.502645,
+        "rotationQuaternionXYZW": [
+          -0.156434,
+          0,
+          0,
+          0.987688
+        ]
+      }
+    },
+    {
+      "root": "stall_4",
+      "file": "GLB/stall_4.glb",
+      "sizeXYZ": [
+        3.751009,
+        3.918601,
+        2.061
+      ],
+      "minXYZ": [
+        -1.873543,
+        0.0,
+        -1.029
+      ],
+      "maxXYZ": [
+        1.877466,
+        3.918601,
+        1.032
+      ],
+      "triangles": 2766,
+      "limit": 3000,
+      "StackBase": [
+        0,
+        1.06,
+        0
+      ],
+      "clearXZ": [
+        2.2,
+        1.05
+      ],
+      "SignArea": {
+        "position": [
+          0,
+          3.588961,
+          -0.342419
+        ],
+        "width": 2.01,
+        "height": 0.531746,
+        "rotationQuaternionXYZW": [
+          -0.156434,
+          0,
+          0,
+          0.987688
+        ]
+      }
+    },
+    {
+      "root": "stall_5",
+      "file": "GLB/stall_5.glb",
+      "sizeXYZ": [
+        3.792,
+        4.114955,
+        1.951
+      ],
+      "minXYZ": [
+        -1.896,
+        0.0,
+        -1.0275
+      ],
+      "maxXYZ": [
+        1.896,
+        4.114955,
+        0.9235
+      ],
+      "triangles": 2838,
+      "limit": 4500,
+      "StackBase": [
+        0,
+        1.06,
+        0
+      ],
+      "clearXZ": [
+        2.85,
+        1.05
+      ],
+      "SignArea": {
+        "position": [
+          0,
+          3.768961,
+          -0.257419
+        ],
+        "width": 2.14,
+        "height": 0.566138,
+        "rotationQuaternionXYZW": [
+          -0.156434,
+          0,
+          0,
+          0.987688
+        ]
+      }
+    },
+    {
+      "root": "stall_6",
+      "file": "GLB/stall_6.glb",
+      "sizeXYZ": [
+        3.797,
+        4.392567,
+        2.079
+      ],
+      "minXYZ": [
+        -1.8985,
+        0.0,
+        -1.029
+      ],
+      "maxXYZ": [
+        1.8985,
+        4.392567,
+        1.05
+      ],
+      "triangles": 3302,
+      "limit": 4500,
+      "StackBase": [
+        0,
+        1.06,
+        0
+      ],
+      "clearXZ": [
+        2.85,
+        1.05
+      ],
+      "SignArea": {
+        "position": [
+          0,
+          4.028962,
+          -0.058419
+        ],
+        "width": 2.28,
+        "height": 0.603175,
+        "rotationQuaternionXYZW": [
+          -0.156434,
+          0,
+          0,
+          0.987688
+        ]
+      }
+    },
+    {
+      "root": "stall_7",
+      "file": "GLB/stall_7.glb",
+      "sizeXYZ": [
+        4.668,
+        4.884,
+        2.094
+      ],
+      "minXYZ": [
+        -2.334,
+        0.0,
+        -1.3475
+      ],
+      "maxXYZ": [
+        2.334,
+        4.884,
+        0.7465
+      ],
+      "triangles": 3082,
+      "limit": 4500,
+      "StackBase": [
+        0,
+        1.06,
+        0
+      ],
+      "clearXZ": [
+        2.85,
+        1.05
+      ],
+      "SignArea": {
+        "position": [
+          0,
+          4.148962,
+          0.017581
+        ],
+        "width": 2.4,
+        "height": 0.634921,
+        "rotationQuaternionXYZW": [
+          -0.156434,
+          0,
+          0,
+          0.987688
+        ]
+      }
+    },
+    {
+      "root": "stall_8",
+      "file": "GLB/stall_8.glb",
+      "sizeXYZ": [
+        4.871178,
+        5.129,
+        2.642652
+      ],
+      "minXYZ": [
+        -2.424378,
+        0.0,
+        -1.555151
+      ],
+      "maxXYZ": [
+        2.4468,
+        5.129,
+        1.0875
+      ],
+      "triangles": 4026,
+      "limit": 4500,
+      "StackBase": [
+        0,
+        1.06,
+        0
+      ],
+      "clearXZ": [
+        2.85,
+        1.05
+      ],
+      "SignArea": {
+        "position": [
+          0,
+          4.048962,
+          -0.040419
+        ],
+        "width": 2.5,
+        "height": 0.661376,
+        "rotationQuaternionXYZW": [
+          -0.156434,
+          0,
+          0,
+          0.987688
+        ]
+      }
+    }
+  ]
+}

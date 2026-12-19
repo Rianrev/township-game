@@ -14,9 +14,10 @@ const easeOutBack = (t) => { const c = 1.7; return 1 + (c + 1) * Math.pow(t - 1,
 // ================= Balance / config =================
 const ITEMS = {
   // h = height of one item (task 05 models: 0.31 / 0.35 / 0.42 package units × 0.85)
-  rice: { value: 2, h: 0.2635 },
-  egg: { value: 5, h: 0.2975 },
-  milk: { value: 10, h: 0.357 },
+  // w × d = footprint in x × z (task 05 Aset.json × 0.85), used to fit the stall counters
+  rice: { value: 2, h: 0.2635, w: 0.612, d: 0.2788 },
+  egg: { value: 5, h: 0.2975, w: 0.2749, d: 0.2737 },
+  milk: { value: 10, h: 0.357, w: 0.2516, d: 0.2516 },
 };
 const BAG_CAPS = [8, 12, 16, 22, 30, 45, 65, 90, 120, 150];
 const SPEEDS = [4.2, 5.0, 5.8, 6.6];
@@ -142,7 +143,7 @@ const BOUNDS = { x0: FENCE.x0 + 0.6, x1: FENCE.x1 - 0.6, z0: FENCE.z0 + 0.6, z1:
 const farmLevel = () => 1 + levelOf('farm');
 
 // Market stalls: one per product, side by side; the player sells from the front (+z),
-// buyers queue behind (-z). Levels 1-4 each have their own Blender model (stall_1..4) with more
+// buyers queue behind (-z). Levels 1-4 each have their own model (stall_1..4, ChatGPT task 07A/B) with more
 // room and more buyers; past level 4 only the price keeps rising (see stallMult).
 // Levels 5-8 (stall_5..8, a big kiosk up to a market hall) have a wider counter (`big`) and
 // buyers who want more (`want`).
@@ -157,12 +158,13 @@ const STALL_LEVELS = [
   { cap: 250, queue: 8, rate: 0.3, want: 16, big: true, name: 'Los Pasar Besar' },
 ];
 const stallTier = (lvl) => STALL_LEVELS[Math.min(lvl, STALL_LEVELS.length) - 1];
-// layout = [columns, rows, dx, dz] of the items on the counter (`big` on the wide counter of levels 5-8),
-// layers = how many layers are shown (the rest is counted in a label); side = which way buyers leave
+// pitch = [dx, dz] between the items on the counter (`bigPitch` on the wide counter of levels 5-8); as many
+// columns × rows as fit the model's free counter area (clearXZ in tugas07AB/Ukuran.json) are drawn, in as many
+// layers as fit 1.70 m (package), the rest is counted in a label. color = StallPaint tint; side = which way buyers leave
 const STALL_TYPES = {
-  rice: { x: -3.4, name: 'PADI', icon: '🌾', color: 0xd84a3c, layout: [3, 3, 0.62, 0.3], big: [4, 3, 0.6, 0.3], layers: 5, side: 1 },
-  egg: { x: 1.2, name: 'TELUR', icon: '🥚', color: 0xf0a030, layout: [4, 3, 0.33, 0.3], big: [6, 3, 0.33, 0.3], layers: 4, side: 1 },
-  milk: { x: 5.8, name: 'SUSU', icon: '🥛', color: 0x3f8fe0, layout: [5, 3, 0.29, 0.29], big: [7, 3, 0.3, 0.3], layers: 4, side: -1 },
+  rice: { x: -3.4, name: 'PADI', icon: '🌾', color: 0xd84a3c, pitch: [0.62, 0.3], bigPitch: [0.6, 0.3], side: 1 },
+  egg: { x: 1.2, name: 'TELUR', icon: '🥚', color: 0xf0a030, pitch: [0.33, 0.3], bigPitch: [0.33, 0.3], side: 1 },
+  milk: { x: 5.8, name: 'SUSU', icon: '🥛', color: 0x3f8fe0, pitch: [0.29, 0.29], bigPitch: [0.3, 0.3], side: -1 },
 };
 
 // ================= Animal buildings =================
@@ -471,6 +473,38 @@ for (const gltf of packs) {
   }
 }
 function asset(name) { const a = ASSETS[name]; return a.userData.skinned ? cloneSkinned(a) : a.clone(); }
+// ChatGPT task 07A/B: market stalls stall_1..8, one GLB per visual level (assets/models/tugas07AB/GLB/stall_N.glb,
+// .json base64 fallback like the other packs). Ukuran.json (the manifest) gives each level's free counter area
+// (clearXZ) and SignArea size. A file is loaded the first time a stall needs that level and cached (one promise
+// per file; `stallTpl` holds the finished ones); every stall clones the template. If a file can't be loaded the
+// stall falls back to the old assets.glb model of that level.
+const STALL_DIR = 'assets/models/tugas07AB/';
+const STALL_SPEC = await fetch(STALL_DIR + 'Ukuran.json').then((r) => r.json()).catch(() => null);
+const stallSpec = (n) => STALL_SPEC?.models?.find((m) => m.root === 'stall_' + n);
+const STALL_STACK_MAX = 1.7; // package units: the tallest stack the stall models leave room for
+const stallLoads = new Map(), stallTpl = new Map();
+function loadStallModel(n) {
+  let p = stallLoads.get(n);
+  if (!p) {
+    p = loadPack(STALL_DIR + 'GLB/stall_' + n).then((gltf) => {
+      const root = gltf.scene.getObjectByName('stall_' + n);
+      const base = root?.getObjectByName('StackBase'), sign = root?.getObjectByName('SignArea');
+      if (!base || !sign) throw new Error(`stall_${n}.glb: stall_${n} / StackBase / SignArea missing`);
+      root.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+      sign.castShadow = false;
+      // the origin stays where the model has it (no re-centring: the level 1 umbrella is off to one side)
+      root.scale.setScalar(PACK_SCALE);
+      const g = new THREE.Group(); g.name = root.name; g.add(root);
+      const spec = stallSpec(n)?.SignArea, bb = new THREE.Box3().setFromBufferAttribute(sign.geometry.attributes.position);
+      g.userData = { stackBase: base.position.y * PACK_SCALE, signW: spec?.width ?? bb.max.x - bb.min.x, signH: spec?.height ?? bb.max.y - bb.min.y };
+      return g;
+    }).catch((e) => { console.warn(e); return null; }).then((g) => { stallTpl.set(n, g); return g; });
+    stallLoads.set(n, p);
+  }
+  return p;
+}
+// the levels the stalls show at the start, before the first frame (the other levels load when needed)
+await Promise.all(['rice', 'egg', 'milk'].map((t) => loadStallModel(Math.min(8, 1 + (state.levels['up_' + t] || 0)))));
 // give every mesh using material `name` a new colour
 function recolor(obj, name, color) {
   obj.traverse((o) => { if (o.isMesh && o.material.name === name) { o.material = mat(color); } });
@@ -1362,37 +1396,47 @@ function harvest(p, stack) {
 // ================= Market stalls =================
 const stalls = {};
 const stallList = () => Object.values(stalls);
+// sign for the old assets.glb stalls (only used when a task 07 file can't be loaded)
 const signTex = new Map();
 function stallSign(def, lvl, w, h) {
   const key = `${def.name}${lvl}${w}`;
   let t = signTex.get(key);
-  if (!t) {
-    const c = document.createElement('canvas'); c.width = 512; c.height = Math.round(512 * h / w);
-    const g = c.getContext('2d'), H = c.height;
-    g.fillStyle = '#' + def.color.toString(16).padStart(6, '0'); roundRect(g, 0, 0, 512, H, H * 0.22); g.fill();
-    g.strokeStyle = '#fff'; g.lineWidth = 10; roundRect(g, 9, 9, 494, H - 18, H * 0.18); g.stroke();
-    g.textAlign = 'center'; g.textBaseline = 'middle';
-    g.fillStyle = '#fff'; g.font = `bold ${Math.round(H * 0.46)}px "Trebuchet MS", sans-serif`;
-    g.shadowColor = 'rgba(0,0,0,.3)'; g.shadowOffsetY = 4;
-    g.fillText(`${def.icon} ${def.name}`, 256, H * 0.4);
-    g.font = `bold ${Math.round(H * 0.26)}px sans-serif`; g.fillStyle = '#ffe14a';
-    const n = STALL_LEVELS.length;
-    g.fillText(lvl <= n ? '★'.repeat(lvl) + '☆'.repeat(n - lvl) : `★ Lv ${lvl} ★`, 256, H * 0.78);
-    t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
-    signTex.set(key, t);
-  }
+  if (!t) { t = signTexture(def, lvl, w / h, true); signTex.set(key, t); }
   const m = new THREE.Mesh(geo('sign', () => new THREE.PlaneGeometry(1, 1)), new THREE.MeshBasicMaterial({ map: t }));
   m.position.z = 0.012;
   return m;
+}
+// icon + name and the level stars ("🌾 PADI" / "★★★☆☆☆☆☆", past level 8 "★ Lv 9 ★"); `bg` paints the old opaque
+// board, otherwise the texture is transparent and the model's own SignArea is the background
+function signTexture(def, lvl, aspect, bg) {
+  const c = document.createElement('canvas'); c.width = 512; c.height = Math.round(512 / aspect);
+  const g = c.getContext('2d'), H = c.height;
+  if (bg) {
+    g.fillStyle = '#' + def.color.toString(16).padStart(6, '0'); roundRect(g, 0, 0, 512, H, H * 0.22); g.fill();
+    g.strokeStyle = '#fff'; g.lineWidth = 10; roundRect(g, 9, 9, 494, H - 18, H * 0.18); g.stroke();
+  }
+  g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
+  const n = STALL_LEVELS.length;
+  const lines = [
+    [`${def.icon} ${def.name}`, `bold ${Math.round(H * 0.44)}px "Trebuchet MS", sans-serif`, '#fff', H * 0.38],
+    [lvl <= n ? '★'.repeat(lvl) + '☆'.repeat(n - lvl) : `★ Lv ${lvl} ★`, `bold ${Math.round(H * 0.27)}px sans-serif`, '#ffe14a', H * 0.78],
+  ];
+  for (const [text, font, fill, y] of lines) {
+    g.font = font;
+    g.strokeStyle = 'rgba(60,30,10,.85)'; g.lineWidth = H * 0.07; g.strokeText(text, 256, y);
+    g.fillStyle = fill; g.fillText(text, 256, y);
+  }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+  return t;
 }
 // A stall is a shelf: the player (or a worker) fills it from the front (+z, pad TARUH), buyers take from the
 // back (-z), up to three side by side (`spot`), and pay at the checkout.
 class Stall {
   constructor(type, animate) {
     const def = STALL_TYPES[type];
-    Object.assign(this, { type, def, x: def.x, level: 0, model: null, shoppers: [], sellT: 0, playerOn: false });
+    Object.assign(this, { type, def, x: def.x, level: 0, model: null, modelN: 0, modelToken: 0, tpl: null, paint: null, sign: null, signLevel: 0, shoppers: [], sellT: 0, playerOn: false });
     this.group = new THREE.Group(); this.group.position.set(def.x, 0, 0); scene.add(this.group);
-    this.table = new Stack(scene, new V3(def.x, 0.9, 0), 12);
+    this.table = new Stack(scene, new V3(def.x, 0.9, 0), 12); // y = StackBase of the model (0.9 game)
     this.table.label = stackLabel(this.table, def.icon, true);
     this.sellPad = new Pad({ x: def.x, z: 1.6, w: 1.6, d: 1.2, text: 'TARUH' });
     this.collider = {}; colliders.push(this.collider);
@@ -1404,23 +1448,85 @@ class Stall {
   setLevel(lvl, animate) {
     if (lvl === this.level) return;
     this.level = lvl;
-    const tb = this.table, big = !!this.stats.big;
+    const tb = this.table, big = !!this.stats.big, n = Math.min(lvl, STALL_LEVELS.length), it = ITEMS[this.type];
     tb.cap = this.stats.cap;
-    // counter layout: wider on the big counters of levels 5-8; only `layers` layers are drawn
-    const [cols, rows, dx, dz] = big ? this.def.big : this.def.layout;
-    tb.layout = gridLayout(cols, rows, dx, dz, ITEMS[this.type].h);
-    tb.maxShown = cols * rows * this.def.layers;
+    // counter layout: the item grid that fits the model's free area (wider on the big counters of levels 5-8)
+    const [cx, cz] = stallSpec(n)?.clearXZ ?? (big ? [2.85, 1.05] : [2.2, 1.05]);
+    const [dx, dz] = big ? this.def.bigPitch : this.def.pitch;
+    const cols = Math.max(1, Math.floor((cx * PACK_SCALE - it.w) / dx + 1e-6) + 1);
+    const rows = Math.max(1, Math.floor((cz * PACK_SCALE - it.d) / dz + 1e-6) + 1);
+    const layers = Math.max(1, Math.floor(STALL_STACK_MAX * PACK_SCALE / it.h + 1e-6));
+    tb.layout = gridLayout(cols, rows, dx, dz, it.h);
+    tb.maxShown = cols * rows * layers;
     tb.relayout();
+    // the solid counter (not the umbrella, awning posts or crates around it)
     const hw = lvl >= 7 ? 1.6 : big ? 1.33 : 1.05;
     Object.assign(this.collider, { x0: this.x - hw, x1: this.x + hw, z0: big ? -0.75 : -0.56, z1: big ? 0.62 : 0.56 });
+    // the model: ready now, or when its file has loaded, unless the stall has changed level again by then
+    const token = ++this.modelToken;
+    if (stallTpl.has(n)) this.useModel(n, stallTpl.get(n), animate);
+    else loadStallModel(n).then((tpl) => { if (token === this.modelToken) this.useModel(n, tpl, animate); });
+    if (n < STALL_LEVELS.length) loadStallModel(n + 1); // fetch the next level in the background
+  }
+  useModel(n, tpl, animate) {
+    const lvl = this.level;
+    if (this.model && this.modelN === n && this.signLevel === lvl) return;
+    if (!(this.model && this.modelN === n)) {
+      this.dropModel();
+      if (tpl) {
+        const m = tpl.clone(); // geometry and the Fixed material stay shared with the template
+        // StallPaint (on every mesh using it, also primitives split into their own meshes): one clone per stall,
+        // the grey palette times the product colour
+        let paint = null;
+        m.traverse((o) => {
+          if (!o.isMesh || o.material.name !== 'StallPaint') return;
+          if (!paint) { paint = o.material.clone(); paint.color.multiply(new THREE.Color(this.def.color)); }
+          o.material = paint;
+        });
+        this.paint = paint;
+        this.signArea = m.getObjectByName('SignArea');
+        this.table.anchor.position.y = tpl.userData.stackBase; // items sit on StackBase (the counter top)
+        this.model = m;
+      } else { // old assets.glb model
+        const m = asset('stall_' + n);
+        recolor(m, 'StallPaint', this.def.color); recolor(m, 'Awning', this.def.color);
+        this.table.anchor.position.y = 0.9;
+        this.model = m;
+      }
+      this.modelN = n; this.tpl = tpl;
+      this.group.add(this.model);
+      if (animate) popIn(this.model, 0.6);
+    }
+    this.setSign(lvl);
+  }
+  // the board: a new plane the size of SignArea (manifest), just in front of it, with a transparent texture
+  setSign(lvl) {
+    this.dropSign();
+    this.signLevel = lvl;
+    if (this.tpl) {
+      const { signW: w, signH: h } = this.tpl.userData;
+      const mat = new THREE.MeshBasicMaterial({ map: signTexture(this.def, lvl, w / h, false), transparent: true, polygonOffset: true, polygonOffsetFactor: -1 });
+      const sign = new THREE.Mesh(geo(`sign${w},${h}`, () => new THREE.PlaneGeometry(w, h)), mat);
+      sign.position.z = 0.003;
+      this.signArea.add(sign); this.sign = sign;
+    } else {
+      let anchor = null;
+      this.model.traverse((o) => { if (!anchor && o.name.startsWith('SignAnchor')) anchor = o; });
+      if (anchor) { this.sign = stallSign(this.def, lvl, anchor.scale.x, anchor.scale.y); anchor.add(this.sign); this.legacySign = true; }
+    }
+  }
+  dropSign() {
+    if (!this.sign) return;
+    this.sign.removeFromParent();
+    if (!this.legacySign) { this.sign.material.map.dispose(); this.sign.material.dispose(); } // the old signs share a cache
+    this.sign = null; this.legacySign = false;
+  }
+  // remove the old model; only what belongs to this stall is disposed (the template's geometry and Fixed stay)
+  dropModel() {
+    this.dropSign();
     if (this.model) this.group.remove(this.model);
-    const m = asset('stall_' + Math.min(lvl, STALL_LEVELS.length));
-    recolor(m, 'StallPaint', this.def.color); recolor(m, 'Awning', this.def.color);
-    let anchor = null;
-    m.traverse((o) => { if (!anchor && o.name.startsWith('SignAnchor')) anchor = o; });
-    if (anchor) anchor.add(stallSign(this.def, lvl, anchor.scale.x, anchor.scale.y));
-    this.group.add(m); this.model = m;
-    if (animate) popIn(m, 0.6);
+    if (this.paint) this.paint.dispose();
+    this.model = this.paint = this.signArea = null; this.modelN = 0;
   }
   // where the k-th buyer at this shelf stands: three side by side behind it, then a second row
   spot(k) {

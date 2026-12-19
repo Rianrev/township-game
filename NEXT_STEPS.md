@@ -81,6 +81,26 @@
   BELUM dicek: HP sungguhan (waktu frame headless ±4 FPS tidak bermakna); versi online (`Panen_Jaya_06.json` base64 belum dibuat);
   `soil` / `rice_plant` lama masih dibuat `build_assets.py` (boleh dihapus dari build).
 
+- **Meja pasar 07A/B TERPASANG (19 Des 2026)**: `assets/models/tugas07AB/` (ZIP pemilik `Panen_Jaya_07AB.zip`: `GLB/stall_1..8.glb`,
+  `Ukuran.json` = manifest, `.blend`). Pemilik: **material asli GLB dulu; kalau nanti berat di HP, ganti ke Lambert** (berlaku
+  juga untuk paket lain). Kode (`js/main.js`): `loadStallModel(n)` memuat satu GLB per level visual saat pertama dibutuhkan
+  (`loadPack`, cadangan `.json`), cache promise `stallLoads` + template jadi `stallTpl`; level meja sekarang dimuat sebelum
+  frame pertama, level berikutnya di latar belakang. Tiap meja `tpl.clone()` (geometry + `Fixed` dibagi), `StallPaint` diklon
+  per meja dan warnanya dikali warna produk (`STALL_TYPES.color`). `Stall.modelToken` membuat hasil muat yang terlambat tidak
+  menimpa level terbaru (uji: 1→2→3→4→6 cepat → model 1 tetap tampil ±1 dtk lalu 6). Level > 8 memakai model 8, papan
+  "★ Lv N ★". Tumpukan di `StackBase` (`userData.stackBase` 0,901 game). Grid barang dihitung dari `clearXZ` manifest dan
+  ukuran barang (`ITEMS.w/d`) dengan jarak `STALL_TYPES.pitch` / `bigPitch`, lapisan sampai 1,70 paket: padi 3×3 / 4×3 × 5,
+  telur 5×3 / 7×3 × 4, susu 6×3 / 8×3 × 4 (dulu telur 4/6 dan susu 5/7 kolom; hanya tampilan, kapasitas tetap).
+  Papan: bidang baru `PlaneGeometry(width, height)` manifest, anak `SignArea` di z +0,003, tekstur canvas transparan (teks
+  putih/kuning bergaris cokelat); `SignArea` asli jadi latar. Saat ganti model/level: klon `StallPaint`, material + tekstur
+  papan lama di-dispose (uji: 20 upgrade di atas Lv8, jumlah tekstur tetap). Collider tidak diubah (badan meja di model sama
+  dengan collider lama ±1,05 / ±1,33 / ±1,6). Gagal muat → model lama `stall_N` dari `assets.glb` dengan papan lama.
+  Uji headless (`preview/14_meja_07AB_kamera.jpg`, `preview/14_meja_07AB_papan.jpg`): Lv 1/2/3, 4/5/6, 7/8/9 penuh dan 1/4/8 kosong,
+  upgrade 4→5 dan 8→9 stok tetap, muat ulang, TARUH (pemain menaruh padi), pembeli mengambil dari belakang, tanpa error.
+  Draw call (meja penuh, tanpa pembeli) 868 → 837 di Lv 7/8/9, segitiga +2%. BELUM dicek: HP sungguhan; versi online
+  (`.json` base64 tiap stall belum dibuat); dari dekat apakah peti belakang Lv7–8 bersentuhan dengan pembeli di samping;
+  barang di meja masih satu mesh per barang (penyebab utama draw call, kandidat InstancedMesh). Meja kasir (07C) belum.
+
 ## Bug yang dilaporkan pemilik (kerjakan dulu di sesi berikutnya)
 1. **Perluas Sawah tidak berfungsi.** DIPERBAIKI 17 Des 2026 (lihat "Sawah di selatan meja" di bawah). Penyebab: setelah
    pembelian pertama sawah tidak bertambah petak (hanya angka produksi), jadi di layar tidak ada yang berubah.
