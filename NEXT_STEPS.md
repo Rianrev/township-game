@@ -55,7 +55,14 @@
   BELUM dicek: HP sungguhan; keseimbangan padi (maks 81 petak, dulu 160: produksi padi akhir kira-kira separuh, mungkin perlu
   harga Pupuk/meja padi disesuaikan); bagian ban dekat pintu yang tertutup atap; versi online belum diperbarui
   (perlu `Panen_Jaya_08A_v2.json` dan `Panen_Jaya_08B.json` base64 seperti tugas 05).
-- Ban berjalan final akan dibuat ChatGPT di tahap 08C; sekarang masih `conveyor` dari `assets.glb`.
+- **Ban berjalan modular 08C TERPASANG (19 Des 2026)**: `assets/models/tugas08C/` (`conveyor`, `conveyor_leg`, `conveyor_slat`,
+  dimuat `loadPack`, menimpa `conveyor` lama dari `assets.glb`). Kelas `Conveyor` (konstanta `BELT`, satuan paket): badan
+  hanya diregang di z, mulai di bawah `ProductExit` sesuai skala bangunan sekarang (`Barn.beltStart`, ban sendiri tidak ikut
+  skala 0,82–1) sampai tepi wadah yang menghadap ban (`beltEnd`); kaki berpasangan 0,14 dari ujung, jarak ≤ 0,8; bilah satu
+  `InstancedMesh` (maks 64) di y 0,37, jarak 0,11, bergerak 0,9 m/dtk game, hanya digambar di 0,02..L−0,02. Barang di y 0,386
+  paket (`BELT_Y`). `layout()` dihitung ulang hanya bila ujung ban bergeser > 2 mm. Uji headless: panjang ±1,77 m game
+  (4 pasang kaki, 17–18 bilah) di skala 0,82 dan 1, tanpa error; `preview/12_ban_08C_atas.jpg`, `preview/12_ban_08C_kamera.jpg`.
+  Belum dicek di HP (frame timing).
 
 ## Bug yang dilaporkan pemilik (kerjakan dulu di sesi berikutnya)
 1. **Perluas Sawah tidak berfungsi.** DIPERBAIKI 17 Des 2026 (lihat "Sawah di selatan meja" di bawah). Penyebab: setelah

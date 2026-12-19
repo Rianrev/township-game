@@ -431,8 +431,8 @@ const PACK_SCALE = 0.85;
 const ANIMAL_GAIT = { chicken: 1.06 * PACK_SCALE, cow: 0.59 * PACK_SCALE };
 const CRATE_GRID = { egg: [5, 2, 0.39, 0.35], milk: [4, 2, 0.38, 0.33] };
 const ANIMAL_CLIPS = {}; // root name → { Idle, Walk, Peck | Graze }
-// ChatGPT packages: task 05 (items, crates, animals), 08A v2 (coop_1..5) and 08B (barn_1..5, they replace the
-// assets.glb buildings of the same name). Hosts that can't serve .glb get the same file as base64 in .json.
+// ChatGPT packages: task 05 (items, crates, animals), 08A v2 (coop_1..5), 08B (barn_1..5) and 08C (the modular
+// conveyor: conveyor, conveyor_leg, conveyor_slat); they replace the assets.glb models of the same name. Hosts that can't serve .glb get the same file as base64 in .json.
 async function loadPack(path) {
   const loader = new GLTFLoader();
   try {
@@ -443,7 +443,7 @@ async function loadPack(path) {
     return loader.parseAsync(bytes.buffer, '');
   }
 }
-const packs = await Promise.all(['tugas05/Panen_Jaya_05', 'tugas08A_v2/Panen_Jaya_08A_v2', 'tugas08B/Panen_Jaya_08B'].map((p) => loadPack('assets/models/' + p)));
+const packs = await Promise.all(['tugas05/Panen_Jaya_05', 'tugas08A_v2/Panen_Jaya_08A_v2', 'tugas08B/Panen_Jaya_08B', 'tugas08C/Panen_Jaya_08C'].map((p) => loadPack('assets/models/' + p)));
 for (const gltf of packs) {
   const roots = [...gltf.scene.children];
   for (const root of roots) {
@@ -1555,11 +1555,54 @@ const CRATES = {
   egg: { name: 'egg_crate', hw: 0.91, hd: 0.37, z: 0.6, side: -1, pad: [1.4, 1.0], icon: '🥚' },
   milk: { name: 'milk_crate', hw: 0.76, hd: 0.36, z: 0.6, side: -1, pad: [1.0, 1.1], icon: '🥛' },
 };
-const BELT_Y = 0.32; // conveyor surface (0.37 package) + 0.01, where the products ride
+// Conveyor (task 08C, package units, +z = the way the products go): the body is 1 long and is stretched along z
+// only, the legs come in pairs every ≤ 0.8 (0.14 from each end), the slats sit on the belt (0.37) every 0.11 and
+// run along it, drawn only between 0.02 and L - 0.02. Products ride on top of the slats (0.386).
+const BELT = { surface: 0.37, item: 0.386, pitch: 0.11, legGap: 0.8, legEnd: 0.14, legHalf: 0.091, speed: 0.9 }; // speed: game m/s
+const BELT_Y = BELT.item * PACK_SCALE;
+const _beltM = new THREE.Matrix4(), _beltP = new V3(), _beltQ = new THREE.Quaternion(), _beltS = new V3(PACK_SCALE, PACK_SCALE, PACK_SCALE);
+// a conveyor in `parent` starting at local z = z0 and running towards +z; layout(z0, z1) stretches it
+class Conveyor {
+  constructor(parent) {
+    this.body = asset('conveyor'); parent.add(this.body);
+    this.legs = [];
+    this.parent = parent;
+    let src = null;
+    ASSETS.conveyor_slat.traverse((o) => { if (!src && o.isMesh) src = o; });
+    this.slats = new THREE.InstancedMesh(src.geometry, src.material, 64);
+    this.slats.castShadow = true; this.slats.receiveShadow = true; this.slats.frustumCulled = false;
+    parent.add(this.slats);
+    this.phase = 0; this.z0 = null; this.len = 0;
+  }
+  layout(z0, z1) {
+    if (this.z0 !== null && Math.abs(z0 - this.z0) < 0.002 && Math.abs(z1 - this.z1) < 0.002) return;
+    Object.assign(this, { z0, z1, len: z1 - z0 });
+    const L = this.len / PACK_SCALE; // package units
+    this.body.position.z = z0; this.body.scale.z = L;
+    // legs: 0.14 in from each end, evenly spaced at most 0.8 apart (a single pair in the middle when too short)
+    const end = Math.max(BELT.legHalf, Math.min(BELT.legEnd, L / 4)), span = L - 2 * end;
+    const n = span < 0.3 ? 0 : Math.ceil(span / BELT.legGap);
+    const at = n ? Array.from({ length: n + 1 }, (_, i) => end + span * i / n) : [L / 2];
+    while (this.legs.length < at.length) { const g = asset('conveyor_leg'); this.parent.add(g); this.legs.push(g); }
+    this.legs.forEach((g, i) => { g.visible = i < at.length; if (g.visible) g.position.z = z0 + at[i] * PACK_SCALE; });
+  }
+  update(dt) {
+    const L = this.len / PACK_SCALE;
+    this.phase = (this.phase + dt * BELT.speed / PACK_SCALE) % BELT.pitch;
+    let k = 0;
+    for (let c = this.phase; c <= L - 0.02 && k < this.slats.count; c += BELT.pitch) {
+      if (c < 0.02) continue;
+      _beltP.set(0, BELT.surface * PACK_SCALE, this.z0 + c * PACK_SCALE);
+      this.slats.setMatrixAt(k++, _beltM.compose(_beltP, _beltQ, _beltS));
+    }
+    this.slats.count = k;
+    this.slats.instanceMatrix.needsUpdate = true;
+  }
+}
 class Barn {
   constructor(type, animate) {
     const cfg = BARNS[type], cr = CRATES[type];
-    Object.assign(this, { type, cfg, cr, tier: -1, model: null, animals: [], belt: [], emitT: 1, scaleNow: 0, swellT: 9, beltT: 0, shown: -1 });
+    Object.assign(this, { type, cfg, cr, tier: -1, model: null, animals: [], belt: [], emitT: 1, scaleNow: 0, swellT: 9, shown: -1 });
     this.group = new THREE.Group(); this.group.position.set(cfg.at.x, 0, cfg.at.z); this.group.rotation.y = cfg.rot;
     scene.add(this.group); this.group.updateMatrixWorld(true);
     this.pen = null;
@@ -1573,12 +1616,9 @@ class Barn {
     this.pad = new Pad({ x: pc.x, z: pc.z, w: across ? cr.pad[1] : cr.pad[0], d: across ? cr.pad[0] : cr.pad[1], icon: cr.icon, text: '' });
     this.padSpot = new V3(pc.x, 0, pc.z); // where the worker stands to pick up
     colliders.push(this.worldRect(-cr.hw, cr.hw, 0, cr.z + cr.hd)); // crate and the conveyor's end
-    // conveyor from the door through the fence to the crate, with slats that run along it
-    this.beltEnd = cr.z - cr.hd + 0.05;
-    this.beltLen = this.beltEnd + cfg.yard;
-    const cv = at(asset('conveyor'), 0, 0, -cfg.yard); cv.scale.z = this.beltLen; this.group.add(cv);
-    this.slats = [];
-    for (let i = 0; i < 4; i++) { const sl = boxM(0.36, 0.012, 0.035, 0x5a5e66, false); sl.position.y = 0.318; this.group.add(sl); this.slats.push(sl); }
+    // conveyor from the door (ProductExit, see beltStart) through the fence to the crate's near edge
+    this.beltEnd = cr.z - cr.hd;
+    this.conveyor = new Conveyor(this.group);
     this.collider = {}; colliders.push(this.collider);
     this.countEl = makeLabel('count', '');
     this.setTier(tierIndex(type), false);
@@ -1612,6 +1652,7 @@ class Barn {
     this.model = asset(name); this.model.rotation.y = cfg.modelRot; this.home.add(this.model);
     this.bounds = boundsOf(name, cfg.modelRot);
     this.exit = turned(ASSETS[name].userData.exit || new V3(), cfg.modelRot);
+    this.conveyor.layout(this.beltStart(), this.beltEnd);
     if (animate) {
       popIn(this.model, 0.7);
       popIn(this.pen, 0.5);
@@ -1622,6 +1663,8 @@ class Barn {
       shake(0.35);
     }
   }
+  // where the conveyor starts: below ProductExit as the building is scaled now (the conveyor itself is not scaled)
+  beltStart() { return -this.cfg.yard + this.exit.z * this.scaleNow; }
   // the building grows with the log of the number of animals, from 0.82 to 1 within a level
   targetScale() {
     const cfg = this.cfg, n = animalCount(this.type);
@@ -1737,7 +1780,7 @@ class Barn {
         this.emitT = rand(0.85, 1.15) * P.every / P.shown;
         this.stack.incoming++;
         const it = makeItem(this.type);
-        it.position.set(this.exit.x * this.scaleNow, BELT_Y, -cfg.yard + Math.max(0.05, this.exit.z * this.scaleNow));
+        it.position.set(this.exit.x * this.scaleNow, BELT_Y, this.beltStart() + 0.04);
         this.group.add(it);
         popIn(it, 0.3);
         this.belt.push(it);
@@ -1745,7 +1788,7 @@ class Barn {
     }
     for (let i = this.belt.length - 1; i >= 0; i--) {
       const it = this.belt[i];
-      it.position.z += dt * 0.9;
+      it.position.z += dt * BELT.speed;
       it.position.x *= 1 - Math.min(1, dt * 4); // onto the middle of the belt
       if (it.position.z >= this.beltEnd) {
         this.belt.splice(i, 1);
@@ -1753,8 +1796,8 @@ class Barn {
         this.stack.catch(it, { dur: 0.3, arc: 0.45 });
       }
     }
-    this.beltT = (this.beltT + dt * 0.9 / this.beltLen) % 1;
-    this.slats.forEach((sl, i) => { sl.position.z = -cfg.yard + ((this.beltT + i / this.slats.length) % 1) * this.beltLen; });
+    this.conveyor.layout(this.beltStart(), this.beltEnd); // follows the door as the building grows
+    this.conveyor.update(dt);
   }
 }
 function buildBarn(type, animate) {
