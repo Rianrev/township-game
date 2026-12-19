@@ -2,7 +2,7 @@
 
 ## Status sekarang
 - Game: `index.html`, `style.css`, `js/main.js` (three.js 0.187, lokal di `lib/`).
-- Versi online (artifact "Panen Jaya") = kode dengan lingkungan 09, versi `1797655787-35fa` (19 Des 2026). Lihat "Versi online"
+- Versi online (artifact "Panen Jaya") = kode dengan lingkungan 09 + Lambert + jalan membulat, versi `1797659431-581f` (19 Des 2026). Lihat "Versi online"
   di bagian Ekonomi incremental; setiap `.glb` punya `.json` base64 di sampingnya.
 - Model: semuanya dari ChatGPT (`assets/models/tugasNN/`, `assets/characters/`), lihat README "Model 3D". **Blender tidak dipakai
   lagi (keputusan pemilik, 19 Des 2026):** `blender/` (`build_assets.py`, `.blend`), `assets/models/assets.glb` + `assets.json`,
@@ -37,6 +37,30 @@
     Perluas Farm 1→2: pohon tepi timur ikut bergeser (x maks 8,97 → 21,07), muat ulang sama, papan nama tetap di (−8,5, 2,0, −8,5).
     BELUM dicek: HP sungguhan (frame time headless tidak bermakna); pagar masih satu mesh per tiang (kandidat InstancedMesh kalau
     berat); apakah segitiga tambahan dari pohon yang selalu digambar terasa di HP.
+- **Lambert + tampilan mirip pratinjau ChatGPT 09 (19 Des 2026)**. Pemilik: game terasa berat saat banyak benda di layar →
+  semua material Lambert; dan lebih suka tampilan contoh ChatGPT (gambar balai desa/truk/jalan): hiasan lebih rapat, lebih banyak
+  semak & jerami, jalan tanah membulat, cahaya & warna. **Kamera tetap** (pilihan pemilik).
+  - `lambertize(root)` di `loadPack` dan loader karakter: tiap material GLB (PBR/Physical + palet) → `MeshLambertMaterial` dengan
+    `map`, `color`, `side`, `name` yang sama (satu per material sumber). Semua GLB dicek: tidak ada emissive/normal map/transparan.
+    Environment map (`RoomEnvironment`/PMREM) dihapus (Lambert tidak memakainya); cahaya di `LIGHT` + `addLights` (dipakai juga
+    potret pilih petani): hemisphere hangat 2,1, matahari 2,2, `shadow.intensity` 0,72 (bayangan lebih tipis), radius 4,
+    exposure 0,85. Catatan lama "Lambert membuat karakter datar" tidak berlaku lagi (keputusan pemilik).
+  - Jalan tanah: SATU bidang (`DirtPaths`) dengan `alphaMap` mask (`dirtMask`, 10 texel/m, saluran UV kedua `uv1`): persegi `DIRT`
+    yang terbuka digambar, diblur kotak 3 × (radius 5 texel), dipotong di 0,5 (`alphaTest`) → sudut luar dan dalam membulat ±0,6 m.
+    Lahan baru tumbuh dari tengah 0,5 dtk (`updateDirt`, gambar ulang maks 20×/dtk), selain itu langsung.
+  - **Bug yang ditemukan:** lapisan tanah (rumput luar y 0, rumput dalam 0,002, jalan tanah 0,005, aspal 0,006, ...) berjarak
+    milimeter, lebih kecil dari galat depth segitiga besar → rumput kadang menutupi jalan tanah, tergantung posisi kamera (juga di
+    versi sebelumnya, tapi jarang terlihat). Perbaikan: `GROUND_LAYER` → `polygonOffset` per material permukaan, + `renderOrder`
+    tetap (`GROUND_ORDER`). Uji piksel: titik jalan tanah yang tadinya hijau sekarang warna tanah.
+  - Hiasan: tiap pohon tepi 2–4 hiasan di sekitarnya, semak 1–3, pasangan jerami 2 (ikut bergeser, tidak pernah masuk ke sisi
+    farm); hiasan di sepanjang pagar luar kedua sisi (`fenceDecos`, sisi farm hanya di lahan bebas `isFree`, sisi utara hanya
+    dalam karena luar = trotoar); 2–3 di sekitar pohon tepi jalan; acak ber-seed 230 rumpun (1–4). Semak tepi: timur 8, barat 6
+    (baru), selatan 10; 5 pasang jerami di luar pagar; 9 semak di utara jalan; di dalam pagar semak/jerami tambahan di lahan yang
+    bebas di semua level (`inside`, dicek `keepOut`). Segitiga +±40 rb (hiasan ±50 segitiga, tanpa bayangan).
+  - Uji headless (`preview/17_mirip_chatgpt_*.jpg`): 7 skenario + versi online (`.glb` diblokir) tanpa error, Perluas Farm 1→2
+    (pohon dan hiasan tepi ikut), muat ulang. Draw call hampir sama (173 / 183 / 163 / 286 / 336 / 282 / 126). BELUM dicek: HP
+    sungguhan (apakah terasa lebih ringan; kalau masih berat, berikutnya: tiang pagar jadi InstancedMesh, pixel ratio HP 1,75 → 1,5,
+    barang di meja jadi InstancedMesh).
 - Pasar swalayan (18 Des 2026): meja (`Stall`) hanya tempat menyimpan barang, kasir terpisah (`Lane`). Lihat "Pasar" di bawah.
   Meja telur dibuat saat kandang ayam dibuka, meja susu saat peternakan sapi dibuka. Petak TARUH hanya menerima barangnya
   sendiri (diambil dari mana pun di tumpukan pemain).

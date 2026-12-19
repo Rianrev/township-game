@@ -2,7 +2,6 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
 const V3 = THREE.Vector3;
 const $ = (id) => document.getElementById(id);
@@ -349,29 +348,36 @@ let resetting = false;
 // ================= Renderer / scene =================
 const canvas = $('game');
 const isMobile = matchMedia('(pointer: coarse)').matches;
+const LIGHT = { exposure: 0.85, sky: 0xfff4e2, ground: 0xb4cf86, skyI: 2.1, sun: 0xffe9cc, sunI: 2.2, shadow: 0.72 };
+function addLights(sc) {
+  sc.add(new THREE.HemisphereLight(LIGHT.sky, LIGHT.ground, LIGHT.skyI));
+  const sun = new THREE.DirectionalLight(LIGHT.sun, LIGHT.sunI);
+  sun.shadow.intensity = LIGHT.shadow; // lighter shadows, as in the renders
+  sc.add(sun);
+  return sun;
+}
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
 renderer.setPixelRatio(Math.min(devicePixelRatio, isMobile ? 1.75 : 2));
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFShadowMap;
-// lighting matched to the owner's ChatGPT (Blender) renders: soft studio light from all sides (environment map, it
-// lights the PBR characters), a warm sun, Neutral tone mapping so colours stay deep instead of clipping
+// Every material is Lambert (owner's choice, 19 Dec 2026: the GLB's own PBR was heavy on phones), so there is no
+// environment map: a bright warm sky light from all sides stands in for the soft studio light of ChatGPT's Blender
+// renders, a warm sun gives light shadows, Neutral tone mapping keeps colours deep instead of clipping.
+// The same lights light the hero portraits (addLights).
 renderer.toneMapping = THREE.NeutralToneMapping;
-renderer.toneMappingExposure = 0.8;
+renderer.toneMappingExposure = LIGHT.exposure;
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x9ad8ff);
-scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
-scene.environmentIntensity = 0.45;
 const camera = new THREE.PerspectiveCamera(36, 1, 0.5, 260);
 
-scene.add(new THREE.HemisphereLight(0xfff2dc, 0x9ab86a, 0.35));
-const sun = new THREE.DirectionalLight(0xffe6c4, 3.0);
+const sun = addLights(scene);
 sun.castShadow = true;
 sun.shadow.mapSize.set(isMobile ? 1024 : 2048, isMobile ? 1024 : 2048);
 Object.assign(sun.shadow.camera, { left: -16, right: 16, top: 16, bottom: -16, near: 1, far: 60 });
 sun.shadow.bias = -0.0005;
 sun.shadow.normalBias = 0.03;
-sun.shadow.radius = 3; // softer shadow edges
+sun.shadow.radius = 4; // softer shadow edges
 scene.add(sun, sun.target);
 
 // ================= Mesh helpers =================
@@ -399,11 +405,26 @@ const coneM = (r, h, c, seg = 8, s) => mesh(geo(`k${r},${h},${seg}`, () => new T
 function at(obj, x, y, z) { obj.position.set(x, y, z); return obj; }
 
 // ================= ChatGPT model packages =================
+// Every GLB material (PBR + 64 × 64 palette texture with nearest filtering) becomes a MeshLambertMaterial with the same
+// texture, colour, side and name: much cheaper per pixel on phones (owner's choice, 19 Dec 2026). One per source material.
+function lambertize(root) {
+  const made = new Map();
+  const conv = (m) => {
+    let l = made.get(m);
+    if (!l) {
+      l = new THREE.MeshLambertMaterial({ name: m.name, color: m.color, map: m.map, side: m.side, transparent: m.transparent, opacity: m.opacity, alphaTest: m.alphaTest });
+      made.set(m, l); m.dispose();
+    }
+    return l;
+  };
+  root.traverse((o) => { if (o.isMesh) o.material = Array.isArray(o.material) ? o.material.map(conv) : conv(o.material); });
+  return root;
+}
 const ASSETS = {};
 // ChatGPT task 05 (assets/models/tugas05/Panen_Jaya_05.glb): rice, egg, milk, egg_crate, milk_crate and the
 // chicken and cow (+ _brown) with their own rigs.
 // Each asset = a group the game moves, scales and pops in, holding the GLB root at PACK_SCALE (package units
-// are game ÷ 0.85). The GLB's own material (PBR + 64 × 64 palette, nearest) is kept, as for the characters.
+// are game ÷ 0.85). Materials are made Lambert by loadPack (palette texture kept).
 const PACK_SCALE = 0.85;
 // crate grids from the package's Aset.json (package units): columns × rows and spacing in x × z
 // game ground covered per second by Walk at timeScale 1 (package speed × 0.85)
@@ -415,13 +436,16 @@ const ANIMAL_CLIPS = {}; // root name → { Idle, Walk, Peck | Graze }
 // Hosts that can't serve .glb get the same file as base64 in .json.
 async function loadPack(path) {
   const loader = new GLTFLoader();
+  let gltf;
   try {
-    return await loader.loadAsync(path + '.glb');
+    gltf = await loader.loadAsync(path + '.glb');
   } catch (e) {
     const { glb } = await (await fetch(path + '.json')).json();
     const bytes = Uint8Array.from(atob(glb), (c) => c.charCodeAt(0));
-    return loader.parseAsync(bytes.buffer, '');
+    gltf = await loader.parseAsync(bytes.buffer, '');
   }
+  lambertize(gltf.scene);
+  return gltf;
 }
 // task 09 (assets/models/tugas09/): every model in its own GLB, names as in its Ukuran.json
 const ENV_DIR = 'assets/models/tugas09/';
@@ -491,7 +515,7 @@ await Promise.all(['rice', 'egg', 'milk'].map((t) => loadStallModel(Math.min(8, 
 // ChatGPT task 07C: the checkout counter, one GLB for every lane (assets/models/tugas07C/checkout.glb, .json base64
 // fallback like the other packs). Its root `checkout` stands in the middle of the footprint on the ground, front (+z)
 // towards the queue; it is used as it is (no re-centring), at PACK_SCALE once. Every lane clones it (geometry and the
-// Fixed material, the GLB's own PBR + 64 × 64 palette with nearest filtering, stay shared). It loads alongside the
+// Fixed material, Lambert with the 64 × 64 palette, stay shared). It loads alongside the
 // characters and is ready before the lanes are built; if it can't be loaded the lanes have no counter model (the
 // collider, cashier and queue still work). Sizes from Ukuran.json (package units, counter frame); ScanPoint and SignArea are read from the GLB.
 const CHECKOUT = {
@@ -978,8 +1002,7 @@ const CHARS = {};
       const bytes = Uint8Array.from(atob((await packed)[name]), (c) => c.charCodeAt(0));
       gltf = await loader.parseAsync(bytes.buffer, '');
     }
-    // the GLB's own material (PBR, roughness 0.7, palette texture with nearest filtering) is kept as is:
-    // swapping it for Lambert made the characters flat and lost the look they have in ChatGPT's renders
+    lambertize(gltf.scene); // Lambert like every other model (lighter on phones)
     gltf.scene.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
     CHARS[name] = { scene: gltf.scene, clips: Object.fromEntries(gltf.animations.map((c) => [c.name, c])) };
   }));
@@ -1086,7 +1109,7 @@ function moveTowards(pos, target, speed, dt, collide = false) {
 // ================= World =================
 // Surroundings from ChatGPT task 09 (assets/models/tugas09/, see its CATATAN.md): hall, truck, tree_1..3, bush_1..2,
 // hay, fence_post / fence_rail and the small decorations tuft, flowers and stone, all at PACK_SCALE with the GLB's
-// own material (palette texture, nearest), as for the other packages; the fences multiply Paint by a colour.
+// palette texture (Lambert, see lambertize), as for the other packages; the fences multiply Paint by a colour.
 
 // ----- Ground surfaces -----
 // Palet.json: a colour per surface, shown until (and instead of, if it can't be loaded) the surface's 256 × 256
@@ -1098,10 +1121,14 @@ const SURFACES = {
   marking: 0xfff2cf, sidewalk: 0xd7ceb8, chicken_yard: 0xeacd82, pasture: 0xa1cf70,
 };
 const surfaceMats = {};
+// how many layers a surface lies above the outer grass (polygonOffset): road and inner grass on the outer grass,
+// marking and pavement on the road, dirt on the inner grass, the pens' floors on either
+const GROUND_LAYER = { grass_outer: 0, grass_inner: 1, asphalt: 1, sidewalk: 2, marking: 2, dirt: 2, chicken_yard: 3, pasture: 3 };
 {
   const loader = new THREE.TextureLoader();
   for (const [name, color] of Object.entries(SURFACES)) {
-    const m = surfaceMats[name] = new THREE.MeshLambertMaterial({ color });
+    const k = GROUND_LAYER[name];
+    const m = surfaceMats[name] = new THREE.MeshLambertMaterial({ color, polygonOffset: k > 0, polygonOffsetFactor: -k, polygonOffsetUnits: -4 * k });
     loader.load(`${ENV_DIR}Tekstur/${name}.png`, (t) => {
       t.colorSpace = THREE.SRGBColorSpace;
       t.wrapS = t.wrapT = THREE.RepeatWrapping;
@@ -1117,9 +1144,13 @@ function setSurfaceUV(g, x, z, sx = 1, sz = 1) {
   uv.needsUpdate = true;
   return g;
 }
+// The ground layers lie only millimetres apart: less than the depth error of their big triangles (and than a 16-bit
+// depth buffer can tell apart, some phones and headless Chromium), so the upper layers are pulled towards the camera
+// with polygonOffset (GROUND_LAYER, see the materials above) and drawn in a fixed order before everything else.
+const GROUND_ORDER = { grass_outer: -10, grass_inner: -9, asphalt: -8, sidewalk: -7, marking: -6, dirt: -5, chicken_yard: -4, pasture: -4 };
 function groundPatch(x, z, w, d, surface, y = 0.005) {
   const m = new THREE.Mesh(setSurfaceUV(new THREE.PlaneGeometry(w, d), x, z), surfaceMats[surface]);
-  m.rotation.x = -Math.PI / 2; m.position.set(x, y, z); m.receiveShadow = true;
+  m.rotation.x = -Math.PI / 2; m.position.set(x, y, z); m.receiveShadow = true; m.renderOrder = GROUND_ORDER[surface];
   scene.add(m); return m;
 }
 
@@ -1193,11 +1224,43 @@ function fenceSide(maxLen, start, dir) {
   fenceSides.push({ posts, endPost, rails, start, dir });
 }
 const lightGrass = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), surfaceMats.grass_inner);
-lightGrass.rotation.x = -Math.PI / 2; lightGrass.position.y = 0.002; lightGrass.receiveShadow = true;
-// trees and bushes outside the fence: side, position along it (0..1) and distance from it
+lightGrass.rotation.x = -Math.PI / 2; lightGrass.position.y = 0.002; lightGrass.receiveShadow = true; lightGrass.renderOrder = GROUND_ORDER.grass_inner;
+// trees, bushes and hay outside the fence: side, position along it (0..1), distance from it, and the things at that
+// spot with their offsets: a tree or a bush with a few small decorations around it, or a pair of hay bales
 const border = [];
+const DECO = ['tuft', 'tuft', 'tuft', 'flowers', 'flowers', 'stone'];
+const deco = (x = 0, z = 0) => place(DECO[randInt(0, DECO.length - 1)], x, z, rand(0.9, 1.3));
+function around(items, rMin, rMax, n) {
+  for (let i = 0; i < n; i++) {
+    const a = rand(0, Math.PI * 2), d = rand(rMin, rMax);
+    items.push({ o: deco(), dx: Math.cos(a) * d, dz: Math.sin(a) * d });
+  }
+  return items;
+}
 function borderTree(side, along, off, kind = 'tree') {
-  border.push({ obj: kind === 'tree' ? tree(0, 0, rand(0.9, 1.25)) : bush(0, 0, rand(0.9, 1.3)), side, along, off });
+  const items = [];
+  if (kind === 'hay') {
+    const rot = rand(-0.3, 0.3);
+    items.push({ o: hayBale(0, 0, rot), dx: 0, dz: 0 }, { o: hayBale(0, 0, rot + rand(-0.15, 0.15)), dx: rand(-0.15, 0.15), dz: 0.95 });
+    around(items, 1.1, 1.7, 2);
+  } else if (kind === 'tree') {
+    items.push({ o: tree(0, 0, rand(0.9, 1.25)), dx: 0, dz: 0 });
+    around(items, 0.7, 1.7, randInt(2, 4));
+  } else {
+    items.push({ o: bush(0, 0, rand(0.9, 1.3)), dx: 0, dz: 0 });
+    around(items, 0.55, 1.0, randInt(1, 3));
+  }
+  border.push({ items, side, along, off });
+}
+// small decorations along the outer fence (both sides, on the farm side only where the land is free), moving with it
+const fenceDeco = []; // { o, side: fenceSides index, a: distance along the side, off: + inward / - outward, s: scale }
+function fenceDecos(si, maxLen, signs) {
+  for (let a = rand(0.3, 1.5); a < maxLen; a += rand(1.4, 3.2)) {
+    for (const sign of signs) {
+      const o = deco();
+      fenceDeco.push({ o, side: si, a: a + rand(-0.3, 0.3), off: sign * rand(0.25, 0.6), s: o.scale.x });
+    }
+  }
 }
 // draw the fence at (x1, z1); used while it slides too
 function setFence(x1, z1) {
@@ -1216,14 +1279,33 @@ function setFence(x1, z1) {
   lightGrass.scale.set(w, d, 1);
   setSurfaceUV(lightGrass.geometry, cx, cz, w, d);
   for (const b of border) {
-    const p = b.obj.position;
-    if (b.side === 'east') p.set(F.x1 + b.off, 0, F.z0 - 1 + b.along * (F.z1 - F.z0 + 5));
-    else if (b.side === 'south') p.set(F.x0 - 6 + b.along * (F.x1 - F.x0 + 9), 0, F.z1 + b.off);
-    else p.set(F.x0 - b.off, 0, F.z0 + 1 + b.along * (F.z1 - F.z0 + 1));
+    let x, z;
+    if (b.side === 'east') { x = F.x1 + b.off; z = F.z0 - 1 + b.along * (F.z1 - F.z0 + 5); }
+    else if (b.side === 'south') { x = F.x0 - 6 + b.along * (F.x1 - F.x0 + 9); z = F.z1 + b.off; }
+    else { x = F.x0 - b.off; z = F.z0 + 1 + b.along * (F.z1 - F.z0 + 1); }
+    for (const it of b.items) {
+      let px = x + it.dx, pz = z + it.dz;
+      // never on the farm side of the fence
+      if (b.side === 'east') px = Math.max(px, F.x1 + 0.4);
+      else if (b.side === 'south') pz = Math.max(pz, F.z1 + 0.4);
+      else px = Math.min(px, F.x0 - 0.4);
+      it.o.position.set(px, 0, pz);
+    }
+  }
+  for (const fd of fenceDeco) {
+    const sd = fenceSides[fd.side], [sx, sz, len] = sd.start(F), [dx, dz] = sd.dir;
+    // the farm side is +z of the north and -z of the south side, -x of the east and +x of the west side
+    const nx = fd.side === 1 ? -1 : fd.side === 3 ? 1 : 0, nz = fd.side === 0 ? 1 : fd.side === 2 ? -1 : 0;
+    const x = sx + dx * fd.a + nx * fd.off, z = sz + dz * fd.a + nz * fd.off;
+    const show = fd.a < len - 0.3 && (fd.off < 0 || isFree(x, z, 0.15));
+    fd.o.position.set(x, 0, z); fd.o.scale.setScalar(show ? fd.s : 0);
   }
   syncScatter();
 }
-// dirt paths and yards: [farm level that shows it, x, z, w, d]
+// dirt paths and yards: [farm level that shows it, x, z, w, d]. They are drawn as ONE plane whose shape comes from a
+// mask: the rectangles of the land shown, blurred and cut at half (alphaTest 0.5 on the mask), so the outer and the
+// inner corners are rounded as in ChatGPT's preview and overlaps merge. Texture UVs follow the world (setSurfaceUV);
+// the mask uses the second UV set (uv1).
 const DIRT = [
   [1, -4.1, 1.45, 14.6, 2.3], // in front of the shelves: Pupuk, Perluas Sawah, Meja and TARUH pads
   [3, 5.2, 1.45, 4.0, 2.3], // ...the milk shelf's
@@ -1240,51 +1322,115 @@ const DIRT = [
   [4, COOP.x, 13.0, 5.6, 2.0], // worker upgrades (coop, barn)
   [4, PASTURE.x + 3.5, 10.6, 5.6, 2.0],
 ];
-const dirtPatches = [];
+const DIRT_PX = 10; // mask texels per metre
+const DIRT_BLUR = 5; // box blur radius in texels (3 passes): about 0.6 m corner radius
+const DIRT_BOX = { x0: FENCE.x0 - 1, x1: FARM_LEVELS.at(-1).x1 + 1, z0: FENCE.z0 - 2, z1: FARM_LEVELS.at(-1).z1 + 1 };
+const dirtW = Math.round((DIRT_BOX.x1 - DIRT_BOX.x0) * DIRT_PX), dirtH = Math.round((DIRT_BOX.z1 - DIRT_BOX.z0) * DIRT_PX);
+const dirtMask = new THREE.DataTexture(new Uint8Array(dirtW * dirtH * 4), dirtW, dirtH);
+dirtMask.channel = 1; dirtMask.magFilter = dirtMask.minFilter = THREE.LinearFilter;
+const dirtGrow = DIRT.map(() => ({ k: 0, t: 0, delay: 0 })); // k: 0 hidden .. 1 full size; t > 0 while it pops in
+let dirtDirty = false, dirtRedrawT = 0;
+function blurPass(src, dst, W, H, R, horizontal) {
+  const n = 2 * R + 1, len = horizontal ? W : H, lines = horizontal ? H : W, step = horizontal ? 1 : W;
+  for (let l = 0; l < lines; l++) {
+    const o = horizontal ? l * W : l;
+    const at = (i) => src[o + Math.min(len - 1, Math.max(0, i)) * step];
+    let acc = 0;
+    for (let i = -R; i <= R; i++) acc += at(i);
+    for (let i = 0; i < len; i++) { dst[o + i * step] = acc / n; acc += at(i + R + 1) - at(i - R); }
+  }
+}
+function drawDirt() {
+  const W = dirtW, H = dirtH, a = new Float32Array(W * H), b = new Float32Array(W * H);
+  DIRT.forEach(([, x, z, w, d], i) => {
+    const k = dirtGrow[i].k;
+    if (k <= 0) return;
+    const cx = (x - DIRT_BOX.x0) * DIRT_PX, cz = (z - DIRT_BOX.z0) * DIRT_PX, hw = w * k * DIRT_PX / 2, hd = d * k * DIRT_PX / 2;
+    const c0 = Math.max(0, Math.round(cx - hw)), c1 = Math.min(W, Math.round(cx + hw));
+    for (let row = Math.max(0, Math.round(cz - hd)), r1 = Math.min(H, Math.round(cz + hd)); row < r1; row++) a.fill(1, row * W + c0, row * W + c1);
+  });
+  for (let p = 0; p < 3; p++) { blurPass(a, b, W, H, DIRT_BLUR, true); blurPass(b, a, W, H, DIRT_BLUR, false); }
+  const data = dirtMask.image.data;
+  for (let i = 0; i < W * H; i++) data[i * 4] = data[i * 4 + 1] = data[i * 4 + 2] = data[i * 4 + 3] = Math.min(255, a[i] * 255);
+  dirtMask.needsUpdate = true;
+}
+function makeDirtPlane() {
+  const B = DIRT_BOX, w = B.x1 - B.x0, d = B.z1 - B.z0, cx = (B.x0 + B.x1) / 2, cz = (B.z0 + B.z1) / 2;
+  const g = setSurfaceUV(new THREE.PlaneGeometry(w, d), cx, cz);
+  const pos = g.attributes.position, uv1 = new Float32Array(pos.count * 2);
+  // mask row r = world z0 + (r + 0.5) / DIRT_PX (the plane's +y is world -z)
+  for (let i = 0; i < pos.count; i++) { uv1[i * 2] = (pos.getX(i) + w / 2) / w; uv1[i * 2 + 1] = (d / 2 - pos.getY(i)) / d; }
+  g.setAttribute('uv1', new THREE.BufferAttribute(uv1, 2));
+  const m = surfaceMats.dirt; // only the dirt plane uses it
+  m.alphaMap = dirtMask; m.alphaTest = 0.5; m.needsUpdate = true;
+  const mesh = new THREE.Mesh(g, m);
+  mesh.rotation.x = -Math.PI / 2; mesh.position.set(cx, 0.005, cz); mesh.receiveShadow = true; mesh.name = 'DirtPaths'; mesh.renderOrder = GROUND_ORDER.dirt;
+  scene.add(mesh);
+}
 let farmShown = 0; // farm level whose land is shown (lags behind during the Perluas Farm animation)
+// new land's paths grow from their middle (0.5 s, staggered), else they are there at once
 function showLand(lv, animate) {
   farmShown = lv;
-  for (const d of dirtPatches) {
-    if (d.m.visible || d.lv > lv) continue;
-    d.m.visible = true;
-    if (animate) popIn(d.m, 0.5, rand(0, 0.25));
+  DIRT.forEach(([l], i) => {
+    const g = dirtGrow[i];
+    if (g.k > 0 || g.t > 0 || l > lv) return;
+    if (animate) { g.t = 1e-6; g.delay = rand(0, 0.25); } else g.k = 1;
+    dirtDirty = true;
+  });
+  if (!animate) { drawDirt(); dirtDirty = false; }
+}
+function updateDirt(dt) {
+  for (const g of dirtGrow) {
+    if (g.t <= 0) continue;
+    if (g.delay > 0) { g.delay -= dt; continue; }
+    g.t += dt / 0.5;
+    const u = Math.min(1, g.t);
+    g.k = 1 - (1 - u) ** 3;
+    if (u >= 1) { g.k = 1; g.t = 0; }
+    dirtDirty = true;
   }
+  dirtRedrawT -= dt;
+  if (dirtDirty && dirtRedrawT <= 0) { drawDirt(); dirtDirty = false; dirtRedrawT = 1 / 20; } // at most 20 redraws a second
 }
 
 // ----- Small decorations -----
 // tuft, flowers and stone in small clumps on the grass, the same places every session (seeded), never on a path,
-// pad, the field, a pen, a shelf, the hall, the road or a fence line of any farm level; no colliders.
+// pad, the field, a pen, a shelf, the hall, the road or a fence line of any farm level; no colliders. More of them
+// gather around the trees, bushes, hay and fences (see borderTree, fenceDecos), as in ChatGPT's preview.
 function seeded(seed) {
   return () => { seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t ^= t + Math.imul(t ^ (t >>> 7), 61 | t); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 }
 const HALL = { x: -8.5, z: FENCE.z0 + 1.4 };
-function decorate(fixed) {
-  const rnd = seeded(909), r = (a, b) => a + rnd() * (b - a);
-  const keepOut = [];
-  const box = (x, z, w, d, m = 0.35) => keepOut.push([x - w / 2 - m, x + w / 2 + m, z - d / 2 - m, z + d / 2 + m]);
+// land used by something at any farm level: [x0, x1, z0, z1]
+const keepOut = [];
+function buildKeepOut() {
+  const box = (x, z, w, d, m = 0) => keepOut.push([x - w / 2 - m, x + w / 2 + m, z - d / 2 - m, z + d / 2 + m]);
   for (const [, x, z, w, d] of DIRT) box(x, z, w, d);
   for (const d of DEFS) box(d.x, d.z, d.w, d.d);
   for (const p of LANE_PLACES) box(p.x, p.z, p.w, p.d);
-  for (let k = 0; k < FIELD_MAX; k++) { const [x, z] = fieldSlot(k); box(x, z, FIELD.pitch, FIELD.pitch, 0.25); }
+  for (let k = 0; k < FIELD_MAX; k++) { const [x, z] = fieldSlot(k); box(x, z, FIELD.pitch, FIELD.pitch); }
   const egg = BARNS.egg.tiers.at(-1), milk = BARNS.milk.tiers.at(-1);
-  box(COOP.x, COOP.z + egg.d / 2, egg.w, egg.d, 0.6);
-  box(PASTURE.x + milk.d / 2, PASTURE.z, milk.d, milk.w, 0.6);
+  box(COOP.x, COOP.z + egg.d / 2, egg.w, egg.d, 0.25);
+  box(PASTURE.x + milk.d / 2, PASTURE.z, milk.d, milk.w, 0.25);
   box(1.2, 0, 15, 3.4); // the shelves
   box(HALL.x, HALL.z + 0.2, 7.2, 3.4);
   box(10, ROAD_Z, 200, 4.4); // road and pavements
-  for (const [x, z] of fixed) box(x, z, 1.2, 1.2, 0);
+}
+const isFree = (x, z, m = 0.35) => !keepOut.some(([x0, x1, z0, z1]) => x > x0 - m && x < x1 + m && z > z0 - m && z < z1 + m);
+function decorate(fixed) {
+  const rnd = seeded(909), r = (a, b) => a + rnd() * (b - a);
   const fx = [FENCE.x0, ...FARM_LEVELS.map((f) => f.x1)], fz = [FENCE.z0, ...FARM_LEVELS.map((f) => f.z1)];
-  const free = (x, z) => !keepOut.some(([x0, x1, z0, z1]) => x > x0 && x < x1 && z > z0 && z < z1) &&
+  const free = (x, z) => isFree(x, z) && !fixed.some(([fx0, fz0]) => Math.hypot(x - fx0, z - fz0) < 0.8) &&
     !fx.some((v) => Math.abs(x - v) < 0.5) && !fz.some((v) => Math.abs(z - v) < 0.5);
   const KINDS = [['tuft', 0.55], ['flowers', 0.8], ['stone', 1]];
   let placed = 0;
-  for (let tries = 0; placed < 170 && tries < 4000; tries++) {
+  for (let tries = 0; placed < 230 && tries < 6000; tries++) {
     const x = r(-34, 45), z = rnd() < 0.15 ? r(-24, -15.6) : r(-10.6, 33);
     if (!free(x, z)) continue;
     const roll = rnd(), kind = KINDS.find(([, p]) => roll < p)[0];
-    const n = 1 + Math.floor(rnd() * (kind === 'stone' ? 2 : 3));
+    const n = 1 + Math.floor(rnd() * (kind === 'stone' ? 2 : 4));
     for (let i = 0; i < n; i++) {
-      const px = x + (i ? r(-0.6, 0.6) : 0), pz = z + (i ? r(-0.6, 0.6) : 0);
+      const px = x + (i ? r(-0.7, 0.7) : 0), pz = z + (i ? r(-0.7, 0.7) : 0);
       if (free(px, pz)) place(kind, px, pz, r(0.9, 1.3), r(0, Math.PI * 2));
     }
     placed++;
@@ -1293,11 +1439,11 @@ function decorate(fixed) {
 
 function buildWorld() {
   const ground = new THREE.Mesh(setSurfaceUV(new THREE.PlaneGeometry(200, 200), 0, 0), surfaceMats.grass_outer);
-  ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
+  ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; ground.renderOrder = GROUND_ORDER.grass_outer; scene.add(ground);
   scene.add(lightGrass); // lighter grass inside the farm
   const F = FENCE;
 
-  for (const [lv, x, z, w, d] of DIRT) { const m = groundPatch(x, z, w, d, 'dirt'); m.visible = false; dirtPatches.push({ m, lv }); }
+  makeDirtPlane();
 
   // road: asphalt (3 m), a dashed line down the middle and a pavement on each side
   groundPatch(10, ROAD_Z, 160, 3, 'asphalt', 0.006);
@@ -1315,16 +1461,29 @@ function buildWorld() {
 
   // trees and bushes around the fence (they move out with it)
   for (let i = 0; i < 14; i++) { borderTree('west', (i + rand(-0.2, 0.2)) / 13, 2 + rand(0, 4)); borderTree('east', (i + rand(-0.2, 0.2)) / 13, 2 + rand(0, 4)); }
-  for (let i = 0; i < 5; i++) borderTree('east', (i + 0.5) / 5, 1.0 + rand(0, 0.3), 'bush');
+  for (let i = 0; i < 8; i++) borderTree('east', (i + rand(0.3, 0.7)) / 8, 0.9 + rand(0, 0.4), 'bush');
+  for (let i = 0; i < 6; i++) borderTree('west', (i + rand(0.3, 0.7)) / 6, 0.9 + rand(0, 0.4), 'bush');
   for (let i = 0; i < 20; i++) borderTree('south', (i + rand(-0.2, 0.2)) / 19, 2.5 + rand(0, 3));
-  for (let i = 0; i < 7; i++) borderTree('south', (i + 0.5) / 7, 1.0 + rand(0, 0.3), 'bush');
-  for (let i = 0; i < 20; i++) tree(-28 + i * 4 + rand(-1, 1), ROAD_Z - 3.3 - rand(0, 3), rand(0.9, 1.3));
-  // a few inside the fence, in the corners
-  const fixed = [[14.6, -10.4], [-14.5, 0.6], [-14.6, 4.2], [-14.7, 10.9], [-14.4, -9.9], [-13.3, -10.2], [-14.6, 7.6]];
-  for (const [x, z, sc] of [[14.6, -10.4, 0.8], [-14.5, 0.6, 0.85]]) tree(x, z, sc);
-  for (const [x, z] of [[-14.6, 4.2], [-14.7, 10.9]]) bush(x, z, rand(0.9, 1.2));
-  hayBale(-14.4, -9.9, 0.3); hayBale(-13.3, -10.2, 1.2);
-  hayBale(-14.6, 7.6, 1.4);
+  for (let i = 0; i < 10; i++) borderTree('south', (i + rand(0.3, 0.7)) / 10, 0.9 + rand(0, 0.4), 'bush');
+  for (const [side, along] of [['east', 0.3], ['east', 0.75], ['south', 0.2], ['south', 0.65], ['west', 0.55]]) borderTree(side, along, 1.6, 'hay');
+  // a row of trees north of the road, with decorations around them
+  for (let i = 0; i < 20; i++) {
+    const x = -28 + i * 4 + rand(-1, 1), z = ROAD_Z - 3.3 - rand(0, 3);
+    tree(x, z, rand(0.9, 1.3));
+    for (const it of around([], 0.7, 1.7, randInt(2, 3))) it.o.position.set(x + it.dx, 0, z + it.dz);
+  }
+  for (let i = 0; i < 9; i++) bush(-26 + i * 8.5 + rand(-1, 1), ROAD_Z - 2.6 - rand(0, 0.6), rand(0.9, 1.2));
+  // inside the fence, where the land stays free at every level: trees in the corners, bushes and pairs of hay bales
+  buildKeepOut();
+  const fixed = [];
+  const inside = (kind, x, z, ...a) => { if (!isFree(x, z, 0.1)) return; fixed.push([x, z]); kind(x, z, ...a); };
+  inside(tree, 14.6, -10.4, 0.8); inside(tree, -14.5, 0.6, 0.85);
+  for (const [x, z] of [[-14.6, 4.2], [-14.7, 10.9], [-12.6, -8.7], [-13.6, 12.3], [-15.0, 2.4]]) inside(bush, x, z, rand(0.9, 1.2));
+  for (const [x, z, rot] of [[-14.4, -9.85, 0.1], [-14.35, -8.9, 0.2], [-14.6, 7.6, 1.5], [-13.65, 7.7, 1.4], [-11.6, 12.4, 0.1]]) inside(hayBale, x, z, rot);
+  for (const [x, z] of fixed) for (let i = 0; i < 2; i++) { const a = rand(0, 6.28), d = rand(0.7, 1.2); if (isFree(x + Math.cos(a) * d, z + Math.sin(a) * d, 0.1)) deco(x + Math.cos(a) * d, z + Math.sin(a) * d); }
+  const lastLv = FARM_LEVELS.at(-1);
+  // the north side's outer side is the pavement: decorations on its farm side only
+  fenceSides.forEach((sd, i) => fenceDecos(i, [lastLv.x1 - GATE.x1, lastLv.z1 - F.z0, lastLv.x1 - F.x0, lastLv.z1 - F.z0][i], i === 0 ? [1] : [1, -1]));
   decorate(fixed);
   buildScatter();
 
@@ -1951,7 +2110,7 @@ class Barn {
     if (this.pen) { this.group.remove(this.pen); this.pen.children[0].geometry.dispose(); }
     this.pen = new THREE.Group(); this.group.add(this.pen);
     const floor = new THREE.Mesh(setSurfaceUV(new THREE.PlaneGeometry(w - 0.1, d - 0.1), 0, -d / 2), surfaceMats[cfg.floor]);
-    floor.rotation.x = -Math.PI / 2; floor.position.set(0, 0.01, -d / 2); floor.receiveShadow = true; this.pen.add(floor);
+    floor.rotation.x = -Math.PI / 2; floor.position.set(0, 0.01, -d / 2); floor.receiveShadow = true; floor.renderOrder = GROUND_ORDER[cfg.floor]; this.pen.add(floor);
     const x0 = -w / 2, x1 = w / 2, gap = 0.42;
     fenceLine(this.pen, x0, 0, -gap, 0, cfg.fence); fenceLine(this.pen, gap, 0, x1, 0, cfg.fence);
     fenceLine(this.pen, x1, 0, x1, -d, cfg.fence); fenceLine(this.pen, x1, -d, x0, -d, cfg.fence); fenceLine(this.pen, x0, -d, x0, 0, cfg.fence);
@@ -2843,10 +3002,7 @@ function renderPortraits() {
   r.setSize(240, 320, false);
   r.toneMapping = renderer.toneMapping; r.toneMappingExposure = renderer.toneMappingExposure;
   const sc = new THREE.Scene();
-  sc.environment = new THREE.PMREMGenerator(r).fromScene(new RoomEnvironment(), 0.04).texture;
-  sc.environmentIntensity = 0.45;
-  sc.add(new THREE.HemisphereLight(0xfff2dc, 0x9ab86a, 0.35));
-  const dl = new THREE.DirectionalLight(0xffe6c4, 3.0); dl.position.set(1.5, 3, 4); sc.add(dl);
+  addLights(sc).position.set(1.5, 3, 4);
   const cam = new THREE.PerspectiveCamera(24, 3 / 4, 0.1, 30);
   cam.position.set(0, 1.0, 4.0); cam.lookAt(0, 0.8, 0);
   for (const img of document.querySelectorAll('#pick img')) {
@@ -2934,6 +3090,7 @@ function step(dt) {
   updateCustomers(dt);
   updateFlyers(dt);
   updateTweens(dt);
+  updateDirt(dt);
   updateConfetti(dt);
   updatePads(dt);
   updateGuide(dt);
