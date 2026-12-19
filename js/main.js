@@ -798,6 +798,15 @@ function sfx(name) {
 
 // ================= HTML labels =================
 const labelsEl = $('labels');
+// floating labels: the item emoji in their text are shown as the task 10 PNG icons
+const EMOJI_ICON = { '🌾': 'rice', '🥚': 'egg', '🥛': 'milk', '🐔': 'chicken', '🐄': 'cow' };
+const EMOJI_RE = new RegExp(Object.keys(EMOJI_ICON).join('|'), 'g');
+function setLabelText(el, t) {
+  if (el._t === t) return;
+  el._t = t;
+  const safe = t.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
+  el.innerHTML = safe.replace(EMOJI_RE, (e) => (ICON_IMG[EMOJI_ICON[e]] ? `<img class="ic" src="${ICON_IMG[EMOJI_ICON[e]].src}" alt="">` : e));
+}
 function makeLabel(cls, text) {
   const el = document.createElement('div');
   el.className = 'lbl ' + cls; el.textContent = text;
@@ -858,7 +867,7 @@ function updateStackLabels() {
       for (const o of st.items) n[o.userData.type] = (n[o.userData.type] || 0) + 1;
       t = Object.keys(ICONS).filter((k) => n[k]).map((k) => `${ICONS[k]} ×${fmt(n[k])}`).join('  ');
     }
-    if (l.el.textContent !== t) l.el.textContent = t;
+    setLabelText(l.el, t);
     if (l.head) placeLabel(l.el, _tmp.copy(l.head.position).setY(CARRY_LABEL_Y));
     else placeLabel(l.el, st.anchor.localToWorld(_tmp.set(0, st.topY + 0.3, 0)));
   }
@@ -885,102 +894,257 @@ function roundRect(g, x, y, w, h, r) {
   g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r);
   g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath();
 }
+// ----- Task 10 kit (assets/models/tugas10/): pads built from 4 GLB pieces, Poppins labels, PNG icons -----
+// Fonts (SIL OFL, assets/fonts/) and the 21 icons are loaded before anything is drawn. Hosts that can't serve
+// .woff2 get the same fonts as base64 in poppins.json.
+const FONT = '"Poppins", "Trebuchet MS", sans-serif';
+await (async () => {
+  const faces = (src) => Promise.all([['400', src('400')], ['700', src('700')]].map(async ([weight, s]) => {
+    const f = await new FontFace('Poppins', await s, { weight }).load(); document.fonts.add(f);
+  }));
+  try { await faces((w) => `url(assets/fonts/poppins-latin-${w}-normal.woff2)`); } catch (e) {
+    try {
+      const j = await (await fetch('assets/fonts/poppins.json')).json();
+      await faces((w) => Uint8Array.from(atob(j[w]), (c) => c.charCodeAt(0)).buffer);
+    } catch (e2) { console.warn('Poppins not loaded', e2); }
+  }
+})();
+const ICON_NAMES = ['rice', 'egg', 'milk', 'money', 'stall', 'chicken', 'cow', 'barn', 'farm', 'bag', 'shoes', 'fertilizer',
+  'feed_chicken', 'feed_cow', 'cashier', 'checkout', 'speed', 'worker_field', 'worker_coop', 'worker_cow', 'lock'];
+const ICON_IMG = {};
+await Promise.all(ICON_NAMES.map(async (n) => {
+  const img = new Image(); img.src = `assets/models/tugas10/Ikon/${n}.png`;
+  try { await img.decode(); ICON_IMG[n] = img; } catch (e) { console.warn('icon not loaded', n); }
+}));
+// the icon of each buy pad (the emoji in DEFS stay for toasts)
+const PAD_ICON = {
+  farm: 'farm', field2: 'rice', up_rice: 'stall', coop: 'chicken', up_egg: 'stall', bag: 'bag', kasir: 'cashier', kasir_spd: 'speed',
+  lanes: 'checkout', worker_field: 'worker_field', shoes: 'shoes', fert: 'fertilizer', worker_coop: 'worker_coop', cow: 'cow',
+  up_milk: 'stall', more_hen: 'chicken', hen_feed: 'feed_chicken', coop_lv: 'barn', more_cow: 'cow', cow_feed: 'feed_cow',
+  barn_lv: 'barn', worker_cow: 'worker_cow',
+};
+const padIcon = (d) => PAD_ICON[d.id] ?? (d.id.startsWith('wspd_') ? 'speed' : d.id.startsWith('wbag_') ? 'bag' : 'stall');
+// canvas helpers: an icon centred on (x, y), and text squeezed to a font size and width with the kit's outline
+function drawIcon(g, name, x, y, s) { const img = ICON_IMG[name]; if (img) g.drawImage(img, x - s / 2, y - s / 2, s, s); }
+function fitFont(g, text, size, maxW, weight = 700) {
+  let fs = Math.round(size);
+  do { g.font = `${weight} ${fs}px ${FONT}`; fs -= 1; } while (fs > 8 && g.measureText(text).width > maxW);
+  return fs + 1;
+}
+function outlined(g, text, x, y, fill, outline, lw) {
+  g.lineJoin = 'round'; g.miterLimit = 2;
+  if (lw > 0) { g.lineWidth = lw * 2; g.strokeStyle = outline; g.strokeText(text, x, y); }
+  g.fillStyle = fill; g.fillText(text, x, y);
+}
+// pad pieces in package units; each pad merges what it needs into one geometry with vertex colours (fill, rim and
+// dash ranges) under one shared Lambert material, so a pad is 2 draw calls (+1 while a purchase is in progress)
+const PAD_PARTS = {};
+await Promise.all(['pad_corner', 'pad_edge', 'pad_dash', 'pad_fill'].map(async (n) => {
+  const gltf = await loadPack('assets/models/tugas10/' + n);
+  PAD_PARTS[n] = {};
+  gltf.scene.traverse((o) => {
+    if (!o.isMesh) return;
+    const g = new THREE.BufferGeometry();
+    for (const k of ['position', 'normal']) g.setAttribute(k, o.geometry.attributes[k]);
+    g.setIndex(o.geometry.index);
+    PAD_PARTS[n][o.name.endsWith('_fill') ? 'fill' : 'rim'] = g;
+  });
+}));
+const PAD_STATES = { // sRGB targets of the spec: shown rim (also the dashes), fill, rim base, dashed
+  action: ['#FFF4DE', '#387188', '#387188', true],
+  stepped: ['#B2FFFA', '#25B9D9', '#25B9D9', true],
+  buy: ['#FFF1D1', '#234C45', '#FFF1D1', false],
+  locked: ['#CDD4CC', '#687773', '#687773', true],
+};
+// pulled towards the camera like the ground layers (the dirt uses polygonOffset too), so the low fill always shows
+const padBodyMat = new THREE.MeshLambertMaterial({ color: 0xffffff, vertexColors: true, name: 'PadKit', polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -16 });
+const padProgMat = new THREE.MeshLambertMaterial({ color: 0x4cae67, name: 'PadProgress', polygonOffset: true, polygonOffsetFactor: -5, polygonOffsetUnits: -20 });
+const padBodyCache = new Map(); // "W,D" → { geo, ranges: { fill, rim, dash: [start, count] vertices }, dashIndex }
+function padBody(w, d) {
+  const key = `${w},${d}`;
+  let c = padBodyCache.get(key);
+  if (c) return c;
+  const W = w / PACK_SCALE, D = d / PACK_SCALE, m = new THREE.Matrix4(), off = new V3();
+  const lists = { fill: [], rim: [], dash: [] };
+  const put = (part, role, x, z, yaw, sx = 1, sz = 1, y = 0) => {
+    const g = PAD_PARTS[part][role];
+    if (!g) return;
+    m.makeRotationY(yaw).scale(new V3(sx, 1, sz)).setPosition(x, y, z);
+    lists[role === 'fill' ? 'fill' : part === 'pad_dash' ? 'dash' : 'rim'].push(g.clone().applyMatrix4(m));
+  };
+  const both = (part, ...a) => { put(part, 'fill', ...a); put(part, 'rim', ...a); };
+  const hx = W / 2 - 0.15, hz = D / 2 - 0.15, lw = W - 0.6, ld = D - 0.6;
+  if (lw > 1e-4 && ld > 1e-4) put('pad_fill', 'fill', 0, 0, 0, lw, ld);
+  both('pad_corner', -hx, -hz, 0); both('pad_corner', hx, -hz, -Math.PI / 2);
+  both('pad_corner', hx, hz, Math.PI); both('pad_corner', -hx, hz, Math.PI / 2);
+  const edges = [[0, -hz, 0, lw], [hx, 0, -Math.PI / 2, ld], [0, hz, Math.PI, lw], [-hx, 0, Math.PI / 2, ld]];
+  for (const [x, z, yaw, L] of edges) {
+    if (L <= 1e-4) continue;
+    both('pad_edge', x, z, yaw, L);
+    const n = Math.max(0, Math.floor((L - 0.3) / 0.5) + 1);
+    for (let i = 0; i < n; i++) {
+      off.set((i - (n - 1) / 2) * 0.5, 0, -0.1215).applyAxisAngle(_yAxis, yaw);
+      put('pad_dash', 'rim', x + off.x, z + off.z, yaw, 1, 1, 0.034);
+    }
+  }
+  const all = [...lists.fill, ...lists.rim, ...lists.dash];
+  const geo = mergeGeometries(all).applyMatrix4(m.makeScale(PACK_SCALE, PACK_SCALE, PACK_SCALE));
+  const count = (l) => l.reduce((s, g) => s + g.attributes.position.count, 0);
+  const nf = count(lists.fill), nr = count(lists.rim), nd = count(lists.dash);
+  const idxNoDash = [...lists.fill, ...lists.rim].reduce((s, g) => s + g.index.count, 0); // indices before the dashes
+  all.forEach((g) => g.dispose());
+  c = { geo, ranges: { fill: [0, nf], rim: [nf, nr], dash: [nf + nr, nd] }, idxNoDash };
+  padBodyCache.set(key, c);
+  return c;
+}
+const _yAxis = new V3(0, 1, 0);
+// the purchase fill: the pad's inside as a rounded rectangle (package units (W−0.114) × (D−0.114), radius 0.243,
+// 8 segments per corner) cut at z ≥ D/2 − 0.057 − p·(D − 0.114): it rises from the front edge (+z, screen bottom)
+function progressOutline(W, D) {
+  const w = W - 0.114, d = D - 0.114, r = Math.min(0.243, w / 2, d / 2), pts = [];
+  const corners = [[w / 2 - r, d / 2 - r, 0], [-(w / 2 - r), d / 2 - r, Math.PI / 2], [-(w / 2 - r), -(d / 2 - r), Math.PI], [w / 2 - r, -(d / 2 - r), Math.PI * 1.5]];
+  for (const [cx, cz, a0] of corners) for (let i = 0; i <= 8; i++) { const a = a0 + (i / 8) * Math.PI / 2; pts.push([cx + Math.cos(a) * r, cz + Math.sin(a) * r]); }
+  return pts;
+}
+function clipBelow(pts, zc) { // keep z >= zc (one Sutherland–Hodgman pass); the shape stays convex
+  const out = [];
+  for (let i = 0; i < pts.length; i++) {
+    const a = pts[i], b = pts[(i + 1) % pts.length], ina = a[1] >= zc, inb = b[1] >= zc;
+    if (ina) out.push(a);
+    if (ina !== inb) { const t = (zc - a[1]) / (b[1] - a[1]); out.push([a[0] + (b[0] - a[0]) * t, zc]); }
+  }
+  return out;
+}
 class Pad {
   constructor({ x, z, w, d, kind = 'zone', icon = '', text = '', sub = '', price = 0 }) {
-    Object.assign(this, { x, z, w, d, kind, icon, text, sub, price, progress: 0 });
-    const ppu = 110;
+    Object.assign(this, { x, z, w, d, kind, icon, text, sub, price, progress: 0, timer: null, active: false, locked: false });
+    this.group = new THREE.Group();
+    this.group.position.set(x, 0.02, z);
+    // body: the kit pieces, own colour attribute
+    const body = padBody(w, d);
+    this.bodyInfo = body;
+    const g = body.geo.clone();
+    g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 3), 3));
+    this.body = new THREE.Mesh(g, padBodyMat);
+    this.body.receiveShadow = true;
+    this.group.add(this.body);
+    // label: transparent canvas plane just above the rim (≈ 230 px per game metre, at most 512 px)
+    const ppu = Math.min(230, 512 / Math.max(w, d));
     this.canvas = document.createElement('canvas');
     this.canvas.width = Math.round(w * ppu); this.canvas.height = Math.round(d * ppu);
     this.ctx = this.canvas.getContext('2d');
     this.tex = new THREE.CanvasTexture(this.canvas);
     this.tex.colorSpace = THREE.SRGBColorSpace;
     this.tex.anisotropy = 4;
-    this.mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, d), new THREE.MeshBasicMaterial({ map: this.tex, transparent: true, depthWrite: false }));
+    this.mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, d), new THREE.MeshBasicMaterial({ map: this.tex, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -8, polygonOffsetUnits: -32 }));
     this.mesh.rotation.x = -Math.PI / 2;
-    this.group = new THREE.Group();
-    this.group.position.set(x, 0.03, z);
-    this.group.add(this.mesh);
+    this.mesh.position.y = 0.045 * PACK_SCALE;
     this.mesh.renderOrder = 1;
+    this.group.add(this.mesh);
     scene.add(this.group);
     this.draw();
   }
   contains(p, m = 0) { return Math.abs(p.x - this.x) < this.w / 2 + m && Math.abs(p.z - this.z) < this.d / 2 + m; }
+  get state() { return this.kind === 'buy' ? (this.locked ? 'locked' : 'buy') : this.active ? 'stepped' : 'action'; }
+  // colours of the body (only when the state changes)
+  paint() {
+    const st = this.state;
+    if (this.painted === st) return;
+    this.painted = st;
+    const [rimShow, fill, rimBase, dashed] = PAD_STATES[st], col = this.body.geometry.attributes.color, c = new THREE.Color();
+    const { ranges, idxNoDash } = this.bodyInfo;
+    for (const [role, hex] of [['fill', fill], ['rim', rimBase], ['dash', rimShow]]) {
+      c.set(hex);
+      const [s, n] = ranges[role];
+      for (let i = s; i < s + n; i++) col.setXYZ(i, c.r, c.g, c.b);
+    }
+    col.needsUpdate = true;
+    this.body.geometry.setDrawRange(0, dashed ? Infinity : idxNoDash);
+  }
+  // purchase fill, rebuilt only when the progress changes
+  updateProgress() {
+    const p = this.kind === 'buy' && !this.locked ? clamp(this.progress, 0, 1) : 0;
+    if (p === this.shownProgress) return;
+    this.shownProgress = p;
+    if (p <= 0) { if (this.prog) this.prog.visible = false; return; }
+    const W = this.w / PACK_SCALE, D = this.d / PACK_SCALE;
+    if (!this.prog) {
+      const n = 40, geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3 * 3), 3));
+      geo.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(n * 3 * 3).map((v, i) => (i % 3 === 1 ? 1 : 0)), 3));
+      this.prog = new THREE.Mesh(geo, padProgMat);
+      this.prog.scale.setScalar(PACK_SCALE);
+      this.prog.position.y = 0.023 * PACK_SCALE;
+      this.prog.receiveShadow = true;
+      this.outline = progressOutline(W, D);
+      this.group.add(this.prog);
+    }
+    const poly = clipBelow(this.outline, D / 2 - 0.057 - p * (D - 0.114));
+    const pos = this.prog.geometry.attributes.position;
+    let k = 0;
+    for (let i = 1; i + 1 < poly.length && k < pos.count - 2; i++) { // fan, facing up
+      for (const q of [poly[0], poly[i + 1], poly[i]]) pos.setXYZ(k++, q[0], 0, q[1]);
+    }
+    pos.needsUpdate = true;
+    this.prog.geometry.setDrawRange(0, k);
+    this.prog.geometry.computeBoundingSphere();
+    this.prog.visible = true;
+  }
   draw() {
-    const g = this.ctx, W = this.canvas.width, H = this.canvas.height;
+    this.paint();
+    this.updateProgress();
+    const remain = this.kind === 'buy' && !this.locked ? fmt(Math.max(0, Math.ceil(this.price * (1 - this.progress)))) : '';
+    const timer = this.timer == null ? -1 : Math.round(clamp(this.timer, 0, 1) * 24);
+    const sig = [this.state, this.icon, this.text, this.sub, remain, timer].join('|');
+    if (sig === this.sig) return; // the label only changes with its data
+    this.sig = sig;
+    const g = this.ctx, W = this.canvas.width, H = this.canvas.height, S = Math.min(W, H);
     g.clearRect(0, 0, W, H);
-    const pad = 8, r = Math.min(W, H) * 0.14;
-    // largest bold font (up to `size`) that fits `text` in `maxW`
-    const fit = (text, size, maxW) => {
-      let fs = Math.round(size);
-      do { g.font = `bold ${fs}px "Trebuchet MS", sans-serif`; fs -= 2; } while (fs > 9 && g.measureText(text).width > maxW);
-    };
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    const ol = S * 0.008, TXT = '#FFF8E4', OUT = '#25414A';
+    const line = (t, x, y, size, maxW, fill, weight = 700) => { if (!t) return; fitFont(g, t, size, maxW, weight); outlined(g, t, x, y, fill, OUT, ol); };
     if (this.kind === 'buy' && this.locked) {
-      roundRect(g, pad, pad, W - pad * 2, H - pad * 2, r);
-      g.fillStyle = 'rgba(40,40,40,0.4)'; g.fill();
-      g.lineWidth = 8; g.strokeStyle = 'rgba(255,255,255,0.55)'; g.setLineDash([22, 14]); g.stroke(); g.setLineDash([]);
-      const big = Math.min(W, H);
-      g.textAlign = 'center'; g.textBaseline = 'middle';
-      g.font = `${Math.round(big * 0.26)}px sans-serif`; g.fillText(this.icon, W / 2, H * 0.27);
-      g.fillStyle = '#ffffff'; fit(this.text, big * 0.14, W * 0.86);
-      g.fillText(this.text, W / 2, H * 0.55);
-      g.fillStyle = '#ffe14a'; fit(this.sub, big * 0.11, W * 0.86);
-      g.fillText(this.sub, W / 2, H * 0.74);
+      drawIcon(g, 'lock', W / 2, H * 0.225, S * 0.35);
+      line(this.text.toUpperCase(), W / 2, H * 0.47, H * 0.146, W * 0.85, TXT);
+      line(this.sub, W / 2, H * 0.66, H * 0.104, W * 0.85, '#E3E7DE');
     } else if (this.kind === 'buy') {
-      roundRect(g, pad, pad, W - pad * 2, H - pad * 2, r);
-      g.fillStyle = 'rgba(25,45,25,0.45)'; g.fill();
-      if (this.progress > 0) {
-        g.save(); g.clip();
-        g.fillStyle = 'rgba(110,230,90,0.85)';
-        const ph = (H - pad * 2) * this.progress;
-        g.fillRect(0, H - pad - ph, W, ph);
-        g.restore();
-        roundRect(g, pad, pad, W - pad * 2, H - pad * 2, r);
-      }
-      g.lineWidth = 8; g.strokeStyle = '#ffffff'; g.setLineDash([]); g.stroke();
-      const big = Math.min(W, H), sub = !!this.sub;
-      g.textAlign = 'center'; g.textBaseline = 'middle';
-      g.font = `${Math.round(big * (sub ? 0.24 : 0.3))}px sans-serif`;
-      g.fillText(this.icon, W / 2, H * (sub ? 0.22 : 0.3));
-      g.fillStyle = '#ffffff';
-      fit(this.text, big * 0.13, W * 0.86);
-      g.fillText(this.text, W / 2, H * (sub ? 0.44 : 0.55));
-      if (sub) {
-        g.fillStyle = '#ffe14a';
-        fit(this.sub, big * 0.105, W * 0.86);
-        g.fillText(this.sub, W / 2, H * 0.6);
-      }
-      // price
-      const remain = fmt(Math.max(0, Math.ceil(this.price * (1 - this.progress))));
-      const pf = Math.round(big * (sub ? 0.18 : 0.2));
-      fit(remain, pf, W * 0.86 - pf * 1.3 - 10);
-      const tw = g.measureText(remain).width;
-      const bw = pf * 1.3, bh = pf * 0.8, total = bw + 10 + tw;
-      const py = H * 0.8;
-      const bx = W / 2 - total / 2, by = py - 0.01 * H - bh / 2;
-      g.fillStyle = '#5fd34a'; g.fillRect(bx, by, bw, bh);
-      g.strokeStyle = '#2f8f25'; g.lineWidth = 4; g.strokeRect(bx, by, bw, bh);
-      g.fillStyle = '#ffffff'; g.textAlign = 'left';
-      g.fillText(remain, bx + bw + 10, py);
+      drawIcon(g, this.icon, W / 2, H * 0.245, S * 0.43);
+      line(this.text.toUpperCase(), W / 2, H * (this.sub ? 0.48 : 0.52), H * 0.15, W * 0.85, TXT);
+      line(this.sub, W / 2, H * 0.615, H * 0.103, W * 0.85, '#D1EBC4');
+      // price: money icon + amount still to pay, centred as a group
+      const iw = H * 0.205, gap = H * 0.03;
+      const fs = fitFont(g, remain, H * 0.19, W * 0.85 - iw - gap);
+      const tw = g.measureText(remain).width, x0 = W / 2 - (iw + gap + tw) / 2;
+      drawIcon(g, 'money', x0 + iw / 2, H * 0.8, iw);
+      g.textAlign = 'left'; g.font = `700 ${fs}px ${FONT}`;
+      outlined(g, remain, x0 + iw + gap, H * 0.8 + fs * 0.04, '#FFE26E', OUT, ol);
     } else {
-      roundRect(g, pad, pad, W - pad * 2, H - pad * 2, r);
-      g.fillStyle = this.active ? 'rgba(120,240,255,0.35)' : 'rgba(255,255,255,0.18)'; g.fill();
-      g.lineWidth = 9; g.strokeStyle = this.active ? '#7ff0ff' : '#ffffff'; g.setLineDash([26, 16]); g.stroke();
-      g.setLineDash([]);
-      if (this.text || this.icon) {
-        g.fillStyle = '#ffffff'; g.textAlign = 'center'; g.textBaseline = 'middle';
-        const big = Math.min(W, H);
-        const label = this.icon ? this.icon + ' ' + this.text : this.text;
-        let fs = Math.round(big * 0.42);
-        do { g.font = `bold ${fs}px "Trebuchet MS", sans-serif`; fs -= 2; } while (fs > 10 && g.measureText(label).width > W * 0.82);
-        g.shadowColor = 'rgba(0,0,0,.35)'; g.shadowOffsetY = 4;
-        g.fillText(label, W / 2, H / 2 + 2);
-        g.shadowColor = 'transparent';
+      const wide = W / H > 1.2;
+      if (this.icon && !this.text) drawIcon(g, this.icon, W / 2, H * (timer >= 0 ? 0.4 : 0.5), S * 0.55);
+      else if (wide) {
+        drawIcon(g, this.icon, W * 0.215, H * 0.4, H * 0.52);
+        line(this.text, this.icon ? W * 0.665 : W / 2, H * 0.43, H * 0.25, W * (this.icon ? 0.61 : 0.83), TXT);
+      } else {
+        drawIcon(g, this.icon, W / 2, H * 0.27, S * 0.46);
+        line(this.text, W / 2, this.icon ? H * 0.56 : H / 2, S * 0.22, W * 0.83, TXT);
+      }
+      if (timer >= 0) { // the existing wait as a ring: track, line, arc clockwise from 12 o'clock
+        const cx = W / 2, cy = H * 0.8, r = S * 0.117, p = timer / 24;
+        g.lineCap = 'round';
+        g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.strokeStyle = '#1C3E49'; g.lineWidth = S * 0.035 + S * 0.019; g.stroke();
+        g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.strokeStyle = '#A8D6CF'; g.lineWidth = S * 0.019 * 0.5; g.stroke();
+        if (p > 0) { g.beginPath(); g.arc(cx, cy, r, -Math.PI / 2, -Math.PI / 2 + p * Math.PI * 2); g.strokeStyle = '#FFF5C7'; g.lineWidth = S * 0.035; g.stroke(); }
+        else { g.beginPath(); g.arc(cx, cy, S * 0.012, 0, Math.PI * 2); g.fillStyle = '#FFF5C7'; g.fill(); }
       }
     }
     this.tex.needsUpdate = true;
   }
   setActive(a) { if (this.active !== a) { this.active = a; this.draw(); } }
-  dispose() { scene.remove(this.group); this.tex.dispose(); this.mesh.geometry.dispose(); this.mesh.material.dispose(); }
+  setTimer(t) { if (this.timer !== t) { this.timer = t; this.draw(); } }
+  dispose() {
+    scene.remove(this.group); this.tex.dispose(); this.mesh.geometry.dispose(); this.mesh.material.dispose();
+    this.body.geometry.dispose(); this.prog?.geometry.dispose();
+  }
 }
 
 // ================= People =================
@@ -1389,6 +1553,7 @@ let farmShown = 0; // farm level whose land is shown (lags behind during the Per
 // new land's paths grow from their middle (0.5 s, staggered), else they are there at once
 function showLand(lv, animate) {
   farmShown = lv;
+  showFarmPlants(lv, animate);
   DIRT.forEach(([l], i) => {
     const g = dirtGrow[i];
     if (g.k > 0 || g.t > 0 || l > lv) return;
@@ -1435,8 +1600,10 @@ function buildKeepOut() {
   box(HALL.x, HALL.z + 0.2, 7.2, 3.4);
   box(10, ROAD_Z, 200, 4.4); // road and pavements
   for (const v of village) keepOut.push([v.x + v.b.x0, v.x + v.b.x1, v.z + v.b.z0, v.z + v.b.z1]);
+  for (const p of props) keepOut.push([p.x + p.b.x0, p.x + p.b.x1, p.z + p.b.z0, p.z + p.b.z1]);
 }
 const isFree = (x, z, m = 0.35) => !keepOut.some(([x0, x1, z0, z1]) => x > x0 - m && x < x1 + m && z > z0 - m && z < z1 + m);
+const flowerSpots = []; // flower patches near the farm (butterflies flutter around a few of them)
 function decorate(fixed) {
   const rnd = seeded(909), r = (a, b) => a + rnd() * (b - a);
   const fx = [...FARM_LEVELS.map((f) => f.x0), ...FARM_LEVELS.map((f) => f.x1)], fz = [FENCE.z0, ...FARM_LEVELS.map((f) => f.z1)];
@@ -1451,23 +1618,24 @@ function decorate(fixed) {
     const n = 1 + Math.floor(rnd() * (kind === 'stone' ? 2 : 4));
     for (let i = 0; i < n; i++) {
       const px = x + (i ? r(-0.7, 0.7) : 0), pz = z + (i ? r(-0.7, 0.7) : 0);
-      if (free(px, pz)) place(kind, px, pz, r(0.9, 1.3), r(0, Math.PI * 2));
+      if (free(px, pz)) { place(kind, px, pz, r(0.9, 1.3), r(0, Math.PI * 2)); if (kind === 'flowers' && !i) flowerSpots.push([px, pz]); }
     }
     placed++;
   }
 }
 
-// ================= Village (ChatGPT task 13A houses, 13B vehicles) =================
+// ================= Village (ChatGPT task 13: A houses, B vehicles, C yard things, birds, butterflies) =================
 // Outside the fence, laid out with a seeded RNG (the same every session): a row of houses facing the road north of it
 // (the stretch of the hall and the parked pickup left free), a looser second row behind, and small clusters west and
-// east of the widest farm, all facing +z (the road, and the camera). Each house model is drawn as one InstancedMesh per
-// mesh, WallPaint tinted per instance (Palet.json wallTint), so the whole village costs about 13 draw calls. Cars and
-// a scooter drive in both lanes (keep left, as in Indonesia) and villagers (the buyer models) walk along the
-// pavements; villagers far from the camera are hidden and not animated. The GLBs load in the background once the
-// game runs; if they can't be loaded there is simply no village (trees and bushes stay).
-const HOUSE_DIR = 'assets/models/tugas13A/', CAR_DIR = 'assets/models/tugas13B/';
-const [HOUSE_SPEC, HOUSE_PAL, CAR_SPEC, CAR_PAL] = await Promise.all(
-  [HOUSE_DIR + 'Ukuran.json', HOUSE_DIR + 'Palet.json', CAR_DIR + 'Ukuran.json', CAR_DIR + 'Palet.json'].map((u) => fetch(u).then((r) => r.json()).catch(() => null)));
+// east of the widest farm, all facing +z (the road, and the camera). Houses and yard things are merged per area (see
+// loadVillage). Cars and a scooter drive in both lanes (keep left, as in Indonesia) and villagers (the buyer models)
+// walk along the pavements; villagers far from the camera are hidden and not animated. The GLBs load in the background
+// once the game runs; if they can't be loaded there is simply no village (trees and bushes stay).
+// One package (assets/models/tugas13/, 13A + 13B + 13C, one copy of each model) since 19 Dec 2026.
+const VILLAGE_DIR = 'assets/models/tugas13/', HOUSE_DIR = VILLAGE_DIR, CAR_DIR = VILLAGE_DIR;
+const [VILLAGE_SPEC, VILLAGE_PAL] = await Promise.all(
+  [VILLAGE_DIR + 'Ukuran.json', VILLAGE_DIR + 'Palet.json'].map((u) => fetch(u).then((r) => r.json()).catch(() => null)));
+const HOUSE_SPEC = VILLAGE_SPEC, HOUSE_PAL = VILLAGE_PAL, CAR_SPEC = VILLAGE_SPEC, CAR_PAL = VILLAGE_PAL;
 const village = []; // { name, x, z, tint, b: footprint in game units around (x, z) }
 const VILLAGE_FRONT = ROAD_Z - 2.35; // fronts of the first row: a step back from the north pavement
 function houseBox(name) {
@@ -1476,7 +1644,7 @@ function houseBox(name) {
 }
 function layoutVillage() {
   if (!HOUSE_SPEC || !HOUSE_PAL) return;
-  const names = Object.keys(HOUSE_SPEC.assets);
+  const names = Object.keys(HOUSE_SPEC.assets).filter((n) => n.startsWith('house_'));
   const rnd = seeded(1313), r = (a, b) => a + rnd() * (b - a), pick = (list) => list[Math.floor(rnd() * list.length)];
   let last = null;
   // houses from x0 to x1 with their fronts on zFront, `gap` between them, not over [a, b] in `skips`;
@@ -1502,12 +1670,76 @@ function layoutVillage() {
 }
 layoutVillage();
 const inHouse = (x, z, m) => village.some((v) => x > v.x + v.b.x0 - m && x < v.x + v.b.x1 + m && z > v.z + v.b.z0 - m && z < v.z + v.b.z1 + m);
+// task 13C: yard things (lamp posts, benches, wells, carts, bicycles, planters, vegetable beds, coconut and banana
+// trees) set with another seeded RNG, the same every session. Never on the road, the pavements, a house, the ground in
+// front of a door, the hall's yard or the truck. All share the houses' Fixed palette, so they are merged into the
+// houses' meshes of their area (no extra draw calls). The lamps have no real light (cheap on phones).
+const props = []; // { name, x, z, rot, b: footprint around (x, z) }
+const HALL_YARD = [HALL.x - 4.6, HALL.x + 4.6, HALL.z - 1.6, ROAD_Z - 2]; // [x0, x1, z0, z1]
+const TRUCK_YARD = [-11.4, -5.8, ROAD_Z - 4.2, ROAD_Z - 2];
+const inBox = (x, z, m, [x0, x1, z0, z1]) => x > x0 - m && x < x1 + m && z > z0 - m && z < z1 + m;
+const inProp = (x, z, m) => props.some((p) => inBox(x, z, m, [p.x + p.b.x0, p.x + p.b.x1, p.z + p.b.z0, p.z + p.b.z1]));
+function layoutProps() {
+  if (!VILLAGE_SPEC?.assets.lamp_post) return;
+  const rnd = seeded(1314), r = (a, b) => a + rnd() * (b - a), S = PACK_SCALE;
+  const doors = village.map((v) => {
+    const d = VILLAGE_SPEC.assets[v.name].localMarkers.DoorPoint, dx = v.x + d[0] * S, dz = v.z + v.b.z1;
+    return [dx - 0.7, dx + 0.7, dz - 0.2, dz + 1.3];
+  });
+  // footprint of a model turned by a quarter-turn multiple (other angles only for round trees)
+  const box = (name, rot) => {
+    const a = VILLAGE_SPEC.assets[name], q = Math.round(rot / (Math.PI / 2)) & 3;
+    let [x0, , z0] = a.minXYZ, [x1, , z1] = a.maxXYZ;
+    if (name.startsWith('tree_')) { const R = Math.max(x1, -x0, z1, -z0) * 0.55; return { x0: -R * S, x1: R * S, z0: -R * S, z1: R * S }; }
+    for (let i = 0; i < q; i++) [x0, x1, z0, z1] = [z0, z1, -x1, -x0]; // yaw +90°: (x, z) → (z, -x)
+    return { x0: x0 * S, x1: x1 * S, z0: z0 * S, z1: z1 * S };
+  };
+  const fits = (name, x, z, rot, m) => {
+    const b = box(name, rot), pts = [[x + b.x0, z + b.z0], [x + b.x1, z + b.z0], [x + b.x0, z + b.z1], [x + b.x1, z + b.z1], [x, z]];
+    const hit = (bx) => pts.some(([px, pz]) => inBox(px, pz, m, bx)) || inBox(x, z, Math.max(b.x1 - b.x0, b.z1 - b.z0) / 2 + m, bx);
+    if (pts.some(([px, pz]) => inHouse(px, pz, m)) || inHouse(x, z, m)) return null;
+    if (props.some((p) => hit([p.x + p.b.x0, p.x + p.b.x1, p.z + p.b.z0, p.z + p.b.z1]))) return null;
+    if (doors.some(hit) || hit(HALL_YARD) || hit(TRUCK_YARD)) return null;
+    if (pts.some(([, pz]) => pz > ROAD_Z - 1.98 && pz < ROAD_Z + 2.4)) return null; // road and pavements
+    if (pts.some(([px, pz]) => pz > FENCE.z0 - 0.6 && px > FENCE_X0_MIN - 4 && px < FARM_LEVELS.at(-1).x1 + 4)) return null; // the farm
+    return b;
+  };
+  const add = (name, x, z, rot = 0, m = 0.25) => { const b = fits(name, x, z, rot, m); if (b) props.push({ name, x, z, rot, b }); return !!b; };
+  // north pavement: a lamp every 9-11 m (moved along a little when a house is in the way), benches in wide gaps
+  for (let x = -46; x < 61; x += r(9, 11)) for (const dx of [0, 1, -1, 2, -2, 3]) if (add('lamp_post', x + dx, ROAD_Z - 2.3, 0, 0.15)) break;
+  const row1 = village.filter((v) => v.z < ROAD_Z && v.z + v.b.z1 > VILLAGE_FRONT - 1).sort((a, b) => a.x - b.x);
+  let benches = 0, lastBench = -99;
+  for (let i = 1; i < row1.length && benches < 6; i++) {
+    const a = row1[i - 1].x + row1[i - 1].b.x1, b = row1[i].x + row1[i].b.x0, x = (a + b) / 2;
+    if (b - a > 1.9 && x - lastBench > 10 && add('bench', x, ROAD_Z - 2.36, 0, 0.12)) { benches++; lastBench = x; }
+  }
+  // at the houses: planters beside the front, a bicycle or a vegetable bed in front yards, a cart by each warung
+  for (const v of village) {
+    const front = v.z + v.b.z1, first = v.z < ROAD_Z && front > VILLAGE_FRONT - 1;
+    for (const side of [-1, 1]) if (rnd() < 0.3) add('planter', v.x + (side < 0 ? v.b.x0 - 0.42 : v.b.x1 + 0.42), front - 0.45, 0, 0.08);
+    if (v.name === 'house_3') add('cart', v.x + v.b.x1 + 1.0, front - 0.6, 0, 0.1) || add('cart', v.x + v.b.x0 - 1.0, front - 0.6, 0, 0.1);
+    if (first) continue;
+    const roll = rnd(), door = v.x + VILLAGE_SPEC.assets[v.name].localMarkers.DoorPoint[0] * S, sides = rnd() < 0.5 ? [-1, 1] : [1, -1];
+    if (roll < 0.3) sides.some((sd) => add('bicycle', door + sd * 1.75, front + 0.7, 0, 0.15));
+    else if (roll < 0.55) sides.some((sd) => add('garden_bed', door + sd * 2.1, front + 1.5, 0, 0.25));
+  }
+  // wells, more beds, coconut and banana trees: anywhere free in the village
+  const AREAS = [[-50, 64, VILLAGE_FRONT - 26, VILLAGE_FRONT - 0.5], [-47, -22.5, -8, 28], [FARM_LEVELS.at(-1).x1 + 8, FARM_LEVELS.at(-1).x1 + 34, -8, 28]];
+  const scatter = (name, n, m, turn) => {
+    for (let i = 0, tries = 0; i < n && tries < 400; tries++) {
+      const [x0, x1, z0, z1] = AREAS[Math.floor(rnd() * AREAS.length)];
+      if (add(name, r(x0, x1), r(z0, z1), turn ? r(0, Math.PI * 2) : Math.floor(rnd() * 4) * Math.PI / 2, m)) i++;
+    }
+  };
+  scatter('well', 3, 0.8); scatter('garden_bed', 3, 0.5); scatter('tree_4', 10, 1.0, true); scatter('tree_5', 10, 0.8, true);
+}
+layoutProps();
 // trees, bushes and hay between and behind the houses (part of the scattered things, so placed in buildWorld)
 function villageGreen() {
   const rnd = seeded(4242), r = (a, b) => a + rnd() * (b - a);
   const hallFree = (x, z, m) => x > HALL.x - 4.6 - m && x < HALL.x + 4.6 + m && z > HALL.z - 1.6 - m && z < ROAD_Z - 2 + m;
   const truckFree = (x, z, m) => x > -11.4 - m && x < -5.8 + m && z > ROAD_Z - 4.2 - m && z < ROAD_Z - 2 + m;
-  const ok = (x, z, m) => !inHouse(x, z, m) && !hallFree(x, z, m) && !truckFree(x, z, m);
+  const ok = (x, z, m) => !inHouse(x, z, m) && !inProp(x, z, m) && !hallFree(x, z, m) && !truckFree(x, z, m);
   const ring = (x, z, n) => { for (const it of around([], 0.7, 1.6, n)) it.o.position.set(x + it.dx, 0, z + it.dz); };
   // north of the road
   for (let x = -50; x < 64; x += r(2.6, 4.2)) {
@@ -1534,7 +1766,7 @@ function villageGreen() {
 // (all six models share the same two palettes). About 2 draw calls per area, and areas off screen (or out of the
 // shadow camera) are skipped.
 async function loadVillage() {
-  const names = [...new Set(village.map((v) => v.name))];
+  const names = [...new Set([...village, ...props].map((v) => v.name))];
   if (!names.length) return;
   const packs = await Promise.all(names.map((n) => loadPack(HOUSE_DIR + 'GLB/' + n)));
   const parts = {}; // model name → [{ geometry (model frame), paint }]
@@ -1569,6 +1801,12 @@ async function loadVillage() {
       }
       area[paint ? 'paint' : 'fixed'].push(c);
     }
+  }
+  for (const p of props) {
+    const key = p.z < ROAD_Z ? 'n' + Math.floor(p.x / 30) : p.x < 0 ? 'w' : 'e';
+    const area = areas[key] ??= { fixed: [], paint: [] };
+    m4.makeRotationY(p.rot).setPosition(p.x, 0, p.z);
+    for (const { g } of parts[p.name]) area.fixed.push(g.clone().applyMatrix4(m4));
   }
   for (const [key, area] of Object.entries(areas)) {
     for (const kind of ['fixed', 'paint']) {
@@ -1660,6 +1898,180 @@ function updateWalkers(dt) {
   }
 }
 
+// task 13C birds and butterflies: one InstancedMesh per part (Body, WingL, WingR) for each kind, 6 draw calls in all.
+// Each wing turns about its own local x from its original hinge rotation (as kepak.mjs: WingL by −angle, WingR by
+// +angle, positive lifts both). Birds fly wide loops over the farm and the village, butterflies flutter low around
+// flowers and vegetable beds; ones far from the camera are skipped (scaled to zero once) and not updated.
+const critters = { bird: [], butterfly: [] };
+const CRITTER_PARTS = {}; // kind → [{ mesh: InstancedMesh, base: Matrix4 in model frame, pos, quat, scl, flap: -1|0|1 }]
+async function loadCritters(flowerSpots) {
+  if (!VILLAGE_SPEC?.assets.bird) return;
+  const rnd = seeded(1315), r = (a, b) => a + rnd() * (b - a);
+  // birds: loops 6-14 m wide, 4-7 m up, some over the farm, some over the village
+  for (let i = 0; i < 9; i++) {
+    const overFarm = i < 5;
+    critters.bird.push({
+      cx: overFarm ? r(-10, 12) : r(-40, 50), cz: overFarm ? r(-6, 12) : r(-34, -20),
+      rx: r(6, 14), rz: r(4, 9), y: r(4, 7), speed: r(0.25, 0.4) * (rnd() < 0.5 ? 1 : -1), t: r(0, 100), phase: r(0, 6),
+    });
+  }
+  // butterflies: around a few flowers in the farm and the vegetable beds of the village
+  const spots = [...flowerSpots.filter(([x, z]) => x > -16 && x < 22 && z > -10 && z < 22).slice(0, 6), ...props.filter((p) => p.name === 'garden_bed' || p.name === 'planter').slice(0, 4).map((p) => [p.x, p.z])];
+  for (const [x, z] of spots) critters.butterfly.push({ cx: x, cz: z, rx: r(0.6, 1.4), rz: r(0.5, 1.2), y: r(0.45, 1.1), speed: r(0.6, 1.0), t: r(0, 100), phase: r(0, 6) });
+  const m4 = new THREE.Matrix4();
+  for (const kind of ['bird', 'butterfly']) {
+    const pack = await loadPack(VILLAGE_DIR + 'GLB/' + kind);
+    const root = pack.scene.getObjectByName(kind);
+    const list = critters[kind];
+    CRITTER_PARTS[kind] = root.children.filter((o) => o.isMesh).map((o) => {
+      const mesh = new THREE.InstancedMesh(o.geometry, o.material, list.length);
+      mesh.name = `${kind}_${o.name}`; mesh.frustumCulled = false; mesh.castShadow = false;
+      mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+      for (let i = 0; i < list.length; i++) mesh.setMatrixAt(i, m4.makeScale(0, 0, 0));
+      scene.add(mesh);
+      return { mesh, pos: o.position.clone(), quat: o.quaternion.clone(), scl: o.scale.clone(), flap: o.name === 'WingL' ? -1 : o.name === 'WingR' ? 1 : 0 };
+    });
+  }
+}
+const _cq = new THREE.Quaternion(), _cf = new THREE.Quaternion(), _cr = new THREE.Quaternion(), _cm = new THREE.Matrix4(), _cp = new THREE.Matrix4();
+const _cv = new V3(), _cs = new V3(PACK_SCALE, PACK_SCALE, PACK_SCALE), _cx = new V3(1, 0, 0), _cy = new V3(0, 1, 0), _cz = new V3(0, 0, 1), ZERO_M = new THREE.Matrix4().makeScale(0, 0, 0);
+function updateCritters(dt) {
+  for (const kind of ['bird', 'butterfly']) {
+    const parts = CRITTER_PARTS[kind];
+    if (!parts) continue;
+    const bird = kind === 'bird', near = bird ? 38 : 20;
+    critters[kind].forEach((c, i) => {
+      const vis = Math.abs(c.cx - camTarget.x) < near + c.rx && Math.abs(c.cz - camTarget.z) < near + c.rz;
+      if (!vis) {
+        if (c.shown) { c.shown = false; for (const p of parts) { p.mesh.setMatrixAt(i, ZERO_M); p.mesh.instanceMatrix.needsUpdate = true; } }
+        return;
+      }
+      c.shown = true;
+      c.t += dt;
+      const a = c.t * c.speed + c.phase;
+      // position on an ellipse (butterflies wobble up and down), heading along it
+      const x = c.cx + Math.cos(a) * c.rx, z = c.cz + Math.sin(a) * c.rz;
+      const y = c.y + (bird ? Math.sin(c.t * 0.7 + c.phase) * 0.6 : Math.sin(c.t * 5 + c.phase) * 0.12 + Math.sin(c.t * 1.3) * 0.2);
+      const vx = -Math.sin(a) * c.rx * c.speed, vz = Math.cos(a) * c.rz * c.speed;
+      _cq.setFromAxisAngle(_cy, Math.atan2(vx, vz));
+      if (bird) _cq.multiply(_cf.setFromAxisAngle(_cz, -Math.sign(c.speed) * 0.25)); // bank into the turn
+      _cp.compose(_cv.set(x, y, z), _cq, _cs);
+      // flap: birds beat 3 times a second and glide now and then, butterflies beat fast and wide
+      const glide = bird && Math.sin(c.t * 0.9 + c.phase) > 0.55;
+      const flap = bird ? (glide ? 0.12 : 0.22 + 0.51 * Math.sin(Math.PI * 2 * 3 * c.t + c.phase)) : 0.35 + 0.75 * Math.sin(Math.PI * 2 * 7 * c.t + c.phase);
+      for (const p of parts) {
+        _cr.copy(p.quat);
+        if (p.flap) _cr.multiply(_cf.setFromAxisAngle(_cx, p.flap * flap));
+        _cm.compose(p.pos, _cr, p.scl).premultiply(_cp);
+        p.mesh.setMatrixAt(i, _cm);
+        p.mesh.instanceMatrix.needsUpdate = true;
+      }
+    });
+  }
+}
+
+// plants inside the fence (owner, 19 Dec 2026: "only plants", medium, growing with the farm): 13C planters,
+// vegetable beds, banana trees and a few coconut palms on free grass (never on paths, pads, plots, pens or the
+// market), the same every session. Each belongs to the first farm level whose fence holds it and grows in when that
+// land opens. Visual only: no colliders. One InstancedMesh per model (4 draw calls).
+const farmFixed = []; // the trees, bushes and hay inside the fence (kept apart from)
+const farmPlants = []; // { name, x, z, rot, lv, k: shown 0..1, target }
+const FARM_PLANT_PARTS = {};
+let farmPlantsDirty = false;
+function layoutFarmPlants() {
+  const rnd = seeded(1316), r = (a, b) => a + rnd() * (b - a), last = FARM_LEVELS.at(-1);
+  const levelAt = (x, z, m) => 1 + FARM_LEVELS.findIndex((f) => x > f.x0 + m && x < f.x1 - m && z > FENCE.z0 + m && z < f.z1 - m);
+  const quota = FARM_LEVELS.map((f, i) => (i === 0 ? 12 : 6)), count = quota.map(() => 0);
+  // land taken at every level (as in buildKeepOut) and land kept for later, with when it gets used
+  const box = (x, z, w, d) => [x - w / 2, x + w / 2, z - d / 2, z + d / 2];
+  const egg = BARNS.egg.tiers.at(-1), milk = BARNS.milk.tiers.at(-1);
+  const permanent = [...LANE_PLACES.map((q) => box(q.x, q.z, q.w, q.d)), box(COOP.x, COOP.z + egg.d / 2, egg.w + 0.5, egg.d + 0.5),
+    box(PASTURE.x + milk.d / 2, PASTURE.z, milk.d + 0.5, milk.w + 0.5), box(1.2, 0, 15, 3.4), box(HALL.x, HALL.z + 0.2, 7.2, 3.4), box(10, ROAD_Z, 200, 4.4)];
+  // (the Lv1 paths, the first pads and the first plots are there from the start: taken)
+  const early = (d) => !d.farm && d.req.every((q) => q === 'field2');
+  DIRT.forEach(([l, x, z, w, d]) => { if (l <= 1) permanent.push(box(x, z, w, d)); });
+  DEFS.forEach((d) => { if (early(d)) permanent.push(box(d.x, d.z, d.w, d.d)); });
+  for (let k = 0; k < FIELD.start; k++) { const [x, z] = fieldSlot(k); permanent.push(box(x, z, FIELD.pitch, FIELD.pitch)); }
+  const reserved = [
+    ...DIRT.filter(([l]) => l > 1).map(([l, x, z, w, d]) => [box(x, z, w, d), () => farmShown >= l]),
+    ...DEFS.filter((d) => !early(d)).map((d) => [box(d.x, d.z, d.w, d.d), () => isVisible(d) || levelOf(d.id) > 0]),
+    ...Array.from({ length: FIELD_MAX - FIELD.start }, (_, i) => { const k = i + FIELD.start, [x, z] = fieldSlot(k); return [box(x, z, FIELD.pitch, FIELD.pitch), () => k < plots.length]; }),
+  ];
+  const KINDS = [['planter', 0.4, 0.3], ['garden_bed', 0.62, 1.1], ['tree_5', 0.9, 1.0], ['tree_4', 1, 0.8]]; // [name, roll below, margin]
+  for (let tries = 0; tries < 12000; tries++) {
+    const x = r(FENCE_X0_MIN, last.x1), z = r(FENCE.z0, last.z1), roll = rnd();
+    const [name, , m] = KINDS.find(([, p]) => roll < p);
+    const lv = levelAt(x, z, Math.max(0.6, m));
+    if (lv < 1 || count[lv - 1] >= quota[lv - 1]) continue;
+    // coconut palms are tall: only along the north and west sides, where they hide nothing from the camera
+    if (name === 'tree_4' && !(z < FENCE.z0 + 4 || x < FENCE_X0_MIN + 4)) continue;
+    // the busy walk between the plots, the plaza and the market stays clear
+    if (z > -0.4 - m && z < 3.3 + m && x > FENCE_X0_MIN && x < 9) continue;
+    const hit = ([x0, x1, z0, z1]) => x > x0 - m && x < x1 + m && z > z0 - m && z < z1 + m;
+    if (permanent.some(hit) || farmFixed.some(([fx, fz]) => Math.hypot(x - fx, z - fz) < m + 0.8)) continue;
+    if (farmPlants.some((p) => Math.hypot(x - p.x, z - p.z) < m + 0.9)) continue;
+    // land kept for something that comes later: the plant stands there until that thing does
+    const uses = reserved.filter(([b]) => hit(b)).map(([, used]) => used);
+    const rot = name === 'garden_bed' ? Math.floor(rnd() * 2) * Math.PI / 2 : r(0, Math.PI * 2);
+    farmPlants.push({ name, x, z, rot, lv, uses, s: r(0.9, 1.1), k: 0, target: 0 });
+    count[lv - 1]++;
+  }
+}
+async function loadFarmPlants() {
+  if (!VILLAGE_SPEC?.assets.planter) return;
+  layoutFarmPlants();
+  const names = [...new Set(farmPlants.map((p) => p.name))];
+  const packs = await Promise.all(names.map((n) => loadPack(VILLAGE_DIR + 'GLB/' + n)));
+  names.forEach((name, i) => {
+    const root = packs[i].scene.getObjectByName(name);
+    root.scale.setScalar(PACK_SCALE); packs[i].scene.updateMatrixWorld(true);
+    const list = farmPlants.filter((p) => p.name === name);
+    const meshes = [];
+    root.traverse((o) => {
+      if (!o.isMesh) return;
+      const mesh = new THREE.InstancedMesh(o.geometry.clone().applyMatrix4(o.matrixWorld), o.material, list.length);
+      mesh.name = 'farm_' + name; mesh.castShadow = name.startsWith('tree_'); mesh.receiveShadow = true;
+      scene.add(mesh); meshes.push(mesh);
+    });
+    FARM_PLANT_PARTS[name] = { list, meshes };
+  });
+  farmPlantsReady = true;
+  showFarmPlants(farmShown, false);
+  farmPlantsDirty = true; updateFarmPlants(0);
+}
+function showFarmPlants(lv, animate) {
+  for (const p of farmPlants) {
+    const t = p.lv <= lv && !p.uses.some((u) => u()) ? 1 : 0;
+    if (p.target === t) continue;
+    p.target = t;
+    if (!animate) p.k = t; else p.delay = t ? rand(0.1, 0.6) : 0;
+    farmPlantsDirty = true;
+  }
+}
+const _fplM = new THREE.Matrix4(), _fplQ = new THREE.Quaternion(), _fplS = new V3(), _fplP = new V3();
+let farmPlantsCheckT = 0, farmPlantsReady = false;
+function updateFarmPlants(dt) {
+  // every half second: plants whose land is now used (a new pad, more plots, a dirt path) shrink away
+  if ((farmPlantsCheckT -= dt) <= 0 && farmPlantsReady) { farmPlantsCheckT = 0.5; showFarmPlants(farmShown, true); }
+  if (!farmPlantsDirty) return;
+  let moving = false;
+  for (const p of farmPlants) {
+    if (p.k === p.target) continue;
+    if (p.delay > 0) { p.delay -= dt; moving = true; continue; }
+    p.k = clamp(p.k + (p.target ? dt : -dt) / 0.45, 0, 1);
+    if (p.k !== p.target) moving = true;
+  }
+  for (const { list, meshes } of Object.values(FARM_PLANT_PARTS)) {
+    list.forEach((p, i) => {
+      const u = p.k, pop = u >= 1 ? 1 : u <= 0 ? 0 : 1 + 0.2 * Math.sin(u * Math.PI) - (1 - u) ** 2; // grows with a little overshoot
+      _fplM.compose(_fplP.set(p.x, 0, p.z), _fplQ.setFromAxisAngle(_yAxis, p.rot), _fplS.setScalar(Math.max(1e-4, pop * p.s)));
+      for (const m of meshes) m.setMatrixAt(i, _fplM);
+    });
+    for (const m of meshes) { m.instanceMatrix.needsUpdate = true; m.computeBoundingSphere(); }
+  }
+  farmPlantsDirty = moving;
+}
+
 function buildWorld() {
   const ground = new THREE.Mesh(setSurfaceUV(new THREE.PlaneGeometry(200, 200), 0, 0), surfaceMats.grass_outer);
   ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; ground.renderOrder = GROUND_ORDER.grass_outer; scene.add(ground);
@@ -1693,7 +2105,7 @@ function buildWorld() {
   // inside the fence, where the land stays free at every level: trees in the corners, bushes and pairs of hay bales
   buildKeepOut();
   const fixed = [];
-  const inside = (kind, x, z, ...a) => { if (!isFree(x, z, 0.1)) return; fixed.push([x, z]); kind(x, z, ...a); };
+  const inside = (kind, x, z, ...a) => { if (!isFree(x, z, 0.1)) return; fixed.push([x, z]); farmFixed.push([x, z]); kind(x, z, ...a); };
   // a little orchard north-east of the market (free until something is built there), a few more in the corners
   { const rnd = seeded(515); // fruit trees in loose rows
     for (let z = -9.4; z < -1.5; z += 2.7) for (let x = 9.0; x < 17.6; x += 2.8) if (rnd() < 0.8) inside(tree, x + (rnd() - 0.5) * 0.6, z + (rnd() - 0.5) * 0.5, 0.8 + rnd() * 0.3); }
@@ -1711,10 +2123,8 @@ function buildWorld() {
   const hall = asset('hall'); hall.position.set(HALL.x, 0, HALL.z); scene.add(hall);
   const area = hall.getObjectByName('SignArea');
   const bb = new THREE.Box3().setFromBufferAttribute(area.geometry.attributes.position);
-  const sign = new THREE.Mesh(new THREE.PlaneGeometry(bb.max.x - bb.min.x, bb.max.y - bb.min.y), hallSignMat());
-  sign.position.copy(area.position); sign.quaternion.copy(area.quaternion); sign.scale.copy(area.scale);
-  sign.translateZ(0.003); sign.name = 'HallName';
-  area.parent.add(sign); area.visible = false;
+  const hw = bb.max.x - bb.min.x, hh = bb.max.y - bb.min.y;
+  boardOn(area, hw, hh, hallSignMat(hw / hh)).name = 'HallName';
   colliders.push({ x0: HALL.x - 4.09 * PACK_SCALE, x1: HALL.x + 4.09 * PACK_SCALE, z0: HALL.z - 1.3 * PACK_SCALE, z1: HALL.z + 1.3 * PACK_SCALE });
 
   // decorative pickup parked on the grass west of the hall (the road has traffic now), cab to +x,
@@ -1728,14 +2138,12 @@ function buildWorld() {
     r.rotation.y = Math.PI / 2; truck.add(r);
   }
 }
-// "BALAI DESA" in bold dark brown on a transparent plane over the hall's cream board
-function hallSignMat() {
-  const c = document.createElement('canvas'); c.width = 1024; c.height = 205;
-  const g = c.getContext('2d');
-  g.fillStyle = '#623622'; g.font = 'bold 128px "Trebuchet MS", sans-serif';
-  g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('BALAI DESA', 512, 110, 940);
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
-  return new THREE.MeshBasicMaterial({ map: t, transparent: true, polygonOffset: true, polygonOffsetFactor: -1 });
+// "BALAI DESA" on the task 10 hall board
+function hallSignMat(aspect) {
+  const { c, g, W, H } = boardCanvas(aspect, '#A96B3D', '#70402B');
+  fitFont(g, 'BALAI DESA', H * 0.53, W * 0.9);
+  outlined(g, 'BALAI DESA', W / 2, H * 0.52, '#FFF8E0', '#754430', H * 0.012);
+  return boardMat(boardTexture(c));
 }
 
 // ----- Perluas Farm animation -----
@@ -1904,23 +2312,45 @@ const stalls = {};
 const stallList = () => Object.values(stalls);
 // icon + name and the level stars ("🌾 PADI" / "★★★☆☆☆☆☆", past level 8 "★ Lv 9 ★") on a transparent texture;
 // the model's own SignArea is the background
-function signTexture(def, lvl, aspect) {
-  const c = document.createElement('canvas'); c.width = 512; c.height = Math.round(512 / aspect);
-  const g = c.getContext('2d'), H = c.height;
-  g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
-  const n = STALL_LEVELS.length;
-  const lines = [
-    [`${def.icon} ${def.name}`, `bold ${Math.round(H * 0.44)}px "Trebuchet MS", sans-serif`, '#fff', H * 0.38],
-    [lvl <= n ? '★'.repeat(lvl) + '☆'.repeat(n - lvl) : `★ Lv ${lvl} ★`, `bold ${Math.round(H * 0.27)}px sans-serif`, '#ffe14a', H * 0.78],
-  ];
-  for (const [text, font, fill, y] of lines) {
-    g.font = font;
-    g.strokeStyle = 'rgba(60,30,10,.85)'; g.lineWidth = H * 0.07; g.strokeText(text, 256, y);
-    g.fillStyle = fill; g.fillText(text, 256, y);
-  }
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
-  return t;
+// task 10 boards: a canvas 300 px high in the SignArea's own proportions, the whole board drawn (rounded frame and
+// background, transparent corners), Poppins Bold with an outline, PNG icons; the model's SignArea itself is hidden
+function boardCanvas(aspect, bg, frame) {
+  const c = document.createElement('canvas'); c.height = 300; c.width = Math.round(300 * aspect);
+  const g = c.getContext('2d'), W = c.width, H = 300, f = H * 0.038;
+  roundRect(g, 0, 0, W, H, H * 0.12); g.fillStyle = frame; g.fill();
+  roundRect(g, f, f, W - 2 * f, H - 2 * f, H * 0.09); g.fillStyle = bg; g.fill();
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  return { c, g, W, H };
 }
+function boardTexture(c) { const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; }
+function star(g, x, y, R, fill, outline, lw) {
+  g.beginPath();
+  for (let i = 0; i < 10; i++) { const r = i % 2 ? R * 0.47 : R, a = -Math.PI / 2 + i * Math.PI / 5; g.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r); }
+  g.closePath(); g.lineJoin = 'round'; g.lineWidth = lw * 2; g.strokeStyle = outline; g.stroke(); g.fillStyle = fill; g.fill();
+}
+const STALL_BOARD = { rice: '#D84A3C', egg: '#F0A030', milk: '#3F8FE0' };
+// market stall: product icon and name, eight stars for the level (all lit from level 8)
+function signTexture(type, def, lvl, aspect) {
+  const { c, g, W, H } = boardCanvas(aspect, STALL_BOARD[type], '#FFF0CA');
+  drawIcon(g, type, W * 0.22, H * 0.335, H * 0.58);
+  fitFont(g, def.name, H * 0.43, W * 0.63);
+  outlined(g, def.name, W * 0.59, H * 0.335 + H * 0.02, '#FFF9E7', '#60412E', H * 0.012);
+  const R = H * 0.103, step = R * 2.39, lit = Math.min(lvl, 8);
+  for (let i = 0; i < 8; i++) {
+    const x = W / 2 + (i - 3.5) * step;
+    star(g, x, H * 0.765, R, i < lit ? '#FFE080' : '#6D493E', i < lit ? '#6C4834' : '#FFF1C2', H * 0.009);
+  }
+  return boardTexture(c);
+}
+// a board's plane: the SignArea's size and transform, 3 mm in front of it, the SignArea hidden
+function boardOn(area, w, h, mat) {
+  const sign = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat);
+  sign.position.copy(area.position); sign.quaternion.copy(area.quaternion); sign.scale.copy(area.scale);
+  sign.translateZ(0.003);
+  area.parent.add(sign); area.visible = false;
+  return sign;
+}
+const boardMat = (tex) => new THREE.MeshBasicMaterial({ map: tex, transparent: true, polygonOffset: true, polygonOffsetFactor: -1 });
 // A stall is a shelf: the player (or a worker) fills it from the front (+z, pad TARUH), buyers take from the
 // back (-z), up to three side by side (`spot`), and pay at the checkout.
 class Stall {
@@ -1930,7 +2360,7 @@ class Stall {
     this.group = new THREE.Group(); this.group.position.set(def.x, 0, 0); scene.add(this.group);
     this.table = new Stack(scene, new V3(def.x, 0.9, 0), 12); // y = StackBase of the model (0.9 game)
     this.table.label = stackLabel(this.table, def.icon, true);
-    this.sellPad = new Pad({ x: def.x, z: 1.6, w: 1.6, d: 1.2, text: 'TARUH' });
+    this.sellPad = new Pad({ x: def.x, z: 1.6, w: 1.6, d: 1.2, icon: type, text: 'TARUH' });
     this.collider = {}; colliders.push(this.collider);
     this.setLevel(1 + levelOf('up_' + type), false);
     if (animate) { popIn(this.group, 0.6); popIn(this.sellPad.group, 0.5, 0.3); }
@@ -1991,15 +2421,12 @@ class Stall {
     this.signLevel = lvl;
     if (!this.tpl) return;
     const { signW: w, signH: h } = this.tpl.userData;
-    const mat = new THREE.MeshBasicMaterial({ map: signTexture(this.def, lvl, w / h), transparent: true, polygonOffset: true, polygonOffsetFactor: -1 });
-    const sign = new THREE.Mesh(geo(`sign${w},${h}`, () => new THREE.PlaneGeometry(w, h)), mat);
-    sign.position.z = 0.003;
-    this.signArea.add(sign); this.sign = sign;
+    this.sign = boardOn(this.signArea, w, h, boardMat(signTexture(this.type, this.def, lvl, w / h)));
   }
   dropSign() {
     if (!this.sign) return;
     this.sign.removeFromParent();
-    this.sign.material.map.dispose(); this.sign.material.dispose();
+    this.sign.material.map.dispose(); this.sign.material.dispose(); this.sign.geometry.dispose();
     this.sign = null;
   }
   // remove the old model; only what belongs to this stall is disposed (the template's geometry and Fixed stay)
@@ -2026,18 +2453,17 @@ const lanes = [];
 const laneCount = () => 1 + levelOf('lanes');
 // Tambah Kasir stands south of where its lane will come, where its queue will be
 const LANE_PLACES = LANES.x.map((x) => ({ x: x + 0.45, z: LANES.z + 1.9, w: 1.7, d: 1.5 }));
-// the lane numbers on the 07C board: bold dark red on a transparent plane in front of the counter's cream board
+// the lane numbers on the task 10 checkout board (one material per number and size, shared)
 const laneSignMats = new Map();
-function laneSignMat(n) {
-  let m = laneSignMats.get(n);
+function laneSignMat(n, aspect) {
+  const key = `${n},${aspect.toFixed(3)}`;
+  let m = laneSignMats.get(key);
   if (!m) {
-    const c = document.createElement('canvas'); c.width = c.height = 256;
-    const g = c.getContext('2d');
-    g.fillStyle = '#8a1c14'; g.font = 'bold 200px "Trebuchet MS", sans-serif';
-    g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(String(n), 128, 140);
-    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
-    m = new THREE.MeshBasicMaterial({ map: t, transparent: true, polygonOffset: true, polygonOffsetFactor: -1 });
-    laneSignMats.set(n, m);
+    const { c, g, W, H } = boardCanvas(aspect, '#E8573F', '#FFF0CA');
+    fitFont(g, String(n), H * 0.73, W * 0.9);
+    outlined(g, String(n), W / 2, H * 0.53, '#FFF8E0', '#754430', H * 0.012);
+    m = boardMat(boardTexture(c));
+    laneSignMats.set(key, m);
   }
   return m;
 }
@@ -2051,7 +2477,7 @@ class Lane {
     colliders.push({ x0: cx - b.hw * S, x1: cx + b.hw * S, z0: z + b.z0 * S, z1: z + b.z1 * S });
     if (checkoutTpl) this.useModel(checkoutTpl);
     if (i > 0 || levelOf('kasir') > 0) this.setCashier(false);
-    else this.servePad = new Pad({ x: x + 1.1, z, w: 0.95, d: 1.15, text: 'KASIR' });
+    else this.servePad = new Pad({ x: x + 1.1, z, w: 0.95, d: 1.15, icon: 'cashier', text: 'KASIR' });
     if (animate) { popIn(g, 0.6); burst(new V3(cx, 1, z)); }
   }
   // the 07C counter, one clone per lane
@@ -2059,7 +2485,7 @@ class Lane {
     const m = tpl.clone(); // geometry and Fixed shared with the template
     // the number: a new full-UV plane where SignArea is (same transform), SignArea itself hidden
     const area = m.getObjectByName('SignArea'), { signW: w, signH: h } = tpl.userData;
-    const sign = new THREE.Mesh(geo(`laneSign${w},${h}`, () => new THREE.PlaneGeometry(w, h)), laneSignMat(this.i + 1));
+    const sign = new THREE.Mesh(geo(`laneSign${w},${h}`, () => new THREE.PlaneGeometry(w, h)), laneSignMat(this.i + 1, w / h));
     sign.position.copy(area.position); sign.quaternion.copy(area.quaternion); sign.scale.copy(area.scale);
     sign.translateZ(0.003);
     sign.name = 'LaneNumber';
@@ -2188,7 +2614,7 @@ function updateRateLabels() {
   for (const [type, l] of Object.entries(rateLabels)) {
     if (!producing(type) || (type !== 'rice' && !barns[type])) { l.el.style.display = 'none'; continue; }
     const t = `${STALL_TYPES[type].icon} +${fmt(productionOf(type))}/detik`;
-    if (l.el.textContent !== t) l.el.textContent = t;
+    setLabelText(l.el, t);
     placeLabel(l.el, l.pos());
   }
   for (const b of Object.values(barns)) b.updateLabel();
@@ -2309,7 +2735,7 @@ class Barn {
     this.stack = new Stack(this.crateObj, new V3(0, ASSETS[cr.name].userData.stackBase, 0), type === 'egg' ? 30 : 20, crateLayout(type), type === 'egg' ? 60 : 48);
     this.stack.label = stackLabel(this.stack, cfg.item, true);
     const pc = this.toWorld(cr.side * (cr.hw + 0.15 + cr.pad[0] / 2), cr.z), across = Math.abs(Math.sin(cfg.rot)) > 0.5;
-    this.pad = new Pad({ x: pc.x, z: pc.z, w: across ? cr.pad[1] : cr.pad[0], d: across ? cr.pad[0] : cr.pad[1], icon: cr.icon, text: '' });
+    this.pad = new Pad({ x: pc.x, z: pc.z, w: across ? cr.pad[1] : cr.pad[0], d: across ? cr.pad[0] : cr.pad[1], icon: type, text: '' });
     this.padSpot = new V3(pc.x, 0, pc.z); // where the worker stands to pick up
     colliders.push(this.worldRect(-cr.hw, cr.hw, 0, cr.z + cr.hd)); // crate and the conveyor's end
     // conveyor from the door (ProductExit, see beltStart) through the fence to the crate's near edge
@@ -2430,7 +2856,7 @@ class Barn {
   }
   updateLabel() {
     const t = `${this.cfg.icon} ×${fmt(animalCount(this.type))}`;
-    if (this.countEl.textContent !== t) this.countEl.textContent = t;
+    setLabelText(this.countEl, t);
     placeLabel(this.countEl, this.labelPos(0.75));
   }
   update(dt) {
@@ -2759,7 +3185,7 @@ class Customer {
     if (this.state === 'shop' || this.state === 'enter') t = this.list.map((e) => `${e.stall.def.icon} ${e.got}/${e.want}`).join('  ');
     else if (this.state === 'queue' && this.lane.queue[0] === this && this.pos.distanceTo(this.lane.slot(0)) < 0.2) t = '💵 ' + fmt(this.value);
     if (!t) { this.badge.style.display = 'none'; return; }
-    if (this.badge.textContent !== t) this.badge.textContent = t;
+    setLabelText(this.badge, t);
     placeLabel(this.badge, _tmp.copy(this.pos).setY(1.95));
   }
   remove() {
@@ -2837,7 +3263,7 @@ function padSub(d) {
 const padPlace = (d) => (d.lane ? LANE_PLACES[Math.min(laneCount(), LANES.x.length - 1)] : d);
 function makeBuyPad(d) {
   const at = padPlace(d);
-  const pad = new Pad({ x: at.x, z: at.z, w: at.w, d: at.d, kind: 'buy', icon: d.icon, text: padLabel(d), sub: padSub(d), price: priceOf(d) });
+  const pad = new Pad({ x: at.x, z: at.z, w: at.w, d: at.d, kind: 'buy', icon: padIcon(d), text: padLabel(d), sub: padSub(d), price: priceOf(d) });
   pad.def = d; pad.place = at;
   buyPads.set(d.id, pad);
   redrawPad(pad);
@@ -2846,7 +3272,7 @@ function makeBuyPad(d) {
 // text, price, progress and locked state from the current level
 function redrawPad(pad) {
   const d = pad.def;
-  Object.assign(pad, { text: padLabel(d), sub: padSub(d), price: priceOf(d), locked: isLocked(d), icon: isLocked(d) ? '🔒' : d.icon });
+  Object.assign(pad, { text: padLabel(d), sub: padSub(d), price: priceOf(d), locked: isLocked(d), icon: padIcon(d) });
   pad.progress = Math.min(1, (state.paid[d.id] || 0) / pad.price);
   pad.draw();
 }
@@ -3117,6 +3543,7 @@ function updatePlayer(dt) {
     if (!pad) continue;
     const inside = pad.contains(p);
     pad.setActive(inside);
+    pad.setTimer(inside ? clamp(stillT / PICK_STILL, 0, 1) : null); // the existing wait, shown as the ring
     if (inside && stillT >= PICK_STILL && pickT <= 0 && transfer(src, st, { dur: 0.25, arc: 0.9 }, batch(st.cap, 30))) { pickT = 0.07; sfx('pop'); }
   }
   // fill the shelves: each one only takes its own product
@@ -3298,9 +3725,11 @@ if (!HEROES.includes(state.hero)) openPicker(); else intro();
 spawnWalkers();
 loadVillage().catch((e) => console.warn('village houses not loaded', e));
 loadTraffic().catch((e) => console.warn('traffic not loaded', e));
+loadCritters(flowerSpots).catch((e) => console.warn('birds and butterflies not loaded', e));
+loadFarmPlants().catch((e) => console.warn('farm plants not loaded', e));
 
 // for automated checks only: index.html?debug exposes the game objects
-if (new URLSearchParams(location.search).has('debug')) window.PJ = { THREE, scene, camera, renderer, sun, payToWallet, DEFS, STALL_TYPES, BARNS, LANES, FIELD, FARM_LEVELS, GATE, plots, fieldMeshes, plotStage, plotProgress, updatePlots, get growTime() { return growTime; }, player, customers, lanes, workers, stalls, barns, state, setHero, village, traffic, walkers };
+if (new URLSearchParams(location.search).has('debug')) window.PJ = { THREE, scene, camera, renderer, sun, payToWallet, DEFS, STALL_TYPES, BARNS, LANES, FIELD, FARM_LEVELS, GATE, plots, fieldMeshes, plotStage, plotProgress, updatePlots, get growTime() { return growTime; }, player, customers, lanes, workers, stalls, barns, state, setHero, village, traffic, walkers, props, critters, farmPlants };
 
 // ================= Main loop =================
 let last = performance.now();
@@ -3322,6 +3751,8 @@ function step(dt) {
   updateCustomers(dt);
   updateTraffic(dt);
   updateWalkers(dt);
+  updateCritters(dt);
+  updateFarmPlants(dt);
   updateFlyers(dt);
   updateTweens(dt);
   updateDirt(dt);

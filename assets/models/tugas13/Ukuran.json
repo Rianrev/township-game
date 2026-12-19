@@ -1,0 +1,778 @@
+{
+  "units": "m",
+  "up": "+Y",
+  "front": "+Z",
+  "wheelAxis": "+Z",
+  "warungSignWH": [
+    2.695,
+    0.532
+  ],
+  "assets": {
+    "house_1": {
+      "file": "GLB/house_1.glb",
+      "material": [
+        "Fixed",
+        "WallPaint"
+      ],
+      "sizeXYZ": [
+        6.316234,
+        4.53549,
+        5.599235
+      ],
+      "minXYZ": [
+        -3.156781,
+        0.0,
+        -2.388235
+      ],
+      "maxXYZ": [
+        3.159453,
+        4.53549,
+        3.211
+      ],
+      "triangles": 1156,
+      "limit": 1200,
+      "trianglesPerMesh": {
+        "house_1_mesh": 1156
+      },
+      "localMarkers": {
+        "DoorPoint": [
+          0.0,
+          0.0,
+          3.38
+        ]
+      },
+      "front": "+Z"
+    },
+    "house_2": {
+      "file": "GLB/house_2.glb",
+      "material": [
+        "Fixed",
+        "WallPaint"
+      ],
+      "sizeXYZ": [
+        5.803505,
+        5.523583,
+        6.787165
+      ],
+      "minXYZ": [
+        -2.900734,
+        0.0,
+        -2.811665
+      ],
+      "maxXYZ": [
+        2.902771,
+        5.523583,
+        3.9755
+      ],
+      "triangles": 1012,
+      "limit": 1200,
+      "trianglesPerMesh": {
+        "house_2_mesh": 1012
+      },
+      "localMarkers": {
+        "DoorPoint": [
+          -0.612,
+          0.0,
+          4.189
+        ]
+      },
+      "front": "+Z"
+    },
+    "house_3": {
+      "file": "GLB/house_3.glb",
+      "material": [
+        "Fixed",
+        "WallPaint"
+      ],
+      "sizeXYZ": [
+        5.967719,
+        4.29949,
+        5.11221
+      ],
+      "minXYZ": [
+        -2.982904,
+        0.0,
+        -2.14903
+      ],
+      "maxXYZ": [
+        2.984815,
+        4.29949,
+        2.96318
+      ],
+      "triangles": 1087,
+      "limit": 1200,
+      "trianglesPerMesh": {
+        "house_3_mesh": 1085,
+        "SignArea": 2
+      },
+      "localMarkers": {
+        "DoorPoint": [
+          -1.777,
+          0.0,
+          2.389
+        ],
+        "SignArea": [
+          0.323,
+          3.315,
+          2.183
+        ]
+      },
+      "front": "+Z"
+    },
+    "house_4": {
+      "file": "GLB/house_4.glb",
+      "material": [
+        "Fixed",
+        "WallPaint"
+      ],
+      "sizeXYZ": [
+        4.604667,
+        5.981818,
+        5.35
+      ],
+      "minXYZ": [
+        -2.302333,
+        0.0,
+        -2.636
+      ],
+      "maxXYZ": [
+        2.302333,
+        5.981818,
+        2.714
+      ],
+      "triangles": 1118,
+      "limit": 1200,
+      "trianglesPerMesh": {
+        "house_4_mesh": 1118
+      },
+      "localMarkers": {
+        "DoorPoint": [
+          0.738,
+          0.0,
+          2.675
+        ]
+      },
+      "front": "+Z"
+    },
+    "house_5": {
+      "file": "GLB/house_5.glb",
+      "material": [
+        "Fixed",
+        "WallPaint"
+      ],
+      "sizeXYZ": [
+        6.946946,
+        4.75149,
+        5.217963
+      ],
+      "minXYZ": [
+        -3.490813,
+        0.0,
+        -2.494463
+      ],
+      "maxXYZ": [
+        3.456133,
+        4.75149,
+        2.7235
+      ],
+      "triangles": 1086,
+      "limit": 1200,
+      "trianglesPerMesh": {
+        "house_5_mesh": 1086
+      },
+      "localMarkers": {
+        "DoorPoint": [
+          -0.41,
+          0.0,
+          2.967
+        ]
+      },
+      "front": "+Z"
+    },
+    "house_6": {
+      "file": "GLB/house_6.glb",
+      "material": [
+        "Fixed",
+        "WallPaint"
+      ],
+      "sizeXYZ": [
+        4.94981,
+        5.530809,
+        5.7905
+      ],
+      "minXYZ": [
+        -2.474905,
+        0.0,
+        -2.601
+      ],
+      "maxXYZ": [
+        2.474905,
+        5.530809,
+        3.1895
+      ],
+      "triangles": 1058,
+      "limit": 1200,
+      "trianglesPerMesh": {
+        "house_6_mesh": 1058
+      },
+      "localMarkers": {
+        "DoorPoint": [
+          0.0,
+          0.0,
+          3.421
+        ]
+      },
+      "front": "+Z"
+    },
+    "car_1": {
+      "file": "GLB/car_1.glb",
+      "material": [
+        "Fixed",
+        "CarPaint"
+      ],
+      "sizeXYZ": [
+        3.674,
+        1.578,
+        1.642
+      ],
+      "minXYZ": [
+        -1.837,
+        0.0,
+        -0.821
+      ],
+      "maxXYZ": [
+        1.837,
+        1.578,
+        0.821
+      ],
+      "triangles": 1140,
+      "limit": 1200,
+      "trianglesPerMesh": {
+        "car_1_mesh": 748,
+        "Wheel_FL": 98,
+        "Wheel_FR": 98,
+        "Wheel_RL": 98,
+        "Wheel_RR": 98
+      },
+      "localMarkers": {
+        "Wheel_FL": [
+          1.105,
+          0.32,
+          -0.682
+        ],
+        "Wheel_FR": [
+          1.105,
+          0.32,
+          0.682
+        ],
+        "Wheel_RL": [
+          -1.101,
+          0.32,
+          -0.682
+        ],
+        "Wheel_RR": [
+          -1.101,
+          0.32,
+          0.682
+        ]
+      },
+      "front": "+X"
+    },
+    "car_2": {
+      "file": "GLB/car_2.glb",
+      "material": [
+        "Fixed",
+        "CarPaint"
+      ],
+      "sizeXYZ": [
+        4.146,
+        1.86,
+        1.642
+      ],
+      "minXYZ": [
+        -2.073,
+        -0.0,
+        -0.821
+      ],
+      "maxXYZ": [
+        2.073,
+        1.86,
+        0.821
+      ],
+      "triangles": 1144,
+      "limit": 1200,
+      "trianglesPerMesh": {
+        "car_2_mesh": 752,
+        "Wheel_FL": 98,
+        "Wheel_FR": 98,
+        "Wheel_RL": 98,
+        "Wheel_RR": 98
+      },
+      "localMarkers": {
+        "Wheel_FL": [
+          1.299,
+          0.335,
+          -0.682
+        ],
+        "Wheel_FR": [
+          1.299,
+          0.335,
+          0.682
+        ],
+        "Wheel_RL": [
+          -1.284,
+          0.335,
+          -0.682
+        ],
+        "Wheel_RR": [
+          -1.284,
+          0.335,
+          0.682
+        ]
+      },
+      "front": "+X"
+    },
+    "car_3": {
+      "file": "GLB/car_3.glb",
+      "material": [
+        "Fixed",
+        "CarPaint"
+      ],
+      "sizeXYZ": [
+        3.972,
+        1.719,
+        1.642
+      ],
+      "minXYZ": [
+        -1.986,
+        -0.0,
+        -0.821
+      ],
+      "maxXYZ": [
+        1.986,
+        1.719,
+        0.821
+      ],
+      "triangles": 1156,
+      "limit": 1200,
+      "trianglesPerMesh": {
+        "car_3_mesh": 764,
+        "Wheel_FL": 98,
+        "Wheel_FR": 98,
+        "Wheel_RL": 98,
+        "Wheel_RR": 98
+      },
+      "localMarkers": {
+        "Wheel_FL": [
+          1.204,
+          0.349,
+          -0.682
+        ],
+        "Wheel_FR": [
+          1.204,
+          0.349,
+          0.682
+        ],
+        "Wheel_RL": [
+          -1.257,
+          0.349,
+          -0.682
+        ],
+        "Wheel_RR": [
+          -1.257,
+          0.349,
+          0.682
+        ]
+      },
+      "front": "+X"
+    },
+    "scooter": {
+      "file": "GLB/scooter.glb",
+      "material": [
+        "Fixed",
+        "CarPaint"
+      ],
+      "sizeXYZ": [
+        1.736432,
+        1.181,
+        0.678
+      ],
+      "minXYZ": [
+        -0.868216,
+        0.0,
+        -0.339
+      ],
+      "maxXYZ": [
+        0.868216,
+        1.181,
+        0.339
+      ],
+      "triangles": 594,
+      "limit": 600,
+      "trianglesPerMesh": {
+        "scooter_mesh": 418,
+        "Wheel_F": 88,
+        "Wheel_R": 88
+      },
+      "localMarkers": {
+        "Wheel_F": [
+          0.605784,
+          0.22,
+          0.0
+        ],
+        "Wheel_R": [
+          -0.600216,
+          0.22,
+          0.0
+        ]
+      },
+      "front": "+X"
+    },
+    "lamp_post": {
+      "file": "GLB/lamp_post.glb",
+      "material": [
+        "Fixed"
+      ],
+      "sizeXYZ": [
+        0.72,
+        3.523,
+        0.623538
+      ],
+      "minXYZ": [
+        -0.36,
+        0.0,
+        -0.311769
+      ],
+      "maxXYZ": [
+        0.36,
+        3.523,
+        0.311769
+      ],
+      "triangles": 150,
+      "limit": 150,
+      "trianglesPerMesh": {
+        "lamp_post_mesh": 150
+      },
+      "localMarkers": {
+        "LightPoint": [
+          0.0,
+          2.925,
+          0.0
+        ]
+      },
+      "front": "+Z"
+    },
+    "bench": {
+      "file": "GLB/bench.glb",
+      "material": [
+        "Fixed"
+      ],
+      "sizeXYZ": [
+        1.6,
+        0.805544,
+        0.537177
+      ],
+      "minXYZ": [
+        -0.8,
+        0.0,
+        -0.282177
+      ],
+      "maxXYZ": [
+        0.8,
+        0.805544,
+        0.255
+      ],
+      "triangles": 148,
+      "limit": 150,
+      "trianglesPerMesh": {
+        "bench_mesh": 148
+      },
+      "localMarkers": {
+        "SitPoint": [
+          0.0,
+          0.4375,
+          0.037
+        ]
+      },
+      "front": "+Z"
+    },
+    "well": {
+      "file": "GLB/well.glb",
+      "material": [
+        "Fixed"
+      ],
+      "sizeXYZ": [
+        1.456,
+        2.2475,
+        1.416
+      ],
+      "minXYZ": [
+        -0.728,
+        0.0,
+        -0.708
+      ],
+      "maxXYZ": [
+        0.728,
+        2.2475,
+        0.708
+      ],
+      "triangles": 292,
+      "limit": 300,
+      "trianglesPerMesh": {
+        "well_mesh": 292
+      },
+      "localMarkers": {},
+      "front": "+Z"
+    },
+    "cart": {
+      "file": "GLB/cart.glb",
+      "material": [
+        "Fixed"
+      ],
+      "sizeXYZ": [
+        1.61,
+        1.348,
+        0.908
+      ],
+      "minXYZ": [
+        -0.805,
+        0.0,
+        -0.454
+      ],
+      "maxXYZ": [
+        0.805,
+        1.348,
+        0.454
+      ],
+      "triangles": 290,
+      "limit": 300,
+      "trianglesPerMesh": {
+        "cart_mesh": 290
+      },
+      "localMarkers": {},
+      "front": "+Z"
+    },
+    "bicycle": {
+      "file": "GLB/bicycle.glb",
+      "material": [
+        "Fixed"
+      ],
+      "sizeXYZ": [
+        1.669753,
+        1.006828,
+        0.488895
+      ],
+      "minXYZ": [
+        -0.834877,
+        0.0,
+        -0.248535
+      ],
+      "maxXYZ": [
+        0.834877,
+        1.006828,
+        0.24036
+      ],
+      "triangles": 300,
+      "limit": 300,
+      "trianglesPerMesh": {
+        "bicycle_mesh": 300
+      },
+      "localMarkers": {},
+      "front": "+Z"
+    },
+    "planter": {
+      "file": "GLB/planter.glb",
+      "material": [
+        "Fixed"
+      ],
+      "sizeXYZ": [
+        0.67333,
+        0.961,
+        0.6367
+      ],
+      "minXYZ": [
+        -0.30033,
+        0.0,
+        -0.299
+      ],
+      "maxXYZ": [
+        0.373,
+        0.961,
+        0.3377
+      ],
+      "triangles": 120,
+      "limit": 120,
+      "trianglesPerMesh": {
+        "planter_mesh": 120
+      },
+      "localMarkers": {},
+      "front": "+Z"
+    },
+    "garden_bed": {
+      "file": "GLB/garden_bed.glb",
+      "material": [
+        "Fixed"
+      ],
+      "sizeXYZ": [
+        2.4,
+        0.425,
+        1.2
+      ],
+      "minXYZ": [
+        -1.2,
+        0.0,
+        -0.6
+      ],
+      "maxXYZ": [
+        1.2,
+        0.425,
+        0.6
+      ],
+      "triangles": 244,
+      "limit": 250,
+      "trianglesPerMesh": {
+        "garden_bed_mesh": 244
+      },
+      "localMarkers": {},
+      "front": "+Z"
+    },
+    "tree_4": {
+      "file": "GLB/tree_4.glb",
+      "material": [
+        "Fixed"
+      ],
+      "sizeXYZ": [
+        3.909497,
+        5.345,
+        3.752674
+      ],
+      "minXYZ": [
+        -1.579498,
+        0.0,
+        -1.869596
+      ],
+      "maxXYZ": [
+        2.33,
+        5.345,
+        1.883078
+      ],
+      "triangles": 296,
+      "limit": 300,
+      "trianglesPerMesh": {
+        "tree_4_mesh": 296
+      },
+      "localMarkers": {},
+      "front": "+Z"
+    },
+    "tree_5": {
+      "file": "GLB/tree_5.glb",
+      "material": [
+        "Fixed"
+      ],
+      "sizeXYZ": [
+        2.454745,
+        2.975,
+        2.556609
+      ],
+      "minXYZ": [
+        -1.431788,
+        0.0,
+        -1.347996
+      ],
+      "maxXYZ": [
+        1.022957,
+        2.975,
+        1.208613
+      ],
+      "triangles": 246,
+      "limit": 250,
+      "trianglesPerMesh": {
+        "tree_5_mesh": 246
+      },
+      "localMarkers": {},
+      "front": "+Z"
+    },
+    "bird": {
+      "file": "GLB/bird.glb",
+      "material": [
+        "Fixed"
+      ],
+      "sizeXYZ": [
+        0.45,
+        0.132,
+        0.349
+      ],
+      "minXYZ": [
+        -0.225,
+        0.0,
+        -0.172
+      ],
+      "maxXYZ": [
+        0.225,
+        0.132,
+        0.177
+      ],
+      "triangles": 96,
+      "limit": 120,
+      "trianglesPerMesh": {
+        "Body": 56,
+        "WingL": 20,
+        "WingR": 20
+      },
+      "localMarkers": {
+        "WingL": [
+          0.046,
+          0.078,
+          0.012
+        ],
+        "WingR": [
+          -0.046,
+          0.078,
+          0.012
+        ]
+      },
+      "front": "+Z"
+    },
+    "butterfly": {
+      "file": "GLB/butterfly.glb",
+      "material": [
+        "Fixed"
+      ],
+      "sizeXYZ": [
+        0.18,
+        0.012439,
+        0.092
+      ],
+      "minXYZ": [
+        -0.09,
+        0.0,
+        -0.043
+      ],
+      "maxXYZ": [
+        0.09,
+        0.012439,
+        0.049
+      ],
+      "triangles": 40,
+      "limit": 40,
+      "trianglesPerMesh": {
+        "Body": 8,
+        "WingL": 16,
+        "WingR": 16
+      },
+      "localMarkers": {
+        "WingL": [
+          0.003,
+          0.004,
+          0.0
+        ],
+        "WingR": [
+          -0.003,
+          0.004,
+          0.0
+        ]
+      },
+      "front": "+Z"
+    }
+  }
+}

@@ -1,0 +1,10 @@
+# Integrasi Panen Jaya 13 / Desa hidup
+
+Pasang paket lengkap 21 model ke proyek Panen Jaya. Baca CATATAN.md, Ukuran.json dan Palet.json. Tinjau loader Three.js dan susunan desa di proyek sebelum mengubah kode. Gabungkan berdasarkan ID dengan aset yang sudah ada. Hindari duplikasi bila 13A, 13B, atau 13C sudah diimpor. Jangan memuat sumber Blender saat runtime. Pertahankan ekonomi, lalu lintas yang sudah ada dan fungsi angkut truck dari tugas 09.
+
+1. Susun enam tipe rumah di luar pagar. Hadapkan pintu ke jalan. Posisikan jalur warga sesuai DoorPoint dalam koordinat dunia. Beri ruang untuk teras dan tangga. Gunakan WallPaint dan wallTint untuk variasi warna rumah, SignArea untuk label dinamis warung.
+2. Pasang car_1, car_2, car_3 dan scooter di lajur yang sesuai. Periksa arah +X, jarak spion dan radius putar. Gunakan CarPaint dan carTint. Putar roda pada Z lokal berdasarkan jarak aktual dengan roda.mjs atau logika setara.
+3. Letakkan lamp_post, bench, well, cart, bicycle, planter, garden_bed, tree_4 dan tree_5 secara bervariasi sesuai ruang. Sisakan akses ke DoorPoint, tangga, gerbang, trotoar dan jalan. Gunakan SitPoint dan LightPoint bila sistem terkait tersedia. Tempatkan bird dan butterfly dengan gerak ringan di atas area aman. Gunakan kepak.mjs atau terapkan rotasi relatif sumbu X lokal yang setara. Pertahankan orientasi awal sayap dan pastikan keduanya terangkat bersama. Hentikan pembaruan objek di luar pandangan. Gunakan ulang geometri, tekstur dan material. Hindari lampu dinamis untuk setiap tiang.
+
+
+Baca arah dari assets[id].front, terapkan skala 0,85 tepat sekali dan pertahankan palet Fixed. Uji dengan kamera game dan Nara. Cek persimpangan, jalur pejalan kaki, pintu rumah, bangku, lalu lintas dua arah, putaran roda dan kepakan sayap. Ukur FPS, draw calls dan memori pada HP jika tersedia dengan sekitar 20 rumah, 6 kendaraan, 30 properti, 10 burung. Bandingkan dengan kondisi awal. Laporkan berkas yang berubah, hasil tes, tangkapan layar dan hal yang belum diuji.

@@ -29,7 +29,11 @@ sampingnya untuk host yang tidak bisa melayani `.glb` (versi online). Kalau sebu
 - Barang dan hewan: `tugas05`. Sawah: `tugas06`. Meja pasar `stall_1..8`: `tugas07AB`. Meja kasir: `tugas07C`.
 - Kandang ayam `coop_1..5`: `tugas08A_v2`. Kandang sapi `barn_1..5`: `tugas08B`. Ban berjalan: `tugas08C`.
 - Lingkungan (balai desa, truk, pohon, semak, jerami, pagar, hiasan kecil, tekstur tanah): `tugas09`.
-- Desa di luar pagar: rumah `house_1..6` (`tugas13A`), kendaraan `car_1..3` + `scooter` (`tugas13B`).
+- Desa di luar pagar dan hiasan (`assets/models/tugas13/`, paket lengkap 13A+13B+13C, satu salinan per model): rumah `house_1..6`,
+  kendaraan `car_1..3` + `scooter`, halaman desa `lamp_post`, `bench`, `well`, `cart`, `bicycle`, `planter`, `garden_bed`,
+  `tree_4` (kelapa), `tree_5` (pisang), satwa `bird`, `butterfly` (sayap mengepak).
+- Petak dan papan nama (`assets/models/tugas10/`): `pad_corner/edge/dash/fill` dirakit per ukuran petak, 21 ikon PNG (`Ikon/`).
+  Font Poppins 400/700 di `assets/fonts/` (lisensi SIL OFL 1.1, `OFL-Poppins.txt`).
 
 Nama objek dan penanda di GLB (`StackBase`, `SignArea`, `ScanPoint`, `ProductExit`, `StackSocket`, ...) dan nama klip
 animasi dipakai oleh game. Jangan diganti namanya.

@@ -2,7 +2,8 @@
 
 ## Status sekarang
 - Game: `index.html`, `style.css`, `js/main.js` (three.js 0.187, lokal di `lib/`).
-- Versi online (artifact "Panen Jaya") = kode dengan denah rapat + desa hidup (13A/13B), versi `1797721177-9adb` (19 Des 2026).
+- Versi online (artifact "Panen Jaya") = kode dengan kit petak/papan (tugas 10), desa lengkap 13A/13B/13C dan tanaman di dalam
+  farm, versi `1797724465-a19f` (19 Des 2026).
   Lihat "Versi online" di bagian Ekonomi incremental; setiap `.glb` punya `.json` base64 di sampingnya.
 - **Denah rapat + desa hidup TERPASANG (19 Des 2026)**, lihat bagian "Denah rapat" di bawah. Posisi di bagian "Denah kolom
   produk" yang berbeda dengan bagian itu adalah sejarah.
@@ -101,8 +102,8 @@
   kebun pohon buah di timur laut (lahan kosong Lv4+, sampai ada fitur baru).
 - Simpanan lama: `LAYOUT_VERSION` 8, `levels.farm` + 1 (Lv lama n = Lv baru n + 1, sawah/kandang tidak kehilangan lahan).
 - **Desa (`js/main.js` bagian "Village")**: ZIP pemilik `Panen_Jaya_13A.zip` (rumah) dan `13B.zip` (mobil) disalin ke
-  `assets/models/tugas13A/`, `tugas13B/` (+ `.json` base64). **13C (hiasan desa, `tree_4/5`, burung, kupu-kupu) BELUM ADA**:
-  pemilik belum mengirim; belum dijawab apakah ditunggu atau dibuat sederhana di kode.
+  `assets/models/tugas13A/`, `tugas13B/` (+ `.json` base64). Sejak 19 Des 2026 malam diganti paket lengkap
+  `assets/models/tugas13/` (13A+13B+13C, satu salinan; lihat "Kit petak/papan + 13C TERPASANG" di bawah).
   - `layoutVillage`: RNG ber-seed 1313 (sama tiap sesi), baris rumah menghadap jalan di utara (bagian balai + truk dikosongkan),
     baris kedua berlubang, kelompok barat (x −46..−22,5) dan timur (x1 maks + 9..+33) menghadap +z. 38 rumah, warna dinding acak
     dari `Palet.json`. `villageGreen`: pohon/semak/jerami di sela (ikut `place`/scatter, jadi tanpa draw call tambahan).
@@ -118,6 +119,43 @@
   save baru 167 → 172, gerbang 231 → 242, kandang 293 → 293; segitiga +40–60 rb (warga, mobil, pohon desa).
   BELUM dicek: HP sungguhan (berat/tidak), apakah warga tampak bertabrakan dengan pembeli di trotoar selatan, papan kosong
   `SignArea` warung (house_3) belum diisi tulisan.
+
+## Kit petak/papan (tugas 10) + desa 13C + tanaman dalam farm TERPASANG (19 Des 2026, permintaan pemilik)
+Pemilik: "Pasang kit petak dan papan, burung kupu-kupu tunggu 13C, yang saya lampirkan sudah mencakup semua model di
+pekerjaan 13" (ZIP `Panen_Jaya_13.zip` = 21 GLB) lalu "Jangan lupa untuk di dalam farmnya juga dihias" (dijawab: hanya
+tanaman, kepadatan sedang, ikut tumbuh saat farm diperluas). Semua visual saja: gameplay, harga, posisi petak, hitbox tidak berubah.
+- **Aset**: `assets/models/tugas13/` (paket 13 lengkap, `.json` base64 per GLB; `tugas13A/`, `tugas13B/` dihapus);
+  `assets/models/tugas10/` (4 GLB kit + `.json`, `Ikon/` 21 PNG, spesifikasi); `assets/fonts/` Poppins 400/700 woff2 +
+  `poppins.json` (base64, cadangan bila host menolak `.woff2`) + `OFL-Poppins.txt`.
+- **Petak (`class Pad`)**: dirakit dari `pad_fill/corner/edge/dash` menurut rumus spesifikasi (ukuran game ÷ 0,85, lalu ×0,85
+  sekali), digabung jadi satu geometri per petak dengan warna verteks (rentang isi/rim/dash) dan satu material Lambert bersama
+  (`PadKit`, polygonOffset agar tidak tertutup tanah). Lima status: tindakan (#387188, dash krem), diinjak (#25B9D9, dash aqua),
+  beli (#234C45, rim krem solid), beli berprogres (bidang #4CAE67 rounded-rect yang naik dari depan, poligon dipotong ulang
+  hanya saat progres berubah), terkunci (#687773, dash abu, ikon gembok + alasan). Label kanvas (±230 px/m, maks 512 px,
+  digambar ulang hanya saat isinya berubah) Poppins Bold dengan outline #25414A, ikon PNG (`PAD_ICON` per id DEFS).
+  Cincin waktu tindakan memakai tunggu ambil yang sudah ada (`stillT / PICK_STILL`) di petak ambil telur/susu.
+  Grup petak di y 0,02. Biaya: ±2 draw call per petak (+1 saat ada progres).
+- **Papan**: meja (warna Padi/Telur/Susu, ikon, nama, 8 bintang = level, semua menyala dari Lv8), BALAI DESA, nomor kasir 1–4;
+  kanvas 300 px tinggi sesuai rasio SignArea, SignArea disembunyikan, bidang baru dengan transform SignArea + 3 mm (`boardOn`).
+- **Label melayang**: emoji barang diganti ikon PNG (`setLabelText`), pil #234C45, Poppins, laju #D1EBC4, PENUH #FFE26E.
+- **13C desa** (`layoutProps`, seed 1314): 8 lampu jalan (tanpa cahaya nyata), 3 bangku di celah rumah menghadap jalan,
+  pot bunga di samping rumah, sepeda/bedeng di halaman klaster, gerobak di samping warung (`house_3`), sumur, 10 kelapa,
+  10 pisang. Tidak di jalan/trotoar/pintu (DoorPoint + 1,3 m)/halaman balai/truk/farm. Digabung ke mesh rumah per area
+  (material Fixed sama) = tanpa draw call tambahan. 80 properti.
+- **Burung dan kupu-kupu** (`loadCritters`, seed 1315): 9 burung memutar elips 4–7 m di atas farm/desa (kepak 3×/dtk, kadang
+  meluncur, miring di tikungan), 9 kupu-kupu di sekitar bunga farm dan bedeng/pot desa. Sayap diputar pada sumbu X lokal dari
+  rotasi engsel asli (setara `kepak.mjs`). InstancedMesh per bagian = 6 draw call; yang jauh dari kamera tidak diperbarui.
+- **Tanaman dalam farm** (`layoutFarmPlants`, seed 1316): pot bunga, bedeng sayur, pisang, kelapa (kelapa hanya dekat sisi
+  utara/barat). Kuota 12 di Lv1, +6 tiap level (60 total). Tiap tanaman milik level pagar pertama yang memuatnya dan tumbuh
+  saat lahan itu dibuka. Boleh berdiri di lahan cadangan (jalan tanah level berikutnya, petak yang belum muncul, petak sawah
+  yang belum dibeli); dicek tiap 0,5 dtk dan menyusut hilang saat lahan itu dipakai. Jalur ramai sawah–plaza–meja
+  (z −0,4..3,3) dikosongkan. Tanpa collider. 4 draw call.
+- **Diuji (headless)**: migrasi/jeda bayar/beli farm/animasi farm lolos; versi online tiruan dengan `.glb` dan `.woff2`
+  diblokir: font cadangan, kit, desa, 80 properti, 9 burung, 9 kupu-kupu, 60 tanaman, tanpa error. Draw call (baru/lama):
+  awal 173/165, plaza 240/226, gerbang 261/258, kandang 231/221; segitiga +3..25 rb.
+- Gambar: `preview/19_*.jpg`.
+- **Belum diuji**: FPS dan memori di HP sungguhan; keterbacaan teks petak di layar HP kecil; label warung (SignArea `house_3`)
+  belum diisi; SitPoint bangku belum dipakai (warga tidak duduk).
 
 ## Denah "kolom produk" TERPASANG (18 Des 2026, keputusan pemilik: pindah semua sekaligus)
 - Acuan: `prompt_chatgpt/12_usulan_kolom_produk.png`. Uji: `preview/11_kolom_produk_atas.jpg` (tampak atas, save penuh),
@@ -637,10 +675,13 @@ Main harus terasa memuaskan. Terapkan di semua tahap, bukan di akhir saja:
 ## Permintaan pemilik untuk sesi berikutnya
 - **SELESAI 19 Des 2026** (lihat "Denah rapat + desa hidup TERPASANG"): farm awal rapat + Perluas Farm lebih sering,
   tata ulang petak (plaza + baris belakang, pengaman diam 0,4 dtk), desa hidup dari 13A/13B.
-- **Masih menunggu jawaban pemilik:**
-  1. Paket 13C (hiasan desa, `tree_4/5`, burung, kupu-kupu) belum dikirim: tunggu, atau buat burung/kupu-kupu sederhana di kode?
-  2. Kit petak dan papan nama `Panen_Jaya_10.zip` (dilampirkan pemilik 19 Des 2026, belum disalin ke repo, berisi `pad_corner`,
-     `pad_edge`, `pad_dash`, `pad_fill`, 24 ikon PNG, `spesifikasi_petak_papan.md`): pasang?
+- **Usul pemilik 19 Des 2026 (MENUNGGU KONFIRMASI, kode belum diubah)**: "Mungkin untuk petanya saya minta chatgpt saja ya
+  yang buat kamu tinggal ikuti perintah dimana untuk meletakkannya". Dipahami: ChatGPT membuat denah/peta (letak rumah,
+  hiasan, pohon, mungkin bangunan farm), Claude memasang sesuai koordinat itu menggantikan susunan acak ber-seed. Perlu
+  dipastikan: peta mana (desa luar pagar saja, dalam farm, atau semuanya termasuk petak/bangunan), dan format kirimnya
+  (usul: Claude menulis prompt `prompt_chatgpt/` berisi sistem koordinat, batas, daftar model dan format JSON penempatan).
+- **SELESAI 19 Des 2026 (malam)**: kit petak/papan tugas 10, paket 13 lengkap (13C: hiasan desa, burung, kupu-kupu) dan
+  tanaman di dalam farm (lihat "Kit petak/papan (tugas 10) + desa 13C + tanaman dalam farm TERPASANG").
 - **Karakter dari ChatGPT, paket "Pasar Pagi" (18 Des 2026, MENUNGGU JAWABAN PEMILIK, kode belum diubah).** Pemilik membuat
   6 karakter di ChatGPT (Nara, Raka = petani; Bimo, Lila, Sari, Joko = pembeli; ZIP `Pasar_Pagi_Claude.zip`, belum disalin
   ke repo) dan mulai sekarang ingin membuat aset di ChatGPT; Claude menulis promptnya (`prompt_chatgpt/`). Model v2 buatan
