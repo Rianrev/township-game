@@ -38,10 +38,11 @@ const CARRY_LABEL_Y = 2.05;
 // never over another product's pick-up pad. Rice: the field south-west of the rice shelf. Eggs: the coop
 // right south of the egg shelf, its product door facing the shelf. Milk: the cow barn east of the milk
 // shelf, its product door facing west. The upgrade pads of each building are behind it (south).
-// Rice field: plots 1 m apart from the north-east plot at (x, z), growing west (-x) and south (+z) up to
+// Rice field: plots `pitch` apart (task 06: 1.18 m in package units × 0.85 = 1.003 m game, 0.10 m package gap
+// between the soils) from the north-east plot at (x, z), growing west (-x) and south (+z) up to
 // 9 × 9. It starts at 4 × 3 next to the rice shelf, grows to 6 × 6 on farm level 1 and to 9 × 9 after that
 // (FIELD_CAPS). Perluas Sawah adds 4 plots a level (the last level 1).
-const FIELD = { x: -4.6, z: 3.4, start: 12, add: 4, size: 9 };
+const FIELD = { x: -4.6, z: 3.4, start: 12, add: 4, size: 9, pitch: 1.18 * 0.85 };
 const FIELD_CAPS = [36, 81, 81, 81, 81, 81, 81, 81]; // per farm level: 6 × 6, then 9 × 9
 const FIELD_MAX = FIELD_CAPS[FIELD_CAPS.length - 1];
 // the order plots are added in: rectangles (columns c0..c1 × rows r0..r1), each filled row by row ('r') or
@@ -53,7 +54,7 @@ for (const [c0, c1, r0, r1, by] of [[0, 3, 0, 2, 'r'], [0, 3, 3, 3, 'r'], [4, 5,
 }
 function fieldSlot(k) {
   const [c, r] = FIELD_ORDER[k];
-  return [FIELD.x - c, FIELD.z + r];
+  return [FIELD.x - c * FIELD.pitch, FIELD.z + r * FIELD.pitch];
 }
 // Animal pens: the middle of the pen's front fence, the side the products come out on (see BARNS).
 // The coop's pen goes south from z, its crate is north of it; the barn's pen goes east from x, crate west.
@@ -431,7 +432,7 @@ const PACK_SCALE = 0.85;
 const ANIMAL_GAIT = { chicken: 1.06 * PACK_SCALE, cow: 0.59 * PACK_SCALE };
 const CRATE_GRID = { egg: [5, 2, 0.39, 0.35], milk: [4, 2, 0.38, 0.33] };
 const ANIMAL_CLIPS = {}; // root name → { Idle, Walk, Peck | Graze }
-// ChatGPT packages: task 05 (items, crates, animals), 08A v2 (coop_1..5), 08B (barn_1..5) and 08C (the modular
+// ChatGPT packages: task 05 (items, crates, animals), 06 (soil, rice_plant), 08A v2 (coop_1..5), 08B (barn_1..5) and 08C (the modular
 // conveyor: conveyor, conveyor_leg, conveyor_slat); they replace the assets.glb models of the same name. Hosts that can't serve .glb get the same file as base64 in .json.
 async function loadPack(path) {
   const loader = new GLTFLoader();
@@ -443,7 +444,7 @@ async function loadPack(path) {
     return loader.parseAsync(bytes.buffer, '');
   }
 }
-const packs = await Promise.all(['tugas05/Panen_Jaya_05', 'tugas08A_v2/Panen_Jaya_08A_v2', 'tugas08B/Panen_Jaya_08B', 'tugas08C/Panen_Jaya_08C'].map((p) => loadPack('assets/models/' + p)));
+const packs = await Promise.all(['tugas05/Panen_Jaya_05', 'tugas06/Panen_Jaya_06', 'tugas08A_v2/Panen_Jaya_08A_v2', 'tugas08B/Panen_Jaya_08B', 'tugas08C/Panen_Jaya_08C'].map((p) => loadPack('assets/models/' + p)));
 for (const gltf of packs) {
   const roots = [...gltf.scene.children];
   for (const root of roots) {
@@ -1269,23 +1270,43 @@ function dustAt(F) {
 }
 
 // ================= Field (rice) =================
+// ChatGPT task 06 (assets/models/tugas06/Panen_Jaya_06.glb): soil → SoilMesh and rice_plant → Sprout / Young /
+// Ripe, found by their exact names. The source scene is never added to the world: the whole field is one
+// InstancedMesh per mesh (soil + three stages) sharing the GLB's geometry and material (palette, nearest), so it
+// costs 4 draw calls (+ shadow) at any size and each plot shows exactly one stage. Instances are handed out again
+// every frame, so an instance index is not a plot: gameplay keeps the plot objects in `plots`.
+// Plot: soil at local y 0, the plant's base at y 0.14 (package units), the package scale 0.85 applied once.
+// A random yaw is given to the plant only (once per plot); Young grows scale.y 0.5 → 1 and Ripe sways ±2° about
+// local z under that yaw, rebuilt from the base every frame (nothing accumulates).
 const plots = [];
 let growTime = RICE_GROW;
+const RICE_YOUNG = 0.30; // progress where Sprout becomes Young
+const PLANT_BASE_Y = 0.14, RIPE_SWAY = 2 * Math.PI / 180;
+const fieldMeshes = {};
+for (const [rootName, name] of [['soil', 'SoilMesh'], ['rice_plant', 'Sprout'], ['rice_plant', 'Young'], ['rice_plant', 'Ripe']]) {
+  const src = ASSETS[rootName]?.getObjectByName(name);
+  if (!src?.isMesh) throw new Error(`Panen_Jaya_06.glb: ${rootName} → ${name} not found`);
+  const im = new THREE.InstancedMesh(src.geometry, src.material, FIELD_MAX);
+  im.name = 'field_' + name;
+  im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  im.count = 0;
+  im.castShadow = true; im.receiveShadow = true;
+  im.frustumCulled = false; // instances move every frame; the field is small
+  scene.add(im);
+  fieldMeshes[name] = im;
+}
 function addPlot(x, z, animate, delay = 0) {
-  const g = new THREE.Group(); g.position.set(x, 0, z); scene.add(g);
-  g.add(asset('soil'));
-  const plant = asset('rice_plant'); plant.position.y = 0.12; plant.rotation.y = rand(0, 6); g.add(plant);
-  const plot = { x, z, g, plant, stalks: plant.getObjectByName('Stalks'), grains: plant.getObjectByName('Grains'), ripe: false, t: rand(0, growTime * 0.9), reserved: null };
-  plot.grains.visible = false;
+  // `g` only holds the plot's place and pop-in scale (it is not in the scene)
+  const g = new THREE.Object3D(); g.position.set(x, 0, z);
+  const plot = { x, z, g, yaw: rand(0, Math.PI * 2), phase: rand(0, Math.PI * 2), ripe: false, t: rand(0, growTime * 0.9), reserved: null };
   plots.push(plot);
   if (animate) popIn(g, 0.45, delay);
   return plot;
 }
-function setPlotRipe(p, ripe) {
-  p.ripe = ripe;
-  p.grains.visible = ripe;
-  p.stalks.traverse((o) => { if (o.isMesh) o.material = mat(ripe ? 0xc9c24a : 0x5fbf3a); });
-}
+function setPlotRipe(p, ripe) { p.ripe = ripe; }
+// normalised growth 0..1 (the current growTime includes Pupuk)
+const plotProgress = (p) => (p.ripe ? 1 : Math.min(1, p.t / growTime));
+function plotStage(k) { return k < RICE_YOUNG ? 'Sprout' : k < 1 ? 'Young' : 'Ripe'; }
 // add the plots that are bought and fit on the farm's land as it is shown
 const fieldCenter = new V3(FIELD.x - 1.5, 0, FIELD.z + 1);
 function syncField(animate) {
@@ -1298,18 +1319,39 @@ function syncField(animate) {
   for (const p of plots) { x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x); z0 = Math.min(z0, p.z); z1 = Math.max(z1, p.z); }
   fieldCenter.set((x0 + x1) / 2, 0, (z0 + z1) / 2);
 }
+const _plotM = new THREE.Matrix4(), _plantM = new THREE.Matrix4(), _stageM = new THREE.Matrix4();
+const _fpPos = new V3(), _fpScale = new V3(), _fpQ = new THREE.Quaternion(), _fpE = new THREE.Euler(), _fpZero = new V3();
+const _packM = new THREE.Matrix4().makeScale(PACK_SCALE, PACK_SCALE, PACK_SCALE);
+const _fieldN = { SoilMesh: 0, Sprout: 0, Young: 0, Ripe: 0 };
 function updatePlots(dt) {
+  const now = performance.now() / 1000;
+  for (const k in _fieldN) _fieldN[k] = 0;
+  const put = (name, m) => fieldMeshes[name].setMatrixAt(_fieldN[name]++, m);
   for (const p of plots) {
-    if (p.ripe) { p.plant.rotation.z = Math.sin(performance.now() / 500 + p.x) * 0.04; continue; }
-    p.t += dt;
-    const s = Math.min(1, p.t / growTime);
-    p.plant.scale.y = 0.15 + 0.85 * s;
-    if (s >= 1) setPlotRipe(p, true);
+    if (!p.ripe) { p.t += dt; if (p.t >= growTime) setPlotRipe(p, true); }
+    const k = plotProgress(p), stage = plotStage(k);
+    p.g.updateMatrix();
+    _plotM.multiplyMatrices(p.g.matrix, _packM); // place + pop-in, then the package scale once
+    put('SoilMesh', _plotM);
+    // the plant's parent: base at y 0.14, the plot's yaw
+    _fpQ.setFromEuler(_fpE.set(0, p.yaw, 0));
+    _plantM.compose(_fpPos.set(0, PLANT_BASE_Y, 0), _fpQ, _fpScale.set(1, 1, 1));
+    // the stage mesh: Young grows in y, Ripe sways about z from the clump's base
+    const sy = stage === 'Young' ? 0.5 + 0.5 * (k - RICE_YOUNG) / (1 - RICE_YOUNG) : 1;
+    const rz = stage === 'Ripe' ? Math.sin(now * 2 + p.phase) * RIPE_SWAY : 0;
+    _fpQ.setFromEuler(_fpE.set(0, 0, rz));
+    _stageM.compose(_fpZero, _fpQ, _fpScale.set(1, sy, 1));
+    put(stage, _stageM.premultiply(_plantM).premultiply(_plotM));
+  }
+  for (const name in fieldMeshes) {
+    const im = fieldMeshes[name];
+    im.count = _fieldN[name];
+    if (im.count) im.instanceMatrix.needsUpdate = true;
   }
 }
 function harvest(p, stack) {
   setPlotRipe(p, false);
-  p.t = 0; p.reserved = null; p.plant.scale.y = 0.15;
+  p.t = 0; p.reserved = null; // back to Sprout at once
   const item = makeItem('rice');
   item.position.set(p.x, 0.5, p.z);
   scene.add(item);
@@ -2604,7 +2646,7 @@ const intro = () => { if (!state.seenIntro) { state.seenIntro = true; setTimeout
 if (!HEROES.includes(state.hero)) openPicker(); else intro();
 
 // for automated checks only: index.html?debug exposes the game objects
-if (new URLSearchParams(location.search).has('debug')) window.PJ = { THREE, scene, camera, renderer, sun, payToWallet, DEFS, STALL_TYPES, BARNS, LANES, FIELD, FARM_LEVELS, GATE, player, customers, lanes, workers, stalls, barns, state, setHero };
+if (new URLSearchParams(location.search).has('debug')) window.PJ = { THREE, scene, camera, renderer, sun, payToWallet, DEFS, STALL_TYPES, BARNS, LANES, FIELD, FARM_LEVELS, GATE, plots, fieldMeshes, plotStage, plotProgress, updatePlots, get growTime() { return growTime; }, player, customers, lanes, workers, stalls, barns, state, setHero };
 
 // ================= Main loop =================
 let last = performance.now();

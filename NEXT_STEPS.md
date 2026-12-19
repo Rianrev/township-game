@@ -64,6 +64,23 @@
   (4 pasang kaki, 17–18 bilah) di skala 0,82 dan 1, tanpa error; `preview/12_ban_08C_atas.jpg`, `preview/12_ban_08C_kamera.jpg`.
   Belum dicek di HP (frame timing).
 
+- **Sawah 06 TERPASANG (19 Des 2026)**: `assets/models/tugas06/` (ZIP pemilik `Panen_Jaya_06.zip`; `soil` → `SoilMesh`,
+  `rice_plant` → `Sprout` / `Young` / `Ripe`, dimuat `loadPack`, menimpa `soil` / `rice_plant` lama dari `assets.glb`).
+  Bagian "Field (rice)" di `js/main.js`: seluruh sawah = 4 `InstancedMesh` (tanah + satu per tahap, maks `FIELD_MAX`, geometry
+  dan material GLB asli dipakai bersama, material asli PBR + palet nearest seperti paket lain). Matriks instance dihitung
+  ulang tiap frame dari dasar: posisi petak + skala popIn (`plot.g`, Object3D di luar scene) × 0,85 × [tanah | pangkal
+  y 0,14 paket × yaw acak per petak (`plot.yaw`) × tahap]. Indeks instance dibagi ulang tiap frame, ID petak = objek di `plots`.
+  Tahap dari `plotProgress(p)` = t / `growTime` (termasuk Pupuk): < 0,30 Sprout; < 1 Young dengan scale.y 0,5 + 0,5 ×
+  (p − 0,3) / 0,7; ≥ 1 Ripe dengan ayunan sin(2t + `plot.phase`) × 2° di z lokal. Panen → t = 0 → Sprout seketika; barang tetap
+  `makeItem('rice')` (ikat padi tugas 05). `FIELD.pitch` = 1,18 × 0,85 = 1,003 m (dulu 1 m), radius panen tidak diubah (0,75).
+  Uji headless (`preview/13_sawah_06_kamera.jpg`: 4×3, 6×6, 9×9 campuran, 9×9 matang): transisi 0 / 29,9 / 30 / 65 / 99,9 / 100%
+  dan panen → satu tahap per petak, scale.y Young 0,5 / 0,75 / 0,999, yaw sama di semua tahap, pangkal y 0,119 game; save penuh
+  (81 petak, Pupuk 40 → growTime 1,75 dtk, pegawai sawah) 150 frame × 8 langkah tanpa petak ganda/hilang; muat ulang dan tab
+  tersembunyi → kembali tanpa error. Draw call: 9×9 lama ±763 → 283 (semua matang), 4×3 364 → 294. `window.PJ` (debug) berisi
+  `plots`, `fieldMeshes`, `updatePlots`, `growTime` (`PJ.steps = -1` membekukan simulasi).
+  BELUM dicek: HP sungguhan (waktu frame headless ±4 FPS tidak bermakna); versi online (`Panen_Jaya_06.json` base64 belum dibuat);
+  `soil` / `rice_plant` lama masih dibuat `build_assets.py` (boleh dihapus dari build).
+
 ## Bug yang dilaporkan pemilik (kerjakan dulu di sesi berikutnya)
 1. **Perluas Sawah tidak berfungsi.** DIPERBAIKI 17 Des 2026 (lihat "Sawah di selatan meja" di bawah). Penyebab: setelah
    pembelian pertama sawah tidak bertambah petak (hanya angka produksi), jadi di layar tidak ada yang berubah.
@@ -536,8 +553,8 @@ Main harus terasa memuaskan. Terapkan di semua tahap, bukan di akhir saja:
         `rice` sekarang berpusat (model lama x −0,25..0,37).
       - Wadah: tata barang dari Empty `StackBase` (bukan angka tetap 0,24/0,22). `milk_crate` baru memanjang ke X: hapus
         `rotation.y = PI/2` dan tukar grid menjadi 4 × 2 (dx 0,32, dz 0,28 ukuran game).
-      - Padi: tiga mesh `Sprout`/`Young`/`Ripe` ganti `Stalks`/`Grains` + ganti warna (`setPlotRipe`); skala Y `Young`
-        0,5→1. Hewan: putar klip Idle/Walk/Peck/Graze lewat AnimationMixer, hapus lompatan y ayam.
+      - Padi: SELESAI (tugas 06, lihat "Sawah 06 TERPASANG").
+         Hewan: putar klip Idle/Walk/Peck/Graze lewat AnimationMixer, hapus lompatan y ayam.
       - Meja: `StackBase` (y 1,06 paket = 0,9 game); `SignArea` (bidang) ganti Empty `SignAnchor` yang ukurannya disimpan di
         skala. Meja kasir `checkout` ganti kotak three.js di `Lane` (`SignArea` = nomor jalur, `ScanPoint`). Uang `money`
         ganti `makeBill` (tinggi 0,10 paket = 0,085 game, sama dengan grid tumpukan).

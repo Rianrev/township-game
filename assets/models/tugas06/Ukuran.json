@@ -1,0 +1,127 @@
+{
+  "file": "Panen_Jaya_06.glb",
+  "units": "m",
+  "up": "+Y",
+  "plantBaseY": 0.14,
+  "gridPitch": 1.18,
+  "gap": 0.1,
+  "material": "Fixed",
+  "palette": [
+    64,
+    64
+  ],
+  "models": [
+    {
+      "root": "soil",
+      "mesh": "SoilMesh",
+      "triangles": 116,
+      "sizeXYZ": [
+        1.08,
+        0.14,
+        1.08
+      ],
+      "minXYZ": [
+        -0.54,
+        0.0,
+        -0.54
+      ],
+      "maxXYZ": [
+        0.54,
+        0.14,
+        0.54
+      ]
+    },
+    {
+      "root": "rice_plant",
+      "mesh": "Sprout",
+      "triangles": 80,
+      "sizeXYZ": [
+        0.325407,
+        0.207,
+        0.26761
+      ],
+      "minXYZ": [
+        -0.155704,
+        0.0,
+        -0.133504
+      ],
+      "maxXYZ": [
+        0.169704,
+        0.207,
+        0.134106
+      ],
+      "maxDiameterAnyYawInclSway": 0.381895
+    },
+    {
+      "root": "rice_plant",
+      "mesh": "Young",
+      "triangles": 288,
+      "sizeXYZ": [
+        0.776673,
+        0.71,
+        0.782407
+      ],
+      "minXYZ": [
+        -0.382827,
+        0.0,
+        -0.359248
+      ],
+      "maxXYZ": [
+        0.393847,
+        0.71,
+        0.423159
+      ],
+      "maxDiameterAnyYawInclSway": 0.892961
+    },
+    {
+      "root": "rice_plant",
+      "mesh": "Ripe",
+      "triangles": 342,
+      "sizeXYZ": [
+        0.829975,
+        0.811874,
+        0.762364
+      ],
+      "minXYZ": [
+        -0.417065,
+        0.0,
+        -0.370845
+      ],
+      "maxXYZ": [
+        0.41291,
+        0.811874,
+        0.391519
+      ],
+      "maxDiameterAnyYawInclSway": 0.911773
+    }
+  ],
+  "gridTests": [
+    {
+      "columns": 4,
+      "rows": 3,
+      "footprintXZ": [
+        4.62,
+        3.44
+      ],
+      "trianglesAllRipe": 5496
+    },
+    {
+      "columns": 6,
+      "rows": 6,
+      "footprintXZ": [
+        6.98,
+        6.98
+      ],
+      "trianglesAllRipe": 16488
+    },
+    {
+      "columns": 9,
+      "rows": 9,
+      "footprintXZ": [
+        10.52,
+        10.52
+      ],
+      "trianglesAllRipe": 37098
+    }
+  ]
+}
