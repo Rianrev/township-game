@@ -683,8 +683,9 @@ Main harus terasa memuaskan. Terapkan di semua tahap, bukan di akhir saja:
   (`mapZ`: z < −13,2 digeser `NORTH_SHIFT`). Warga dan pembeli berjalan di tengah trotoar. Padang sapi: tiap tingkat 3 m lebih
   lebar (1,5 m tiap sisi) dan 1,5 m lebih dalam ke timur; petak Tambah Sapi/Pakan Sapi/Kandang Sapi z 8,6 → 9,6, petak pegawai
   sapi 11,1 → 12,1, jalan tanahnya ikut. Tanaman peta 14 yang kini berada di lahan tetap dilewati (saat ini tidak ada; 60
-  tetap). Catatan: `prompt_chatgpt/14_peta/zona.json` dan denahnya masih memakai jalan dan padang lama; buat ulang bila
-  meminta peta baru ke ChatGPT. Gambar: `preview/20_jalan_lebar.jpg`, `preview/20_padang_sapi_lebar.jpg`.
+  tetap). `prompt_chatgpt/14_peta/zona.json`, denahnya dan angka jalan di prompt 14 sudah dibuat ulang untuk jalan dan
+  padang baru (data dari `PJ` di mode `?debug`; `model`, `warna_dinding_rumah`, `satwa` dibawa dari versi lama; `desa_sekarang`
+  dan `farm_sekarang` = peta 14 yang terpasang). Gambar: `preview/20_jalan_lebar.jpg`, `preview/20_padang_sapi_lebar.jpg`.
 - **Peta desa + dalam farm dari ChatGPT TERPASANG (20 Des 2026)**: pemilik: "Mungkin untuk petanya saya minta chatgpt saja
   ya yang buat kamu tinggal ikuti perintah dimana untuk meletakkannya", lalu "Ya buatkan promptnya, untuk desa dan dalam
   farm", lalu mengirim `Panen_Jaya_14.zip`. Prompt: `prompt_chatgpt/14_peta_desa_farm.md` + `prompt_chatgpt/14_peta/`

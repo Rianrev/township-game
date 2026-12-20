@@ -64,7 +64,7 @@ def plan(out, X0, X1, Z0, Z1, ppm, title, village=False):
     g = Z['pagar_farm']['gerbang_x']; d.line([px(g[0], -11), px(g[1], -11)], fill=(122, 176, 74), width=5)
     h = Z['balai_desa']['pusat']; rect([h[0] - 3.5, h[0] + 3.5, h[1] - 1.3, h[1] + 1.3], fill=(169, 107, 61), outline='black')
     d.text(px(h[0] - 1.6, h[1] - 0.4), 'BALAI', fill='white', font=f_m)
-    rect([-10.1, -7.1, -16.9, -15.3], fill=(40, 150, 130), outline='black')
+    rect([-10.1, -7.1, -19.3, -17.7], fill=(40, 150, 130), outline='black')  # the parked truck
     d.text((M, 8), title, fill='white', font=f_b)
     # legend
     lg = [((200, 40, 40), 'T = selalu terpakai (dilarang)'), ((255, 215, 0), 'K = dicadangkan nanti (hanya tanaman kecil)'), ((40, 120, 255), 'jalur ramai (kosongkan)'), ((150, 200, 95), 'lahan farm Lv9')]
@@ -74,6 +74,6 @@ def plan(out, X0, X1, Z0, Z1, ppm, title, village=False):
     for c, t in lg:
         d.rectangle([xx, yy, xx + 14, yy + 14], fill=c); d.text((xx + 18, yy - 1), t, fill='white', font=f_m); xx += 30 + int(d.textlength(t, font=f_m))
     img.save(out)
-plan(os.path.join(HERE, 'denah_farm.png'), -17, 28, -20, 24, 26, 'Panen Jaya - farm (meter; x ke timur, z ke selatan; kamera di selatan)')
+plan(os.path.join(HERE, 'denah_farm.png'), -17, 28, -22, 24, 26, 'Panen Jaya - farm (meter; x ke timur, z ke selatan; kamera di selatan)')
 plan(os.path.join(HERE, 'denah_desa.png'), -62, 78, -48, 38, 9, 'Panen Jaya - desa dan farm (meter; x ke timur, z ke selatan)', village=True)
 print('ok')

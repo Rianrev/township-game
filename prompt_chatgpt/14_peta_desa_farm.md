@@ -28,9 +28,9 @@ Kamu tidak perlu membuat model baru, cukup menentukan tempatnya.
   Rumah punya `pintu_lokal` (titik pintu pada rotasi 0).
 
 ## Isi peta sekarang
-- **Jalan** dari barat ke timur di z −13,2: aspal z −14,7..−11,7, trotoar z −15,2..−14,7 dan −11,7..−11,2. Mobil dan warga
-  berjalan otomatis di sana. Jangan menaruh apa pun di z −15,2..−11,2.
-- **Balai Desa** di utara jalan, di seberang gerbang (pusat −1, −17), dan **truk parkir** di baratnya (zona T2, T3).
+- **Jalan** dari barat ke timur di z −14,4: aspal 4 m (z −16,4..−12,4), trotoar 1,2 m (z −17,6..−16,4 dan −12,4..−11,2).
+  Mobil dan warga berjalan otomatis di sana. Jangan menaruh apa pun di z −17,6..−11,2.
+- **Balai Desa** di utara jalan, di seberang gerbang (pusat −1, −19,4), dan **truk parkir** di baratnya (zona T2, T3).
 - **Farm** di selatan jalan. Pagar utara tetap di z −11, gerbang x −3..1. Pagar barat/timur/selatan bergeser keluar
   setiap Perluas Farm (9 level, lihat `pagar_farm.level`): Lv1 x −11,3..2, z −11..7,8, sampai Lv9 x −14,2..24,5, z −11..21.
 - **T1–T22 (merah, `selalu_terpakai`)**: jalan, balai, truk, rak pasar, kasir, kandang ayam dan sapi (ukuran terbesar),
@@ -57,11 +57,11 @@ pohon pembatas pagar, serta taburan kecil rumput/bunga/batu yang mengisi rumput 
 ## Aturan desa (di luar pagar)
 1. Area desa: x −60..75, z −48..38, **di luar** lahan farm Lv9 dan pita pohon pembatas, tidak di jalan/trotoar,
    halaman balai (T2) atau truk (T3).
-2. Baris rumah pertama di utara jalan: depan rumah paling jauh z −15,35 (sedikit di belakang trotoar), pintu menghadap
+2. Baris rumah pertama di utara jalan: depan rumah paling jauh z −17,95 (sedikit di belakang trotoar), pintu menghadap
    jalan (rotasi 0). Rumah di selatan jalan (barat dan timur farm) sebaiknya rotasi 0 (menghadap kamera), atau 90/270 bila
    menghadap gang. Hindari rotasi 180 di selatan jalan (kamera hanya melihat punggung rumah).
 3. Sisakan 1,3 m kosong di depan setiap pintu dan minimal 1,4 m antar rumah. Rumah tidak saling tumpang tindih.
-4. Lampu jalan di sepanjang tepi utara trotoar (z ±−15,5) di celah antar rumah, kira-kira tiap 9–12 m. Bangku menghadap
+4. Lampu jalan di sepanjang tepi utara trotoar (z ±−17,9) di celah antar rumah, kira-kira tiap 9–12 m. Bangku menghadap
    jalan. Warung (`house_3`) sebaiknya dekat gerbang farm, dengan gerobak dan bangku di sampingnya.
 5. Yang paling sering terlihat kamera: baris utara jalan antara x −20 dan 30, dan sisi desa yang dekat pagar farm. Buat
    bagian itu paling hidup dan rapi. Bagian jauh boleh lebih sederhana.
