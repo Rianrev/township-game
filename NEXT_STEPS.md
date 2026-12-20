@@ -360,10 +360,10 @@ tanaman, kepadatan sedang, ikut tumbuh saat farm diperluas). Semua visual saja: 
 
 ## Hewan sebagai bangunan bertingkat (Tahap 2, selesai)
 - `BARNS` di awal `js/main.js` (bagian "Animal buildings"): per produk (`egg`, `milk`) jenis hewan, jumlah awal
-  (`start` 4 ayam / 2 sapi), hewan yang berkeliaran (`roam` 6 / 3), dan 5 `tiers` {cap, w, d, name}.
+  (`start` 6 ayam / 3 sapi, dulu 4 / 2 sampai 20 Des 2026), hewan yang berkeliaran (`roam` 6 / 3), dan 5 `tiers` {cap, w, d, name}.
   Daya tampung ayam 10 / 25 / 50 / 100 / 250, sapi 5 / 12 / 25 / 50 / 100. `w × d` = ukuran pagar per level.
 - Upgrade baru `coop_lv` dan `barn_lv` (`tier: 'egg' | 'milk'`, 4 harga = level 2..5): ayam 600 / 6 rb / 200 rb / 200 jt,
-  sapi 1,8 rb / 6 rb / 40 rb / 1,2 jt. Petak menampilkan "Upgrade Kandang · Lv N · muat X ayam".
+  sapi 1 rb / 5 rb / 40 rb / 1,2 jt (dulu 1,8 rb / 6 rb, lihat "Balancing telur dan susu"). Petak menampilkan "Upgrade Kandang · Lv N · muat X ayam".
 - `more_hen` / `more_cow` punya `capBy`: `animalCount(type)` = min(awal + level, daya tampung). Kalau penuh (`isFull`),
   petaknya jadi abu-abu "🔒 Kandang penuh / Upgrade kandang dulu" dan tidak bisa dibayar (`pad.locked`). Di level 5
   yang penuh, petaknya hilang (`maxLevel`). `redrawPad()` menggambar ulang semua petak setelah tiap pembelian.
@@ -387,8 +387,8 @@ tanaman, kepadatan sedang, ikut tumbuh saat farm diperluas). Semua visual saja: 
   baris kedua ("Lv N · muat 25"). Petak sawah di barat sawah baru (x -5,9 / -8,4, z 9); petak kandang ayam dan sapi di baris
   baru di selatan petak upgrade-nya (z 8,6), muncul mulai farm Lv4 (`farm: 4`, lahan itu baru terbuka di Lv4) dengan
   jalan tanah sendiri. Tidak ada "Tambah Pegawai".
-  Harga: sawah kecepatan 150 / 600 / 3 rb / 20 rb / 200 rb, tas 100 .. 8 jt; kandang kecepatan 1,5 rb .. 2 jt, tas 1 rb .. 15 jt;
-  sapi kecepatan 2,5 rb .. 4 jt, tas 1,5 rb .. 20 jt (dicek dengan simulasi penghasilan seperti Tahap 1).
+  Harga: sawah kecepatan 150 / 600 / 3 rb / 20 rb / 200 rb, tas 100 .. 8 jt; kandang kecepatan 1,5 rb .. 2 jt, tas 500 / 2 rb / 10 rb .. 15 jt;
+  sapi kecepatan 2,5 rb .. 4 jt, tas 700 / 3 rb / 15 rb .. 20 jt (dicek dengan simulasi penghasilan seperti Tahap 1).
 - **Tas pemain**: `BAG_CAPS` 8 → 150 (10 level), harga 35 / 90 / 200 / 400 / 1,5 rb / 8 rb / 40 rb / 400 rb / 3 jt.
 - **Tumpukan dan penghitung**: `Stack` punya `maxShown` dan `maxH`; barang di atas batas tetap ada di tumpukan tapi
   disembunyikan di slot teratas (`relayout`, `shown`, `topY`). Punggung pemain/pegawai (permintaan pemilik): tumpukan
@@ -673,6 +673,21 @@ Main harus terasa memuaskan. Terapkan di semua tahap, bukan di akhir saja:
 - Kandang ayam 08A v2 dan kandang sapi 08B sudah dipasang bersama denah "kolom produk" (18 Des 2026).
 
 ## Permintaan pemilik untuk sesi berikutnya
+- **Balancing telur dan susu (20 Des 2026)**: pemilik: "pembeli banyak namun produksi telur dan susu sangat lambat".
+  Penyebab: barang yang benar-benar keluar dari kandang (`phys`) dibatasi 10 ayam / 5 sapi × kecepatan maks ×2, jadi telur
+  0,8/dtk di awal (maks 4) dan susu 0,31/dtk (maks 1,54), padahal pembeli minta 4–8 barang. Upgrade di atas batas itu hanya
+  menaikkan harga per barang. Perubahan di `js/main.js`:
+  - `EGG_EVERY` 5 → 3 dtk, `MILK_EVERY` 6,5 → 3,5 dtk; nilai dasar `ITEMS` telur 5 → 3, susu 10 → 5,5 (uang per hewan sama).
+  - `phys = min(rate, PHYS_MAX)` (`PHYS_MAX` telur 8/dtk, susu 6/dtk): setiap Tambah Ayam/Sapi dan Pakan sekarang terlihat
+    sebagai produk yang lebih cepat sampai batas itu; `every = shown / phys` (laju keluar di pintu). Ayam/sapi yang tampil tetap 10 / 5.
+  - Mulai dengan 6 ayam (dulu 4) dan 3 sapi (dulu 2). Tambah Sapi 450 → 350, Pakan Sapi 500 → 450, Kandang Sapi Lv2/3 1,8 rb / 6 rb
+    → 1 rb / 5 rb. Tas Pegawai Kandang 1 rb / 3 rb → 500 / 2 rb, Tas Pegawai Sapi 1,5 rb / 5 rb → 700 / 3 rb (setelah produksi
+    cepat, pengangkutan oleh pegawai jadi batasnya).
+  - Simulasi beli-paling-untung: uang/dtk hampir sama dengan sebelumnya (12 mnt 1,2 rb → 1,5 rb; 20 mnt 58 rb → 68 rb).
+  - Uji di game (headless, pembeli + pegawai sungguhan, ±110 dtk game per simpanan), barang yang diambil pembeli per detik:
+    awal telur 0,76 → 1,78, susu 0,30 → 0,77; tengah (tas pegawai Lv2) telur 2,68 → 2,59 (dibatasi pengangkutan), susu 1,41 → 2,57;
+    tengah dengan tas pegawai Lv4 telur 3,45 → 4,87, susu 1,40 → 4,32. Tanpa error. Simpanan lama tetap jalan (+2 ayam, +1 sapi).
+  - Belum diuji: HP sungguhan; rasa main langsung. Kalau masih kurang: tas pegawai awal (`WORKER_CAPS[0]` 6) lebih besar.
 - **SELESAI 19 Des 2026** (lihat "Denah rapat + desa hidup TERPASANG"): farm awal rapat + Perluas Farm lebih sering,
   tata ulang petak (plaza + baris belakang, pengaman diam 0,4 dtk), desa hidup dari 13A/13B.
 - **Peta 14 revisi 2 dari ChatGPT TERPASANG (20 Des 2026)**: pemilik mengirim `Panen_Jaya_14_v2.zip` ("Ini yang baru"),

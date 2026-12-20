@@ -16,8 +16,8 @@ const ITEMS = {
   // h = height of one item (task 05 models: 0.31 / 0.35 / 0.42 package units × 0.85)
   // w × d = footprint in x × z (task 05 Aset.json × 0.85), used to fit the stall counters
   rice: { value: 2, h: 0.2635, w: 0.612, d: 0.2788 },
-  egg: { value: 5, h: 0.2975, w: 0.2749, d: 0.2737 },
-  milk: { value: 10, h: 0.357, w: 0.2516, d: 0.2516 },
+  egg: { value: 3, h: 0.2975, w: 0.2749, d: 0.2737 },
+  milk: { value: 5.5, h: 0.357, w: 0.2516, d: 0.2516 },
 };
 const BAG_CAPS = [8, 12, 16, 22, 30, 45, 65, 90, 120, 150];
 const SPEEDS = [4.2, 5.0, 5.8, 6.6];
@@ -133,15 +133,15 @@ const DEFS = [
   { id: 'more_hen', name: 'Tambah Ayam', icon: '🐔', base: 100, growth: 1.15, inf: true, prod: 'egg', capBy: 'egg', req: ['coop'], x: COOP.x - 3.0, z: 10.9, w: 2.2, d: 1.7, toast: 'Ayam bertambah! Telur makin banyak 🐔' },
   { id: 'hen_feed', name: 'Pakan Ayam', icon: '🌽', base: 120, growth: 1.9, inf: true, prod: 'egg', req: ['more_hen'], x: COOP.x, z: 10.9, w: 2.2, d: 1.7, toast: 'Ayam bertelur lebih cepat! 🌽' },
   { id: 'coop_lv', name: 'Kandang Ayam', icon: '🏠', prices: [600, 6000, 2e5, 2e8], tier: 'egg', req: ['more_hen'], x: COOP.x + 3.0, z: 10.9, w: 2.2, d: 1.7 },
-  { id: 'more_cow', name: 'Tambah Sapi', icon: '🐄', base: 450, growth: 1.15, inf: true, prod: 'milk', capBy: 'milk', req: ['cow'], x: PASTURE.x + 0.5, z: 9.6, w: 2.2, d: 1.7, toast: 'Sapi bertambah! Susu makin banyak 🐄' },
-  { id: 'cow_feed', name: 'Pakan Sapi', icon: '🌾', base: 500, growth: 1.9, inf: true, prod: 'milk', req: ['more_cow'], x: PASTURE.x + 3.5, z: 9.6, w: 2.2, d: 1.7, toast: 'Sapi menghasilkan susu lebih cepat! 🌾' },
-  { id: 'barn_lv', name: 'Kandang Sapi', icon: '🏠', prices: [1800, 6000, 4e4, 1.2e6], tier: 'milk', req: ['more_cow'], x: PASTURE.x + 6.5, z: 9.6, w: 2.2, d: 1.7 },
+  { id: 'more_cow', name: 'Tambah Sapi', icon: '🐄', base: 350, growth: 1.15, inf: true, prod: 'milk', capBy: 'milk', req: ['cow'], x: PASTURE.x + 0.5, z: 9.6, w: 2.2, d: 1.7, toast: 'Sapi bertambah! Susu makin banyak 🐄' },
+  { id: 'cow_feed', name: 'Pakan Sapi', icon: '🌾', base: 450, growth: 1.9, inf: true, prod: 'milk', req: ['more_cow'], x: PASTURE.x + 3.5, z: 9.6, w: 2.2, d: 1.7, toast: 'Sapi menghasilkan susu lebih cepat! 🌾' },
+  { id: 'barn_lv', name: 'Kandang Sapi', icon: '🏠', prices: [1000, 5000, 4e4, 1.2e6], tier: 'milk', req: ['more_cow'], x: PASTURE.x + 6.5, z: 9.6, w: 2.2, d: 1.7 },
   { id: 'worker_cow', name: 'Pegawai Sapi', icon: '🧑‍🌾', price: 450, req: ['cow'], ...plaza(2, 1), toast: 'Pegawai sapi mulai kerja! 🧑‍🌾' },
   // worker upgrades: in a row behind their place (south of the field, of the coop's upgrade pads, of the barn's),
   // on land that farm level 4 opens
   ...workerUpgrades('field', 'sawah', { spd: [150, 600, 3000, 2e4, 2e5], bag: [100, 400, 1500, 6000, 3e4, 2e5, 1.5e6, 8e6] }, [-6.6, 13.6], [-9.6, 13.6], 4),
-  ...workerUpgrades('coop', 'kandang', { spd: [1500, 6000, 3e4, 2e5, 2e6], bag: [1000, 3000, 1e4, 4e4, 2e5, 1e6, 4e6, 1.5e7] }, [COOP.x - 1.5, 13.5], [COOP.x + 1.5, 13.5], 4),
-  ...workerUpgrades('cow', 'sapi', { spd: [2500, 1e4, 5e4, 4e5, 4e6], bag: [1500, 5000, 1.5e4, 6e4, 3e5, 1.5e6, 6e6, 2e7] }, [PASTURE.x + 2.0, 12.1], [PASTURE.x + 5.0, 12.1], 4),
+  ...workerUpgrades('coop', 'kandang', { spd: [1500, 6000, 3e4, 2e5, 2e6], bag: [500, 2000, 1e4, 4e4, 2e5, 1e6, 4e6, 1.5e7] }, [COOP.x - 1.5, 13.5], [COOP.x + 1.5, 13.5], 4),
+  ...workerUpgrades('cow', 'sapi', { spd: [2500, 1e4, 5e4, 4e5, 4e6], bag: [700, 3000, 1.5e4, 6e4, 3e5, 1.5e6, 6e6, 2e7] }, [PASTURE.x + 2.0, 12.1], [PASTURE.x + 5.0, 12.1], 4),
 ];
 function workerUpgrades(kind, who, prices, spdAt, bagAt, farm) {
   const hire = 'worker_' + kind;
@@ -195,7 +195,7 @@ const STALL_TYPES = {
 // w × d = pen size in that frame (w across, d from the front fence back), so the barn's d runs east along x.
 const BARNS = {
   egg: {
-    kind: 'chicken', icon: '🐔', item: '🥚', at: COOP, rot: Math.PI, modelRot: Math.PI, yard: 1.5, start: 4, roam: 6, model: 'coop',
+    kind: 'chicken', icon: '🐔', item: '🥚', at: COOP, rot: Math.PI, modelRot: Math.PI, yard: 1.5, start: 6, roam: 6, model: 'coop',
     tierId: 'coop_lv', addId: 'more_hen', floor: 'chicken_yard', fence: FENCE_WOOD, unit: 'ayam',
     tiers: [
       { cap: 10, w: 3.8, d: 3.3, farm: 3, crate: 30, name: 'Kandang Kecil' },
@@ -206,7 +206,7 @@ const BARNS = {
     ],
   },
   milk: {
-    kind: 'cow', icon: '🐄', item: '🥛', at: PASTURE, rot: -Math.PI / 2, modelRot: Math.PI / 2, yard: 1.4, start: 2, roam: 3, model: 'barn',
+    kind: 'cow', icon: '🐄', item: '🥛', at: PASTURE, rot: -Math.PI / 2, modelRot: Math.PI / 2, yard: 1.4, start: 3, roam: 3, model: 'barn',
     tierId: 'barn_lv', addId: 'more_cow', floor: 'pasture', fence: FENCE_WHITE, unit: 'sapi',
     tiers: [
       // pens 1.5 m wider on each side and 1.5 m deeper than before 20 Dec 2026 (owner: "pagar kandang sapi juga bisa
@@ -246,7 +246,12 @@ const isMilestone = (lv) => milestoneCount(lv) > milestoneCount(lv - 1);
 // level as shown to the player (the field and the stalls start at level 1)
 const shownLevel = (d) => levelOf(d.id) + (d.off || 0);
 const msMult = (id) => 2 ** milestoneCount(shownLevel(DEF_BY_ID[id]));
-const RICE_GROW = 7, EGG_EVERY = 5, MILK_EVERY = 6.5;
+// balance of 20 Dec 2026 (owner: many buyers, eggs and milk far too slow): a hen lays every 3 s (was 5), a cow
+// gives milk every 3.5 s (was 6.5), with item values lowered to match (5 → 3, 10 → 5.5) so money per animal stays the same
+const RICE_GROW = 7, EGG_EVERY = 3, MILK_EVERY = 3.5;
+// items per second that actually come out of the building: the real rate up to this limit (before 20 Dec 2026 it
+// stopped at 10 hens / 5 cows at ×2 speed = 4 eggs / 1.5 milk per second, so most upgrades only raised the price)
+const PHYS_MAX = { egg: 8, milk: 6 };
 // plots bought (level L of Perluas Sawah), limited by the room the farm has (old saves may hold more levels)
 const plotsAt = (L) => Math.min(FIELD_MAX, FIELD.start + FIELD.add * L);
 const fieldPlots = (lv = farmLevel()) => Math.min(plotsAt(levelOf('field2')), FIELD_CAPS[lv - 1]);
@@ -258,14 +263,14 @@ const PRODUCERS = {
     return { rate: n * speed / RICE_GROW, phys: n * ss / RICE_GROW, growTime: RICE_GROW / ss, mult: msMult('field2') * msMult('fert') };
   },
   egg() {
-    const n = animalCount('egg'), shown = Math.min(n, 10); // shown = how many lay eggs on screen
-    const speed = 1 + 0.25 * levelOf('hen_feed'), ss = Math.min(speed, 2);
-    return { count: n, shown, rate: n * speed / EGG_EVERY, phys: shown * ss / EGG_EVERY, every: EGG_EVERY / ss, mult: msMult('more_hen') * msMult('hen_feed') };
+    const n = animalCount('egg'), shown = Math.min(n, 10); // shown = how many hens walk around on screen
+    const speed = 1 + 0.25 * levelOf('hen_feed'), rate = n * speed / EGG_EVERY, phys = Math.min(rate, PHYS_MAX.egg);
+    return { count: n, shown, rate, phys, every: shown / phys, mult: msMult('more_hen') * msMult('hen_feed') };
   },
   milk() {
     const n = animalCount('milk'), shown = Math.min(n, 5);
-    const speed = 1 + 0.25 * levelOf('cow_feed'), ss = Math.min(speed, 2);
-    return { count: n, shown, rate: n * speed / MILK_EVERY, phys: shown * ss / MILK_EVERY, every: MILK_EVERY / ss, mult: msMult('more_cow') * msMult('cow_feed') };
+    const speed = 1 + 0.25 * levelOf('cow_feed'), rate = n * speed / MILK_EVERY, phys = Math.min(rate, PHYS_MAX.milk);
+    return { count: n, shown, rate, phys, every: shown / phys, mult: msMult('more_cow') * msMult('cow_feed') };
   },
 };
 const producing = (type) => type === 'rice' || (type === 'egg' ? levelOf('coop') > 0 : levelOf('cow') > 0);
