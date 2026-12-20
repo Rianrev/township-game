@@ -135,14 +135,17 @@ const MILL_UP = (z) => ({ x: -15.8, z, w: 2.2, d: 1.7 }); // the mill's upgrade 
 
 // Unlockable things. pos = pad centre, w/d = pad size.
 const DEFS = [
+// Balance of 20 Dec 2026 (owner: "lakukan balancing pada semuanya", preview/sim_seimbang.js): Farm Lv8/9 1e6/1e8 → 4e5/2e7,
+// Kandang Ayam Lv4/5 2e5/2e8 → 1e5/3e7, growth of the shelves 2 → 1.85 (milk 1.75), feed/fertiliser 1.9 → 1.8 (cow 1.7),
+// Kecepatan Giling 2.6 → 2.45: Farm Lv9 at min 73 (was 149), 1 jt/s at min 92 (was 141), milk no longer far behind.
 // Unlimited upgrades (`inf`) cost base × growth^level (`first` = price of level 1 if set): ×1.15 for the ones
 // that add animals, steeper for the multipliers (feed, fertiliser, stalls). `prod` is the product they raise, `off` = 1 when the thing already exists at level 0 (the field, the stalls).
 // `max` = last level (Perluas Sawah stops when the field is as big as the biggest farm holds); `field`: needs room on the farm.
-  { id: 'farm', name: 'Perluas Farm', icon: '🚜', prices: [15, 30, 250, 1500, 5000, 3e4, 1e6, 1e8], farmUp: true, req: ['field2'], ...plaza(1, 1) },
+  { id: 'farm', name: 'Perluas Farm', icon: '🚜', prices: [15, 30, 250, 1500, 5000, 3e4, 4e5, 2e7], farmUp: true, req: ['field2'], ...plaza(1, 1) },
   { id: 'field2', name: 'Perluas Sawah', icon: '🌾', first: 20, base: 45, growth: 1.45, inf: true, max: Math.ceil((FIELD_MAX - FIELD.start) / FIELD.add), field: true, prod: 'rice', off: 1, req: [], ...plaza(1, 4), toast: 'Sawah makin luas! 🌾' },
-  { id: 'up_rice', name: 'Meja Padi', icon: '🏪', base: 50, growth: 2, inf: true, prod: 'rice', off: 1, req: ['field2'], ...plaza(0, 4), stall: 'rice' },
+  { id: 'up_rice', name: 'Meja Padi', icon: '🏪', base: 50, growth: 1.85, inf: true, prod: 'rice', off: 1, req: ['field2'], ...plaza(0, 4), stall: 'rice' },
   { id: 'coop', name: 'Kandang Ayam', icon: '🐔', price: 45, req: ['farm'], farm: 3, x: COOP.x, z: COOP.z + 1.7, w: 3.8, d: 3.3, toast: 'Kandang ayam dibuka! Telur punya meja sendiri 🥚' },
-  { id: 'up_egg', name: 'Meja Telur', icon: '🏪', base: 140, growth: 2, inf: true, prod: 'egg', off: 1, req: ['coop'], ...plaza(0, 3), stall: 'egg' },
+  { id: 'up_egg', name: 'Meja Telur', icon: '🏪', base: 140, growth: 1.85, inf: true, prod: 'egg', off: 1, req: ['coop'], ...plaza(0, 3), stall: 'egg' },
   { id: 'bag', name: 'Tas Besar', icon: '🎒', prices: [35, 90, 200, 400, 1500, 8000, 4e4, 4e5, 3e6], info: (i) => `muat ${BAG_CAPS[i]}`, req: ['field2'], ...plaza(1, 2), toast: () => `Tas muat ${BAG_CAPS[levelOf('bag')]} barang! 🎒` },
   // checkout: Pegawai Kasir serves lane 1 (plaza A1, the pad nearest the lanes; Kecepatan Kasir takes that spot
   // afterwards); Tambah Kasir stands where the next lane will be (see padPlace)
@@ -155,16 +158,16 @@ const DEFS = [
   { id: 'crew_field', name: 'Tambah Pegawai Sawah', icon: '👨‍🌾', prices: [1500, 8000], crew: true, req: ['worker_field'], farm: 4, x: -12.6, z: 13.6, w: 2.2, d: 1.7,
     toast: () => `Pegawai sawah ke-${1 + levelOf('crew_field')} mulai kerja! 👨‍🌾` },
   { id: 'shoes', name: 'Sepatu Cepat', icon: '👟', prices: [60, 150, 320], req: ['kasir'], ...plaza(2, 3), toast: 'Jalan makin cepat! 👟' },
-  { id: 'fert', name: 'Pupuk', icon: '🧪', base: 70, growth: 1.9, inf: true, prod: 'rice', req: ['worker_field'], ...plaza(1, 3), toast: 'Padi tumbuh lebih cepat! 🧪' },
+  { id: 'fert', name: 'Pupuk', icon: '🧪', base: 70, growth: 1.8, inf: true, prod: 'rice', req: ['worker_field'], ...plaza(1, 3), toast: 'Padi tumbuh lebih cepat! 🧪' },
   { id: 'worker_coop', name: 'Pegawai Kandang', icon: '👷', price: 200, req: ['worker_field'], ...plaza(2, 2), toast: 'Pegawai kandang mulai kerja! 👷' },
   { id: 'cow', name: 'Peternakan Sapi', icon: '🐄', price: 300, req: ['worker_coop'], farm: 4, x: PASTURE.x + 2.2, z: PASTURE.z, w: 4.4, d: 3.6, toast: 'Peternakan sapi dibuka! Susu punya meja sendiri 🥛' },
-  { id: 'up_milk', name: 'Meja Susu', icon: '🏪', base: 350, growth: 2, inf: true, prod: 'milk', off: 1, req: ['cow'], ...plaza(0, 2), stall: 'milk' },
+  { id: 'up_milk', name: 'Meja Susu', icon: '🏪', base: 350, growth: 1.75, inf: true, prod: 'milk', off: 1, req: ['cow'], ...plaza(0, 2), stall: 'milk' },
   // `capBy`: adds animals only up to what the building of that product holds (BARNS); `tier`: the building upgrade
   { id: 'more_hen', name: 'Tambah Ayam', icon: '🐔', base: 100, growth: 1.15, inf: true, prod: 'egg', capBy: 'egg', req: ['coop'], x: COOP.x - 3.0, z: 10.9, w: 2.2, d: 1.7, toast: 'Ayam bertambah! Telur makin banyak 🐔' },
-  { id: 'hen_feed', name: 'Pakan Ayam', icon: '🌽', base: 120, growth: 1.9, inf: true, prod: 'egg', req: ['more_hen'], x: COOP.x, z: 10.9, w: 2.2, d: 1.7, toast: 'Ayam bertelur lebih cepat! 🌽' },
-  { id: 'coop_lv', name: 'Kandang Ayam', icon: '🏠', prices: [600, 6000, 2e5, 2e8], tier: 'egg', req: ['more_hen'], x: COOP.x + 3.0, z: 10.9, w: 2.2, d: 1.7 },
+  { id: 'hen_feed', name: 'Pakan Ayam', icon: '🌽', base: 120, growth: 1.8, inf: true, prod: 'egg', req: ['more_hen'], x: COOP.x, z: 10.9, w: 2.2, d: 1.7, toast: 'Ayam bertelur lebih cepat! 🌽' },
+  { id: 'coop_lv', name: 'Kandang Ayam', icon: '🏠', prices: [600, 6000, 1e5, 3e7], tier: 'egg', req: ['more_hen'], x: COOP.x + 3.0, z: 10.9, w: 2.2, d: 1.7 },
   { id: 'more_cow', name: 'Tambah Sapi', icon: '🐄', base: 350, growth: 1.15, inf: true, prod: 'milk', capBy: 'milk', req: ['cow'], x: PASTURE.x + 0.5, z: 9.6, w: 2.2, d: 1.7, toast: 'Sapi bertambah! Susu makin banyak 🐄' },
-  { id: 'cow_feed', name: 'Pakan Sapi', icon: '🌾', base: 450, growth: 1.9, inf: true, prod: 'milk', req: ['more_cow'], x: PASTURE.x + 3.5, z: 9.6, w: 2.2, d: 1.7, toast: 'Sapi menghasilkan susu lebih cepat! 🌾' },
+  { id: 'cow_feed', name: 'Pakan Sapi', icon: '🌾', base: 450, growth: 1.7, inf: true, prod: 'milk', req: ['more_cow'], x: PASTURE.x + 3.5, z: 9.6, w: 2.2, d: 1.7, toast: 'Sapi menghasilkan susu lebih cepat! 🌾' },
   { id: 'barn_lv', name: 'Kandang Sapi', icon: '🏠', prices: [1000, 5000, 4e4, 1.2e6], tier: 'milk', req: ['more_cow'], x: PASTURE.x + 6.5, z: 9.6, w: 2.2, d: 1.7 },
   { id: 'worker_cow', name: 'Pegawai Sapi', icon: '🧑‍🌾', price: 450, req: ['cow'], ...plaza(2, 1), toast: 'Pegawai sapi mulai kerja! 🧑‍🌾' },
   // worker upgrades: in a row behind their place (south of the field, of the coop's upgrade pads, of the barn's),
@@ -176,7 +179,7 @@ const DEFS = [
   { id: 'mill', name: 'Penggilingan', icon: '🏭', price: 3000, req: ['worker_field'], farm: 5, x: MILL.x, z: -0.1, w: 2.6, d: 2.2, toast: 'Penggilingan dibuka! Meja padi sekarang menjual beras 🍚' },
   // prices lowered 20 Dec 2026 (owner asked if they were too dear; Pabrik Beras at 1,5e8 took ±80 min to pay back)
   { id: 'mill_lv', name: 'Penggilingan', icon: '🏠', prices: [5000, 5e4, 1e6, 2e7], millTier: true, req: ['mill'], farm: 5, ...MILL_UP(6.8) },
-  { id: 'mill_spd', name: 'Kecepatan Giling', icon: '⚡', first: 600, base: 5000, growth: 2.6, inf: true, prod: 'beras', req: ['mill'], farm: 5, ...MILL_UP(8.9), toast: 'Penggilingan makin cepat! ⚡' },
+  { id: 'mill_spd', name: 'Kecepatan Giling', icon: '⚡', first: 600, base: 5000, growth: 2.45, inf: true, prod: 'beras', req: ['mill'], farm: 5, ...MILL_UP(8.9), toast: 'Penggilingan makin cepat! ⚡' },
   { id: 'worker_mill', name: 'Pegawai Giling', icon: '👨‍🌾', price: 2000, req: ['mill'], farm: 5, ...MILL_UP(11.0), toast: 'Pegawai giling mulai kerja! Beras diantar ke meja 🍚' },
   // named "… Giling" (owner, 20 Dec 2026): they stand near the Pegawai Sawah pads, which had the same names
   ...workerUpgrades('mill', 'giling', { spd: [2500, 1e4, 5e4, 4e5, 4e6], bag: [700, 3000, 1.5e4, 6e4, 3e5, 1.5e6, 6e6, 2e7] }, [MILL_UP(0).x, 13.1], [MILL_UP(0).x, 15.2], 5, ' Giling'),

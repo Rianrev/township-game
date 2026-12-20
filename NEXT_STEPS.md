@@ -8,7 +8,8 @@
   `1797741504-f10b`** (20 Des 2026: `js/main.js` + 7 `tugas15/GLB/*.json` + 3 `tugas15/Ikon/*.png`).; lalu Pegawai Sawah maks 3 +
   karung kecil, versi `1797743782-5879` (hanya `js/main.js`); lalu pad "… Pegawai Giling" + Rumah Giling 4 padi per karung,
   versi `1797744278-8fc5` (20 Des 2026, hanya `js/main.js`); lalu harga penggilingan turun + variasi warna karakter,
-  **versi `1797745188-2e6b`** (`js/main.js`, `style.css`, `index.html` dengan importmap jsDelivr).
+  versi `1797745188-2e6b` (`js/main.js`, `style.css`, `index.html` dengan importmap jsDelivr); lalu balancing seluruh ekonomi,
+  **versi `1797745896-b49d`** (hanya `js/main.js`).
   Lihat "Versi online" di bagian Ekonomi incremental; setiap `.glb` punya `.json` base64 di sampingnya.
 - **Denah rapat + desa hidup TERPASANG (19 Des 2026)**, lihat bagian "Denah rapat" di bawah. Posisi di bagian "Denah kolom
   produk" yang berbeda dengan bagian itu adalah sejarah.
@@ -530,7 +531,8 @@ Kerjakan ini sebelum Tahap 3. Kesepakatan:
 
 ### Tahap 3: penghasilan offline dan prestise
 - ~~Penghasilan offline~~ **TIDAK DIPAKAI (keputusan pemilik, 20 Des 2026: "untuk sistem offline earning itu tidak usah").**
-- Prestise: **pemilik masih ragu (20 Des 2026)**, belum diputuskan. Catatan: simulasi menunjukkan permainan melambat setelah
+- Prestise: **sepertinya tidak dipasang (pemilik, 20 Des 2026: "untuk prestise saya tidak pasang sepertinya")**. Perlambatan
+  setelah ±2 jam diatasi dengan isi baru (Pabrik Keju, Dapur Kue, dsb.) dan kenaikan harga yang lebih landai. Catatan: simulasi menunjukkan permainan melambat setelah
   ±2 jam (upgrade balik modal 200–480 menit), dengan atau tanpa usulan keseimbangan.
 - Prestise "Panen Raya": reset desa untuk mendapat **Bibit Emas** (+10% semua produksi per bibit) dan pohon skill.
   Target: prestise pertama sekitar 30–60 menit main.
@@ -775,6 +777,18 @@ Main harus terasa memuaskan. Terapkan di semua tahap, bukan di akhir saja:
     Kincir Air 80 rb → 50 rb, Kincir Angin 2 jt → 1 jt, Pabrik Beras 150 jt → 20 jt (atau tetap 150 jt tapi kecepatan ×2,5).
     **Disetujui dan TERPASANG** (`mill_lv` 5 rb / 50 rb / 1 jt / 20 jt): simulasi membeli Pabrik Beras di menit 80 (dulu 99),
     balik modal ±14 mnt (dulu ±80); 1 jt/dtk di menit 141 (dulu 147).
+- **Balancing seluruh ekonomi TERPASANG (20 Des 2026, pemilik: "lakukan balancing pada semuanya", lalu "Pasang semua
+  usulan keseimbangan")**. Alat: `preview/sim_seimbang.js [jam] ['{"defs":{"farm":{"prices":[...]}}}']` (dari sim_ekonomi.js:
+  setiap pembelian dengan menit tersedia/dibeli, harga ÷ penghasilan saat itu, dan balik modal; `defs` mencoba angka lain
+  tanpa mengubah kode). Temuan sebelum perubahan (pembelian paling cepat balik modal, 6 jam): 1 jam pertama lancar (upgrade
+  tetap terbeli ±10 mnt setelah muncul, upgrade tanpa batas balik modal 1–20 mnt); Farm Lv9 100 jt muncul menit 53 tapi
+  terbeli menit 149; Farm Lv8 1 jt ditunggu 18 mnt; Kandang Ayam Lv5 200 jt vs Kandang Sapi Lv5 1,2 jt; setelah 2 jam balik
+  modal 200–480 mnt; di jam ke-6 beras 2,6 jt / telur 0,7 jt / susu 0,2 jt per dtk.
+  - Diubah di `DEFS`: Farm Lv8/9 1 jt / 100 jt → 400 rb / 20 jt; Kandang Ayam Lv4/5 200 rb / 200 jt → 100 rb / 30 jt; `growth`
+    Meja Padi/Telur 2 → 1,85, Meja Susu 2 → 1,75, Pupuk/Pakan Ayam 1,9 → 1,8, Pakan Sapi 1,9 → 1,7, Kecepatan Giling 2,6 → 2,45.
+  - Hasil: Farm Lv9 menit 73 (dulu 149), 1 jt/dtk menit 92 (dulu 141), jam ke-6 beras 3,3 jt / telur 2,3 jt / susu 1,5 jt per
+    dtk; 1 jam pertama hampir sama (10 rb/dtk menit 51 vs 47,6). Setelah 2 jam tetap melambat (balik modal 150–500 mnt).
+  - Uji di game: save Farm Lv5 tanpa error. Belum: rasa main langsung, HP sungguhan.
 - **Variasi warna karakter TERPASANG (20 Des 2026, tahap 1 usulan tugas 3, disetujui pemilik: "Harga dan warna dulu")**.
   - `LOOK_CELLS` (sel palet [baris, kolom] per slot per model, dicari dengan alat `preview/sel_palet.html?m=tugas02/Bimo`:
     tiap gambar kecil = satu sel diwarnai magenta), `LOOK_PAL`, `lookMaterial(name, look, src)` (kanvas dari palet asli, sel
