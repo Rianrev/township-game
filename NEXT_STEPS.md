@@ -4,7 +4,7 @@
 - Game: `index.html`, `style.css`, `js/main.js` (three.js 0.187, lokal di `lib/`).
 - Versi online (artifact "Panen Jaya") = kode dengan kit petak/papan (tugas 10), desa lengkap 13A/13B/13C dan tanaman di dalam
   farm, lalu peta desa/farm dari ChatGPT (tugas 14), jalan lebar + peta 14 revisi 2, lalu balancing telur dan susu, versi `1797732034-8f43`
-  (20 Des 2026); HUD + kamera: lihat "Versi online" (diperbarui lagi, versi di bawah).
+  (20 Des 2026); lalu HUD di atas + kamera menjauh, versi `1797736570-4a15`.
   Lihat "Versi online" di bagian Ekonomi incremental; setiap `.glb` punya `.json` base64 di sampingnya.
 - **Denah rapat + desa hidup TERPASANG (19 Des 2026)**, lihat bagian "Denah rapat" di bawah. Posisi di bagian "Denah kolom
   produk" yang berbeda dengan bagian itu adalah sejarah.
