@@ -675,11 +675,15 @@ Main harus terasa memuaskan. Terapkan di semua tahap, bukan di akhir saja:
 ## Permintaan pemilik untuk sesi berikutnya
 - **SELESAI 19 Des 2026** (lihat "Denah rapat + desa hidup TERPASANG"): farm awal rapat + Perluas Farm lebih sering,
   tata ulang petak (plaza + baris belakang, pengaman diam 0,4 dtk), desa hidup dari 13A/13B.
-- **Usul pemilik 19 Des 2026 (MENUNGGU KONFIRMASI, kode belum diubah)**: "Mungkin untuk petanya saya minta chatgpt saja ya
-  yang buat kamu tinggal ikuti perintah dimana untuk meletakkannya". Dipahami: ChatGPT membuat denah/peta (letak rumah,
-  hiasan, pohon, mungkin bangunan farm), Claude memasang sesuai koordinat itu menggantikan susunan acak ber-seed. Perlu
-  dipastikan: peta mana (desa luar pagar saja, dalam farm, atau semuanya termasuk petak/bangunan), dan format kirimnya
-  (usul: Claude menulis prompt `prompt_chatgpt/` berisi sistem koordinat, batas, daftar model dan format JSON penempatan).
+- **Peta desa + dalam farm dari ChatGPT (20 Des 2026, MENUNGGU HASIL CHATGPT)**: pemilik: "Mungkin untuk petanya saya minta
+  chatgpt saja ya yang buat kamu tinggal ikuti perintah dimana untuk meletakkannya", lalu "Ya buatkan promptnya, untuk desa
+  dan dalam farm". Prompt: `prompt_chatgpt/14_peta_desa_farm.md`, lampiran `prompt_chatgpt/14_peta/` (`zona.json` diambil
+  dari game lewat `PJ.layout` di mode `?debug`; `denah_desa.png`, `denah_farm.png` dari `gambar_denah.py`).
+  Saat hasil datang (`Panen_Jaya_14_Peta.json`): periksa ulang dengan skrip terhadap zona (T, jalan, jalur ramai, pita pohon
+  pembatas, depan pintu), lalu ganti susunan ber-seed: `layoutVillage` (rumah), `layoutProps` (halaman desa),
+  `villageGreen` (pohon/semak/jerami desa), `layoutFarmPlants` + hiasan `inside` di `buildWorld` (dalam farm), pusat burung
+  dan titik kupu-kupu di `loadCritters`. Level tanaman farm dan penghilangan di zona K tetap dihitung game. Pohon pembatas
+  pagar, taburan kecil, mobil dan warga tetap otomatis.
 - **SELESAI 19 Des 2026 (malam)**: kit petak/papan tugas 10, paket 13 lengkap (13C: hiasan desa, burung, kupu-kupu) dan
   tanaman di dalam farm (lihat "Kit petak/papan (tugas 10) + desa 13C + tanaman dalam farm TERPASANG").
 - **Karakter dari ChatGPT, paket "Pasar Pagi" (18 Des 2026, MENUNGGU JAWABAN PEMILIK, kode belum diubah).** Pemilik membuat
