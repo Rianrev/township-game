@@ -3659,7 +3659,15 @@ function updatePads(dt) {
 // ================= Camera =================
 const camTarget = new V3().copy(player.pos);
 const camOffset = new V3(0, 14, 10.5);
-const CAM_ZOOM = 1.08; // a little further than before; stays the same however big the farm gets
+const CAM_ZOOM = 1.08; // the distance at the start
+// owner, 20 Dec 2026: the camera moves back as the farm, the coop, the barn and the stalls grow (up to 30% further
+// with everything at its biggest); it glides there after each upgrade
+function camGoal() {
+  const tier = (type) => (levelOf('coop') && type === 'egg') || (levelOf('cow') && type === 'milk') ? tierIndex(type) / 4 : 0;
+  const stall = Math.max(0, ...['rice', 'egg', 'milk'].map((t) => Math.min(8, levelOf('up_' + t) + 1) - 4)) / 4;
+  return CAM_ZOOM * (1 + 0.16 * (farmLevel() - 1) / (FARM_LEVELS.length - 1) + 0.05 * tier('egg') + 0.05 * tier('milk') + 0.04 * stall);
+}
+let camZoom = 0; // set on the first frame, then follows camGoal()
 let camK = 1;
 function resize() {
   const w = innerWidth, h = innerHeight;
@@ -3678,7 +3686,9 @@ function updateCamera(dt) {
   // during Perluas Farm the camera pulls back to show the new land
   const fk = farmCamK(), fa = farmAnim;
   _look.copy(camTarget);
-  let zoom = CAM_ZOOM;
+  const goal = camGoal();
+  camZoom = camZoom ? camZoom + (goal - camZoom) * (1 - Math.exp(-dt * 1.5)) : goal;
+  let zoom = camZoom;
   if (fk > 0) { _look.x += (fa.x - _look.x) * fk; _look.z += (fa.z - _look.z) * fk; zoom += (fa.zoom - zoom) * fk; }
   camera.position.copy(_look).addScaledVector(camOffset, camK * zoom);
   if (shakeT > 0) {

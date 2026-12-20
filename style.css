@@ -11,6 +11,7 @@ html, body {
   padding: calc(env(safe-area-inset-top) + 10px) 12px 0;
   display: flex; align-items: center; justify-content: space-between; gap: 8px;
   pointer-events: none;
+  z-index: 5; /* above the labels over the world (#labels), owner 20 Dec 2026 */
 }
 #title {
   white-space: nowrap; font-weight: 900; font-size: clamp(14px, 4.2vw, 20px); color: #fff; letter-spacing: .5px;
@@ -26,7 +27,7 @@ html, body {
   padding: 4px 16px 4px 6px; font-size: 22px; min-width: 120px;
   box-shadow: 0 3px 0 rgba(0,0,0,.25);
 }
-#money b { font-weight: 900; }
+#money b { font-weight: 900; white-space: nowrap; }
 #wallet { display: flex; flex-direction: column; align-items: center; gap: 4px; }
 #rate {
   background: rgba(30,40,30,.6); color: #b6ff7a; border-radius: 999px;
@@ -49,6 +50,16 @@ html, body {
   background: rgba(30,40,30,.6); color: #fff; font-size: 20px; cursor: pointer;
 }
 
+/* narrow phones: title, wallet and buttons on one line without cutting anything off (owner, 20 Dec 2026) */
+@media (max-width: 440px) {
+  #hud { padding-left: 8px; padding-right: 8px; gap: 6px; }
+  #title { font-size: 13px; padding: 3px 8px; border-width: 2px; }
+  #money { font-size: 19px; min-width: 0; padding: 3px 12px 3px 5px; gap: 6px; }
+  .bill { width: 28px; height: 18px; }
+  #rate { font-size: 13px; padding: 1px 10px; }
+  #buttons { gap: 4px; }
+  #buttons button { width: 36px; height: 36px; font-size: 17px; border-width: 2px; border-radius: 10px; }
+}
 #labels { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }
 .lbl {
   position: absolute; transform: translate(-50%, -100%);
@@ -110,6 +121,7 @@ html, body {
   display: flex; align-items: center; justify-content: center;
 }
 #menu.hidden, #pick.hidden { display: none; }
+#menu, #pick, #loading { z-index: 10; } /* over the HUD */
 #pick {
   position: fixed; inset: 0; background: rgba(0,0,0,.45);
   display: flex; align-items: center; justify-content: center;
