@@ -1,0 +1,317 @@
+{
+  "units": "m",
+  "up": "+Y",
+  "front": "+Z",
+  "assets": {
+    "mill_1": {
+      "file": "GLB/mill_1.glb",
+      "material": [
+        "Fixed"
+      ],
+      "sizeXYZ": [
+        2.5055,
+        1.974,
+        1.960802
+      ],
+      "minXYZ": [
+        -0.1375,
+        0.0,
+        -0.974802
+      ],
+      "maxXYZ": [
+        2.368,
+        1.974,
+        0.986
+      ],
+      "triangles": 1192,
+      "limit": 1200,
+      "trianglesPerMesh": {
+        "mill_1_mesh": 988,
+        "Spin": 204
+      },
+      "localMarkers": {
+        "InputPoint": [
+          1.787,
+          0.999,
+          0.7815
+        ],
+        "ProductExit": [
+          0.05,
+          0.38,
+          0.0
+        ],
+        "Spin": [
+          0.76,
+          0.735,
+          0.859
+        ]
+      },
+      "spinAxis": "Z",
+      "spinRadius": 0.228804,
+      "sweptMinXYZ": [
+        -0.1375,
+        0.0,
+        -0.974802
+      ],
+      "sweptMaxXYZ": [
+        2.368,
+        1.974,
+        0.986
+      ],
+      "clearWidth": 0.884,
+      "clearHeight": 1.014,
+      "clearWidthAt82": 0.7249,
+      "clearHeightAt82": 0.8315
+    },
+    "mill_2": {
+      "file": "GLB/mill_2.glb",
+      "material": [
+        "Fixed"
+      ],
+      "sizeXYZ": [
+        3.088878,
+        2.4535,
+        2.401505
+      ],
+      "minXYZ": [
+        -0.1375,
+        0.0,
+        -1.2
+      ],
+      "maxXYZ": [
+        2.951378,
+        2.4535,
+        1.201505
+      ],
+      "triangles": 1194,
+      "limit": 1200,
+      "trianglesPerMesh": {
+        "mill_2_mesh": 894,
+        "Spin": 300
+      },
+      "localMarkers": {
+        "InputPoint": [
+          2.104,
+          1.088,
+          0.9485
+        ],
+        "ProductExit": [
+          0.05,
+          0.38,
+          0.0
+        ],
+        "Spin": [
+          0.858,
+          0.898,
+          0.882
+        ]
+      },
+      "spinAxis": "Z",
+      "spinRadius": 0.529802,
+      "sweptMinXYZ": [
+        -0.1375,
+        0.0,
+        -1.2
+      ],
+      "sweptMaxXYZ": [
+        2.951378,
+        2.4535,
+        1.201505
+      ],
+      "clearWidth": 0.976,
+      "clearHeight": 1.082,
+      "clearWidthAt82": 0.8003,
+      "clearHeightAt82": 0.8872
+    },
+    "mill_3": {
+      "file": "GLB/mill_3.glb",
+      "material": [
+        "Fixed"
+      ],
+      "sizeXYZ": [
+        3.8955,
+        2.9825,
+        2.830653
+      ],
+      "minXYZ": [
+        -0.1375,
+        0.0,
+        -1.414
+      ],
+      "maxXYZ": [
+        3.758,
+        2.9825,
+        1.416653
+      ],
+      "triangles": 1721,
+      "limit": 1800,
+      "trianglesPerMesh": {
+        "mill_3_mesh": 1197,
+        "Spin": 524
+      },
+      "localMarkers": {
+        "InputPoint": [
+          1.965,
+          1.223,
+          1.0895
+        ],
+        "ProductExit": [
+          0.05,
+          0.38,
+          0.0
+        ],
+        "Spin": [
+          3.194,
+          1.346,
+          0.0
+        ]
+      },
+      "spinAxis": "X",
+      "spinRadius": 1.067213,
+      "sweptMinXYZ": [
+        -0.1375,
+        0.0,
+        -1.414
+      ],
+      "sweptMaxXYZ": [
+        3.758,
+        2.9825,
+        1.416653
+      ],
+      "clearWidth": 1.072,
+      "clearHeight": 1.168,
+      "clearWidthAt82": 0.879,
+      "clearHeightAt82": 0.9578
+    },
+    "mill_4": {
+      "file": "GLB/mill_4.glb",
+      "material": [
+        "Fixed"
+      ],
+      "sizeXYZ": [
+        4.492147,
+        4.44,
+        2.950533
+      ],
+      "minXYZ": [
+        -0.1375,
+        0.0,
+        -1.477
+      ],
+      "maxXYZ": [
+        4.354647,
+        4.44,
+        1.473533
+      ],
+      "triangles": 2168,
+      "limit": 2500,
+      "trianglesPerMesh": {
+        "mill_4_mesh": 1724,
+        "Spin": 444
+      },
+      "localMarkers": {
+        "InputPoint": [
+          2.989,
+          1.325,
+          1.2065
+        ],
+        "ProductExit": [
+          0.05,
+          0.38,
+          0.0
+        ],
+        "Spin": [
+          2.932,
+          2.913,
+          1.139
+        ]
+      },
+      "spinAxis": "Z",
+      "spinRadius": 1.485796,
+      "sweptMinXYZ": [
+        -0.1375,
+        0.0,
+        -1.477
+      ],
+      "sweptMaxXYZ": [
+        4.417796,
+        4.44,
+        1.473533
+      ],
+      "clearWidth": 1.086,
+      "clearHeight": 1.233,
+      "clearWidthAt82": 0.8905,
+      "clearHeightAt82": 1.0111
+    },
+    "mill_5": {
+      "file": "GLB/mill_5.glb",
+      "material": [
+        "Fixed"
+      ],
+      "sizeXYZ": [
+        5.5755,
+        4.2095,
+        3.377889
+      ],
+      "minXYZ": [
+        -0.1375,
+        0.0,
+        -1.689
+      ],
+      "maxXYZ": [
+        5.438,
+        4.2095,
+        1.688889
+      ],
+      "triangles": 2492,
+      "limit": 2500,
+      "trianglesPerMesh": {
+        "mill_5_mesh": 2334,
+        "SignArea": 2,
+        "Spin": 156
+      },
+      "localMarkers": {
+        "InputPoint": [
+          4.179,
+          1.513,
+          1.2435
+        ],
+        "ProductExit": [
+          0.05,
+          0.38,
+          0.0
+        ],
+        "SignArea": [
+          1.344,
+          1.795,
+          1.221
+        ],
+        "Spin": [
+          1.353,
+          2.519,
+          1.16
+        ]
+      },
+      "spinAxis": "Z",
+      "spinRadius": 0.291894,
+      "sweptMinXYZ": [
+        -0.1375,
+        0.0,
+        -1.689
+      ],
+      "sweptMaxXYZ": [
+        5.438,
+        4.2095,
+        1.688889
+      ],
+      "clearWidth": 1.241,
+      "clearHeight": 1.296,
+      "clearWidthAt82": 1.0176,
+      "clearHeightAt82": 1.0627,
+      "signAreaWH": [
+        1.85,
+        0.418
+      ]
+    }
+  }
+}

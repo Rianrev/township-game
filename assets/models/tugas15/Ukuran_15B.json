@@ -1,0 +1,107 @@
+{
+  "units": "m",
+  "up": "+Y",
+  "front": "+Z",
+  "assets": {
+    "rice_sack": {
+      "file": "GLB/rice_sack.glb",
+      "material": [
+        "Fixed"
+      ],
+      "sizeXYZ": [
+        0.34,
+        0.36,
+        0.31
+      ],
+      "minXYZ": [
+        -0.17,
+        0.0,
+        -0.155
+      ],
+      "maxXYZ": [
+        0.17,
+        0.36,
+        0.155
+      ],
+      "triangles": 146,
+      "limit": 150,
+      "trianglesPerMesh": {
+        "rice_sack_mesh": 146
+      },
+      "localMarkers": {}
+    },
+    "rice_pallet": {
+      "file": "GLB/rice_pallet.glb",
+      "material": [
+        "Fixed"
+      ],
+      "sizeXYZ": [
+        1.95,
+        0.293,
+        0.9
+      ],
+      "minXYZ": [
+        -0.975,
+        0.0,
+        -0.45
+      ],
+      "maxXYZ": [
+        0.975,
+        0.293,
+        0.45
+      ],
+      "triangles": 300,
+      "limit": 300,
+      "trianglesPerMesh": {
+        "rice_pallet_mesh": 300
+      },
+      "localMarkers": {
+        "StackBase": [
+          0.0,
+          0.2,
+          0.0
+        ]
+      },
+      "gridXYZ": [
+        4,
+        6,
+        2
+      ],
+      "pitchXYZ": [
+        0.46,
+        0.36,
+        0.38
+      ],
+      "capacity": 48,
+      "topAtCapacity": 2.36,
+      "entry": "-Z",
+      "entryWidth": 0.698
+    }
+  },
+  "icons": {
+    "rice_sack": {
+      "file": "Ikon/rice_sack.png",
+      "size": [
+        256,
+        256
+      ],
+      "alpha": true
+    },
+    "mill": {
+      "file": "Ikon/mill.png",
+      "size": [
+        256,
+        256
+      ],
+      "alpha": true
+    },
+    "mill_speed": {
+      "file": "Ikon/mill_speed.png",
+      "size": [
+        256,
+        256
+      ],
+      "alpha": true
+    }
+  }
+}

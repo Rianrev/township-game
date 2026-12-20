@@ -4,7 +4,8 @@
 - Game: `index.html`, `style.css`, `js/main.js` (three.js 0.187, lokal di `lib/`).
 - Versi online (artifact "Panen Jaya") = kode dengan kit petak/papan (tugas 10), desa lengkap 13A/13B/13C dan tanaman di dalam
   farm, lalu peta desa/farm dari ChatGPT (tugas 14), jalan lebar + peta 14 revisi 2, lalu balancing telur dan susu, versi `1797732034-8f43`
-  (20 Des 2026); lalu HUD di atas + kamera menjauh, versi `1797736570-4a15`.
+  (20 Des 2026); lalu HUD di atas + kamera menjauh, versi `1797736570-4a15`; lalu **penggilingan padi (tugas 15), versi
+  `1797741504-f10b`** (20 Des 2026: `js/main.js` + 7 `tugas15/GLB/*.json` + 3 `tugas15/Ikon/*.png`).
   Lihat "Versi online" di bagian Ekonomi incremental; setiap `.glb` punya `.json` base64 di sampingnya.
 - **Denah rapat + desa hidup TERPASANG (19 Des 2026)**, lihat bagian "Denah rapat" di bawah. Posisi di bagian "Denah kolom
   produk" yang berbeda dengan bagian itu adalah sejarah.
@@ -690,6 +691,47 @@ Main harus terasa memuaskan. Terapkan di semua tahap, bukan di akhir saja:
   node `Spin` yang diputar game, `rice_sack`, `rice_pallet`, ikon `rice_sack`/`mill`/`mill_speed`). Belum diputuskan: letak
   penggilingan di farm (jalur Lv5–9 hanya 2–3 m; tunjukkan denah ke pemilik dulu), perbandingan padi → beras, pegawai
   penggilingan (model pegawai baru atau Pegawai Sawah), apakah meja padi lama langsung berganti atau saat beras pertama tiba.
+- **Penggilingan padi TERPASANG (20 Des 2026)**. ZIP pemilik `Panen_Jaya_15A.zip` (mill_1..5) dan `Panen_Jaya_15B.zip`
+  (karung, palet, ikon) → `assets/models/tugas15/` (`GLB/*.glb` + `.json` base64, `Ikon/*.png`, `CATATAN_15A/B.md`,
+  `Ukuran_15A/B.json`, `.blend`, contoh `penggilingan.mjs` / `susunan_beras.mjs` dari ChatGPT, tidak dipakai kode).
+  - Pemeriksaan terhadap prompt 15: semua sesuai, tidak ada yang diperbaiki (`preview/21_periksa_15.jpg`). Ukuran mill_1..5
+    2,51 × 1,97 × 1,96 sampai 5,58 × 4,21 × 3,38, x paling kiri −0,1375, `ProductExit` (0,05, 0,38, 0), `InputPoint` dan `Spin`
+    (poros z; poros x di mill_3 kincir air) di tempatnya, 1192–2492 segitiga, satu material. Karung 0,34 × 0,36 × 0,31 (146 segitiga),
+    palet 1,95 × 0,29 × 0,9 dengan `StackBase` y 0,2. mill_5 punya `SignArea` 1,85 × 0,418 (normal +Z model).
+  - Keputusan pemilik: letak barat (usulan `preview/21_usulan_penggilingan.jpg`, `preview/denah/penggilingan.py`), Pegawai Giling
+    memakai model Pegawai Sawah dulu. Pegawai Sawah TIDAK hilang: setelah penggilingan dibuka ia membawa padi ke petak GILING.
+  - Denah: Farm Lv5–9 `x0` −14,2 → −17,8 (catatan Lv5 "Lahan penggilingan"). `MILL` = pintu hasil (−15,45, 2,2); model diputar
+    +90° (badan ke utara, pintu ke selatan/kamera, corong ke timur). Ban 08C ke selatan sampai palet (z 3,8), pad AMBIL BERAS
+    (−15,45, 4,95), petak GILING tetap di (−13,1, −0,2) (di tempat plaza C4 Pegawai Sawah, karena itu penggilingan butuh
+    `worker_field`); padi terbang ke `InputPoint` tingkat yang sedang dipakai. Pad upgrade di x −15,8: Upgrade Penggilingan z 6,8,
+    Kecepatan Giling 8,9, Pegawai Giling 11,0, Kecepatan/Tas Pegawai Giling 13,1 / 15,2. Jalan tanah baru di `DIRT` (Lv5).
+  - Kode (`js/main.js`): kelas `Mill` (pola `Barn`: `home` tumbuh 0,82→1 dengan log Kecepatan Giling sampai `ref` tingkatnya,
+    goyang saat upgrade, `Spin` berputar saat menggiling, papan "PABRIK BERAS" di `SignArea` mill_5), corong = penghitung padi
+    (`hopper`, punya `catch`/`space` supaya `transfer()` bisa mengisinya), palet = `Stack` grid 4 × 2, maks 48 tampil.
+    `Stall.item` = `'beras'` setelah `mill`: papan BERAS + ikon karung, pad TARUH, susunan meja (`layoutCounter`, jarak 0,32 × 0,29),
+    label pembeli; `sellBeras()` memindahkan padi di meja ke corong saat dibeli; nama pad jadi "Meja Beras". Pemain: GILING
+    (padi saja) dan AMBIL BERAS (seperti peti telur/susu); panah petunjuk ikut. Pegawai `WORKER_JOBS.mill` (palet → meja beras).
+    Simpan: `state.hopper`, `state.pallet`. Label "+X/detik" kolom padi pindah ke atas penggilingan dengan ikon beras.
+  - Ekonomi: 2 padi → 1 karung bernilai 12 (padi 2), jadi tiap padi bernilai 3× setelah digiling. Pengali beras = Perluas Sawah ×
+    Pupuk × Meja Beras × tingkat bangunan (`MILL_TIERS.speed` 1 / 1,2 / 1,4 / 1,6 / 1,8) × Kecepatan Giling (+25%/level, ×2 di
+    Lv 10/25/50/100). Penggilingan di layar mengikuti seluruh sawah: maks `MILL_PHYS_MAX` 3 karung/dtk, jadi satu karung bisa berisi
+    q × 2 padi (q = ⌈padi tampil per dtk / 6⌉) dan harganya q×; pembeli beras minta jumlah/q karung. Harga: Penggilingan 3 rb,
+    Upgrade Penggilingan 10 rb / 80 rb / 2 jt / 150 jt (Farm Lv5/6/7/8), Kecepatan Giling 600 lalu 5 rb × 2,6^L, Pegawai Giling 2 rb,
+    Kecepatan Pegawai 2,5 rb–4 jt, Tas Pegawai 700–20 jt.
+  - Simulasi (`preview/sim_ekonomi.js`, kode game asli lewat `?debug`, beli yang paling cepat balik modal): penggilingan dibeli di
+    menit 17,7, uang/dtk 34,7 → 82,7 (balik modal ±1 menit); sampai Farm Lv8 lajunya hampir sama dengan tanpa penggilingan (Farm
+    Lv8 menit 50,7 vs 53,5). Uang 1 jt/dtk: menit 145 (tanpa penggilingan 597; permainan lanjut tanpa penggilingan memang sangat
+    lambat). Akhir simulasi (±41 jam): beras 3,7 jt, telur 2,7 jt, susu 1,3 jt per detik (tanpa penggilingan padi hanya 39 rb).
+    Varian yang ditolak: Kecepatan Giling 700 × 1,9^L dan bangunan ×1,5 per tingkat → 1 jt/dtk di menit 68, beras 15× telur.
+    Model pertama (kapasitas giling dalam padi/dtk) membuat uang TURUN saat dibuka (208 → 24/dtk) dan upgrade giling sering tanpa
+    efek, jadi diganti pengali seperti Pupuk.
+  - Uji di game (headless, `PJ.steps = 8`): save Farm Lv5 dengan pegawai, waktu sama: uang masuk 2.165 tanpa penggilingan vs
+    4.617 dengan penggilingan + Pegawai Giling (penggilingan menunggu padi dari Pegawai Sawah, bukan sebaliknya). Beli lewat pad,
+    Farm Lv4→5, tingkat 1–5 (`preview/22_penggilingan_*.jpg`), save lama tanpa penggilingan: tanpa error. Versi online: staging
+    dengan semua `.glb` diblokir (90) dan jsDelivr diarahkan ke `lib/` → semua `.json` termuat, tanpa error (hanya `.woff2` 404,
+    sama seperti sebelumnya: cadangan `poppins.json`).
+  - Belum: uji di HP sungguhan; model pegawai giling sendiri (sekarang model Pegawai Sawah); kamera belum ikut menjauh untuk
+    tingkat penggilingan; papan mill_5 menghadap timur sehingga hanya terlihat miring dari kamera.
 - **Balancing telur dan susu (20 Des 2026)**: pemilik: "pembeli banyak namun produksi telur dan susu sangat lambat".
   Penyebab: barang yang benar-benar keluar dari kandang (`phys`) dibatasi 10 ayam / 5 sapi × kecepatan maks ×2, jadi telur
   0,8/dtk di awal (maks 4) dan susu 0,31/dtk (maks 1,54), padahal pembeli minta 4–8 barang. Upgrade di atas batas itu hanya
