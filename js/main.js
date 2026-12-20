@@ -118,14 +118,15 @@ const MILL = { x: -15.45, z: 2.2, palletZ: 3.8, pad: { x: -13.1, z: -0.2, w: 1.4
 // Kecepatan Giling (+25% a level, ×2 at the milestones) raise what a sack brings, as Pupuk does for padi. Prices from
 // the simulation of 20 Dec 2026 (see NEXT_STEPS.md): steeper than Pupuk, so the game is about as fast as before up to
 // Farm Lv8 and beras ends up level with eggs, not far above them. On screen the mill turns out up to MILL_PHYS_MAX sacks
-// a second; a sack holds 2q padi (`q` of the building level: 2 padi in the small mills, up to 6 in the factory) and
+// a second; a sack holds 2q padi (`q` of the building level: 2 padi in the Gubuk, 4 from the Rumah Giling (owner, 20 Dec
+// 2026: so the first upgrade also mills more), 6 in the factory) and
 // brings q× the value: the same money per padi, so the mill keeps up with more padi without flooding the shelf.
 // Before 20 Dec 2026 (owner: "beras cukup pelan") q came from the field's size, so a sack held 8-10 padi and few came out.
 // ref = Kecepatan Giling level at which the building has grown to full size; spin = rad/s of its Spin node
 const MILL_RATIO = 2, MILL_PHYS_MAX = 3;
 const MILL_TIERS = [
   { name: 'Gubuk Giling', speed: 1, q: 1, hopper: 24, pallet: 16, farm: 5, ref: 3, spin: 2.4 },
-  { name: 'Rumah Giling', speed: 1.2, q: 1, hopper: 36, pallet: 24, farm: 5, ref: 6, spin: 2.0 },
+  { name: 'Rumah Giling', speed: 1.2, q: 2, hopper: 36, pallet: 24, farm: 5, ref: 6, spin: 2.0 },
   { name: 'Kincir Air', speed: 1.4, q: 2, hopper: 50, pallet: 32, farm: 6, ref: 10, spin: 1.3 },
   { name: 'Kincir Angin', speed: 1.6, q: 2, hopper: 70, pallet: 40, farm: 7, ref: 15, spin: 1.1 },
   { name: 'Pabrik Beras', speed: 1.8, q: 3, hopper: 100, pallet: 48, farm: 8, ref: 22, spin: 6.0 },
@@ -176,15 +177,16 @@ const DEFS = [
   { id: 'mill_lv', name: 'Penggilingan', icon: '🏠', prices: [1e4, 8e4, 2e6, 1.5e8], millTier: true, req: ['mill'], farm: 5, ...MILL_UP(6.8) },
   { id: 'mill_spd', name: 'Kecepatan Giling', icon: '⚡', first: 600, base: 5000, growth: 2.6, inf: true, prod: 'beras', req: ['mill'], farm: 5, ...MILL_UP(8.9), toast: 'Penggilingan makin cepat! ⚡' },
   { id: 'worker_mill', name: 'Pegawai Giling', icon: '👨‍🌾', price: 2000, req: ['mill'], farm: 5, ...MILL_UP(11.0), toast: 'Pegawai giling mulai kerja! Beras diantar ke meja 🍚' },
-  ...workerUpgrades('mill', 'giling', { spd: [2500, 1e4, 5e4, 4e5, 4e6], bag: [700, 3000, 1.5e4, 6e4, 3e5, 1.5e6, 6e6, 2e7] }, [MILL_UP(0).x, 13.1], [MILL_UP(0).x, 15.2], 5),
+  // named "… Giling" (owner, 20 Dec 2026): they stand near the Pegawai Sawah pads, which had the same names
+  ...workerUpgrades('mill', 'giling', { spd: [2500, 1e4, 5e4, 4e5, 4e6], bag: [700, 3000, 1.5e4, 6e4, 3e5, 1.5e6, 6e6, 2e7] }, [MILL_UP(0).x, 13.1], [MILL_UP(0).x, 15.2], 5, ' Giling'),
 ];
-function workerUpgrades(kind, who, prices, spdAt, bagAt, farm) {
+function workerUpgrades(kind, who, prices, spdAt, bagAt, farm, tag = '') {
   const hire = 'worker_' + kind;
   const pad = (at) => ({ x: at[0], z: at[1], w: 2.2, d: 1.7, req: [hire], ...(farm ? { farm } : {}) });
   return [
-    { id: 'wspd_' + kind, name: 'Kecepatan Pegawai', icon: '⚡', prices: prices.spd, worker: kind, ...pad(spdAt),
+    { id: 'wspd_' + kind, name: 'Kecepatan Pegawai' + tag, icon: '⚡', prices: prices.spd, worker: kind, ...pad(spdAt),
       info: (i) => `${oneDecimal(WORKER_SPEEDS[i] / WORKER_SPEEDS[0])}× cepat`, toast: () => `Pegawai ${who} makin cepat! ⚡` },
-    { id: 'wbag_' + kind, name: 'Tas Pegawai', icon: '🎒', prices: prices.bag, worker: kind, ...pad(bagAt),
+    { id: 'wbag_' + kind, name: 'Tas Pegawai' + tag, icon: '🎒', prices: prices.bag, worker: kind, ...pad(bagAt),
       info: (i) => `muat ${WORKER_CAPS[i]}`, toast: () => `Tas pegawai ${who} muat ${WORKER_CAPS[levelOf('wbag_' + kind)]} barang! 🎒` },
   ];
 }

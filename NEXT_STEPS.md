@@ -6,7 +6,8 @@
   farm, lalu peta desa/farm dari ChatGPT (tugas 14), jalan lebar + peta 14 revisi 2, lalu balancing telur dan susu, versi `1797732034-8f43`
   (20 Des 2026); lalu HUD di atas + kamera menjauh, versi `1797736570-4a15`; lalu **penggilingan padi (tugas 15), versi
   `1797741504-f10b`** (20 Des 2026: `js/main.js` + 7 `tugas15/GLB/*.json` + 3 `tugas15/Ikon/*.png`).; lalu Pegawai Sawah maks 3 +
-  karung kecil, versi `1797743782-5879` (hanya `js/main.js`).
+  karung kecil, versi `1797743782-5879` (hanya `js/main.js`); lalu pad "… Pegawai Giling" + Rumah Giling 4 padi per karung,
+  **versi `1797744278-8fc5`** (20 Des 2026, hanya `js/main.js`).
   Lihat "Versi online" di bagian Ekonomi incremental; setiap `.glb` punya `.json` base64 di sampingnya.
 - **Denah rapat + desa hidup TERPASANG (19 Des 2026)**, lihat bagian "Denah rapat" di bawah. Posisi di bagian "Denah kolom
   produk" yang berbeda dengan bagian itu adalah sejarah.
@@ -751,6 +752,37 @@ Main harus terasa memuaskan. Terapkan di semua tahap, bukan di akhir saja:
   - Catatan: Rumah Giling tetap 2 padi per karung, jadi kapasitasnya sama dengan Gubuk (hanya harga ×1,2). Kalau penggilingan
     terasa jadi penghambat, q tingkat 2 bisa dinaikkan ke 2 (4 padi). Pad "Tas Pegawai" / "Kecepatan Pegawai" giling dan sawah
     bersebelahan dengan nama sama; bisa diberi nama "… Giling".
+- **Pad "… Pegawai Giling" + Rumah Giling 4 padi per karung (20 Des 2026, tugas 1 + 2 dari "Tugas sesi berikutnya")**.
+  - `workerUpgrades` punya parameter `tag`; pegawai giling memakai `' Giling'` → pad "Kecepatan Pegawai Giling" dan
+    "Tas Pegawai Giling" (id `wspd_mill` / `wbag_mill` tetap, simpanan lama aman). Pad sawah/kandang/sapi tetap "Kecepatan
+    Pegawai" / "Tas Pegawai". Nama panjang muat di pad 2,2 m (`preview/23_pad_pegawai_giling.jpg`).
+  - `MILL_TIERS[1].q` 1 → 2: Rumah Giling 4 padi per karung (Gubuk 2, Kincir 4, Pabrik 6). Uang per padi sama, angka ekonomi
+    dan simulasi tidak berubah. Karung yang sudah ada di palet/meja saat upgrade langsung dihargai q baru (sama seperti di
+    tingkat lain).
+  - Uji di game (save Farm Lv5, Rumah Giling, 3 Pegawai Sawah, Pegawai Giling, ±12 dtk nyata × `PJ.steps = 8`, sama untuk
+    keduanya): q 1 → 40 karung = 80 padi, corong penuh (34) = penggilingan menghambat; q 2 → 30 karung = 120 padi, corong
+    kosong = sekarang panen yang menghambat. Tanpa error. Versi online diperbarui (`js/main.js` online sebelumnya = commit
+    `21b2ca2`, sha256 dicek), versi `1797744278-8fc5`.
+  - **Pertanyaan pemilik: harga Upgrade Penggilingan terlalu mahal?** Dari `preview/sim_ekonomi.js` (beli paling cepat
+    balik modal, jadi pemain sungguhan lebih lambat): Rumah Giling 10 rb = ±105 dtk penghasilan saat Farm Lv5 terbuka
+    (menit 23, 95/dtk), balik modal ±9 mnt saat itu; Kincir Air 80 rb = ±150 dtk saat Farm Lv6 (menit 34,5, 530/dtk);
+    Kincir Angin 2 jt = ±113 dtk saat Farm Lv8 (menit 52, 17,6 rb/dtk), balik modal ±6 mnt; **Pabrik Beras 150 jt = ±6 mnt
+    penghasilan (menit 99, 433 rb/dtk) tapi balik modal ±80 mnt** karena tingkat hanya ×1,8/×1,6 = +12,5% beras. Bandingkan
+    Kandang Sapi 1 rb / 5 rb / 40 rb / 1,2 jt. Usulan ke pemilik (BELUM diubah, menunggu jawaban): Rumah Giling 10 rb → 5 rb,
+    Kincir Air 80 rb → 50 rb, Kincir Angin 2 jt → 1 jt, Pabrik Beras 150 jt → 20 jt (atau tetap 150 jt tapi kecepatan ×2,5).
+- **Usulan tugas 3 + 4 (20 Des 2026, MENUNGGU PERSETUJUAN PEMILIK, kode belum diubah)**:
+  - Karakter modular: `preview/24_usulan_karakter_warna.jpg` (dari `preview/usulan_karakter.html`, tidak dipakai game):
+    4 pembeli asli + 8 variasi yang hanya mewarnai ulang sel palet 64 × 64 (8 × 8 sel; sel kulit/rambut/baju/celana/sepatu
+    per model dicari dari UV, mis. Bimo kulit (7,0), baju (4,0–2)+(5,3), celana (4,3), rambut (5,0–1)+(6,5)+(6,7), sepatu
+    (3,0–1)+(4,7)). Kecerahan sel dibagi sel pertama kelompok, jadi bayangan tetap. Usulan bertahap: (1) variasi warna dari
+    model yang ada (tanpa ChatGPT; pembeli + pegawai, pemain bisa memilih warna baju); (2) topi/aksesori sebagai model statis
+    di tulang `Head` (prompt kecil ke ChatGPT); (3) kit penuh `prompt_chatgpt/04_tugas_kit_pembeli.md` (sudah ditulis 18 Des,
+    belum pernah dikirim) kalau bentuk badan/rambut juga harus berbeda.
+  - Produk olahan: `preview/25_usulan_olahan_denah.jpg` (render atas Farm Lv9 + `preview/denah/olahan.py`). A. susu → keju,
+    Pabrik Keju di lahan rumput utara padang sapi (x ±17, z ±−4.6, sudah ada sejak Farm Lv4), dibuka Farm Lv6, Meja Susu jadi
+    Meja Keju, Pegawai Sapi membawa susu ke petak OLAH; B. telur → kue, Dapur Kue di selatan kandang ayam (z 17–19, lahan
+    Farm Lv7), Meja Telur jadi Meja Kue. Pola sama dengan penggilingan (5 tingkat bangunan, Kecepatan, pegawai + kecepatan/tas,
+    2 bahan → 1 hasil bernilai 3× per bahan, dicek ulang dengan simulasi).
 - **Balancing telur dan susu (20 Des 2026)**: pemilik: "pembeli banyak namun produksi telur dan susu sangat lambat".
   Penyebab: barang yang benar-benar keluar dari kandang (`phys`) dibatasi 10 ayam / 5 sapi × kecepatan maks ×2, jadi telur
   0,8/dtk di awal (maks 4) dan susu 0,31/dtk (maks 1,54), padahal pembeli minta 4–8 barang. Upgrade di atas batas itu hanya
@@ -986,14 +1018,14 @@ yang terbuka di Farm Lv4/6/8 (z 11..23, timur sawah), dan jalur timur di Lv5/7 (
 6. Gerbang pembeli kedua dan meja baru di timur, dekat kandang.
 
 ## Tugas sesi berikutnya (diminta pemilik 20 Des 2026, dibahas dulu di awal sesi)
-1. **Ganti nama pad upgrade pegawai giling** supaya tidak kembar dengan pegawai sawah (misalnya "Kecepatan Pegawai Giling",
+1. SELESAI 20 Des 2026 (lihat "Pad … Pegawai Giling"). **Ganti nama pad upgrade pegawai giling** supaya tidak kembar dengan pegawai sawah (misalnya "Kecepatan Pegawai Giling",
    "Tas Pegawai Giling"; `workerUpgrades` memberi nama yang sama untuk semua pegawai).
-2. **Rumah Giling 4 padi per karung**: `MILL_TIERS[1].q` 1 → 2, supaya upgrade pertama juga menambah kapasitas giling. Uang per
+2. SELESAI 20 Des 2026. **Rumah Giling 4 padi per karung**: `MILL_TIERS[1].q` 1 → 2, supaya upgrade pertama juga menambah kapasitas giling. Uang per
    padi tidak berubah.
-3. **Karakter modular (bongkar pasang)**: karakter (pembeli, pegawai, mungkin pemain) dirakit dari bagian yang bisa ditukar
+3. USULAN DIKIRIM 20 Des 2026, menunggu pemilik (lihat "Usulan tugas 3 + 4"). **Karakter modular (bongkar pasang)**: karakter (pembeli, pegawai, mungkin pemain) dirakit dari bagian yang bisa ditukar
    (kepala/rambut, baju, celana, topi, warna kulit, dsb.) supaya tidak sama terus. Bahas dulu: bagian apa saja, siapa yang memakai,
    model dari ChatGPT (prompt baru: kerangka dan animasi sama, bagian terpisah) atau dari model yang ada.
-4. **Produk olahan berikutnya** dengan pola penggilingan beras (lihat "Penggilingan padi TERPASANG"): pilih produknya bersama
+4. USULAN DIKIRIM 20 Des 2026, menunggu pemilik. **Produk olahan berikutnya** dengan pola penggilingan beras (lihat "Penggilingan padi TERPASANG"): pilih produknya bersama
    pemilik (misalnya telur → kue, susu → keju), letak, alur, harga, upgrade, pegawai; usulkan dengan denah sebelum mengubah kode,
    lalu prompt model ke ChatGPT.
 - Ditunda: panen kritis (lihat "Pegawai Sawah maks 3 + karung kecil").
