@@ -95,13 +95,12 @@ const FENCE_X0_MIN = Math.min(...FARM_LEVELS.map((f) => f.x0));
 const FENCE = { x0: FARM_LEVELS[0].x0, x1: FARM_LEVELS[0].x1, z0: -11, z1: FARM_LEVELS[0].z1 };
 // road (owner, 20 Dec 2026: "trotoarnya bisa di perlebar ... muat untuk pejalan kaki, ... jalan rayanya juga bisa di
 // perluas sedikit"): 4 m of asphalt (two lanes) and a 1.2 m pavement on each side. The south edge stays just north of the
-// farm fence; the road grew northwards, so everything north of it (hall, truck, village) moved 2.4 m north.
+// farm fence; the road grew northwards, so everything north of it (hall, truck, village) moved 2.4 m north (map 14
+// revision 2 from ChatGPT is already made for this road).
 const ROAD_Z = -14.4;
 const ROAD_HALF = 2, WALK_W = 1.2, ROAD_BAND = ROAD_HALF + WALK_W; // asphalt half width, pavement width, middle to outer edge
 const SIDEWALK_Z = ROAD_Z + ROAD_HALF + WALK_W / 2; // the pavement on the farm side, where buyers walk (cars drive on the road)
 const NORTH_Z = ROAD_Z - ROAD_BAND; // north edge of the north pavement (-15.2 before the road grew)
-const NORTH_SHIFT = NORTH_Z + 15.2; // how far the north side moved (ChatGPT's map 14 was made for the narrow road)
-const mapZ = (z) => (z < -13.2 ? z + NORTH_SHIFT : z); // a map 14 z north of the old road's middle follows the north side
 const LAYOUT_VERSION = 8;
 // Upgrade plaza (north-west, a dead end no busy path crosses): columns A..C (east to west) × rows 1..4 (north to
 // south), 0.8 m between the pads across and 0.85 m down. Column C lies on land opened by farm level 3.
@@ -1673,7 +1672,7 @@ function layoutVillage() {
   if (!HOUSE_SPEC || !HOUSE_PAL) return;
   if (MAP14) {
     for (const it of MAP14.desa) if (it.model.startsWith('house_'))
-      village.push({ name: it.model, x: it.x, z: mapZ(it.z), rot: (it.rotasi || 0) * DEG, tint: it.warna || HOUSE_PAL.wallTint[0], b: footprint(it.model, (it.rotasi || 0) * DEG) });
+      village.push({ name: it.model, x: it.x, z: it.z, rot: (it.rotasi || 0) * DEG, tint: it.warna || HOUSE_PAL.wallTint[0], b: footprint(it.model, (it.rotasi || 0) * DEG) });
     return;
   }
   const names = Object.keys(HOUSE_SPEC.assets).filter((n) => n.startsWith('house_'));
@@ -1715,7 +1714,7 @@ function layoutProps() {
   if (!VILLAGE_SPEC?.assets.lamp_post) return;
   if (MAP14) {
     for (const it of MAP14.desa) if (!it.model.startsWith('house_') && VILLAGE_SPEC.assets[it.model])
-      props.push({ name: it.model, x: it.x, z: mapZ(it.z), rot: (it.rotasi || 0) * DEG, b: footprint(it.model, (it.rotasi || 0) * DEG) });
+      props.push({ name: it.model, x: it.x, z: it.z, rot: (it.rotasi || 0) * DEG, b: footprint(it.model, (it.rotasi || 0) * DEG) });
     return;
   }
   const rnd = seeded(1314), r = (a, b) => a + rnd() * (b - a), S = PACK_SCALE;
@@ -1773,7 +1772,7 @@ function layoutProps() {
 layoutProps();
 // trees, bushes and hay between and behind the houses (part of the scattered things, so placed in buildWorld)
 function villageGreen() {
-  if (MAP14) { for (const it of MAP14.desa) if (ENV_GREEN.has(it.model)) place(it.model, it.x, mapZ(it.z), 1, (it.rotasi || 0) * DEG); return; }
+  if (MAP14) { for (const it of MAP14.desa) if (ENV_GREEN.has(it.model)) place(it.model, it.x, it.z, 1, (it.rotasi || 0) * DEG); return; }
   const rnd = seeded(4242), r = (a, b) => a + rnd() * (b - a);
   const hallFree = (x, z, m) => x > HALL.x - 4.6 - m && x < HALL.x + 4.6 + m && z > HALL.z - 1.6 - m && z < NORTH_Z + m;
   const truckFree = (x, z, m) => x > -11.4 - m && x < -5.8 + m && z > NORTH_Z - 2.2 - m && z < NORTH_Z + m;
@@ -1948,8 +1947,8 @@ async function loadCritters(flowerSpots) {
   if (MAP14) {
     // ChatGPT's flight centres and butterfly spots; butterflies on farm land only fly once that land is open
     const L9 = FARM_LEVELS.at(-1);
-    for (const b of MAP14.burung) critters.bird.push({ cx: b.x, cz: mapZ(b.z), rx: b.rx, rz: b.rz, y: b.tinggi, speed: r(0.25, 0.4) * (rnd() < 0.5 ? 1 : -1), t: r(0, 100), phase: r(0, 6) });
-    for (const k of MAP14.kupu) critters.butterfly.push({ cx: k.x, cz: mapZ(k.z), rx: r(0.6, 1.4), rz: r(0.5, 1.2), y: r(0.45, 1.1), speed: r(0.6, 1.0), t: r(0, 100), phase: r(0, 6),
+    for (const b of MAP14.burung) critters.bird.push({ cx: b.x, cz: b.z, rx: b.rx, rz: b.rz, y: b.tinggi, speed: r(0.25, 0.4) * (rnd() < 0.5 ? 1 : -1), t: r(0, 100), phase: r(0, 6) });
+    for (const k of MAP14.kupu) critters.butterfly.push({ cx: k.x, cz: k.z, rx: r(0.6, 1.4), rz: r(0.5, 1.2), y: r(0.45, 1.1), speed: r(0.6, 1.0), t: r(0, 100), phase: r(0, 6),
       farm: k.x > L9.x0 && k.x < L9.x1 && k.z > FENCE.z0 && k.z < L9.z1 });
   }
   // birds: loops 6-14 m wide, 4-7 m up, some over the farm, some over the village

@@ -53,6 +53,17 @@ def check(p,verbose=True):
  counts=[len(H),sum(o['model'] in props for o in D),sum(o['model'] in green for o in D),len(F),len(B),len(U)]
  for m,n in zip(counts,[45,90,150,80,10,12]):chk('Batas jumlah',m<=n,m,n)
  for i in range(1,10):chk('Kepadatan per level',(10<=cnt[i]<=15 if i==1 else 4<=cnt[i]<=8),i,cnt[i])
+ # Kontrak koordinat dari Prompt 14 revisi jalan lebar.
+ chk('Geometri acuan revisi 2',T[1][0][2:]==[-17.6,-11.2] and Z['jalan']['aspal_z']==[-16.4,-12.4] and Z['balai_desa']['pusat']==[-1,-19.4] and T[7][0]==[9.75,18.75,.5,8.7])
+ lamps=sorted((o['x'],o['z']) for o in D if o['model']=='lamp_post')
+ for x,z in lamps:chk('Tepi utara trotoar',abs(z+17.9)<=.2+EPS,x,z)
+ for (x,_),(xx,_) in zip(lamps,lamps[1:]):
+  # Satu pengecualian untuk halaman Balai Desa dan pikap.
+  chk('Jarak lampu di luar T2 dan T3',9<=xx-x<=12 or (x<T[3][0][0] and xx>T[2][0][1]),x,xx)
+ for o in D:
+  if o['model']=='bench' and -21<o['z']<-17.6:chk('Bangku menghadap jalan',o['rotasi']==0,desc(o))
+ for o in F:
+  chk('Jarak ke T7 baru ≥ 0,30 m',gap(box(o),T[7][0])>=.30-EPS,desc(o))
  items=[]
  for region,obs in [('desa',D),('farm',F),('kupu',U)]:
   for o in obs:
@@ -84,7 +95,7 @@ def check(p,verbose=True):
        if max(a[0],y[0])<=min(a[1],y[1]):
         chk('Pohon di selatan area aktif',not (0<=a[2]-y[3]<5),tag,y)
    if n in houses:
-    chk('Arah dan batas rumah', (o['rotasi']==0 and a[3]<=-15.35) if a[3]<-15.2 else o['rotasi']!=180, tag)
+    chk('Arah dan batas rumah', (o['rotasi']==0 and a[3]<=-17.95) if a[3]<T[1][0][2] else o['rotasi']!=180, tag)
  for (a,ta,na),(b,tb,nb) in itertools.combinations(items,2):
   d=gap(a,b)
   chk('Tumpang tindih antarobjek',d>EPS,ta,tb)

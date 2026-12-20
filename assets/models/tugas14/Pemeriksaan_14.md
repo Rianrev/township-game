@@ -1,6 +1,21 @@
-# Panen Jaya 14 · Pemeriksaan peta desa dan farm
+# Panen Jaya 14 · Revisi 2 · Pemeriksaan peta desa dan farm
 
 **Lulus.** Seluruh 313 penempatan fisik dan 20 titik satwa diperiksa terhadap zona.json dari Prompt 14. Angka menggunakan meter game. Kode untuk mengulang pemeriksaan tersedia dalam periksa.py dan bisa dijalankan dengan Python 3.9 atau lebih baru tanpa pustaka tambahan.
+
+## Perubahan yang diperiksa
+
+| Bagian | Acuan lama | Revisi 2 |
+|---|---|---|
+| Lebar aspal | 3,00 m | 4,00 m |
+| Trotoar per sisi | 0,50 m | 1,20 m |
+| Rentang z yang dikosongkan | −15,20 hingga −11,20 | −17,60 hingga −11,20 |
+| Pusat Balai Desa | (−1, −17) | (−1, −19,40) |
+| Pusat warung utama | (8,47, −20) | (8,47, −22,40) |
+| Posisi z lampu | −15,83 | −17,98 |
+| Peternakan T7 | 7,50 × 5,20 m | 9,00 × 8,20 m |
+| Pusat burung kedelapan | (14, 12,60) | (14, 13,75) |
+
+Seluruh posisi rumah dan tanaman sesuai susunan pada lampiran terbaru. Lampu berada 0,11 m di belakang tepi trotoar bila diukur dari sisi terdekat kotaknya. Pusat lintasan kedelapan bergeser 1,15 m ke selatan agar bebas dari K10 dan K38. Tidak ada tanaman di dalam K8–K10, K29–K31, K37 atau K38 yang diperbarui. Jarak terdekat antara kotak tanaman dan T7 adalah 0,58 m.
 
 ## Kapasitas
 
@@ -20,6 +35,11 @@
 | Struktur JSON | 0 |
 | Batas jumlah | 0 |
 | Kepadatan per level | 0 |
+| Geometri acuan revisi 2 | 0 |
+| Tepi utara trotoar | 0 |
+| Jarak lampu di luar T2 dan T3 | 0 |
+| Bangku menghadap jalan | 0 |
+| Jarak ke T7 baru ≥ 0,30 m | 0 |
 | Satuan dan presisi | 0 |
 | Model, rotasi dan warna | 0 |
 | Jalan dan trotoar | 0 |

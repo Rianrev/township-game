@@ -3,7 +3,7 @@
 ## Status sekarang
 - Game: `index.html`, `style.css`, `js/main.js` (three.js 0.187, lokal di `lib/`).
 - Versi online (artifact "Panen Jaya") = kode dengan kit petak/papan (tugas 10), desa lengkap 13A/13B/13C dan tanaman di dalam
-  farm, lalu peta desa/farm dari ChatGPT (tugas 14), versi `1797728067-90c7` (20 Des 2026).
+  farm, lalu peta desa/farm dari ChatGPT (tugas 14), versi `1797729378-f00a` (20 Des 2026).
   Lihat "Versi online" di bagian Ekonomi incremental; setiap `.glb` punya `.json` base64 di sampingnya.
 - **Denah rapat + desa hidup TERPASANG (19 Des 2026)**, lihat bagian "Denah rapat" di bawah. Posisi di bagian "Denah kolom
   produk" yang berbeda dengan bagian itu adalah sejarah.
@@ -675,6 +675,13 @@ Main harus terasa memuaskan. Terapkan di semua tahap, bukan di akhir saja:
 ## Permintaan pemilik untuk sesi berikutnya
 - **SELESAI 19 Des 2026** (lihat "Denah rapat + desa hidup TERPASANG"): farm awal rapat + Perluas Farm lebih sering,
   tata ulang petak (plaza + baris belakang, pengaman diam 0,4 dtk), desa hidup dari 13A/13B.
+- **Peta 14 revisi 2 dari ChatGPT TERPASANG (20 Des 2026)**: pemilik mengirim `Panen_Jaya_14_v2.zip` ("Ini yang baru"),
+  dibuat dari zona/denah jalan lebar. Isinya sama dengan peta pertama yang digeser 2,4 m ke utara, kecuali 12 lampu jalan
+  (z −17,98, 0,25 m lebih dekat ke trotoar) dan satu pusat burung (14; 13,75). Karena koordinatnya sudah untuk jalan baru,
+  pergeseran di kode (`mapZ`, `NORTH_SHIFT`) dihapus; tidak ada pergeseran kedua. `periksa.py` ChatGPT dan pemeriksaan Claude:
+  0 pelanggaran. Diuji: 42 rumah tepat di koordinat peta (warung (8,47; −22,4)), lampu di −17,98, 60 tanaman per level sama
+  seperti sebelumnya, semua simpanan uji, migrasi, jeda bayar, beli farm, animasi Lv2→Lv3, versi online tiruan; tanpa error.
+  Gambar: `preview/20_peta_v2_jalan.jpg`. Belum diuji: HP sungguhan.
 - **Jalan, trotoar dan padang sapi lebih lebar (20 Des 2026)**: pemilik: "trotoarnya bisa di perlebar sedikit sehingga
   setidaknya muat untuk pejalan kaki, serta untuk jalan rayanya juga bisa di perluas sedikit, lalu mungkin untuk pagar kandang
   sapi juga bisa diperluas lagi". Disetujui: aspal 3 → 4 m (lajur mobil di ±1 m), trotoar 0,5 → 1,2 m di tiap sisi
