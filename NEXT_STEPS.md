@@ -864,6 +864,29 @@ Main harus terasa memuaskan. Terapkan di semua tahap, bukan di akhir saja:
 - **Penggilingan padi** (disimpan untuk nanti, pemilik minta pasar dulu): lihat "Fitur berikutnya: penggilingan padi" di bawah.
 - Upgrade Pegawai Kandang / Sapi tetap muncul mulai Farm Lv4 (pemilik memilih tidak diubah).
 
+## Ide fitur dari ChatGPT (20 Des 2026, MENUNGGU PILIHAN PEMILIK, belum dikerjakan)
+Pemilik meminta ChatGPT mengusulkan fitur tambahan (prompt ditulis Claude, jawaban ditempel di chat). Ringkasan + catatan Claude:
+- **Olahan** (harga = jumlah nilai bahan × faktor): telur rebus (2 telur, ×1,5), nasi bungkus (1 beras + 1 telur, ×1,8),
+  susu madu (2 susu + 1 madu, ×1,9), jasuke (2 jagung + 1 susu + 1 keju, ×2,3). Tiap tempat produksi: upgrade kecepatan,
+  kapasitas, jumlah mesin. Catatan: harga olahan harus dari nilai dasar × pengali bahan, bukan `itemValue` (yang sudah
+  memuat koreksi `rate / phys`).
+- **Tanaman/hewan baru**: kebun jagung (Farm Lv4), lebah/madu (Lv6), kebun mangga (Lv5, buah jatuh saat didekati), kolam
+  ikan (Lv7, menjaring). ChatGPT menyarankan ditahan dulu: 3 produk + 3 olahan (beras, keju, kue) sudah cukup.
+- **Sistem**: Produk Primadona (tiap beberapa menit satu produk harga ×2 + lebih diminati, papan di atas mejanya; tanpa
+  model baru), Perkembangan Desa (desa naik level dari jumlah barang terjual: rumah bertambah, warung/pos ronda, lampu,
+  pertokoan; bonus kedatangan/jumlah belanja; tetap saat prestise), Pelanggan Langganan (belanja lebih banyak, tip),
+  Festival Pasar Pagi (meter popularitas dari penjualan → bunyikan lonceng → gelombang pembeli 60 dtk; batasi jumlah
+  pembeli aktif untuk HP).
+  Catatan Claude: 42 rumah peta 14 sudah ada, jadi desa bisa "tumbuh" dengan memunculkan rumah bertahap; warung/pos
+  ronda/pertokoan butuh model baru. Jumlah pembeli sekarang dibatasi jalur kasir dan antrean meja (`updateCustomers`),
+  bonus kedatangan perlu menaikkan batas itu juga.
+- **Kecil**: Magnet Panen (radius ambil, sekarang panen padi pemain ±0,75 m, bisa jadi upgrade), Combo Pengiriman (bonus
+  sampai ×1,5 untuk antar tas penuh beruntun; uang sekarang dari pembeli, jadi bonus perlu dirancang ulang), Efek Milestone
+  (sudah ada: toast + confetti + bunyi; kurang: bangunan memantul, partikel emas, spanduk ×2).
+- **Jangan ditambah** (ChatGPT): energi/stamina, tanaman layu/hewan sakit/barang busuk, crafting dengan inventaris rumit.
+- **Urutan usulan ChatGPT**: Produk Primadona → Magnet Panen + efek milestone → Perkembangan Desa → Festival → rantai
+  olahan → offline + prestise → tanaman/hewan baru. Arah: petani kecil yang menjadi pengusaha penghidup desa.
+
 ## Fitur berikutnya: penggilingan padi (dibahas 17–18 Des 2026, belum dikerjakan)
 - Tempat: lahan bekas sawah di barat (x -11..-7, z 0..6), dekat sawah.
 - Alur yang diusulkan: padi ditaruh di petak GILING → mesin memproses → karung beras keluar ke peti → beras ditaruh di meja
