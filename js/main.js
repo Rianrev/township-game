@@ -1636,6 +1636,24 @@ const VILLAGE_DIR = 'assets/models/tugas13/', HOUSE_DIR = VILLAGE_DIR, CAR_DIR =
 const [VILLAGE_SPEC, VILLAGE_PAL] = await Promise.all(
   [VILLAGE_DIR + 'Ukuran.json', VILLAGE_DIR + 'Palet.json'].map((u) => fetch(u).then((r) => r.json()).catch(() => null)));
 const HOUSE_SPEC = VILLAGE_SPEC, HOUSE_PAL = VILLAGE_PAL, CAR_SPEC = VILLAGE_SPEC, CAR_PAL = VILLAGE_PAL;
+// The village and the farm's plants come from ChatGPT's map (task 14, assets/models/tugas14/Panen_Jaya_14_Peta.json, owner's
+// choice 20 Dec 2026): every house, yard thing, tree, bush and hay bale of the village, every plant inside the farm, the
+// birds' flight centres and the butterflies, at fixed game-metre positions (rotasi in degrees, 0 = front to +z, 90 = +x).
+// Without the file the older seeded layouts below are used.
+const MAP14 = await fetch('assets/models/tugas14/Panen_Jaya_14_Peta.json').then((r) => (r.ok ? r.json() : null)).catch(() => null);
+const ENV_GREEN = new Set(['tree_1', 'tree_2', 'tree_3', 'bush_1', 'bush_2', 'hay']); // task 09 models, drawn by the scatter system
+// footprint of a model turned by `rot` (radians), game units around its origin: task 13 sizes from Ukuran.json, task 09
+// ones from the loaded template
+function footprint(name, rot) {
+  let x0, x1, z0, z1;
+  const a = VILLAGE_SPEC?.assets[name];
+  if (a) [x0, x1, z0, z1] = [a.minXYZ[0], a.maxXYZ[0], a.minXYZ[2], a.maxXYZ[2]].map((v) => v * PACK_SCALE);
+  else { const bb = new THREE.Box3().setFromObject(ASSETS[name]); [x0, x1, z0, z1] = [bb.min.x, bb.max.x, bb.min.z, bb.max.z]; }
+  const c = Math.cos(rot), s = Math.sin(rot), xs = [], zs = [];
+  for (const [x, z] of [[x0, z0], [x1, z0], [x0, z1], [x1, z1]]) { xs.push(x * c + z * s); zs.push(-x * s + z * c); }
+  return { x0: Math.min(...xs), x1: Math.max(...xs), z0: Math.min(...zs), z1: Math.max(...zs) };
+}
+const DEG = Math.PI / 180;
 const village = []; // { name, x, z, tint, b: footprint in game units around (x, z) }
 const VILLAGE_FRONT = ROAD_Z - 2.35; // fronts of the first row: a step back from the north pavement
 function houseBox(name) {
@@ -1644,6 +1662,11 @@ function houseBox(name) {
 }
 function layoutVillage() {
   if (!HOUSE_SPEC || !HOUSE_PAL) return;
+  if (MAP14) {
+    for (const it of MAP14.desa) if (it.model.startsWith('house_'))
+      village.push({ name: it.model, x: it.x, z: it.z, rot: (it.rotasi || 0) * DEG, tint: it.warna || HOUSE_PAL.wallTint[0], b: footprint(it.model, (it.rotasi || 0) * DEG) });
+    return;
+  }
   const names = Object.keys(HOUSE_SPEC.assets).filter((n) => n.startsWith('house_'));
   const rnd = seeded(1313), r = (a, b) => a + rnd() * (b - a), pick = (list) => list[Math.floor(rnd() * list.length)];
   let last = null;
@@ -1681,6 +1704,11 @@ const inBox = (x, z, m, [x0, x1, z0, z1]) => x > x0 - m && x < x1 + m && z > z0 
 const inProp = (x, z, m) => props.some((p) => inBox(x, z, m, [p.x + p.b.x0, p.x + p.b.x1, p.z + p.b.z0, p.z + p.b.z1]));
 function layoutProps() {
   if (!VILLAGE_SPEC?.assets.lamp_post) return;
+  if (MAP14) {
+    for (const it of MAP14.desa) if (!it.model.startsWith('house_') && VILLAGE_SPEC.assets[it.model])
+      props.push({ name: it.model, x: it.x, z: it.z, rot: (it.rotasi || 0) * DEG, b: footprint(it.model, (it.rotasi || 0) * DEG) });
+    return;
+  }
   const rnd = seeded(1314), r = (a, b) => a + rnd() * (b - a), S = PACK_SCALE;
   const doors = village.map((v) => {
     const d = VILLAGE_SPEC.assets[v.name].localMarkers.DoorPoint, dx = v.x + d[0] * S, dz = v.z + v.b.z1;
@@ -1736,6 +1764,7 @@ function layoutProps() {
 layoutProps();
 // trees, bushes and hay between and behind the houses (part of the scattered things, so placed in buildWorld)
 function villageGreen() {
+  if (MAP14) { for (const it of MAP14.desa) if (ENV_GREEN.has(it.model)) place(it.model, it.x, it.z, 1, (it.rotasi || 0) * DEG); return; }
   const rnd = seeded(4242), r = (a, b) => a + rnd() * (b - a);
   const hallFree = (x, z, m) => x > HALL.x - 4.6 - m && x < HALL.x + 4.6 + m && z > HALL.z - 1.6 - m && z < ROAD_Z - 2 + m;
   const truckFree = (x, z, m) => x > -11.4 - m && x < -5.8 + m && z > ROAD_Z - 4.2 - m && z < ROAD_Z - 2 + m;
@@ -1793,7 +1822,7 @@ async function loadVillage() {
     const area = areas[key] ??= { fixed: [], paint: [] };
     col.set(v.tint);
     for (const { g, paint } of parts[v.name]) {
-      const c = g.clone().applyMatrix4(m4.makeTranslation(v.x, 0, v.z));
+      const c = g.clone().applyMatrix4(m4.makeRotationY(v.rot || 0).setPosition(v.x, 0, v.z));
       if (paint) {
         const n = c.attributes.position.count, cols = new Float32Array(n * 3);
         for (let i = 0; i < n; i++) cols.set([col.r, col.g, col.b], i * 3);
@@ -1907,8 +1936,15 @@ const CRITTER_PARTS = {}; // kind → [{ mesh: InstancedMesh, base: Matrix4 in m
 async function loadCritters(flowerSpots) {
   if (!VILLAGE_SPEC?.assets.bird) return;
   const rnd = seeded(1315), r = (a, b) => a + rnd() * (b - a);
+  if (MAP14) {
+    // ChatGPT's flight centres and butterfly spots; butterflies on farm land only fly once that land is open
+    const L9 = FARM_LEVELS.at(-1);
+    for (const b of MAP14.burung) critters.bird.push({ cx: b.x, cz: b.z, rx: b.rx, rz: b.rz, y: b.tinggi, speed: r(0.25, 0.4) * (rnd() < 0.5 ? 1 : -1), t: r(0, 100), phase: r(0, 6) });
+    for (const k of MAP14.kupu) critters.butterfly.push({ cx: k.x, cz: k.z, rx: r(0.6, 1.4), rz: r(0.5, 1.2), y: r(0.45, 1.1), speed: r(0.6, 1.0), t: r(0, 100), phase: r(0, 6),
+      farm: k.x > L9.x0 && k.x < L9.x1 && k.z > FENCE.z0 && k.z < L9.z1 });
+  }
   // birds: loops 6-14 m wide, 4-7 m up, some over the farm, some over the village
-  for (let i = 0; i < 9; i++) {
+  for (let i = 0; !MAP14 && i < 9; i++) {
     const overFarm = i < 5;
     critters.bird.push({
       cx: overFarm ? r(-10, 12) : r(-40, 50), cz: overFarm ? r(-6, 12) : r(-34, -20),
@@ -1917,7 +1953,7 @@ async function loadCritters(flowerSpots) {
   }
   // butterflies: around a few flowers in the farm and the vegetable beds of the village
   const spots = [...flowerSpots.filter(([x, z]) => x > -16 && x < 22 && z > -10 && z < 22).slice(0, 6), ...props.filter((p) => p.name === 'garden_bed' || p.name === 'planter').slice(0, 4).map((p) => [p.x, p.z])];
-  for (const [x, z] of spots) critters.butterfly.push({ cx: x, cz: z, rx: r(0.6, 1.4), rz: r(0.5, 1.2), y: r(0.45, 1.1), speed: r(0.6, 1.0), t: r(0, 100), phase: r(0, 6) });
+  if (!MAP14) for (const [x, z] of spots) critters.butterfly.push({ cx: x, cz: z, rx: r(0.6, 1.4), rz: r(0.5, 1.2), y: r(0.45, 1.1), speed: r(0.6, 1.0), t: r(0, 100), phase: r(0, 6) });
   const m4 = new THREE.Matrix4();
   for (const kind of ['bird', 'butterfly']) {
     const pack = await loadPack(VILLAGE_DIR + 'GLB/' + kind);
@@ -1941,7 +1977,8 @@ function updateCritters(dt) {
     if (!parts) continue;
     const bird = kind === 'bird', near = bird ? 38 : 20;
     critters[kind].forEach((c, i) => {
-      const vis = Math.abs(c.cx - camTarget.x) < near + c.rx && Math.abs(c.cz - camTarget.z) < near + c.rz;
+      const open = !c.farm || (c.cx > FENCE.x0 + 0.3 && c.cx < FENCE.x1 - 0.3 && c.cz < FENCE.z1 - 0.3); // farm land not open yet: none
+      const vis = open && Math.abs(c.cx - camTarget.x) < near + c.rx && Math.abs(c.cz - camTarget.z) < near + c.rz;
       if (!vis) {
         if (c.shown) { c.shown = false; for (const p of parts) { p.mesh.setMatrixAt(i, ZERO_M); p.mesh.instanceMatrix.needsUpdate = true; } }
         return;
@@ -1997,6 +2034,19 @@ function layoutFarmPlants() {
     ...DEFS.filter((d) => !early(d)).map((d) => [box(d.x, d.z, d.w, d.d), () => isVisible(d) || levelOf(d.id) > 0]),
     ...Array.from({ length: FIELD_MAX - FIELD.start }, (_, i) => { const k = i + FIELD.start, [x, z] = fieldSlot(k); return [box(x, z, FIELD.pitch, FIELD.pitch), () => k < plots.length]; }),
   ];
+  if (MAP14) {
+    // ChatGPT's plants: the level is the first fence that holds the whole (turned) footprint 0.5 m inside; reserved land under
+    // any part of it hides the plant once that land is used
+    const over = (b, [x0, x1, z0, z1]) => b.x0 < x1 && b.x1 > x0 && b.z0 < z1 && b.z1 > z0;
+    MAP14.farm.forEach((it) => {
+      const rot = (it.rotasi || 0) * DEG, f = footprint(it.model, rot);
+      const b = { x0: it.x + f.x0, x1: it.x + f.x1, z0: it.z + f.z0, z1: it.z + f.z1 };
+      const lv = 1 + FARM_LEVELS.findIndex((L) => b.x0 > L.x0 + 0.5 && b.x1 < L.x1 - 0.5 && b.z0 > FENCE.z0 + 0.5 && b.z1 < L.z1 - 0.5);
+      if (lv < 1) { console.warn('map plant outside the farm', it); return; }
+      farmPlants.push({ name: it.model, x: it.x, z: it.z, rot, lv, uses: reserved.filter(([r]) => over(b, r)).map(([, used]) => used), s: 1, k: 0, target: 0 });
+    });
+    return;
+  }
   const KINDS = [['planter', 0.4, 0.3], ['garden_bed', 0.62, 1.1], ['tree_5', 0.9, 1.0], ['tree_4', 1, 0.8]]; // [name, roll below, margin]
   for (let tries = 0; tries < 12000; tries++) {
     const x = r(FENCE_X0_MIN, last.x1), z = r(FENCE.z0, last.z1), roll = rnd();
@@ -2021,16 +2071,17 @@ async function loadFarmPlants() {
   if (!VILLAGE_SPEC?.assets.planter) return;
   layoutFarmPlants();
   const names = [...new Set(farmPlants.map((p) => p.name))];
-  const packs = await Promise.all(names.map((n) => loadPack(VILLAGE_DIR + 'GLB/' + n)));
+  const packs = await Promise.all(names.map((n) => (VILLAGE_SPEC.assets[n] ? loadPack(VILLAGE_DIR + 'GLB/' + n) : null)));
   names.forEach((name, i) => {
-    const root = packs[i].scene.getObjectByName(name);
-    root.scale.setScalar(PACK_SCALE); packs[i].scene.updateMatrixWorld(true);
+    let root;
+    if (packs[i]) { root = packs[i].scene.getObjectByName(name); root.scale.setScalar(PACK_SCALE); packs[i].scene.updateMatrixWorld(true); }
+    else { root = ASSETS[name]; root.updateMatrixWorld(true); } // task 09 tree, bush (already at PACK_SCALE)
     const list = farmPlants.filter((p) => p.name === name);
     const meshes = [];
     root.traverse((o) => {
       if (!o.isMesh) return;
       const mesh = new THREE.InstancedMesh(o.geometry.clone().applyMatrix4(o.matrixWorld), o.material, list.length);
-      mesh.name = 'farm_' + name; mesh.castShadow = name.startsWith('tree_'); mesh.receiveShadow = true;
+      mesh.name = 'farm_' + name; mesh.castShadow = name.startsWith('tree_') || name.startsWith('bush_'); mesh.receiveShadow = true;
       scene.add(mesh); meshes.push(mesh);
     });
     FARM_PLANT_PARTS[name] = { list, meshes };
@@ -2041,7 +2092,8 @@ async function loadFarmPlants() {
 }
 function showFarmPlants(lv, animate) {
   for (const p of farmPlants) {
-    const t = p.lv <= lv && !p.uses.some((u) => u()) ? 1 : 0;
+    if (!p.gone && p.uses.some((u) => u())) p.gone = true; // its land is used now: gone for good
+    const t = p.lv <= lv && !p.gone ? 1 : 0;
     if (p.target === t) continue;
     p.target = t;
     if (!animate) p.k = t; else p.delay = t ? rand(0.1, 0.6) : 0;
@@ -2067,7 +2119,8 @@ function updateFarmPlants(dt) {
       _fplM.compose(_fplP.set(p.x, 0, p.z), _fplQ.setFromAxisAngle(_yAxis, p.rot), _fplS.setScalar(Math.max(1e-4, pop * p.s)));
       for (const m of meshes) m.setMatrixAt(i, _fplM);
     });
-    for (const m of meshes) { m.instanceMatrix.needsUpdate = true; m.computeBoundingSphere(); }
+    const any = list.some((p) => p.k > 0); // nothing of this model shown yet (or any more): no draw call
+    for (const m of meshes) { m.visible = any; m.instanceMatrix.needsUpdate = true; m.computeBoundingSphere(); }
   }
   farmPlantsDirty = moving;
 }
@@ -2107,11 +2160,13 @@ function buildWorld() {
   const fixed = [];
   const inside = (kind, x, z, ...a) => { if (!isFree(x, z, 0.1)) return; fixed.push([x, z]); farmFixed.push([x, z]); kind(x, z, ...a); };
   // a little orchard north-east of the market (free until something is built there), a few more in the corners
-  { const rnd = seeded(515); // fruit trees in loose rows
-    for (let z = -9.4; z < -1.5; z += 2.7) for (let x = 9.0; x < 17.6; x += 2.8) if (rnd() < 0.8) inside(tree, x + (rnd() - 0.5) * 0.6, z + (rnd() - 0.5) * 0.5, 0.8 + rnd() * 0.3); }
-  inside(tree, 7.8, 13.0, 0.85);
-  for (const [x, z] of [[7.6, -7.8], [7.4, -4.6], [-13.4, 14.4], [17.4, 13.6]]) inside(bush, x, z, rand(0.9, 1.2));
-  for (const [x, z, rot] of [[-13.3, -10.15, 0.1], [9.0, -2.6, 0.3], [9.95, -2.7, 0.25], [14.8, 13.9, 1.4], [15.75, 14.0, 1.5]]) inside(hayBale, x, z, rot);
+  // (only without ChatGPT's map, which has its own plants inside the fence)
+  if (!MAP14) { const rnd = seeded(515); // fruit trees in loose rows
+    for (let z = -9.4; z < -1.5; z += 2.7) for (let x = 9.0; x < 17.6; x += 2.8) if (rnd() < 0.8) inside(tree, x + (rnd() - 0.5) * 0.6, z + (rnd() - 0.5) * 0.5, 0.8 + rnd() * 0.3);
+    inside(tree, 7.8, 13.0, 0.85);
+    for (const [x, z] of [[7.6, -7.8], [7.4, -4.6], [-13.4, 14.4], [17.4, 13.6]]) inside(bush, x, z, rand(0.9, 1.2));
+    for (const [x, z, rot] of [[-13.3, -10.15, 0.1], [9.0, -2.6, 0.3], [9.95, -2.7, 0.25], [14.8, 13.9, 1.4], [15.75, 14.0, 1.5]]) inside(hayBale, x, z, rot);
+  }
   for (const [x, z] of fixed) for (let i = 0; i < 2; i++) { const a = rand(0, 6.28), d = rand(0.7, 1.2); if (isFree(x + Math.cos(a) * d, z + Math.sin(a) * d, 0.1)) deco(x + Math.cos(a) * d, z + Math.sin(a) * d); }
   const lastLv = FARM_LEVELS.at(-1);
   // the north side's outer side is the pavement: decorations on its farm side only

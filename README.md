@@ -32,6 +32,7 @@ sampingnya untuk host yang tidak bisa melayani `.glb` (versi online). Kalau sebu
 - Desa di luar pagar dan hiasan (`assets/models/tugas13/`, paket lengkap 13A+13B+13C, satu salinan per model): rumah `house_1..6`,
   kendaraan `car_1..3` + `scooter`, halaman desa `lamp_post`, `bench`, `well`, `cart`, `bicycle`, `planter`, `garden_bed`,
   `tree_4` (kelapa), `tree_5` (pisang), satwa `bird`, `butterfly` (sayap mengepak).
+- Peta penempatan desa dan tanaman dalam farm dari ChatGPT: `assets/models/tugas14/Panen_Jaya_14_Peta.json`.
 - Petak dan papan nama (`assets/models/tugas10/`): `pad_corner/edge/dash/fill` dirakit per ukuran petak, 21 ikon PNG (`Ikon/`).
   Font Poppins 400/700 di `assets/fonts/` (lisensi SIL OFL 1.1, `OFL-Poppins.txt`).
 

@@ -3,7 +3,7 @@
 ## Status sekarang
 - Game: `index.html`, `style.css`, `js/main.js` (three.js 0.187, lokal di `lib/`).
 - Versi online (artifact "Panen Jaya") = kode dengan kit petak/papan (tugas 10), desa lengkap 13A/13B/13C dan tanaman di dalam
-  farm, versi `1797724465-a19f` (19 Des 2026).
+  farm, lalu peta desa/farm dari ChatGPT (tugas 14), versi `1797727335-c299` (20 Des 2026).
   Lihat "Versi online" di bagian Ekonomi incremental; setiap `.glb` punya `.json` base64 di sampingnya.
 - **Denah rapat + desa hidup TERPASANG (19 Des 2026)**, lihat bagian "Denah rapat" di bawah. Posisi di bagian "Denah kolom
   produk" yang berbeda dengan bagian itu adalah sejarah.
@@ -675,15 +675,25 @@ Main harus terasa memuaskan. Terapkan di semua tahap, bukan di akhir saja:
 ## Permintaan pemilik untuk sesi berikutnya
 - **SELESAI 19 Des 2026** (lihat "Denah rapat + desa hidup TERPASANG"): farm awal rapat + Perluas Farm lebih sering,
   tata ulang petak (plaza + baris belakang, pengaman diam 0,4 dtk), desa hidup dari 13A/13B.
-- **Peta desa + dalam farm dari ChatGPT (20 Des 2026, MENUNGGU HASIL CHATGPT)**: pemilik: "Mungkin untuk petanya saya minta
-  chatgpt saja ya yang buat kamu tinggal ikuti perintah dimana untuk meletakkannya", lalu "Ya buatkan promptnya, untuk desa
-  dan dalam farm". Prompt: `prompt_chatgpt/14_peta_desa_farm.md`, lampiran `prompt_chatgpt/14_peta/` (`zona.json` diambil
-  dari game lewat `PJ.layout` di mode `?debug`; `denah_desa.png`, `denah_farm.png` dari `gambar_denah.py`).
-  Saat hasil datang (`Panen_Jaya_14_Peta.json`): periksa ulang dengan skrip terhadap zona (T, jalan, jalur ramai, pita pohon
-  pembatas, depan pintu), lalu ganti susunan ber-seed: `layoutVillage` (rumah), `layoutProps` (halaman desa),
-  `villageGreen` (pohon/semak/jerami desa), `layoutFarmPlants` + hiasan `inside` di `buildWorld` (dalam farm), pusat burung
-  dan titik kupu-kupu di `loadCritters`. Level tanaman farm dan penghilangan di zona K tetap dihitung game. Pohon pembatas
-  pagar, taburan kecil, mobil dan warga tetap otomatis.
+- **Peta desa + dalam farm dari ChatGPT TERPASANG (20 Des 2026)**: pemilik: "Mungkin untuk petanya saya minta chatgpt saja
+  ya yang buat kamu tinggal ikuti perintah dimana untuk meletakkannya", lalu "Ya buatkan promptnya, untuk desa dan dalam
+  farm", lalu mengirim `Panen_Jaya_14.zip`. Prompt: `prompt_chatgpt/14_peta_desa_farm.md` + `prompt_chatgpt/14_peta/`
+  (`zona.json` diambil dari game lewat `PJ.layout` di mode `?debug`, denah dari `gambar_denah.py`).
+  - Hasil di `assets/models/tugas14/` (`Panen_Jaya_14_Peta.json` dipakai saat game berjalan; `periksa.py`,
+    `Pemeriksaan_14.md`, `Prompt_Claude_Code.md`, `zona.json` hanya acuan). Isi: 42 rumah, 89 barang halaman, 122 pohon/
+    semak/jerami desa, 60 tanaman farm, 8 pusat burung, 12 titik kupu-kupu. `periksa.py` ChatGPT dan pemeriksaan Claude
+    sendiri (jalan, zona T, jalur ramai, pita pohon pembatas, benda besar di zona K, tumpang tindih): 0 pelanggaran.
+  - Kode (`MAP14`): `layoutVillage` (rumah, sekarang dengan rotasi), `layoutProps` (barang halaman + kelapa/pisang, digabung
+    per area), `villageGreen` (pohon/semak/jerami tugas 09 lewat scatter), `layoutFarmPlants` (level = pagar pertama yang
+    memuat seluruh kotak berotasi 0,5 m di dalam; zona cadangan di bawah kotak membuat tanaman hilang selamanya saat dipakai,
+    sawah per petak), `loadCritters` (pusat burung, titik kupu-kupu; kupu-kupu di lahan farm hanya terbang bila lahannya sudah
+    terbuka). Hiasan `inside` lama (kebun buah, semak, jerami dalam pagar) tidak dipakai bila peta ada. Tanpa file peta,
+    susunan ber-seed lama tetap jalan. `footprint(name, rot)` = kotak model berotasi.
+  - Diuji: Lv1 12 tanaman tampil; sawah 16 petak → 2 hilang; Lv2/Lv3/Lv4/Lv9 penuh; simpanan lama (layout 7); migrasi, jeda
+    bayar, beli farm, animasi Lv2→Lv3; versi online tiruan (`.glb`, `.woff2` diblokir) tanpa error. Draw call awal 180 (dari
+    173), plaza 247 (dari 240). Gambar: `preview/20_peta_*.jpg`. Belum diuji: HP sungguhan.
+  - Untuk mengubah peta: minta ChatGPT memperbarui `Panen_Jaya_14_Peta.json` dengan prompt 14 (zona di `zona.json` harus
+    dibuat ulang bila denah farm berubah).
 - **SELESAI 19 Des 2026 (malam)**: kit petak/papan tugas 10, paket 13 lengkap (13C: hiasan desa, burung, kupu-kupu) dan
   tanaman di dalam farm (lihat "Kit petak/papan (tugas 10) + desa 13C + tanaman dalam farm TERPASANG").
 - **Karakter dari ChatGPT, paket "Pasar Pagi" (18 Des 2026, MENUNGGU JAWABAN PEMILIK, kode belum diubah).** Pemilik membuat
