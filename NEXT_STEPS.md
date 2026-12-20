@@ -4,7 +4,7 @@
 - Game: `index.html`, `style.css`, `js/main.js` (three.js 0.187, lokal di `lib/`).
 - Versi online (artifact "Panen Jaya") = kode dengan kit petak/papan (tugas 10), desa lengkap 13A/13B/13C dan tanaman di dalam
   farm, lalu peta desa/farm dari ChatGPT (tugas 14), jalan lebar + peta 14 revisi 2, lalu balancing telur dan susu, versi `1797732034-8f43`
-  (20 Des 2026).
+  (20 Des 2026); HUD + kamera: lihat "Versi online" (diperbarui lagi, versi di bawah).
   Lihat "Versi online" di bagian Ekonomi incremental; setiap `.glb` punya `.json` base64 di sampingnya.
 - **Denah rapat + desa hidup TERPASANG (19 Des 2026)**, lihat bagian "Denah rapat" di bawah. Posisi di bagian "Denah kolom
   produk" yang berbeda dengan bagian itu adalah sejarah.
@@ -674,6 +674,22 @@ Main harus terasa memuaskan. Terapkan di semua tahap, bukan di akhir saja:
 - Kandang ayam 08A v2 dan kandang sapi 08B sudah dipasang bersama denah "kolom produk" (18 Des 2026).
 
 ## Permintaan pemilik untuk sesi berikutnya
+- **HUD di lapisan paling atas + kamera menjauh (20 Des 2026)**: pemilik: "ui seperti jumlah uang dsb itu diletakan paling atas
+  sehingga tidak terhalangi, mungkin untuk kamera juga bisa dijauhkan lagi jika farm sudah besar dan upgrade rak dan kandang
+  sudah besar". Disetujui:
+  - `style.css`: `#hud` `z-index` 5 (di atas label dunia `#labels`), `#menu`/`#pick`/`#loading` 10. Layar ≤ 440 px: judul,
+    uang, tombol dikecilkan supaya satu baris (dulu di 390 px uang pecah dua baris dan tombol ☰ terpotong); uang `nowrap`.
+  - Kamera (`camGoal`, `camZoom`): jarak = `CAM_ZOOM` 1,08 × (1 + 0,16 × farm + 0,05 × tingkat kandang ayam + 0,05 × tingkat
+    kandang sapi + 0,04 × meja di atas Lv4), tiap bagian 0..1 → maks +30%. Meluncur halus (laju 1,5/dtk) setelah upgrade; saat
+    dimuat langsung di jaraknya. Keputusan lama "kamera tetap" diganti. Uji 390 × 780: jarak 24,6 (baru) / 27,2 (Farm Lv5,
+    kandang Lv2) / 31,9 (penuh). Gambar tidak disimpan. Belum diuji di HP sungguhan.
+- **Produk olahan: beras dulu (20 Des 2026, MODEL DIMINTA KE CHATGPT)**: pemilik memilih olahan baru (bukan Produk Primadona
+  dsb.), mulai dari **penggilingan padi → beras**. Keputusan: setelah penggilingan dibuka **padi tidak dijual lagi** (meja padi
+  jadi meja beras); harga beras naik dibanding padi, angkanya dicek dengan simulasi/uji; model dibuat ChatGPT dulu. Prompt:
+  `prompt_chatgpt/15_penggilingan.md` (mill_1..5 dengan pintu hasil di kiri seperti `barn_*`, corong + `InputPoint` di depan,
+  node `Spin` yang diputar game, `rice_sack`, `rice_pallet`, ikon `rice_sack`/`mill`/`mill_speed`). Belum diputuskan: letak
+  penggilingan di farm (jalur Lv5–9 hanya 2–3 m; tunjukkan denah ke pemilik dulu), perbandingan padi → beras, pegawai
+  penggilingan (model pegawai baru atau Pegawai Sawah), apakah meja padi lama langsung berganti atau saat beras pertama tiba.
 - **Balancing telur dan susu (20 Des 2026)**: pemilik: "pembeli banyak namun produksi telur dan susu sangat lambat".
   Penyebab: barang yang benar-benar keluar dari kandang (`phys`) dibatasi 10 ayam / 5 sapi × kecepatan maks ×2, jadi telur
   0,8/dtk di awal (maks 4) dan susu 0,31/dtk (maks 1,54), padahal pembeli minta 4–8 barang. Upgrade di atas batas itu hanya

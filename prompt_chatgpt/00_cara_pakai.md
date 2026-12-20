@@ -24,6 +24,7 @@
 | `10_petak_papan.md` | gaya petak di tanah, papan nama, ikon (opsional) |
 | `13_desa_hidup.md` | desa prosedural di luar pagar: rumah, kendaraan, hiasan desa, pohon kelapa/pisang, burung, kupu-kupu (3 tahap) |
 | `14_peta_desa_farm.md` | peta penempatan desa dan tanaman dalam farm (koordinat JSON), lampiran di `14_peta/` |
+| `15_penggilingan.md` | penggilingan padi Lv1–5, karung beras, palet beras, ikon (2 tahap) |
 
 Urutan yang disarankan: 02 (wajib sebelum karakter dipasang) → 04 → 03 → 05 → 06 → 07 → 08 → 09 → 10.
 Tata letak farm memakai denah baru "kolom produk" (`12_usulan_kolom_produk.png`): sawah maks 9 × 9 di belakang meja
