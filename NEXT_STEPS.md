@@ -1049,7 +1049,22 @@ yang terbuka di Farm Lv4/6/8 (z 11..23, timur sawah), dan jalur timur di Lv5/7 (
 5. Dekorasi yang memberi bonus (kincir angin, kolam, kebun bunga: +% produksi di sekitarnya), ditaruh bebas.
 6. Gerbang pembeli kedua dan meja baru di timur, dekat kandang.
 
-## Tugas sesi berikutnya (diminta pemilik 20 Des 2026, dibahas dulu di awal sesi)
+## Tugas sesi berikutnya (ditulis 20 Des 2026 di akhir sesi; tugas lama di bawahnya)
+Status: tugas 1–2 di bawah SELESAI, tahap 1 karakter (variasi warna) TERPASANG, harga penggilingan turun, balancing seluruh
+ekonomi TERPASANG, penghasilan offline tidak dipakai, prestise sepertinya tidak dipasang.
+1. **Pabrik Keju (susu → keju)**: usulan ada di "Usulan tugas 3 + 4" + `preview/25_usulan_olahan_denah.jpg` (lahan rumput
+   utara padang sapi, Farm Lv6, Meja Susu jadi Meja Keju, Pegawai Sapi membawa susu ke petak OLAH, Pegawai Keju mengantar keju).
+   Pemilik BELUM menyetujui rinciannya: konfirmasi dulu letak, alur, kapan dibuka, apakah susu tidak dijual mentah lagi (seperti
+   padi), harga dan pegawai. Setelah setuju: tulis prompt ChatGPT `prompt_chatgpt/16_pabrik_keju.md` dengan pola
+   `15_penggilingan.md` (bangunan 5 tingkat dengan pintu hasil/`ProductExit`, corong/`InputPoint`, node `Spin`; barang keju;
+   wadah/palet dengan `StackBase`; ikon). Kode baru dikerjakan setelah model dari ChatGPT datang; cek ekonomi dengan
+   `preview/sim_seimbang.js`.
+2. Nanti: Dapur Kue (telur → kue, selatan kandang ayam, Farm Lv7), dengan pola yang sama.
+3. Opsional (karakter tahap 2–3): topi/aksesori sebagai model statis di tulang `Head`; warna untuk Kasir (4 kasir masih kembar)
+   dan pegawai lain; kit modular penuh (`prompt_chatgpt/04_tugas_kit_pembeli.md`) hanya kalau masih terasa sama.
+- Ditunda: panen kritis.
+
+## Tugas sesi sebelumnya (diminta pemilik 20 Des 2026)
 1. SELESAI 20 Des 2026 (lihat "Pad … Pegawai Giling"). **Ganti nama pad upgrade pegawai giling** supaya tidak kembar dengan pegawai sawah (misalnya "Kecepatan Pegawai Giling",
    "Tas Pegawai Giling"; `workerUpgrades` memberi nama yang sama untuk semua pegawai).
 2. SELESAI 20 Des 2026. **Rumah Giling 4 padi per karung**: `MILL_TIERS[1].q` 1 → 2, supaya upgrade pertama juga menambah kapasitas giling. Uang per
