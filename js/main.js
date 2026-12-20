@@ -117,17 +117,18 @@ const MILL = { x: -15.45, z: 2.2, palletZ: 3.8, pad: { x: -13.1, z: -0.2, w: 1.4
 // 2 padi make one sack worth 12 (padi 2): each padi brings 3× as much once milled. The building level (`speed`) and
 // Kecepatan Giling (+25% a level, ×2 at the milestones) raise what a sack brings, as Pupuk does for padi. Prices from
 // the simulation of 20 Dec 2026 (see NEXT_STEPS.md): steeper than Pupuk, so the game is about as fast as before up to
-// Farm Lv8 and beras ends up level with eggs, not far above them. The mill on
-// screen keeps up with the whole field: at most MILL_PHYS_MAX sacks a second come out, so with a big field each sack
-// holds more padi (2q padi, q× the value: fewer things to carry, the same money per padi).
+// Farm Lv8 and beras ends up level with eggs, not far above them. On screen the mill turns out up to MILL_PHYS_MAX sacks
+// a second; a sack holds 2q padi (`q` of the building level: 2 padi in the small mills, up to 6 in the factory) and
+// brings q× the value: the same money per padi, so the mill keeps up with more padi without flooding the shelf.
+// Before 20 Dec 2026 (owner: "beras cukup pelan") q came from the field's size, so a sack held 8-10 padi and few came out.
 // ref = Kecepatan Giling level at which the building has grown to full size; spin = rad/s of its Spin node
 const MILL_RATIO = 2, MILL_PHYS_MAX = 3;
 const MILL_TIERS = [
-  { name: 'Gubuk Giling', speed: 1, hopper: 24, pallet: 16, farm: 5, ref: 3, spin: 2.4 },
-  { name: 'Rumah Giling', speed: 1.2, hopper: 36, pallet: 24, farm: 5, ref: 6, spin: 2.0 },
-  { name: 'Kincir Air', speed: 1.4, hopper: 50, pallet: 32, farm: 6, ref: 10, spin: 1.3 },
-  { name: 'Kincir Angin', speed: 1.6, hopper: 70, pallet: 40, farm: 7, ref: 15, spin: 1.1 },
-  { name: 'Pabrik Beras', speed: 1.8, hopper: 100, pallet: 48, farm: 8, ref: 22, spin: 6.0 },
+  { name: 'Gubuk Giling', speed: 1, q: 1, hopper: 24, pallet: 16, farm: 5, ref: 3, spin: 2.4 },
+  { name: 'Rumah Giling', speed: 1.2, q: 1, hopper: 36, pallet: 24, farm: 5, ref: 6, spin: 2.0 },
+  { name: 'Kincir Air', speed: 1.4, q: 2, hopper: 50, pallet: 32, farm: 6, ref: 10, spin: 1.3 },
+  { name: 'Kincir Angin', speed: 1.6, q: 2, hopper: 70, pallet: 40, farm: 7, ref: 15, spin: 1.1 },
+  { name: 'Pabrik Beras', speed: 1.8, q: 3, hopper: 100, pallet: 48, farm: 8, ref: 22, spin: 6.0 },
 ];
 const MILL_UP = (z) => ({ x: -15.8, z, w: 2.2, d: 1.7 }); // the mill's upgrade pads, in a row south of the pallet
 
@@ -148,6 +149,10 @@ const DEFS = [
   { id: 'kasir_spd', name: 'Kecepatan Kasir', icon: '⚡', prices: [300, 1500, 8000, 6e4, 5e5], info: (i) => `${oneDecimal(KASIR_SPEEDS[i])}× cepat`, req: ['kasir'], ...plaza(0, 1), toast: 'Kasir makin cepat! ⚡' },
   { id: 'lanes', name: 'Tambah Kasir', icon: '🛒', prices: [250, 2000, 2e4], lane: true, req: ['kasir'], x: LANES.x[1] + 0.45, z: LANES.z, w: 1.7, d: 1.7, toast: () => `Jalur kasir ${1 + levelOf('lanes')} dibuka! 🛒` },
   { id: 'worker_field', name: 'Pegawai Sawah', icon: '👨‍🌾', price: 120, req: ['kasir'], ...plaza(2, 4), toast: 'Pegawai sawah mulai kerja! Upgrade-nya di selatan sawah 👨‍🌾' },
+  // up to FIELD_CREW Pegawai Sawah (owner, 20 Dec 2026: the padi came too slowly for the mill); they share the plots and
+  // the speed / bag upgrades; the pad stands in the row of those upgrades, south-west of the field
+  { id: 'crew_field', name: 'Tambah Pegawai Sawah', icon: '👨‍🌾', prices: [1500, 8000], crew: true, req: ['worker_field'], farm: 4, x: -12.6, z: 13.6, w: 2.2, d: 1.7,
+    toast: () => `Pegawai sawah ke-${1 + levelOf('crew_field')} mulai kerja! 👨‍🌾` },
   { id: 'shoes', name: 'Sepatu Cepat', icon: '👟', prices: [60, 150, 320], req: ['kasir'], ...plaza(2, 3), toast: 'Jalan makin cepat! 👟' },
   { id: 'fert', name: 'Pupuk', icon: '🧪', base: 70, growth: 1.9, inf: true, prod: 'rice', req: ['worker_field'], ...plaza(1, 3), toast: 'Padi tumbuh lebih cepat! 🧪' },
   { id: 'worker_coop', name: 'Pegawai Kandang', icon: '👷', price: 200, req: ['worker_field'], ...plaza(2, 2), toast: 'Pegawai kandang mulai kerja! 👷' },
@@ -307,12 +312,11 @@ const PRODUCERS = {
 // the mill: sacks per second (rate = for real, phys = what comes out of the door)
 const milled = () => levelOf('mill') > 0;
 const millTier = () => Math.min(levelOf('mill_lv'), MILL_TIERS.length - 1);
-// q = sacks' worth in one sack on screen, use = padi it takes, phys = sacks a second on screen at full speed (the
-// field's padi on screen / use), mult = the building level × Kecepatan Giling
+// q = sacks' worth in one sack on screen, use = padi it takes, phys = sacks a second on screen at full speed,
+// mult = the building level × Kecepatan Giling
 PRODUCERS.beras = () => {
-  const r = PRODUCERS.rice(), q = Math.max(1, Math.ceil(r.phys / (MILL_RATIO * MILL_PHYS_MAX)));
-  const mult = MILL_TIERS[millTier()].speed * (1 + 0.25 * levelOf('mill_spd')) * msMult('mill_spd');
-  return { q, use: MILL_RATIO * q, phys: r.phys / (MILL_RATIO * q), mult };
+  const t = MILL_TIERS[millTier()], mult = t.speed * (1 + 0.25 * levelOf('mill_spd')) * msMult('mill_spd');
+  return { q: t.q, use: MILL_RATIO * t.q, phys: MILL_PHYS_MAX, mult };
 };
 const producing = (type) => type === 'rice' || (type === 'egg' ? levelOf('coop') > 0 : levelOf('cow') > 0);
 const STALL_KEY = { beras: 'rice' }; // beras is sold on the rice shelf (Meja Padi → Meja Beras)
@@ -989,7 +993,7 @@ const PAD_ICON = {
   farm: 'farm', field2: 'rice', up_rice: 'stall', coop: 'chicken', up_egg: 'stall', bag: 'bag', kasir: 'cashier', kasir_spd: 'speed',
   lanes: 'checkout', worker_field: 'worker_field', shoes: 'shoes', fert: 'fertilizer', worker_coop: 'worker_coop', cow: 'cow',
   up_milk: 'stall', more_hen: 'chicken', hen_feed: 'feed_chicken', coop_lv: 'barn', more_cow: 'cow', cow_feed: 'feed_cow',
-  barn_lv: 'barn', worker_cow: 'worker_cow', mill: 'mill', mill_lv: 'mill', mill_spd: 'mill_speed', worker_mill: 'worker_field',
+  barn_lv: 'barn', worker_cow: 'worker_cow', crew_field: 'worker_field', mill: 'mill', mill_lv: 'mill', mill_spd: 'mill_speed', worker_mill: 'worker_field',
 };
 const padIcon = (d) => PAD_ICON[d.id] ?? (d.id.startsWith('wspd_') ? 'speed' : d.id.startsWith('wbag_') ? 'bag' : 'stall');
 // canvas helpers: an icon centred on (x, y), and text squeezed to a font size and width with the kit's outline
@@ -1559,6 +1563,7 @@ const DIRT = [
   [3, -3.4, 7.6, 1.8, 9.2], // between the field and the coop, down to the rows behind them
   [3, COOP.x, 10.9, 9.6, 2.1], // coop upgrades
   [4, -3.5, 13.55, 16, 2.1], // worker upgrades behind the field and the coop
+  [4, -12.6, 13.55, 2.6, 2.1], // ...Tambah Pegawai Sawah
   [4, 6.9, 7.1, 1.8, 8.2], // east of the coop, down to the barn's upgrades
   [4, 12.15, 9.6, 12.3, 2.1], // barn upgrades
   [4, PASTURE.x + 3.5, 12.1, 6.6, 2.1], // barn worker upgrades
@@ -3235,9 +3240,10 @@ class Worker {
   constructor(kind) {
     this.kind = kind;
     this.job = WORKER_JOBS[kind];
-    const c = this.job.color;
+    this.idx = workers.filter((w) => w.kind === kind).length; // 2nd and 3rd Pegawai Sawah stand beside the first
+    this.off = [0, -0.55, 0.55][this.idx] || 0;
     this.person = makePerson(this.job.who);
-    this.pos = this.job.start.clone();
+    this.pos = this.job.start.clone(); this.pos.x += this.off;
     this.person.root.position.copy(this.pos);
     scene.add(this.person.root);
     this.stack = backStack(this.person, WORKER_CAPS[levelOf('wbag_' + kind)]);
@@ -3289,7 +3295,7 @@ class Worker {
     } else {
       // with the mill open, Pegawai Sawah takes the padi to GILING (the hopper) instead of the shelf
       const toMill = this.kind === 'field' && mill;
-      const drop = toMill ? new V3(MILL.pad.x, 0, MILL.pad.z) : new V3(stall.x, 0, 1.15), dest = toMill ? mill.hopper : stall.table;
+      const drop = toMill ? new V3(MILL.pad.x, 0, MILL.pad.z + this.off) : new V3(stall.x + this.off, 0, 1.15), dest = toMill ? mill.hopper : stall.table;
       r = moveTowards(this.pos, drop, spd, dt, true);
       if (this.pos.distanceTo(drop) < 0.35) {
         r.speed = 0;
@@ -3541,7 +3547,7 @@ const isLocked = (d) => isFull(d) || farmNeed(d) > 0;
 function padLabel(d) {
   if (isFull(d)) return 'Kandang penuh';
   if (farmNeed(d)) return 'Farm terlalu kecil';
-  if (d.farmUp || d.lane) return d.name;
+  if (d.farmUp || d.lane || d.crew) return d.name;
   if (d.tier) return 'Upgrade Kandang';
   if (d.millTier) return 'Upgrade Penggilingan';
   if (d.info) return d.name;
@@ -3553,6 +3559,7 @@ function padSub(d) {
   if (farmNeed(d)) return `Perluas farm dulu (Lv ${farmNeed(d)})`;
   if (d.farmUp) return `Lv ${farmLevel() + 1} · ${FARM_LEVELS[farmLevel()].note}`;
   if (d.lane) return `Jalur ${laneCount() + 1} dari ${LANES.x.length}`;
+  if (d.crew) return `Pegawai ke-${levelOf(d.id) + 2} dari ${d.prices.length + 1}`;
   if (d.tier) { const b = BARNS[d.tier], t = b.tiers[levelOf(d.id) + 1]; return `Lv ${levelOf(d.id) + 2} · muat ${t.cap} ${b.unit}`; }
   if (d.millTier) return `Lv ${levelOf(d.id) + 2} · ${MILL_TIERS[levelOf(d.id) + 1].name}`;
   if (d.info) return `Lv ${levelOf(d.id) + 2} · ${d.info(levelOf(d.id) + 1)}`;
@@ -3619,7 +3626,9 @@ function applyUnlock(id, animate) {
     }
     case 'more_hen': barns.egg?.sync(animate); break;
     case 'more_cow': barns.milk?.sync(animate); break;
-    case 'worker_field': workers.push(new Worker('field')); break;
+    case 'worker_field': case 'crew_field':
+      while (workers.filter((w) => w.kind === 'field').length < Math.min(levelOf('worker_field'), 1) + levelOf('crew_field')) workers.push(new Worker('field'));
+      break;
     case 'worker_coop': workers.push(new Worker('coop')); break;
     case 'worker_cow': workers.push(new Worker('cow')); break;
     // the mill: from now on the rice shelf sells beras (its padi goes into the hopper)

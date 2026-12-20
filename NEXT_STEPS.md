@@ -5,7 +5,8 @@
 - Versi online (artifact "Panen Jaya") = kode dengan kit petak/papan (tugas 10), desa lengkap 13A/13B/13C dan tanaman di dalam
   farm, lalu peta desa/farm dari ChatGPT (tugas 14), jalan lebar + peta 14 revisi 2, lalu balancing telur dan susu, versi `1797732034-8f43`
   (20 Des 2026); lalu HUD di atas + kamera menjauh, versi `1797736570-4a15`; lalu **penggilingan padi (tugas 15), versi
-  `1797741504-f10b`** (20 Des 2026: `js/main.js` + 7 `tugas15/GLB/*.json` + 3 `tugas15/Ikon/*.png`).
+  `1797741504-f10b`** (20 Des 2026: `js/main.js` + 7 `tugas15/GLB/*.json` + 3 `tugas15/Ikon/*.png`).; lalu Pegawai Sawah maks 3 +
+  karung kecil, versi `1797743782-5879` (hanya `js/main.js`).
   Lihat "Versi online" di bagian Ekonomi incremental; setiap `.glb` punya `.json` base64 di sampingnya.
 - **Denah rapat + desa hidup TERPASANG (19 Des 2026)**, lihat bagian "Denah rapat" di bawah. Posisi di bagian "Denah kolom
   produk" yang berbeda dengan bagian itu adalah sejarah.
@@ -732,6 +733,24 @@ Main harus terasa memuaskan. Terapkan di semua tahap, bukan di akhir saja:
     sama seperti sebelumnya: cadangan `poppins.json`).
   - Belum: uji di HP sungguhan; model pegawai giling sendiri (sekarang model Pegawai Sawah); kamera belum ikut menjauh untuk
     tingkat penggilingan; papan mill_5 menghadap timur sehingga hanya terlihat miring dari kamera.
+- **Pegawai Sawah maks 3 + karung kecil (20 Des 2026)**. Pemilik mencoba game: beras pelan karena panen padi lama, walau sudah
+  dibantu. Usulan pemilik: pegawai lagi (maks 3) atau panen kritis (satu petak kadang dapat 5 padi). Keputusan: pasang pegawai
+  tambahan dan karung kecil; **panen kritis DITUNDA** (menambah padi sungguhan: peluang 10% = +40% padi dan beras, jadi harus
+  dicek dengan simulasi; beras sudah sedikit di atas telur).
+  - Pad `crew_field` "Tambah Pegawai Sawah" (1,5 rb / 8 rb, syarat Pegawai Sawah, Farm Lv4) di (−12,6, 13,6), barisan upgrade
+    pegawai sawah, dengan jalan tanah baru. Tulisan "Pegawai ke-2 dari 3". Semua Pegawai Sawah (`kind` field) berbagi petak (sistem
+    `reserved`) dan Kecepatan/Tas Pegawai; pegawai ke-2/ke-3 mulai dan menaruh 0,55 m di samping yang pertama (`Worker.off`).
+  - Isi karung (`MILL_TIERS.q`) sekarang menurut tingkat bangunan: 2 padi (Gubuk, Rumah Giling), 4 (Kincir Air, Kincir Angin),
+    6 (Pabrik Beras); dulu q dari besar sawah sehingga satu karung berisi 8–10 padi dan karung jarang keluar. Penggilingan menggiling
+    `MILL_PHYS_MAX` 3 karung/dtk selama corong cukup. Uang per padi sama, angka ekonomi dan simulasi tidak berubah (pegawai tidak
+    masuk hitungan "+X/detik").
+  - Uji di game (save Farm Lv5 di atas, ±50 dtk waktu game, `PJ.steps = 8`): 1 pegawai 101/dtk, 3 pegawai 107/dtk, 3 pegawai +
+    Tas/Kecepatan Pegawai Giling 116/dtk. Dengan 3 pegawai corong Gubuk Giling penuh (24) dan meja beras masih berisi 8–10 karung:
+    batasnya sekarang kecepatan Gubuk Giling (6 padi/dtk) dan pembeli/kasir, bukan panen. Beli pad dua kali lewat pad, staging
+    dengan `.glb` diblokir: tanpa error.
+  - Catatan: Rumah Giling tetap 2 padi per karung, jadi kapasitasnya sama dengan Gubuk (hanya harga ×1,2). Kalau penggilingan
+    terasa jadi penghambat, q tingkat 2 bisa dinaikkan ke 2 (4 padi). Pad "Tas Pegawai" / "Kecepatan Pegawai" giling dan sawah
+    bersebelahan dengan nama sama; bisa diberi nama "… Giling".
 - **Balancing telur dan susu (20 Des 2026)**: pemilik: "pembeli banyak namun produksi telur dan susu sangat lambat".
   Penyebab: barang yang benar-benar keluar dari kandang (`phys`) dibatasi 10 ayam / 5 sapi × kecepatan maks ×2, jadi telur
   0,8/dtk di awal (maks 4) dan susu 0,31/dtk (maks 1,54), padahal pembeli minta 4–8 barang. Upgrade di atas batas itu hanya
