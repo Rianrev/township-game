@@ -1050,6 +1050,23 @@ yang terbuka di Farm Lv4/6/8 (z 11..23, timur sawah), dan jalur timur di Lv5/7 (
 6. Gerbang pembeli kedua dan meja baru di timur, dekat kandang.
 
 ## Tugas sesi berikutnya (ditulis 20 Des 2026 di akhir sesi; tugas lama di bawahnya)
+- **Pabrik Keju: keputusan pemilik 20 Des 2026 (sesi berikutnya), PROMPT DITULIS, menunggu model ChatGPT.**
+  - Pemilik setuju letak (lahan rumput utara padang sapi), Farm Lv6, alur (Pegawai Sapi → petak OLAH, Pegawai Keju baru →
+    Meja Keju, pemain juga bisa OLAH / AMBIL KEJU), harga awal (Pabrik 40 rb; tingkat 80 rb / 800 rb / 10 jt / 200 jt di Farm
+    Lv6/7/8/9; Kecepatan Olah 8 rb lalu 60 rb × 2,45^L; Pegawai Keju 25 rb; angka final dicek `preview/sim_seimbang.js`).
+  - **BEDA dari usulan dan dari padi: susu TETAP dijual mentah** (pemilik: "masih masuk akal"). Meja Susu tetap, Meja Keju =
+    meja BARU (model `stall_*` tugas 07, papan KEJU). `preview/25_usulan_olahan_denah.jpg` ("Meja Susu jadi Meja Keju") sudah
+    tidak berlaku untuk bagian itu.
+  - Prompt: `prompt_chatgpt/16_pabrik_keju.md` (`creamery_1..5` Pondok Keju / Rumah Keju / Lumbung Keju / Pabrik Susu / Pabrik
+    Keju, aturan sama dengan `mill_*`, `Spin` boleh poros Y, tong susu + `InputPoint`; `cheese` tinggi 0,20; `cheese_pallet`
+    1,95 × 0,9, `StackBase` y 0,2, 4 × 2, jarak 0,46 × 0,40, maks 8 lapis; ikon `cheese`, `creamery`, `creamery_speed`).
+    Dikirim ke pemilik sebagai ZIP (prompt dasar + tugas 16 + GLB tugas 15, `Panen_Jaya_05.glb`, `Nara_Mobile.glb`).
+  - **Masih harus ditanyakan sebelum kode** (karena susu tetap dijual): letak Meja Keju (usul: barisan meja, x 10,4 di timur
+    Meja Susu, kasir/`LANES` tetap); pembagian susu (usul: Pegawai Sapi mengisi Meja Susu dulu, kelebihannya ke OLAH;
+    atau pemain memilih); cara menghitung uang/dtk susu + keju di `productionOf` (bagian susu yang diolah), dicek simulasi.
+- **Kit pembeli modular tugas 04 DITERIMA (20 Des 2026)**: ZIP pemilik `Panen_Jaya_04.zip` → `assets/characters/tugas04/`
+  (`GLB/Body|Head|Hair|Top|Bottom|Shoes|Hat.glb`, `manifest.json`, `pembeli.mjs`, `CATATAN.md`, `Prompt_Claude_Code.md`,
+  `.blend`). BELUM dipasang dan belum dibuat `.json` base64. Pemasangan = tugas tersendiri (sesi baru), setelah Pabrik Keju.
 Status: tugas 1–2 di bawah SELESAI, tahap 1 karakter (variasi warna) TERPASANG, harga penggilingan turun, balancing seluruh
 ekonomi TERPASANG, penghasilan offline tidak dipakai, prestise sepertinya tidak dipasang.
 1. **Pabrik Keju (susu → keju)**: usulan ada di "Usulan tugas 3 + 4" + `preview/25_usulan_olahan_denah.jpg` (lahan rumput

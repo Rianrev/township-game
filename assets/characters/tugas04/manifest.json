@@ -1,0 +1,1222 @@
+{
+  "version": 1,
+  "base": "GLB/Body.glb",
+  "categories": [
+    "Head",
+    "Hair",
+    "Top",
+    "Bottom",
+    "Shoes",
+    "Hat"
+  ],
+  "required": [
+    "Head",
+    "Hair",
+    "Top",
+    "Bottom",
+    "Shoes"
+  ],
+  "optional": [
+    "Hat"
+  ],
+  "units": "m",
+  "gameScale": 0.85,
+  "up": "+Y",
+  "front": "+Z",
+  "fps": 24,
+  "joints": [
+    "Root",
+    "Hips",
+    "Spine",
+    "Head",
+    "CoinSocket",
+    "ItemSocket",
+    "BasketTop",
+    "UpperArm.R",
+    "Forearm.R",
+    "Hand.R",
+    "UpperArm.L",
+    "Forearm.L",
+    "Hand.L",
+    "Thigh.R",
+    "Shin.R",
+    "Foot.R",
+    "Thigh.L",
+    "Shin.L",
+    "Foot.L"
+  ],
+  "clips": {
+    "BasketIdle": 3.0,
+    "BasketRun": 0.55,
+    "BasketWalk": 1.0,
+    "Idle": 3.0,
+    "Pay": 2.0,
+    "Run": 0.55,
+    "Walk": 1.0
+  },
+  "props": {
+    "Coin_Pembeli": 224,
+    "Basket_Pembeli": 540
+  },
+  "triangleLimit": 8500,
+  "parts": {
+    "Body_Torso_M": {
+      "category": "Body",
+      "slot": "Skin",
+      "bodies": [
+        "M"
+      ],
+      "hide": [],
+      "incompatible": [],
+      "triangles": 468,
+      "file": "GLB/Body.glb"
+    },
+    "Body_Neck_M": {
+      "category": "Body",
+      "slot": "Skin",
+      "bodies": [
+        "M"
+      ],
+      "hide": [],
+      "incompatible": [],
+      "triangles": 80,
+      "file": "GLB/Body.glb"
+    },
+    "Body_UpperArms_M": {
+      "category": "Body",
+      "slot": "Skin",
+      "bodies": [
+        "M"
+      ],
+      "hide": [],
+      "incompatible": [],
+      "triangles": 232,
+      "file": "GLB/Body.glb"
+    },
+    "Body_LowerArms_M": {
+      "category": "Body",
+      "slot": "Skin",
+      "bodies": [
+        "M"
+      ],
+      "hide": [],
+      "incompatible": [],
+      "triangles": 216,
+      "file": "GLB/Body.glb"
+    },
+    "Body_Hands_M": {
+      "category": "Body",
+      "slot": "Skin",
+      "bodies": [
+        "M"
+      ],
+      "hide": [],
+      "incompatible": [],
+      "triangles": 272,
+      "file": "GLB/Body.glb"
+    },
+    "Body_UpperLegs_M": {
+      "category": "Body",
+      "slot": "Skin",
+      "bodies": [
+        "M"
+      ],
+      "hide": [],
+      "incompatible": [],
+      "triangles": 272,
+      "file": "GLB/Body.glb"
+    },
+    "Body_LowerLegs_M": {
+      "category": "Body",
+      "slot": "Skin",
+      "bodies": [
+        "M"
+      ],
+      "hide": [],
+      "incompatible": [],
+      "triangles": 192,
+      "file": "GLB/Body.glb"
+    },
+    "Body_Feet_M": {
+      "category": "Body",
+      "slot": "Skin",
+      "bodies": [
+        "M"
+      ],
+      "hide": [],
+      "incompatible": [],
+      "triangles": 464,
+      "file": "GLB/Body.glb"
+    },
+    "Body_Torso_F": {
+      "category": "Body",
+      "slot": "Skin",
+      "bodies": [
+        "F"
+      ],
+      "hide": [],
+      "incompatible": [],
+      "triangles": 468,
+      "file": "GLB/Body.glb"
+    },
+    "Body_Neck_F": {
+      "category": "Body",
+      "slot": "Skin",
+      "bodies": [
+        "F"
+      ],
+      "hide": [],
+      "incompatible": [],
+      "triangles": 80,
+      "file": "GLB/Body.glb"
+    },
+    "Body_UpperArms_F": {
+      "category": "Body",
+      "slot": "Skin",
+      "bodies": [
+        "F"
+      ],
+      "hide": [],
+      "incompatible": [],
+      "triangles": 232,
+      "file": "GLB/Body.glb"
+    },
+    "Body_LowerArms_F": {
+      "category": "Body",
+      "slot": "Skin",
+      "bodies": [
+        "F"
+      ],
+      "hide": [],
+      "incompatible": [],
+      "triangles": 216,
+      "file": "GLB/Body.glb"
+    },
+    "Body_Hands_F": {
+      "category": "Body",
+      "slot": "Skin",
+      "bodies": [
+        "F"
+      ],
+      "hide": [],
+      "incompatible": [],
+      "triangles": 272,
+      "file": "GLB/Body.glb"
+    },
+    "Body_UpperLegs_F": {
+      "category": "Body",
+      "slot": "Skin",
+      "bodies": [
+        "F"
+      ],
+      "hide": [],
+      "incompatible": [],
+      "triangles": 272,
+      "file": "GLB/Body.glb"
+    },
+    "Body_LowerLegs_F": {
+      "category": "Body",
+      "slot": "Skin",
+      "bodies": [
+        "F"
+      ],
+      "hide": [],
+      "incompatible": [],
+      "triangles": 192,
+      "file": "GLB/Body.glb"
+    },
+    "Body_Feet_F": {
+      "category": "Body",
+      "slot": "Skin",
+      "bodies": [
+        "F"
+      ],
+      "hide": [],
+      "incompatible": [],
+      "triangles": 464,
+      "file": "GLB/Body.glb"
+    },
+    "Head_Bayu": {
+      "category": "Head",
+      "slot": "Skin",
+      "bodies": [
+        "M",
+        "F"
+      ],
+      "hide": [],
+      "incompatible": [],
+      "triangles": 1444,
+      "file": "GLB/Head.glb"
+    },
+    "Head_Ratih": {
+      "category": "Head",
+      "slot": "Skin",
+      "bodies": [
+        "M",
+        "F"
+      ],
+      "hide": [],
+      "incompatible": [],
+      "triangles": 1710,
+      "file": "GLB/Head.glb"
+    },
+    "Head_Jati": {
+      "category": "Head",
+      "slot": "Skin",
+      "bodies": [
+        "M",
+        "F"
+      ],
+      "hide": [],
+      "incompatible": [],
+      "triangles": 1932,
+      "file": "GLB/Head.glb"
+    },
+    "Head_Laras": {
+      "category": "Head",
+      "slot": "Skin",
+      "bodies": [
+        "M",
+        "F"
+      ],
+      "hide": [],
+      "incompatible": [],
+      "triangles": 1592,
+      "file": "GLB/Head.glb"
+    },
+    "Head_Danu": {
+      "category": "Head",
+      "slot": "Skin",
+      "bodies": [
+        "M",
+        "F"
+      ],
+      "hide": [],
+      "incompatible": [],
+      "triangles": 1688,
+      "file": "GLB/Head.glb"
+    },
+    "Head_Citra": {
+      "category": "Head",
+      "slot": "Skin",
+      "bodies": [
+        "M",
+        "F"
+      ],
+      "hide": [],
+      "incompatible": [],
+      "triangles": 1572,
+      "file": "GLB/Head.glb"
+    },
+    "Hair_Cepak": {
+      "category": "Hair",
+      "slot": "Hair",
+      "bodies": [
+        "M",
+        "F"
+      ],
+      "hide": [],
+      "incompatible": [],
+      "triangles": 608,
+      "file": "GLB/Hair.glb"
+    },
+    "Hair_Ikal": {
+      "category": "Hair",
+      "slot": "Hair",
+      "bodies": [
+        "M",
+        "F"
+      ],
+      "hide": [],
+      "incompatible": [
+        "Hat_Bucket",
+        "Hat_Baret",
+        "Hat_Peci",
+        "Hat_Jerami"
+      ],
+      "triangles": 1104,
+      "file": "GLB/Hair.glb"
+    },
+    "Hair_Bob": {
+      "category": "Hair",
+      "slot": "Hair",
+      "bodies": [
+        "M",
+        "F"
+      ],
+      "hide": [],
+      "incompatible": [
+        "Hat_Peci",
+        "Acc_Headphone"
+      ],
+      "triangles": 1036,
+      "file": "GLB/Hair.glb"
+    },
+    "Hair_Sanggul": {
+      "category": "Hair",
+      "slot": "Hair",
+      "bodies": [
+        "M",
+        "F"
+      ],
+      "hide": [],
+      "incompatible": [
+        "Hat_Bucket",
+        "Hat_Baret",
+        "Hat_Peci",
+        "Hat_Jerami",
+        "Acc_Headphone"
+      ],
+      "triangles": 1016,
+      "file": "GLB/Hair.glb"
+    },
+    "Hair_Kuncir": {
+      "category": "Hair",
+      "slot": "Hair",
+      "bodies": [
+        "M",
+        "F"
+      ],
+      "hide": [],
+      "incompatible": [
+        "Hat_Bucket",
+        "Hat_Baret",
+        "Hat_Peci",
+        "Hat_Jerami",
+        "Acc_Headphone"
+      ],
+      "triangles": 996,
+      "file": "GLB/Hair.glb"
+    },
+    "Hair_Panjang": {
+      "category": "Hair",
+      "slot": "Hair",
+      "bodies": [
+        "M",
+        "F"
+      ],
+      "hide": [],
+      "incompatible": [
+        "Hat_Bucket",
+        "Hat_Baret",
+        "Hat_Peci",
+        "Hat_Jerami",
+        "Acc_Headphone"
+      ],
+      "triangles": 1116,
+      "file": "GLB/Hair.glb"
+    },
+    "Hair_Botak": {
+      "category": "Hair",
+      "slot": "Hair",
+      "bodies": [
+        "M",
+        "F"
+      ],
+      "hide": [],
+      "incompatible": [],
+      "triangles": 288,
+      "file": "GLB/Hair.glb"
+    },
+    "Hair_Kerudung": {
+      "category": "Hair",
+      "slot": "Hair",
+      "bodies": [
+        "M",
+        "F"
+      ],
+      "hide": [
+        "Body_Neck"
+      ],
+      "incompatible": [
+        "Top_Hoodie",
+        "Hat_Bucket",
+        "Hat_Baret",
+        "Hat_Peci",
+        "Hat_Jerami",
+        "Acc_Headphone"
+      ],
+      "triangles": 992,
+      "file": "GLB/Hair.glb"
+    },
+    "Hair_Belah": {
+      "category": "Hair",
+      "slot": "Hair",
+      "bodies": [
+        "M",
+        "F"
+      ],
+      "hide": [],
+      "incompatible": [
+        "Hat_Bucket",
+        "Hat_Peci"
+      ],
+      "triangles": 800,
+      "file": "GLB/Hair.glb"
+    },
+    "Hair_Kepang": {
+      "category": "Hair",
+      "slot": "Hair",
+      "bodies": [
+        "M",
+        "F"
+      ],
+      "hide": [],
+      "incompatible": [
+        "Hat_Bucket",
+        "Hat_Baret",
+        "Hat_Peci",
+        "Hat_Jerami",
+        "Acc_Headphone"
+      ],
+      "triangles": 1124,
+      "file": "GLB/Hair.glb"
+    },
+    "Top_Kaus": {
+      "category": "Top",
+      "slot": "Top",
+      "bodies": [
+        "M",
+        "F"
+      ],
+      "hide": [
+        "Body_Torso",
+        "Body_UpperArms"
+      ],
+      "incompatible": [],
+      "triangles": 692,
+      "file": "GLB/Top.glb"
+    },
+    "Top_Kemeja": {
+      "category": "Top",
+      "slot": "Top",
+      "bodies": [
+        "M",
+        "F"
+      ],
+      "hide": [
+        "Body_Torso",
+        "Body_UpperArms"
+      ],
+      "incompatible": [],
+      "triangles": 1316,
+      "file": "GLB/Top.glb"
+    },
+    "Top_Jaket": {
+      "category": "Top",
+      "slot": "Top",
+      "bodies": [
+        "M",
+        "F"
+      ],
+      "hide": [
+        "Body_Torso",
+        "Body_UpperArms",
+        "Body_LowerArms"
+      ],
+      "incompatible": [],
+      "triangles": 1394,
+      "file": "GLB/Top.glb"
+    },
+    "Top_Hoodie": {
+      "category": "Top",
+      "slot": "Top",
+      "bodies": [
+        "M",
+        "F"
+      ],
+      "hide": [
+        "Body_Torso",
+        "Body_UpperArms",
+        "Body_LowerArms"
+      ],
+      "incompatible": [
+        "Hair_Kerudung"
+      ],
+      "triangles": 1384,
+      "file": "GLB/Top.glb"
+    },
+    "Top_Kardigan": {
+      "category": "Top",
+      "slot": "Top",
+      "bodies": [
+        "M",
+        "F"
+      ],
+      "hide": [
+        "Body_Torso",
+        "Body_UpperArms",
+        "Body_LowerArms"
+      ],
+      "incompatible": [],
+      "triangles": 1616,
+      "file": "GLB/Top.glb"
+    },
+    "Top_Kebaya": {
+      "category": "Top",
+      "slot": "Top",
+      "bodies": [
+        "M",
+        "F"
+      ],
+      "hide": [
+        "Body_Torso",
+        "Body_UpperArms",
+        "Body_LowerArms"
+      ],
+      "incompatible": [],
+      "triangles": 1296,
+      "file": "GLB/Top.glb"
+    },
+    "Top_Polo": {
+      "category": "Top",
+      "slot": "Top",
+      "bodies": [
+        "M",
+        "F"
+      ],
+      "hide": [
+        "Body_Torso",
+        "Body_UpperArms"
+      ],
+      "incompatible": [],
+      "triangles": 762,
+      "file": "GLB/Top.glb"
+    },
+    "Bottom_Panjang": {
+      "category": "Bottom",
+      "slot": "Bottom",
+      "bodies": [
+        "M",
+        "F"
+      ],
+      "hide": [
+        "Body_UpperLegs",
+        "Body_LowerLegs"
+      ],
+      "incompatible": [],
+      "triangles": 844,
+      "file": "GLB/Bottom.glb"
+    },
+    "Bottom_Pendek": {
+      "category": "Bottom",
+      "slot": "Bottom",
+      "bodies": [
+        "M",
+        "F"
+      ],
+      "hide": [
+        "Body_UpperLegs"
+      ],
+      "incompatible": [],
+      "triangles": 492,
+      "file": "GLB/Bottom.glb"
+    },
+    "Bottom_Kargo": {
+      "category": "Bottom",
+      "slot": "Bottom",
+      "bodies": [
+        "M",
+        "F"
+      ],
+      "hide": [
+        "Body_UpperLegs",
+        "Body_LowerLegs"
+      ],
+      "incompatible": [],
+      "triangles": 1084,
+      "file": "GLB/Bottom.glb"
+    },
+    "Bottom_Rok": {
+      "category": "Bottom",
+      "slot": "Bottom",
+      "bodies": [
+        "M",
+        "F"
+      ],
+      "hide": [
+        "Body_UpperLegs"
+      ],
+      "incompatible": [],
+      "triangles": 716,
+      "file": "GLB/Bottom.glb"
+    },
+    "Bottom_Sarung": {
+      "category": "Bottom",
+      "slot": "Bottom",
+      "bodies": [
+        "M",
+        "F"
+      ],
+      "hide": [
+        "Body_UpperLegs",
+        "Body_LowerLegs"
+      ],
+      "incompatible": [],
+      "triangles": 868,
+      "file": "GLB/Bottom.glb"
+    },
+    "Shoes_Kets": {
+      "category": "Shoes",
+      "slot": "Shoes",
+      "bodies": [
+        "M",
+        "F"
+      ],
+      "hide": [
+        "Body_Feet"
+      ],
+      "incompatible": [],
+      "triangles": 952,
+      "file": "GLB/Shoes.glb"
+    },
+    "Shoes_Sandal": {
+      "category": "Shoes",
+      "slot": "Shoes",
+      "bodies": [
+        "M",
+        "F"
+      ],
+      "hide": [
+        "Body_Feet"
+      ],
+      "incompatible": [],
+      "triangles": 916,
+      "file": "GLB/Shoes.glb"
+    },
+    "Shoes_Bot": {
+      "category": "Shoes",
+      "slot": "Shoes",
+      "bodies": [
+        "M",
+        "F"
+      ],
+      "hide": [
+        "Body_Feet"
+      ],
+      "incompatible": [],
+      "triangles": 768,
+      "file": "GLB/Shoes.glb"
+    },
+    "Shoes_Kerja": {
+      "category": "Shoes",
+      "slot": "Shoes",
+      "bodies": [
+        "M",
+        "F"
+      ],
+      "hide": [
+        "Body_Feet"
+      ],
+      "incompatible": [],
+      "triangles": 720,
+      "file": "GLB/Shoes.glb"
+    },
+    "Hat_Bucket": {
+      "category": "Hat",
+      "slot": "Hat",
+      "bodies": [
+        "M",
+        "F"
+      ],
+      "hide": [],
+      "incompatible": [
+        "Hair_Ikal",
+        "Hair_Sanggul",
+        "Hair_Kuncir",
+        "Hair_Panjang",
+        "Hair_Kerudung",
+        "Hair_Belah",
+        "Hair_Kepang"
+      ],
+      "triangles": 276,
+      "file": "GLB/Hat.glb"
+    },
+    "Hat_Baret": {
+      "category": "Hat",
+      "slot": "Hat",
+      "bodies": [
+        "M",
+        "F"
+      ],
+      "hide": [],
+      "incompatible": [
+        "Hair_Ikal",
+        "Hair_Sanggul",
+        "Hair_Kuncir",
+        "Hair_Panjang",
+        "Hair_Kerudung",
+        "Hair_Kepang"
+      ],
+      "triangles": 736,
+      "file": "GLB/Hat.glb"
+    },
+    "Hat_Peci": {
+      "category": "Hat",
+      "slot": "Hat",
+      "bodies": [
+        "M",
+        "F"
+      ],
+      "hide": [],
+      "incompatible": [
+        "Hair_Ikal",
+        "Hair_Bob",
+        "Hair_Sanggul",
+        "Hair_Kuncir",
+        "Hair_Panjang",
+        "Hair_Kerudung",
+        "Hair_Belah",
+        "Hair_Kepang"
+      ],
+      "triangles": 208,
+      "file": "GLB/Hat.glb"
+    },
+    "Hat_Jerami": {
+      "category": "Hat",
+      "slot": "Hat",
+      "bodies": [
+        "M",
+        "F"
+      ],
+      "hide": [],
+      "incompatible": [
+        "Hair_Ikal",
+        "Hair_Sanggul",
+        "Hair_Kuncir",
+        "Hair_Panjang",
+        "Hair_Kerudung",
+        "Hair_Kepang"
+      ],
+      "triangles": 558,
+      "file": "GLB/Hat.glb"
+    },
+    "Acc_Headphone": {
+      "category": "Hat",
+      "slot": "Hat",
+      "bodies": [
+        "M",
+        "F"
+      ],
+      "hide": [],
+      "incompatible": [
+        "Hair_Bob",
+        "Hair_Sanggul",
+        "Hair_Kuncir",
+        "Hair_Panjang",
+        "Hair_Kerudung",
+        "Hair_Kepang"
+      ],
+      "triangles": 672,
+      "file": "GLB/Hat.glb"
+    },
+    "Acc_Kacamata": {
+      "category": "Hat",
+      "slot": "Hat",
+      "bodies": [
+        "M",
+        "F"
+      ],
+      "hide": [],
+      "incompatible": [],
+      "triangles": 616,
+      "file": "GLB/Hat.glb"
+    }
+  },
+  "palettes": {
+    "Skin": [
+      "#FFD2A5",
+      "#FEC093",
+      "#F8B879",
+      "#EEA269",
+      "#DC915D",
+      "#CE794A",
+      "#B46B43",
+      "#965035",
+      "#824833",
+      "#6B382B"
+    ],
+    "Hair": [
+      "#302337",
+      "#48273A",
+      "#6F3926",
+      "#A44F2B",
+      "#31262B",
+      "#90563B",
+      "#CBD0E7",
+      "#8F8795",
+      "#382D58",
+      "#E2AC55",
+      "#209B90",
+      "#B34B78"
+    ],
+    "Top": [
+      "#F55046",
+      "#FFAF16",
+      "#008C91",
+      "#7846C3",
+      "#4488D7",
+      "#EC5280",
+      "#59A039",
+      "#FF8334",
+      "#235586",
+      "#9F3053",
+      "#F6CC65",
+      "#1BB8AC"
+    ],
+    "Bottom": [
+      "#294473",
+      "#344D66",
+      "#2A7675",
+      "#793767",
+      "#95502C",
+      "#464078",
+      "#B66935",
+      "#215482",
+      "#317450",
+      "#BC3849",
+      "#CE984F",
+      "#473447"
+    ],
+    "Shoes": [
+      "#A64F2B",
+      "#4058BC",
+      "#29908D",
+      "#DC4843",
+      "#E83D7A",
+      "#433144",
+      "#663046",
+      "#E28C23",
+      "#176787",
+      "#6737B4"
+    ],
+    "Hat": [
+      "#FEAF29",
+      "#D84156",
+      "#1DBCC5",
+      "#573952",
+      "#49325B",
+      "#A24390",
+      "#F5D690",
+      "#1D927A",
+      "#618937",
+      "#C55733",
+      "#1C5FA9",
+      "#F06943"
+    ]
+  },
+  "fixed": [
+    "#a95736",
+    "#a94632",
+    "#b34c36",
+    "#823a29",
+    "#b95235",
+    "#762d2b",
+    "#511f26",
+    "#f46465",
+    "#fff9e9",
+    "#ffffff",
+    "#2a1421",
+    "#743020",
+    "#c06525",
+    "#37202b",
+    "#55302a",
+    "#241928",
+    "#482635",
+    "#0da8cf",
+    "#7aeaea",
+    "#1f2c55",
+    "#6be6c7",
+    "#ffe9af",
+    "#ffbe28",
+    "#ef7716",
+    "#ffac16",
+    "#ffcf36",
+    "#e67b12",
+    "#273150",
+    "#313d60",
+    "#465a88",
+    "#173664",
+    "#27408f",
+    "#3c88dc",
+    "#e8e4df",
+    "#ffae38",
+    "#c57023",
+    "#ffcb49",
+    "#cc6523",
+    "#fba84a",
+    "#8c421e",
+    "#fffade",
+    "#65bf52",
+    "#288854",
+    "#1a8cc0",
+    "#fee7a6",
+    "#f23a2b",
+    "#592e36",
+    "#975232",
+    "#f36f5c",
+    "#226168",
+    "#3d9e96",
+    "#df4652",
+    "#68325b",
+    "#f8a048",
+    "#eef8ce",
+    "#119399",
+    "#4f96bf",
+    "#ffce46",
+    "#703538",
+    "#645181",
+    "#762d2b",
+    "#511f26",
+    "#f46465",
+    "#fff9e9"
+  ],
+  "ramp": [
+    255,
+    242,
+    222,
+    194,
+    164,
+    130,
+    104,
+    85
+  ],
+  "seed": 408,
+  "examples": [
+    {
+      "body": "M",
+      "parts": [
+        "Head_Bayu",
+        "Hair_Cepak",
+        "Top_Polo",
+        "Bottom_Pendek",
+        "Shoes_Kets",
+        "Hat_Bucket"
+      ],
+      "colors": {
+        "Skin": "#EEA269",
+        "Hair": "#302337",
+        "Top": "#008C91",
+        "Bottom": "#294473",
+        "Shoes": "#4058BC",
+        "Hat": "#FEAF29"
+      },
+      "triangles": 6058
+    },
+    {
+      "body": "F",
+      "parts": [
+        "Head_Ratih",
+        "Hair_Kuncir",
+        "Top_Kaus",
+        "Bottom_Panjang",
+        "Shoes_Kerja"
+      ],
+      "colors": {
+        "Skin": "#965035",
+        "Hair": "#6F3926",
+        "Top": "#F55046",
+        "Bottom": "#215482",
+        "Shoes": "#A64F2B",
+        "Hat": "#D84156"
+      },
+      "triangles": 6294
+    },
+    {
+      "body": "F",
+      "parts": [
+        "Head_Citra",
+        "Hair_Kerudung",
+        "Top_Kebaya",
+        "Bottom_Sarung",
+        "Shoes_Kets"
+      ],
+      "colors": {
+        "Skin": "#DC915D",
+        "Hair": "#209B90",
+        "Top": "#9F3053",
+        "Bottom": "#793767",
+        "Shoes": "#663046",
+        "Hat": "#D84156"
+      },
+      "triangles": 6716
+    },
+    {
+      "body": "M",
+      "parts": [
+        "Head_Danu",
+        "Hair_Botak",
+        "Top_Kemeja",
+        "Bottom_Panjang",
+        "Shoes_Kerja",
+        "Acc_Kacamata"
+      ],
+      "colors": {
+        "Skin": "#FFD2A5",
+        "Hair": "#8F8795",
+        "Top": "#FFAF16",
+        "Bottom": "#344D66",
+        "Shoes": "#A64F2B",
+        "Hat": "#573952"
+      },
+      "triangles": 6804
+    },
+    {
+      "body": "F",
+      "parts": [
+        "Head_Laras",
+        "Hair_Sanggul",
+        "Top_Kardigan",
+        "Bottom_Rok",
+        "Shoes_Sandal"
+      ],
+      "colors": {
+        "Skin": "#EEA269",
+        "Hair": "#90563B",
+        "Top": "#EC5280",
+        "Bottom": "#464078",
+        "Shoes": "#E83D7A",
+        "Hat": "#A24390"
+      },
+      "triangles": 7164
+    },
+    {
+      "body": "M",
+      "parts": [
+        "Head_Jati",
+        "Hair_Cepak",
+        "Top_Jaket",
+        "Bottom_Kargo",
+        "Shoes_Kets",
+        "Hat_Peci"
+      ],
+      "colors": {
+        "Skin": "#FEC093",
+        "Hair": "#6F3926",
+        "Top": "#FF8334",
+        "Bottom": "#2A7675",
+        "Shoes": "#A64F2B",
+        "Hat": "#573952"
+      },
+      "triangles": 7294
+    },
+    {
+      "body": "M",
+      "parts": [
+        "Head_Bayu",
+        "Hair_Ikal",
+        "Top_Hoodie",
+        "Bottom_Kargo",
+        "Shoes_Kets"
+      ],
+      "colors": {
+        "Skin": "#FEC093",
+        "Hair": "#302337",
+        "Top": "#4488D7",
+        "Bottom": "#344D66",
+        "Shoes": "#4058BC",
+        "Hat": "#1DBCC5"
+      },
+      "triangles": 7084
+    },
+    {
+      "body": "F",
+      "parts": [
+        "Head_Ratih",
+        "Hair_Bob",
+        "Top_Polo",
+        "Bottom_Pendek",
+        "Shoes_Sandal",
+        "Hat_Jerami"
+      ],
+      "colors": {
+        "Skin": "#824833",
+        "Hair": "#A44F2B",
+        "Top": "#59A039",
+        "Bottom": "#95502C",
+        "Shoes": "#663046",
+        "Hat": "#F5D690"
+      },
+      "triangles": 6998
+    },
+    {
+      "body": "M",
+      "parts": [
+        "Head_Danu",
+        "Hair_Belah",
+        "Top_Kaus",
+        "Bottom_Panjang",
+        "Shoes_Kerja",
+        "Acc_Headphone"
+      ],
+      "colors": {
+        "Skin": "#DC915D",
+        "Hair": "#48273A",
+        "Top": "#F55046",
+        "Bottom": "#294473",
+        "Shoes": "#DC4843",
+        "Hat": "#1D927A"
+      },
+      "triangles": 6748
+    },
+    {
+      "body": "F",
+      "parts": [
+        "Head_Citra",
+        "Hair_Kepang",
+        "Top_Jaket",
+        "Bottom_Rok",
+        "Shoes_Bot"
+      ],
+      "colors": {
+        "Skin": "#EEA269",
+        "Hair": "#31262B",
+        "Top": "#FFAF16",
+        "Bottom": "#793767",
+        "Shoes": "#A64F2B",
+        "Hat": "#1DBCC5"
+      },
+      "triangles": 6882
+    },
+    {
+      "body": "M",
+      "parts": [
+        "Head_Jati",
+        "Hair_Belah",
+        "Top_Kemeja",
+        "Bottom_Pendek",
+        "Shoes_Kets",
+        "Hat_Baret"
+      ],
+      "colors": {
+        "Skin": "#DC915D",
+        "Hair": "#CBD0E7",
+        "Top": "#008C91",
+        "Bottom": "#95502C",
+        "Shoes": "#A64F2B",
+        "Hat": "#D84156"
+      },
+      "triangles": 7752
+    },
+    {
+      "body": "F",
+      "parts": [
+        "Head_Laras",
+        "Hair_Panjang",
+        "Top_Kardigan",
+        "Bottom_Kargo",
+        "Shoes_Bot",
+        "Acc_Kacamata"
+      ],
+      "colors": {
+        "Skin": "#FFD2A5",
+        "Hair": "#302337",
+        "Top": "#7846C3",
+        "Bottom": "#2A7675",
+        "Shoes": "#29908D",
+        "Hat": "#A24390"
+      },
+      "triangles": 7908
+    }
+  ]
+}
