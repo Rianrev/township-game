@@ -174,7 +174,8 @@ const DEFS = [
   ...workerUpgrades('cow', 'sapi', { spd: [2500, 1e4, 5e4, 4e5, 4e6], bag: [700, 3000, 1.5e4, 6e4, 3e5, 1.5e6, 6e6, 2e7] }, [PASTURE.x + 2.0, 12.1], [PASTURE.x + 5.0, 12.1], 4),
   // rice mill (west strip of farm level 5): the building where it will stand, then its upgrades in a row south of it
   { id: 'mill', name: 'Penggilingan', icon: '🏭', price: 3000, req: ['worker_field'], farm: 5, x: MILL.x, z: -0.1, w: 2.6, d: 2.2, toast: 'Penggilingan dibuka! Meja padi sekarang menjual beras 🍚' },
-  { id: 'mill_lv', name: 'Penggilingan', icon: '🏠', prices: [1e4, 8e4, 2e6, 1.5e8], millTier: true, req: ['mill'], farm: 5, ...MILL_UP(6.8) },
+  // prices lowered 20 Dec 2026 (owner asked if they were too dear; Pabrik Beras at 1,5e8 took ±80 min to pay back)
+  { id: 'mill_lv', name: 'Penggilingan', icon: '🏠', prices: [5000, 5e4, 1e6, 2e7], millTier: true, req: ['mill'], farm: 5, ...MILL_UP(6.8) },
   { id: 'mill_spd', name: 'Kecepatan Giling', icon: '⚡', first: 600, base: 5000, growth: 2.6, inf: true, prod: 'beras', req: ['mill'], farm: 5, ...MILL_UP(8.9), toast: 'Penggilingan makin cepat! ⚡' },
   { id: 'worker_mill', name: 'Pegawai Giling', icon: '👨‍🌾', price: 2000, req: ['mill'], farm: 5, ...MILL_UP(11.0), toast: 'Pegawai giling mulai kerja! Beras diantar ke meja 🍚' },
   // named "… Giling" (owner, 20 Dec 2026): they stand near the Pegawai Sawah pads, which had the same names
@@ -1257,9 +1258,90 @@ const CHARS = {};
     CHARS[name] = { scene: gltf.scene, clips: Object.fromEntries(gltf.animations.map((c) => [c.name, c])) };
   }));
 }
-function makePerson(name) {
+// Looks (owner, 20 Dec 2026: buyers should not all look the same): every character is painted from one 64 × 64 palette of
+// 8 × 8 cells, so a look repaints the cells of a slot (skin, hair, top, bottom, shoes, hat; `job` = the worker's colour)
+// with another colour, keeping each cell's lightness relative to the slot's first cell (shades stay shades). Cells
+// [row, col] found per model with preview/sel_palet.html. No new models, no extra draw calls.
+const LOOK_CELLS = {
+  Bimo: { skin: [[7, 0], [7, 2]], hair: [[6, 5], [6, 7]], top: [[4, 0], [4, 1], [4, 2]], bottom: [[4, 3], [4, 4], [4, 5]], shoes: [[4, 7], [3, 0]], hat: [[5, 0], [5, 1], [5, 2], [5, 3]] },
+  Lila: { skin: [[7, 0], [7, 2]], hair: [[5, 0], [6, 5], [6, 7], [3, 4]], top: [[4, 0], [4, 1], [4, 2]], bottom: [[4, 3], [4, 4], [4, 5]], shoes: [[4, 7], [3, 0]], hat: [[5, 1], [5, 2], [5, 3]] },
+  Sari: { skin: [[7, 0], [7, 2]], hair: [[5, 0], [6, 5], [6, 6], [6, 7]], top: [[4, 0], [4, 1], [4, 2]], bottom: [[4, 3], [4, 4], [4, 5]], shoes: [[4, 7], [3, 0]] },
+  Joko: { skin: [[7, 0], [7, 2]], hair: [[5, 0], [6, 5], [6, 7]], top: [[4, 0], [4, 1], [4, 2]], bottom: [[4, 3], [4, 4], [4, 5]], shoes: [[4, 7], [3, 0]], hat: [[5, 1], [5, 2], [5, 3]] },
+  Nara: { top: [[4, 0], [4, 1], [4, 2]] },
+  Raka: { top: [[4, 0], [4, 1], [4, 2]] },
+  Pegawai_Sawah: { job: [[5, 1], [5, 2]] },
+};
+const LOOK_PAL = {
+  skin: ['#f3c9a0', '#e6b089', '#d39a6e', '#b97f55', '#9a6440', '#7a4c30'],
+  hair: ['#1f1a17', '#2e231d', '#4a3222', '#6b4426', '#8a5a33'],
+  greyHair: ['#e4e1dc', '#cbc6bf', '#b0aaa3'],
+  top: ['#e8573f', '#2f8fce', '#4caf50', '#f2b632', '#8e6bd6', '#f4f1e8', '#e46aa0', '#2a9d8f', '#f08a3c', '#6d8f3a'],
+  bottom: ['#2c3e66', '#5a4636', '#3d4a3d', '#7a7a80', '#a0522d', '#1d2b3a', '#4f6d8f'],
+  shoes: ['#f4f1e8', '#3a2a22', '#c0392b', '#2c3e50', '#8a5a33'],
+  hat: ['#e8c27a', '#e8573f', '#2f8fce', '#4caf50', '#f4f1e8', '#8e6bd6', '#2c3e50', '#e46aa0'],
+};
+const HERO_TOPS = ['#e8573f', '#2f8fce', '#4caf50', '#f2b632', '#8e6bd6', '#e46aa0', '#2a9d8f', '#f4f1e8']; // Warna baju (picker)
+const hexRgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
+function rgbHsl([r, g, b]) {
+  const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, d = mx - mn;
+  if (!d) return [0, 0, l];
+  const s = d / (1 - Math.abs(2 * l - 1));
+  const h = mx === r ? ((g - b) / d + 6) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  return [h / 6, s, l];
+}
+function hslRgb([h, s, l]) {
+  const c = (1 - Math.abs(2 * l - 1)) * s, x = c * (1 - Math.abs((h * 6) % 2 - 1)), m = l - c / 2, k = Math.floor(h * 6) % 6;
+  const [r, g, b] = [[c, x, 0], [x, c, 0], [0, c, x], [0, x, c], [x, 0, c], [c, 0, x]][k];
+  return [r + m, g + m, b + m];
+}
+const lookMats = new Map(); // `name|look` → { source material → repainted material }
+function lookMaterial(name, look, src) {
+  const key = name + '|' + JSON.stringify(look);
+  let set = lookMats.get(key);
+  if (!set) lookMats.set(key, set = new Map());
+  let m = set.get(src);
+  if (m) return m;
+  const cells = LOOK_CELLS[name] || {}, img = src.map.image, cv = document.createElement('canvas');
+  cv.width = img.width; cv.height = img.height;
+  const g = cv.getContext('2d'); g.drawImage(img, 0, 0);
+  const d = g.getImageData(0, 0, cv.width, cv.height), cw = cv.width / 8, ch = cv.height / 8;
+  const at = (r, c) => ((Math.floor((r + 0.5) * ch)) * cv.width + Math.floor((c + 0.5) * cw)) * 4;
+  for (const [slot, colour] of Object.entries(look)) {
+    const list = cells[slot];
+    if (!list || !colour) continue;
+    const [th, ts, tl] = rgbHsl(hexRgb(colour)), i0 = at(...list[0]);
+    const base = Math.max(0.05, rgbHsl([d.data[i0] / 255, d.data[i0 + 1] / 255, d.data[i0 + 2] / 255])[2]);
+    for (const [r, c] of list) for (let y = r * ch; y < (r + 1) * ch; y++) for (let x = c * cw; x < (c + 1) * cw; x++) {
+      const i = (y * cv.width + x) * 4, l = rgbHsl([d.data[i] / 255, d.data[i + 1] / 255, d.data[i + 2] / 255])[2];
+      const o = hslRgb([th, ts, clamp(tl * l / base, 0.04, 0.95)]);
+      d.data[i] = o[0] * 255; d.data[i + 1] = o[1] * 255; d.data[i + 2] = o[2] * 255;
+    }
+  }
+  g.putImageData(d, 0, 0);
+  const tex = new THREE.CanvasTexture(cv);
+  for (const k of ['flipY', 'colorSpace', 'magFilter', 'minFilter', 'generateMipmaps', 'wrapS', 'wrapT']) tex[k] = src.map[k];
+  m = src.clone(); m.map = tex;
+  set.set(src, m);
+  return m;
+}
+// a fixed pool of looks per buyer model (seeded, the same every visit): buyers and villagers pick from it
+const BUYER_LOOKS = {};
+{
+  const rnd = seeded(2012), pick = (a) => a[Math.floor(rnd() * a.length)];
+  for (const n of BUYERS) {
+    const list = BUYER_LOOKS[n] = [null]; // null = the model's own colours
+    for (let i = 0; i < 9; i++) {
+      const look = {};
+      for (const slot of Object.keys(LOOK_CELLS[n])) look[slot] = pick(LOOK_PAL[slot === 'hair' && n === 'Sari' ? 'greyHair' : slot]);
+      list.push(look);
+    }
+  }
+}
+const buyerLook = (n) => BUYER_LOOKS[n][randInt(0, BUYER_LOOKS[n].length - 1)];
+function makePerson(name, look = null) {
   const src = CHARS[name];
   const model = cloneSkinned(src.scene);
+  if (look) model.traverse((o) => { if (o.isMesh && o.material.map) o.material = lookMaterial(name, look, o.material); });
   const body = new THREE.Group();
   body.scale.setScalar(CHAR_SCALE);
   body.add(model);
@@ -1985,7 +2067,7 @@ function spawnWalkers() {
   const rnd = seeded(77);
   const lanes = [[1, ROAD_Z - ROAD_BAND + 0.4], [-1, ROAD_Z - ROAD_BAND + 0.8], [1, ROAD_Z - ROAD_BAND + 0.4], [-1, SIDEWALK_Z + 0.25]];
   lanes.forEach(([dir, z], i) => {
-    const p = makePerson(BUYERS[i % BUYERS.length]);
+    const n = BUYERS[i % BUYERS.length], p = makePerson(n, buyerLook(n));
     const w = { p, dir, z, speed: 1.05 + rnd() * 0.35, x: WALK.x0 + (i + rnd() * 0.6) / lanes.length * (WALK.x1 - WALK.x0) };
     p.root.position.set(w.x, 0, z); p.root.rotation.y = dir * Math.PI / 2;
     scene.add(p.root);
@@ -2790,9 +2872,13 @@ const player = {
   speed: SPEEDS[0], vel: 0, sway: 0,
 };
 // the farmer the player picked (Nara or Raka, chosen at the first start, see the hero picker)
+// heroLook: the shirt colour picked under the portraits (state.heroTop, null = the model's own)
+const heroLook = () => (HERO_TOPS.includes(state.heroTop) ? { top: state.heroTop } : null);
 function setHero(name) {
-  if (player.person?.name === name) return;
-  const old = player.person, p = makePerson(name);
+  const look = heroLook();
+  if (player.person?.name === name && player.person.top === state.heroTop) return;
+  const old = player.person, p = makePerson(name, look);
+  p.top = state.heroTop;
   p.root.position.copy(player.pos);
   p.root.rotation.y = old ? old.root.rotation.y : 0;
   scene.add(p.root);
@@ -3235,7 +3321,8 @@ const WORKER_JOBS = {
   coop: { type: 'egg', who: 'Pegawai_Ayam', color: 0x7cb342, start: new V3(2.6, 0, 3.0), via: [] },
   cow: { type: 'milk', who: 'Pegawai_Sapi', color: 0x8e6bd6, start: new V3(8.4, 0, 2.4), via: [] },
   // the mill's worker carries sacks from the pallet to the rice shelf (Pegawai Sawah's model for now, owner 20 Dec 2026)
-  mill: { type: 'beras', stall: 'rice', who: 'Pegawai_Sawah', color: 0xf28c28, start: new V3(-14.2, 0, 4.6), via: [] },
+  // Pegawai Giling: the same model in blue (look `job`, 20 Dec 2026), so it is not taken for a Pegawai Sawah
+  mill: { type: 'beras', stall: 'rice', who: 'Pegawai_Sawah', look: { job: '#3f8ed8' }, color: 0x3f8ed8, start: new V3(-14.2, 0, 4.6), via: [] },
 };
 const workers = [];
 class Worker {
@@ -3244,7 +3331,7 @@ class Worker {
     this.job = WORKER_JOBS[kind];
     this.idx = workers.filter((w) => w.kind === kind).length; // 2nd and 3rd Pegawai Sawah stand beside the first
     this.off = [0, -0.55, 0.55][this.idx] || 0;
-    this.person = makePerson(this.job.who);
+    this.person = makePerson(this.job.who, this.job.look);
     this.pos = this.job.start.clone(); this.pos.x += this.off;
     this.person.root.position.copy(this.pos);
     scene.add(this.person.root);
@@ -3361,7 +3448,8 @@ function shoppingList(u) {
 }
 class Customer {
   constructor(u) {
-    this.person = makePerson(BUYERS[randInt(0, BUYERS.length - 1)]);
+    const n = BUYERS[randInt(0, BUYERS.length - 1)];
+    this.person = makePerson(n, buyerLook(n));
     this.list = shoppingList(u);
     this.want = this.list.reduce((s, e) => s + e.want, 0);
     this.li = 0; this.visited = new Set();
@@ -3988,10 +4076,10 @@ const syncSoundBtn = () => { btnSound.textContent = muted ? '🔇' : '🔊'; };
 syncSoundBtn();
 btnSound.addEventListener('click', () => { muted = !muted; localStorage.setItem(SAVE_KEY + '-mute', muted ? '1' : '0'); syncSoundBtn(); unlockAudio(); });
 // hero picker: shown at the first start, and from the 🧑‍🌾 button. Portraits are rendered once from the models.
-let portraitsDone = false;
+let portraitsDone = null; // the shirt colour the portraits were rendered in
 function renderPortraits() {
-  if (portraitsDone) return;
-  portraitsDone = true;
+  if (portraitsDone === String(state.heroTop)) return;
+  portraitsDone = String(state.heroTop);
   const r = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
   r.setSize(240, 320, false);
   r.toneMapping = renderer.toneMapping; r.toneMappingExposure = renderer.toneMappingExposure;
@@ -4000,7 +4088,7 @@ function renderPortraits() {
   const cam = new THREE.PerspectiveCamera(24, 3 / 4, 0.1, 30);
   cam.position.set(0, 1.0, 4.0); cam.lookAt(0, 0.8, 0);
   for (const img of document.querySelectorAll('#pick img')) {
-    const p = makePerson(img.parentElement.dataset.hero);
+    const p = makePerson(img.parentElement.dataset.hero, heroLook());
     p.actions.Idle.time = 0; p.mixer.update(0);
     p.root.rotation.y = 0.35;
     sc.add(p.root);
@@ -4010,8 +4098,24 @@ function renderPortraits() {
   }
   r.dispose(); r.forceContextLoss();
 }
+// Warna baju: a row of swatches under the portraits (first = the model's own colours); picking one repaints the
+// portraits and, if a farmer was already chosen, the player at once
+const tops = $('tops');
+for (const c of [null, ...HERO_TOPS]) {
+  const b = document.createElement('button');
+  b.className = 'top' + (c ? '' : ' own'); b.dataset.top = c || '';
+  if (c) b.style.background = c;
+  b.title = c ? 'Warna baju' : 'Warna asli';
+  b.addEventListener('click', () => {
+    state.heroTop = c;
+    syncTops(); renderPortraits();
+    if (HEROES.includes(state.hero)) { setHero(state.hero); save(); }
+  });
+  tops.appendChild(b);
+}
+function syncTops() { for (const b of tops.children) b.classList.toggle('on', (b.dataset.top || null) === (HERO_TOPS.includes(state.heroTop) ? state.heroTop : null)); }
 function openPicker() {
-  renderPortraits();
+  renderPortraits(); syncTops();
   for (const b of document.querySelectorAll('#pick .hero')) b.classList.toggle('on', state.hero === b.dataset.hero);
   $('pick').classList.remove('hidden');
 }

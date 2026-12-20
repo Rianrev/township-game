@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Sel palet karakter</title>
+<style>html,body{margin:0;background:#ddd}canvas{display:block}</style>
+<script type="importmap">{ "imports": { "three": "../lib/three.module.js", "three/addons/": "../lib/addons/" } }</script>
+</head><body>
+<script type="module">
+// Tool (20 Dec 2026): shows which 8 x 8 palette cell paints which part of a character. ?m=tugas02/Bimo
+// Each thumbnail = the character with one used cell painted magenta; window.cells = the cells in order.
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
+THREE.ColorManagement.enabled = false;
+const m = new URLSearchParams(location.search).get('m') || 'tugas02/Bimo';
+const gltf = await new GLTFLoader().loadAsync(`../assets/characters/${m}.glb`);
+const body = []; gltf.scene.traverse((o) => { if (o.isSkinnedMesh && !/^(Basket|Coin|Harness)_/.test(o.name)) body.push(o); });
+const used = new Map();
+for (const b of body) { const uv = b.geometry.attributes.uv; for (let i = 0; i < uv.count; i++) { const k = Math.min(7, Math.floor(uv.getY(i) * 8)) * 8 + Math.min(7, Math.floor(uv.getX(i) * 8)); used.set(k, (used.get(k) || 0) + 1); } }
+const cells = [...used.entries()].filter(([, n]) => n >= 12).map(([k]) => k).sort((a, b) => a - b);
+const img = body[0].material.map.image;
+const COLS = 9, rows = Math.ceil(cells.length / COLS), CW = 170, CH = 230;
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); renderer.setSize(COLS * CW, rows * CH); renderer.setPixelRatio(1); document.body.appendChild(renderer.domElement);
+renderer.setScissorTest(true);
+const scene = new THREE.Scene(); scene.add(new THREE.HemisphereLight(0xffffff, 0x888888, 2.6));
+const cam = new THREE.PerspectiveCamera(22, CW / CH, 0.1, 50); cam.position.set(1.2, 1.5, 6.2); cam.lookAt(0, 0.85, 0);
+const root = SkeletonUtils.clone(gltf.scene); scene.add(root);
+root.traverse((o) => { if (o.isMesh && /^(Basket|Coin)_/.test(o.name)) o.visible = false; });
+const mixer = new THREE.AnimationMixer(root); const idle = gltf.animations.find((a) => a.name === 'Idle'); if (idle) { mixer.clipAction(idle).play(); mixer.setTime(0.5); }
+cells.forEach((k, i) => {
+  const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'); g.drawImage(img, 0, 0);
+  g.fillStyle = '#ff00ff'; g.fillRect((k % 8) * 8, Math.floor(k / 8) * 8, 8, 8);
+  const t = new THREE.CanvasTexture(c); t.flipY = false; t.magFilter = t.minFilter = THREE.NearestFilter;
+  root.traverse((o) => { if (o.isMesh && !/^(Basket|Coin)_/.test(o.name)) o.material = new THREE.MeshLambertMaterial({ map: t }); });
+  const x = (i % COLS) * CW, y = (rows - 1 - Math.floor(i / COLS)) * CH;
+  renderer.setViewport(x, y, CW, CH); renderer.setScissor(x, y, CW, CH); renderer.setClearColor(0xdddddd); renderer.clear(); renderer.render(scene, cam);
+});
+window.cells = cells.map((k) => [Math.floor(k / 8), k % 8]); window.done = true;
+</script></body></html>

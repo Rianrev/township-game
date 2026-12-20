@@ -7,7 +7,8 @@
   (20 Des 2026); lalu HUD di atas + kamera menjauh, versi `1797736570-4a15`; lalu **penggilingan padi (tugas 15), versi
   `1797741504-f10b`** (20 Des 2026: `js/main.js` + 7 `tugas15/GLB/*.json` + 3 `tugas15/Ikon/*.png`).; lalu Pegawai Sawah maks 3 +
   karung kecil, versi `1797743782-5879` (hanya `js/main.js`); lalu pad "… Pegawai Giling" + Rumah Giling 4 padi per karung,
-  **versi `1797744278-8fc5`** (20 Des 2026, hanya `js/main.js`).
+  versi `1797744278-8fc5` (20 Des 2026, hanya `js/main.js`); lalu harga penggilingan turun + variasi warna karakter,
+  **versi `1797745188-2e6b`** (`js/main.js`, `style.css`, `index.html` dengan importmap jsDelivr).
   Lihat "Versi online" di bagian Ekonomi incremental; setiap `.glb` punya `.json` base64 di sampingnya.
 - **Denah rapat + desa hidup TERPASANG (19 Des 2026)**, lihat bagian "Denah rapat" di bawah. Posisi di bagian "Denah kolom
   produk" yang berbeda dengan bagian itu adalah sejarah.
@@ -770,7 +771,22 @@ Main harus terasa memuaskan. Terapkan di semua tahap, bukan di akhir saja:
     penghasilan (menit 99, 433 rb/dtk) tapi balik modal ±80 mnt** karena tingkat hanya ×1,8/×1,6 = +12,5% beras. Bandingkan
     Kandang Sapi 1 rb / 5 rb / 40 rb / 1,2 jt. Usulan ke pemilik (BELUM diubah, menunggu jawaban): Rumah Giling 10 rb → 5 rb,
     Kincir Air 80 rb → 50 rb, Kincir Angin 2 jt → 1 jt, Pabrik Beras 150 jt → 20 jt (atau tetap 150 jt tapi kecepatan ×2,5).
-- **Usulan tugas 3 + 4 (20 Des 2026, MENUNGGU PERSETUJUAN PEMILIK, kode belum diubah)**:
+    **Disetujui dan TERPASANG** (`mill_lv` 5 rb / 50 rb / 1 jt / 20 jt): simulasi membeli Pabrik Beras di menit 80 (dulu 99),
+    balik modal ±14 mnt (dulu ±80); 1 jt/dtk di menit 141 (dulu 147).
+- **Variasi warna karakter TERPASANG (20 Des 2026, tahap 1 usulan tugas 3, disetujui pemilik: "Harga dan warna dulu")**.
+  - `LOOK_CELLS` (sel palet [baris, kolom] per slot per model, dicari dengan alat `preview/sel_palet.html?m=tugas02/Bimo`:
+    tiap gambar kecil = satu sel diwarnai magenta), `LOOK_PAL`, `lookMaterial(name, look, src)` (kanvas dari palet asli, sel
+    slot diwarnai ulang dengan HSL: hue/saturasi warna baru, kecerahan = kecerahan baru × sel ÷ sel pertama slot; tekstur dan
+    material disimpan per `nama|look`), `makePerson(name, look)`.
+  - Pembeli dan warga: `BUYER_LOOKS` = 10 tampilan per model (asli + 9 acak ber-seed 2012), dipilih acak (`buyerLook`). Sari
+    memakai rambut abu-abu saja (`greyHair`). Slot: kulit, rambut (+ alis/jenggot), baju, celana, sepatu, topi (Bimo:
+    headphone; Lila: baret; Joko: topi jerami; Sari tanpa topi). Kasir belum (4 kasir masih kembar).
+  - Pegawai Giling: model Pegawai Sawah dengan `look: { job: '#3f8ed8' }` (topi dan celemek biru, sel (5,1)+(5,2)).
+  - Pemain: "Warna baju" di layar Pilih petanimu (`#tops`, 9 bulatan: asli + `HERO_TOPS`), disimpan `state.heroTop`;
+    memilih warna langsung mewarnai potret dan pemain (`setHero` membuat ulang model bila warna berubah).
+  - Uji (`preview/26_warna_pembeli_pemain.jpg`): 25 pembeli bervariasi, Raka baju hijau, Pegawai Giling biru, pilih warna →
+    tersimpan, tanpa error. Belum: HP sungguhan (90 tekstur 64 × 64 kecil, draw call sama).
+- **Usulan tugas 3 + 4 (20 Des 2026; tahap 1 karakter TERPASANG, sisanya MENUNGGU PEMILIK)**:
   - Karakter modular: `preview/24_usulan_karakter_warna.jpg` (dari `preview/usulan_karakter.html`, tidak dipakai game):
     4 pembeli asli + 8 variasi yang hanya mewarnai ulang sel palet 64 × 64 (8 × 8 sel; sel kulit/rambut/baju/celana/sepatu
     per model dicari dari UV, mis. Bimo kulit (7,0), baju (4,0–2)+(5,3), celana (4,3), rambut (5,0–1)+(6,5)+(6,7), sepatu
