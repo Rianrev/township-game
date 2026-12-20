@@ -20,6 +20,8 @@ const ITEMS = {
   milk: { value: 5.5, h: 0.357, w: 0.2516, d: 0.2516 },
   // rice sack from the mill (task 15B rice_sack: 0.34 × 0.36 × 0.31 package units); `value` = 2 padi × 3
   beras: { value: 12, h: 0.306, w: 0.289, d: 0.2635 },
+  // cheese wheel from the cheese factory (task 16B cheese: 0.338 × 0.2 × 0.338 package units); `value` = 2 milk × 3
+  keju: { value: 33, h: 0.17, w: 0.2873, d: 0.2873 },
 };
 const BAG_CAPS = [8, 12, 16, 22, 30, 45, 65, 90, 120, 150];
 const SPEEDS = [4.2, 5.0, 5.8, 6.6];
@@ -132,6 +134,31 @@ const MILL_TIERS = [
   { name: 'Pabrik Beras', speed: 1.8, q: 3, hopper: 100, pallet: 48, farm: 8, ref: 22, spin: 6.0 },
 ];
 const MILL_UP = (z) => ({ x: -15.8, z, w: 2.2, d: 1.7 }); // the mill's upgrade pads, in a row south of the pallet
+// Cheese factory (pabrik keju, ChatGPT task 16, owner 20 Dec 2026): on the grass north of the pasture, opens at Farm Lv6.
+// Not turned: its front (the milk vat, the board of level 5) faces the camera, the product door west. x, z = the product
+// door; the conveyor runs west to the pallet (`palletAt` m from the door), AMBIL KEJU west of the pallet, OLAH in front
+// of the vat. Milk is still sold raw (owner): cheese has a new shelf, Meja Keju (CHEESE_SHELF), and Pegawai Sapi fills the
+// milk shelf first and brings the rest to OLAH. Same rules as the mill: 2 milk make a wheel worth 33 (milk 5.5), the
+// building level and Kecepatan Olah raise what a wheel brings; a wheel holds 2q milk and brings q× the value.
+const CREAMERY = { x: 14.6, z: -4.6, palletAt: 1.91, pad: { x: 17.0, z: -2.0, w: 1.4, d: 1.8 }, take: { x: 11.75, z: -4.6, w: 1.0, d: 1.6 } };
+const CREAMERY_RATIO = 2, CREAMERY_PHYS_MAX = 3;
+// Balance of 20 Dec 2026 (preview/sim_seimbang.js, 6 h): with the mill's numbers (levels ×1-1.8, Kecepatan Olah +25% a level)
+// cheese made 55 jt/s against beras 3.3 jt (raw milk is as strong as eggs, the factory multiplied it again), so the levels
+// add less (×1-1.6), Kecepatan Olah +10% a level and ×3 a level dearer, Meja Keju ×2.2 a level dearer: at hour 6 cheese
+// 6.1 jt/s, beras 3.3, eggs 2.3, milk 0.7 (without the factory 7.1 jt/s in all).
+// spin = rad/s of its Spin node, axis = the Spin node's own axis (task 16A Ukuran.json)
+const CREAMERY_TIERS = [
+  { name: 'Pondok Keju', speed: 1, q: 1, hopper: 24, pallet: 16, farm: 6, ref: 3, spin: 2.6, axis: 'y' },
+  { name: 'Rumah Keju', speed: 1.15, q: 2, hopper: 36, pallet: 24, farm: 6, ref: 6, spin: 1.6, axis: 'z' },
+  { name: 'Lumbung Keju', speed: 1.3, q: 2, hopper: 50, pallet: 32, farm: 7, ref: 10, spin: 2.2, axis: 'z' },
+  { name: 'Pabrik Susu', speed: 1.45, q: 2, hopper: 70, pallet: 48, farm: 8, ref: 15, spin: 6.0, axis: 'z' },
+  { name: 'Pabrik Keju', speed: 1.6, q: 3, hopper: 100, pallet: 64, farm: 9, ref: 22, spin: 6.0, axis: 'z' },
+];
+// its upgrade pads: two rows of three north of the building
+const CREAMERY_UP = (i) => ({ x: [19.2, 16.4, 13.6][i % 3], z: i < 3 ? -7.6 : -9.5, w: 2.2, d: 1.7 });
+// share of the milk that is made into cheese, for "+X/detik" and the balance (on the farm it depends on where the milk goes)
+const CHEESE_SHARE = 0.5;
+const PLANT_TIERS = { mill: MILL_TIERS, creamery: CREAMERY_TIERS }; // building levels of `plantTier` pads
 
 // Unlockable things. pos = pad centre, w/d = pad size.
 const DEFS = [
@@ -178,11 +205,18 @@ const DEFS = [
   // rice mill (west strip of farm level 5): the building where it will stand, then its upgrades in a row south of it
   { id: 'mill', name: 'Penggilingan', icon: '🏭', price: 3000, req: ['worker_field'], farm: 5, x: MILL.x, z: -0.1, w: 2.6, d: 2.2, toast: 'Penggilingan dibuka! Meja padi sekarang menjual beras 🍚' },
   // prices lowered 20 Dec 2026 (owner asked if they were too dear; Pabrik Beras at 1,5e8 took ±80 min to pay back)
-  { id: 'mill_lv', name: 'Penggilingan', icon: '🏠', prices: [5000, 5e4, 1e6, 2e7], millTier: true, req: ['mill'], farm: 5, ...MILL_UP(6.8) },
+  { id: 'mill_lv', name: 'Penggilingan', icon: '🏠', prices: [5000, 5e4, 1e6, 2e7], plantTier: 'mill', req: ['mill'], farm: 5, ...MILL_UP(6.8) },
   { id: 'mill_spd', name: 'Kecepatan Giling', icon: '⚡', first: 600, base: 5000, growth: 2.45, inf: true, prod: 'beras', req: ['mill'], farm: 5, ...MILL_UP(8.9), toast: 'Penggilingan makin cepat! ⚡' },
   { id: 'worker_mill', name: 'Pegawai Giling', icon: '👨‍🌾', price: 2000, req: ['mill'], farm: 5, ...MILL_UP(11.0), toast: 'Pegawai giling mulai kerja! Beras diantar ke meja 🍚' },
   // named "… Giling" (owner, 20 Dec 2026): they stand near the Pegawai Sawah pads, which had the same names
   ...workerUpgrades('mill', 'giling', { spd: [2500, 1e4, 5e4, 4e5, 4e6], bag: [700, 3000, 1.5e4, 6e4, 3e5, 1.5e6, 6e6, 2e7] }, [MILL_UP(0).x, 13.1], [MILL_UP(0).x, 15.2], 5, ' Giling'),
+  // cheese factory (north of the pasture, Farm Lv6): the building where it will stand, then its upgrades north of it
+  { id: 'creamery', name: 'Pabrik Keju', icon: '🧀', price: 2e4, req: ['worker_cow'], farm: 6, x: CREAMERY.x + 2.1, z: CREAMERY.z, w: 2.6, d: 2.2, toast: () => `Pabrik keju dibuka! Meja Keju mulai di Lv ${1 + levelOf('up_keju')}, setara Meja Susu 🧀` },
+  { id: 'creamery_lv', name: 'Pabrik Keju', icon: '🏠', prices: [8e4, 8e5, 1e7, 2e8], plantTier: 'creamery', req: ['creamery'], farm: 6, ...CREAMERY_UP(0) },
+  { id: 'creamery_spd', name: 'Kecepatan Olah', icon: '⚡', first: 8000, base: 6e4, growth: 3.0, inf: true, prod: 'keju', req: ['creamery'], farm: 6, ...CREAMERY_UP(1), toast: 'Pabrik keju makin cepat! ⚡' },
+  { id: 'up_keju', name: 'Meja Keju', icon: '🏪', base: 3000, growth: 2.2, inf: true, prod: 'keju', off: 1, req: ['creamery'], farm: 6, ...CREAMERY_UP(2), stall: 'keju' },
+  { id: 'worker_creamery', name: 'Pegawai Keju', icon: '👨‍🌾', price: 2.5e4, req: ['creamery'], farm: 6, ...CREAMERY_UP(3), toast: 'Pegawai keju mulai kerja! Keju diantar ke meja 🧀' },
+  ...workerUpgrades('creamery', 'keju', { spd: [3e4, 1.2e5, 6e5, 5e6, 5e7], bag: [1e4, 4e4, 2e5, 8e5, 4e6, 2e7, 8e7, 3e8] }, [CREAMERY_UP(4).x, CREAMERY_UP(4).z], [CREAMERY_UP(5).x, CREAMERY_UP(5).z], 6, ' Keju'),
 ];
 function workerUpgrades(kind, who, prices, spdAt, bagAt, farm, tag = '') {
   const hire = 'worker_' + kind;
@@ -223,6 +257,10 @@ const STALL_TYPES = {
     beras: { name: 'BERAS', icon: '🍚', pitch: [0.32, 0.29], bigPitch: [0.32, 0.29] } }, // once the mill is open
   egg: { x: 1.2, name: 'TELUR', icon: '🥚', color: 0xf0a030, pitch: [0.33, 0.3], bigPitch: [0.33, 0.3], side: 1 },
   milk: { x: 5.8, name: 'SUSU', icon: '🥛', color: 0x3f8fe0, pitch: [0.29, 0.29], bigPitch: [0.3, 0.3], side: -1 },
+  // Meja Keju (with the cheese factory): no room east of the milk shelf (the pasture fence), so it stands north of the
+  // pasture, west of the factory's pallet, 4.2 m further north than the other shelves. TARUH in front (+z) as on the
+  // others; buyers come round its west end (`via`) to take from the back.
+  keju: { x: 9.2, z: -4.2, via: [6.6, -5.9], name: 'KEJU', icon: '🧀', color: 0xf2b632, pitch: [0.31, 0.31], bigPitch: [0.31, 0.31], side: 1 },
 };
 
 // ================= Animal buildings =================
@@ -324,7 +362,17 @@ PRODUCERS.beras = () => {
   const t = MILL_TIERS[millTier()], mult = t.speed * (1 + 0.25 * levelOf('mill_spd')) * msMult('mill_spd');
   return { q: t.q, use: MILL_RATIO * t.q, phys: MILL_PHYS_MAX, mult };
 };
-const producing = (type) => type === 'rice' || (type === 'egg' ? levelOf('coop') > 0 : levelOf('cow') > 0);
+// the cheese factory: wheels per second, as the mill
+const creameryOpen = () => levelOf('creamery') > 0;
+const creameryTier = () => Math.min(levelOf('creamery_lv'), CREAMERY_TIERS.length - 1);
+// what one level of Kecepatan Olah adds (an object so the balance check can try others): 10%, not the mill's 25%
+const CREAMERY_STEP = { spd: 0.1 };
+PRODUCERS.keju = () => {
+  const t = CREAMERY_TIERS[creameryTier()], mult = t.speed * (1 + CREAMERY_STEP.spd * levelOf('creamery_spd')) * msMult('creamery_spd');
+  return { q: t.q, use: CREAMERY_RATIO * t.q, phys: CREAMERY_PHYS_MAX, mult };
+};
+const PRODUCED_BY = { rice: () => true, egg: () => levelOf('coop') > 0, milk: () => levelOf('cow') > 0, keju: creameryOpen };
+const producing = (type) => PRODUCED_BY[type]();
 const STALL_KEY = { beras: 'rice' }; // beras is sold on the rice shelf (Meja Padi → Meja Beras)
 function stallMult(type) { const k = 'up_' + (STALL_KEY[type] || type); return (1 + 0.25 * levelOf(k)) * msMult(k); }
 // money per second a product makes if everything is sold; with the mill open the rice column sells sacks: as many
@@ -333,15 +381,24 @@ function productionOf(type) {
   if (!producing(type)) return 0;
   const s = PRODUCERS[type]();
   if (type === 'rice' && milled()) return s.rate / MILL_RATIO * ITEMS.beras.value * s.mult * PRODUCERS.beras().mult * stallMult('beras');
-  return s.rate * ITEMS[type].value * s.mult * stallMult(type);
+  // milk and cheese: CHEESE_SHARE of the milk goes to the factory once it is open
+  if (type === 'keju') {
+    const m = PRODUCERS.milk();
+    return CHEESE_SHARE * m.rate / CREAMERY_RATIO * ITEMS.keju.value * m.mult * s.mult * stallMult('keju');
+  }
+  return s.rate * ITEMS[type].value * s.mult * stallMult(type) * (type === 'milk' && creameryOpen() ? 1 - CHEESE_SHARE : 1);
 }
-const totalProduction = () => ['rice', 'egg', 'milk'].reduce((t, k) => t + productionOf(k), 0);
+const totalProduction = () => ['rice', 'egg', 'milk', 'keju'].reduce((t, k) => t + productionOf(k), 0);
 // what one item on screen sells for. A sack carries the value of the padi in it (q sacks' worth, with Perluas Sawah /
 // Pupuk and what a field faster than shown adds) times the mill's level and Kecepatan Giling
 function itemValue(type) {
   if (type === 'beras') {
     const r = PRODUCERS.rice(), m = PRODUCERS.beras();
     return ITEMS.beras.value * m.q * r.mult * r.rate / r.phys * m.mult * stallMult('beras');
+  }
+  if (type === 'keju') {
+    const r = PRODUCERS.milk(), m = PRODUCERS.keju();
+    return ITEMS.keju.value * m.q * r.mult * r.rate / r.phys * m.mult * stallMult('keju');
   }
   const s = PRODUCERS[type]();
   return ITEMS[type].value * s.mult * stallMult(type) * s.rate / s.phys;
@@ -537,10 +594,14 @@ const ENV_MODELS = ['hall', 'truck', 'tree_1', 'tree_2', 'tree_3', 'bush_1', 'bu
 // task 15 (assets/models/tugas15/GLB/): the rice mill mill_1..5, the rice sack and its pallet, one GLB per model
 const MILL_DIR = 'assets/models/tugas15/';
 const MILL_MODELS = ['mill_1', 'mill_2', 'mill_3', 'mill_4', 'mill_5', 'rice_sack', 'rice_pallet'];
+// task 16 (assets/models/tugas16/GLB/): the cheese factory creamery_1..5, the cheese wheel and its pallet
+const CREAMERY_DIR = 'assets/models/tugas16/';
+const CREAMERY_MODELS = ['creamery_1', 'creamery_2', 'creamery_3', 'creamery_4', 'creamery_5', 'cheese', 'cheese_pallet'];
 const packs = await Promise.all([
   ...['tugas05/Panen_Jaya_05', 'tugas06/Panen_Jaya_06', 'tugas08A_v2/Panen_Jaya_08A_v2', 'tugas08B/Panen_Jaya_08B', 'tugas08C/Panen_Jaya_08C'].map((p) => 'assets/models/' + p),
   ...ENV_MODELS.map((n) => ENV_DIR + 'GLB/' + n),
   ...MILL_MODELS.map((n) => MILL_DIR + 'GLB/' + n),
+  ...CREAMERY_MODELS.map((n) => CREAMERY_DIR + 'GLB/' + n),
 ].map(loadPack));
 for (const gltf of packs) {
   const roots = [...gltf.scene.children];
@@ -568,6 +629,7 @@ for (const gltf of packs) {
   }
 }
 ASSETS.beras = ASSETS.rice_sack; // the item is called beras in the game
+ASSETS.keju = ASSETS.cheese; // ...and the cheese wheel keju
 function asset(name) { const a = ASSETS[name]; return a.userData.skinned ? cloneSkinned(a) : a.clone(); }
 // ChatGPT task 07A/B: market stalls stall_1..8, one GLB per visual level (assets/models/tugas07AB/GLB/stall_N.glb,
 // .json base64 fallback like the other packs). Ukuran.json (the manifest) gives each level's free counter area
@@ -600,7 +662,7 @@ function loadStallModel(n) {
   return p;
 }
 // the levels the stalls show at the start, before the first frame (the other levels load when needed)
-await Promise.all(['rice', 'egg', 'milk'].map((t) => loadStallModel(Math.min(8, 1 + (state.levels['up_' + t] || 0)))));
+await Promise.all(['rice', 'egg', 'milk', 'keju'].map((t) => loadStallModel(Math.min(8, 1 + (state.levels['up_' + t] || 0)))));
 // ChatGPT task 07C: the checkout counter, one GLB for every lane (assets/models/tugas07C/checkout.glb, .json base64
 // fallback like the other packs). Its root `checkout` stands in the middle of the footprint on the ground, front (+z)
 // towards the queue; it is used as it is (no re-centring), at PACK_SCALE once. Every lane clones it (geometry and the
@@ -901,7 +963,7 @@ function placeLabel(el, pos) {
 // "🌾 ×87": on people's heads (`head` = the person) whenever they carry something (mixed loads list each
 // product), above stalls and crates only when some items are hidden (see Stack.maxShown)
 const stackLabels = [];
-const ICONS = { rice: '🌾', beras: '🍚', egg: '🥚', milk: '🥛' };
+const ICONS = { rice: '🌾', beras: '🍚', egg: '🥚', milk: '🥛', keju: '🧀' };
 function stackLabel(stack, icon = null, onlyHidden = false, head = null) {
   const l = { stack, icon, onlyHidden, head, el: makeLabel('carry', '') };
   l.el.style.display = 'none';
@@ -989,9 +1051,11 @@ await (async () => {
 const ICON_NAMES = ['rice', 'egg', 'milk', 'money', 'stall', 'chicken', 'cow', 'barn', 'farm', 'bag', 'shoes', 'fertilizer',
   'feed_chicken', 'feed_cow', 'cashier', 'checkout', 'speed', 'worker_field', 'worker_coop', 'worker_cow', 'lock'];
 const ICON_15 = ['rice_sack', 'mill', 'mill_speed']; // task 15B icons
+const ICON_16 = ['cheese', 'creamery', 'creamery_speed']; // task 16B icons
 const ICON_IMG = {};
-await Promise.all([...ICON_NAMES, ...ICON_15].map(async (n) => {
-  const img = new Image(); img.src = ICON_15.includes(n) ? `${MILL_DIR}Ikon/${n}.png` : `assets/models/tugas10/Ikon/${n}.png`;
+await Promise.all([...ICON_NAMES, ...ICON_15, ...ICON_16].map(async (n) => {
+  const img = new Image();
+  img.src = ICON_15.includes(n) ? `${MILL_DIR}Ikon/${n}.png` : ICON_16.includes(n) ? `${CREAMERY_DIR}Ikon/${n}.png` : `assets/models/tugas10/Ikon/${n}.png`;
   try { await img.decode(); ICON_IMG[n] = img; } catch (e) { console.warn('icon not loaded', n); }
 }));
 // the icon of each buy pad (the emoji in DEFS stay for toasts)
@@ -1000,6 +1064,7 @@ const PAD_ICON = {
   lanes: 'checkout', worker_field: 'worker_field', shoes: 'shoes', fert: 'fertilizer', worker_coop: 'worker_coop', cow: 'cow',
   up_milk: 'stall', more_hen: 'chicken', hen_feed: 'feed_chicken', coop_lv: 'barn', more_cow: 'cow', cow_feed: 'feed_cow',
   barn_lv: 'barn', worker_cow: 'worker_cow', crew_field: 'worker_field', mill: 'mill', mill_lv: 'mill', mill_spd: 'mill_speed', worker_mill: 'worker_field',
+  creamery: 'creamery', creamery_lv: 'creamery', creamery_spd: 'creamery_speed', up_keju: 'stall', worker_creamery: 'worker_cow',
 };
 const padIcon = (d) => PAD_ICON[d.id] ?? (d.id.startsWith('wspd_') ? 'speed' : d.id.startsWith('wbag_') ? 'bag' : 'stall');
 // canvas helpers: an icon centred on (x, y), and text squeezed to a font size and width with the kit's outline
@@ -1665,6 +1730,9 @@ const DIRT = [
   [1, (GATE.x0 + GATE.x1) / 2, -11.4, GATE.x1 - GATE.x0, 1.6],
   [5, -15.3, 6.2, 3.6, 21.4], // rice mill yard, its pallet and the row of its upgrades
   [5, -13.6, -0.2, 2.6, 2.6], // ...the GILING pad, joined to plaza column C
+  [6, 15.6, -5.7, 10.8, 9.4], // cheese factory: the building, its pallet, AMBIL KEJU, OLAH and its two rows of upgrades
+  [6, 9.2, -4.0, 4.6, 5.8], // ...Meja Keju, its TARUH pad and its buyers (north)
+  [6, 8.9, 0.6, 2.0, 2.4], // ...the way round the pasture's corner to the barn's crate
 ];
 const DIRT_PX = 10; // mask texels per metre
 const DIRT_BLUR = 5; // box blur radius in texels (3 passes): about 0.6 m corner radius
@@ -2546,7 +2614,7 @@ function star(g, x, y, R, fill, outline, lw) {
   for (let i = 0; i < 10; i++) { const r = i % 2 ? R * 0.47 : R, a = -Math.PI / 2 + i * Math.PI / 5; g.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r); }
   g.closePath(); g.lineJoin = 'round'; g.lineWidth = lw * 2; g.strokeStyle = outline; g.stroke(); g.fillStyle = fill; g.fill();
 }
-const STALL_BOARD = { rice: '#D84A3C', egg: '#F0A030', milk: '#3F8FE0' };
+const STALL_BOARD = { rice: '#D84A3C', egg: '#F0A030', milk: '#3F8FE0', keju: '#E0A21C' };
 // market stall: product icon and name, eight stars for the level (all lit from level 8)
 function signTexture(type, icon, name, lvl, aspect) {
   const { c, g, W, H } = boardCanvas(aspect, STALL_BOARD[type], '#FFF0CA');
@@ -2570,16 +2638,19 @@ function boardOn(area, w, h, mat) {
 }
 const boardMat = (tex) => new THREE.MeshBasicMaterial({ map: tex, transparent: true, polygonOffset: true, polygonOffsetFactor: -1 });
 // A stall is a shelf: the player (or a worker) fills it from the front (+z, pad TARUH), buyers take from the
-// back (-z), up to three side by side (`spot`), and pay at the checkout.
+// back (-z), up to three side by side (`spot`), and pay at the checkout. A `flip` stall (Meja Keju) works the
+// other way round: TARUH north (-z), buyers south (+z); its model is not turned.
+const ITEM_ICON = { beras: 'rice_sack', keju: 'cheese' }; // PNG icon of an item, when not named like it
+const itemIcon = (item) => ITEM_ICON[item] || item;
 class Stall {
   constructor(type, animate) {
     const def = STALL_TYPES[type];
-    Object.assign(this, { type, def, x: def.x, level: 0, model: null, modelN: 0, modelToken: 0, tpl: null, paint: null, sign: null, signLevel: 0, shoppers: [], sellT: 0, playerOn: false });
-    this.group = new THREE.Group(); this.group.position.set(def.x, 0, 0); scene.add(this.group);
-    this.table = new Stack(scene, new V3(def.x, 0.9, 0), 12); // y = StackBase of the model (0.9 game)
+    Object.assign(this, { type, def, x: def.x, z: def.z || 0, dir: def.flip ? -1 : 1, level: 0, model: null, modelN: 0, modelToken: 0, tpl: null, paint: null, sign: null, signLevel: 0, shoppers: [], sellT: 0, playerOn: false });
+    this.group = new THREE.Group(); this.group.position.set(def.x, 0, this.z); scene.add(this.group);
+    this.table = new Stack(scene, new V3(def.x, 0.9, this.z), 12); // y = StackBase of the model (0.9 game)
     this.item = type === 'rice' && milled() ? 'beras' : type; // what the shelf takes and sells
     this.table.label = stackLabel(this.table, this.icon, true);
-    this.sellPad = new Pad({ x: def.x, z: 1.6, w: 1.6, d: 1.2, icon: this.item === 'beras' ? 'rice_sack' : type, text: 'TARUH' });
+    this.sellPad = new Pad({ x: def.x, z: this.z + 1.6 * this.dir, w: 1.6, d: 1.2, icon: itemIcon(this.item), text: 'TARUH' });
     this.collider = {}; colliders.push(this.collider);
     this.setLevel(1 + levelOf('up_' + type), false);
     if (animate) { popIn(this.group, 0.6); popIn(this.sellPad.group, 0.5, 0.3); }
@@ -2596,7 +2667,8 @@ class Stall {
     const big = !!this.stats.big, n = Math.min(lvl, STALL_LEVELS.length);
     // the solid counter (not the umbrella, awning posts or crates around it)
     const hw = lvl >= 7 ? 1.6 : big ? 1.33 : 1.05;
-    Object.assign(this.collider, { x0: this.x - hw, x1: this.x + hw, z0: big ? -0.75 : -0.56, z1: big ? 0.62 : 0.56 });
+    const zb = big ? -0.75 : -0.56, zf = big ? 0.62 : 0.56; // back, front (turned round on a flip stall)
+    Object.assign(this.collider, { x0: this.x - hw, x1: this.x + hw, z0: this.z + Math.min(zb * this.dir, zf * this.dir), z1: this.z + Math.max(zb * this.dir, zf * this.dir) });
     // the model: ready now, or when its file has loaded, unless the stall has changed level again by then
     const token = ++this.modelToken;
     if (stallTpl.has(n)) this.useModel(n, stallTpl.get(n), animate);
@@ -2631,7 +2703,7 @@ class Stall {
     this.table.label.icon = this.icon;
     this.sellPad.icon = 'rice_sack'; this.sellPad.draw();
     if (this.tpl) this.setSign(this.level);
-    if (animate) { burst(new V3(this.x, 1.4, 0)); popIn(this.group, 0.5); }
+    if (animate) { burst(new V3(this.x, 1.4, this.z)); popIn(this.group, 0.5); }
   }
   useModel(n, tpl, animate) {
     const lvl = this.level;
@@ -2664,7 +2736,7 @@ class Stall {
     this.signLevel = lvl;
     if (!this.tpl) return;
     const { signW: w, signH: h } = this.tpl.userData;
-    this.sign = boardOn(this.signArea, w, h, boardMat(signTexture(this.type, this.item === 'beras' ? 'rice_sack' : this.type, this.name, lvl, w / h)));
+    this.sign = boardOn(this.signArea, w, h, boardMat(signTexture(this.type, itemIcon(this.item), this.name, lvl, w / h)));
   }
   dropSign() {
     if (!this.sign) return;
@@ -2682,12 +2754,15 @@ class Stall {
   // where the k-th buyer at this shelf stands: three side by side behind it, then a second row
   spot(k) {
     const w = this.stats.big ? 0.8 : 0.6;
-    return new V3(this.x + [0, -w, w][k % 3], 0, -1.25 - 0.75 * Math.floor(k / 3));
+    return new V3(this.x + [0, -w, w][k % 3], 0, this.z - (1.25 + 0.75 * Math.floor(k / 3)) * this.dir);
   }
+  // where a worker stands to fill it (beside the TARUH pad, `off` to the side)
+  dropSpot(off) { return new V3(this.x + off, 0, this.z + 1.15 * this.dir); }
   // what a buyer wants at most: more on bigger stalls
   maxWant(u) {
     const n = randInt(1, Math.min(this.stats.want, 2 + Math.floor(u / 4) + Math.min(this.level, STALL_LEVELS.length) - 1));
-    return this.item === 'beras' ? Math.max(1, Math.round(n / PRODUCERS.beras().q)) : n; // a sack holding q sacks' worth counts as q
+    const P = PRODUCERS[this.item];
+    return P && P().q ? Math.max(1, Math.round(n / P().q)) : n; // a sack / wheel holding q items' worth counts as q
   }
 }
 
@@ -2855,16 +2930,17 @@ const rateLabels = {
   rice: { el: makeLabel('rate', ''), pos: () => (mill ? mill.labelPos(0) : _tmp.set(fieldCenter.x, 1.0, FIELD.z + 0.2)) }, // above the mill once it's open
   egg: { el: makeLabel('rate', ''), pos: () => barns.egg.labelPos(0) },
   milk: { el: makeLabel('rate', ''), pos: () => barns.milk.labelPos(0) },
+  keju: { el: makeLabel('rate', ''), pos: () => creamery.labelPos(0) }, // above the cheese factory
 };
 function updateRateLabels() {
   for (const [type, l] of Object.entries(rateLabels)) {
-    if (!producing(type) || (type !== 'rice' && !barns[type])) { l.el.style.display = 'none'; continue; }
+    if (!producing(type) || (type === 'keju' ? !creamery : type !== 'rice' && !barns[type])) { l.el.style.display = 'none'; continue; }
     const t = `${type === 'rice' && mill ? '🍚' : STALL_TYPES[type].icon} +${fmt(productionOf(type))}/detik`;
     setLabelText(l.el, t);
     placeLabel(l.el, l.pos());
   }
   for (const b of Object.values(barns)) b.updateLabel();
-  mill?.updateLabel();
+  for (const p of plantList()) p.updateLabel();
 }
 function bumpMoney() { moneyBox.classList.remove('bump'); void moneyBox.offsetWidth; moneyBox.classList.add('bump'); }
 
@@ -3179,68 +3255,88 @@ function buildBarn(type, animate) {
   if (type === 'egg') { tray = b.stack; trayPad = b.pad; } else { crate = b.stack; cratePad = b.pad; }
 }
 
-// ================= Rice mill (task 15) =================
-// Frame = the product door (MILL.x, MILL.z), axes as the world. The model (origin at its door end) is turned +90°:
-// its body runs north, the door faces south (camera), the hopper (InputPoint) east towards the field. Padi brought
-// to GILING flies into the hopper and is only counted; 2 padi make a sack, which rides the conveyor south onto the
-// pallet (AMBIL BERAS beside it). Like the coop and the barn the building grows within a level (Kecepatan Giling).
-let mill = null;
+// ================= Rice mill (task 15) and cheese factory (task 16) =================
+// Frame = the product door (at.x, at.z); in the frame the conveyor runs +z, from the door to the pallet. The model
+// (origin at its door end, door -X) is turned +90° in the frame, so its body runs -z and its input (InputPoint) faces +x.
+// The mill's frame is the world's: body north, door south (camera), hopper east towards the field. The cheese factory's
+// frame is turned -90° (`rot`): the model stands as made, front (vat, board) to the camera, door and conveyor west.
+// What is brought to the drop pad (GILING / OLAH) flies into the input and is only counted; `ratio` × q of it make one
+// item at the door, which rides the conveyor onto the pallet (pick-up pad beside it). Like the coop and the barn the
+// building grows within a level (Kecepatan Giling / Olah).
+let mill = null, creamery = null;
 const MILL_ROT = Math.PI / 2;
-const MILL_GRID = gridLayout(4, 2, 0.46 * PACK_SCALE, 0.38 * PACK_SCALE, ITEMS.beras.h);
-class Mill {
-  constructor(animate) {
-    Object.assign(this, { tier: -1, model: null, spins: [], belt: [], work: 0, spinV: 0, scaleNow: 0, swellT: 9, dropT: 0 });
-    this.group = new THREE.Group(); this.group.position.set(MILL.x, 0, MILL.z); scene.add(this.group);
+const PLANTS = {
+  mill: {
+    at: MILL, rot: 0, palletAt: MILL.palletZ - MILL.z, model: 'mill_', tiers: MILL_TIERS, tierOf: () => millTier(), spd: 'mill_spd',
+    item: 'beras', input: 'rice', pallet: 'rice_pallet', grid: gridLayout(4, 2, 0.46 * PACK_SCALE, 0.38 * PACK_SCALE, ITEMS.beras.h), shown: 48,
+    dropText: 'GILING', board: { text: 'PABRIK BERAS', bg: '#D84A3C' }, axis: (t) => (t === 2 ? 'x' : 'z'), // the water wheel turns about x
+  },
+  creamery: {
+    at: CREAMERY, rot: -Math.PI / 2, palletAt: CREAMERY.palletAt, model: 'creamery_', tiers: CREAMERY_TIERS, tierOf: () => creameryTier(), spd: 'creamery_spd',
+    item: 'keju', input: 'milk', pallet: 'cheese_pallet', grid: gridLayout(4, 2, 0.46 * PACK_SCALE, 0.40 * PACK_SCALE, ITEMS.keju.h), shown: 64,
+    dropText: 'OLAH', board: { text: 'PABRIK KEJU', bg: '#3F8FE0' }, axis: (t) => CREAMERY_TIERS[t].axis,
+  },
+};
+class Plant {
+  constructor(kind, animate) {
+    const cfg = PLANTS[kind], A = cfg.at;
+    Object.assign(this, { kind, cfg, tier: -1, model: null, spins: [], belt: [], work: 0, spinV: 0, scaleNow: 0, swellT: 9, dropT: 0 });
+    this.group = new THREE.Group(); this.group.position.set(A.x, 0, A.z); this.group.rotation.y = cfg.rot; scene.add(this.group);
     this.home = new THREE.Group(); this.group.add(this.home);
-    const pz = MILL.palletZ - MILL.z;
-    this.pallet = at(asset('rice_pallet'), 0, 0, pz); this.group.add(this.pallet);
-    this.stack = new Stack(this.pallet, new V3(0, ASSETS.rice_pallet.userData.stackBase, 0), MILL_TIERS[0].pallet, MILL_GRID, 48);
-    this.stack.label = stackLabel(this.stack, '🍚', true);
+    const pz = cfg.palletAt;
+    this.pallet = at(asset(cfg.pallet), 0, 0, pz); this.group.add(this.pallet);
+    this.stack = new Stack(this.pallet, new V3(0, ASSETS[cfg.pallet].userData.stackBase, 0), cfg.tiers[0].pallet, cfg.grid, cfg.shown);
+    this.stack.label = stackLabel(this.stack, ICONS[cfg.item], true);
     this.beltEnd = pz - 0.9 * PACK_SCALE / 2; // the pallet's near edge
     this.conveyor = new Conveyor(this.group);
-    // the hopper holds counted padi (none drawn); `catch` lets transfer() fill it like a stack
-    const h = { count: 0, incoming: 0, cap: MILL_TIERS[0].hopper, get space() { return this.cap - this.count - this.incoming; } };
+    // the hopper / vat holds counted items (none drawn); `catch` lets transfer() fill it like a stack
+    const h = { count: 0, incoming: 0, cap: cfg.tiers[0].hopper, get space() { return this.cap - this.count - this.incoming; } };
     h.catch = (obj, opts = {}) => {
       h.incoming++;
       fly(obj, () => this.inputWorld(), { dur: opts.dur ?? 0.4, arc: opts.arc ?? 1.4, onDone: (o) => { scene.remove(o); h.incoming = Math.max(0, h.incoming - 1); h.count++; } });
     };
     this.hopper = h;
-    this.dropPad = new Pad({ ...MILL.pad, icon: 'rice', text: 'GILING' });
-    this.takePad = new Pad({ ...MILL.take, icon: 'rice_sack', text: '' });
-    this.takeSpot = new V3(MILL.take.x, 0, MILL.take.z); // where the worker stands to pick up
+    this.dropPad = new Pad({ ...A.pad, icon: cfg.input, text: cfg.dropText });
+    this.takePad = new Pad({ ...A.take, icon: itemIcon(cfg.item), text: '' });
+    this.takeSpot = new V3(A.take.x, 0, A.take.z); // where the worker stands to pick up
     this.collider = {}; colliders.push(this.collider);
-    colliders.push({ x0: MILL.x - 0.83, x1: MILL.x + 0.83, z0: MILL.z + 0.2, z1: MILL.palletZ + 0.39 }); // conveyor and pallet
+    colliders.push(this.worldBox(-0.83, 0.83, 0.2, pz + 0.39)); // conveyor and pallet
     this.countEl = makeLabel('count', '');
-    this.setTier(millTier(), false);
+    this.setTier(cfg.tierOf(), false);
     this.scaleNow = this.targetScale();
     if (animate) { popIn(this.group, 0.6); popIn(this.dropPad.group, 0.5, 0.3); popIn(this.takePad.group, 0.5, 0.4); }
   }
-  get spec() { return MILL_TIERS[this.tier]; }
+  get spec() { return this.cfg.tiers[this.tier]; }
+  // a box of the frame (x0..x1 × z0..z1) as a box of the world
+  worldBox(x0, x1, z0, z1) {
+    const A = this.cfg.at, pts = [[x0, z0], [x1, z0], [x0, z1], [x1, z1]].map(([x, z]) => turned(new V3(x, 0, z), this.cfg.rot));
+    return { x0: A.x + Math.min(...pts.map((p) => p.x)), x1: A.x + Math.max(...pts.map((p) => p.x)), z0: A.z + Math.min(...pts.map((p) => p.z)), z1: A.z + Math.max(...pts.map((p) => p.z)) };
+  }
   setTier(t, animate) {
     if (t === this.tier) return;
     this.tier = t;
-    const name = `mill_${t + 1}`, spec = this.spec;
+    const cfg = this.cfg, name = cfg.model + (t + 1), spec = this.spec;
     this.hopper.cap = spec.hopper; this.stack.cap = spec.pallet;
     if (this.model) { this.home.remove(this.model); this.dropSign(); }
     this.model = asset(name); this.model.rotation.y = MILL_ROT; this.home.add(this.model);
     this.bounds = boundsOf(name, MILL_ROT);
     this.exit = turned(ASSETS[name].userData.exit || new V3(), MILL_ROT);
     this.input = this.model.getObjectByName('InputPoint');
-    // the turning part(s): wheel, sails or fan, about their own centre (axis x on the water wheel, z otherwise)
+    // the turning part(s): wheel, sails, fan or stirrer, about their own centre and axis
     this.spins = [];
     this.model.traverse((o) => { if (o.name.startsWith('Spin')) this.spins.push(o); });
-    this.spinAxis = t === 2 ? 'x' : 'z';
-    // the last level has a board: beras icon and the building's name
+    this.spinAxis = cfg.axis(t);
+    // the last level has a board: the product's icon and the building's name
     const area = this.model.getObjectByName('SignArea');
     if (area) {
-      const W = 1.85, H = 0.418, { c, g, W: cw, H: ch } = boardCanvas(W / H, '#D84A3C', '#FFF0CA');
-      drawIcon(g, 'rice_sack', ch * 0.62, ch / 2, ch * 0.7);
-      fitFont(g, 'PABRIK BERAS', ch * 0.5, cw - ch * 1.35);
-      outlined(g, 'PABRIK BERAS', (cw + ch * 1.05) / 2, ch / 2 + ch * 0.03, '#FFF9E7', '#60412E', ch * 0.014);
+      const W = 1.85, H = 0.418, { c, g, W: cw, H: ch } = boardCanvas(W / H, cfg.board.bg, '#FFF0CA');
+      drawIcon(g, itemIcon(cfg.item), ch * 0.62, ch / 2, ch * 0.7);
+      fitFont(g, cfg.board.text, ch * 0.5, cw - ch * 1.35);
+      outlined(g, cfg.board.text, (cw + ch * 1.05) / 2, ch / 2 + ch * 0.03, '#FFF9E7', '#60412E', ch * 0.014);
       this.sign = boardOn(area, W, H, boardMat(boardTexture(c)));
     }
     const b = this.bounds;
-    Object.assign(this.collider, { x0: MILL.x + b.min.x, x1: MILL.x + b.max.x, z0: MILL.z + b.min.z, z1: MILL.z + Math.max(0.05, b.max.z) });
+    Object.assign(this.collider, this.worldBox(b.min.x, b.max.x, b.min.z, Math.max(0.05, b.max.z)));
     this.conveyor.layout(this.beltStart(), this.beltEnd);
     if (animate) {
       popIn(this.model, 0.7);
@@ -3258,9 +3354,9 @@ class Mill {
   }
   // the conveyor starts below ProductExit as the building is scaled now (the conveyor itself is not scaled)
   beltStart() { return this.exit.z * this.scaleNow; }
-  // grows from 0.82 to 1 within a level with the log of Kecepatan Giling (full size at the level's `ref`)
+  // grows from 0.82 to 1 within a level with the log of Kecepatan Giling / Olah (full size at the level's `ref`)
   targetScale() {
-    const L = levelOf('mill_spd'), lo = this.tier > 0 ? MILL_TIERS[this.tier - 1].ref : 0, hi = this.spec.ref;
+    const L = levelOf(this.cfg.spd), lo = this.tier > 0 ? this.cfg.tiers[this.tier - 1].ref : 0, hi = this.spec.ref;
     const f = (x) => Math.log(1 + 0.25 * x);
     return 0.82 + 0.18 * clamp((f(L) - f(lo)) / (f(hi) - f(lo)), 0, 1);
   }
@@ -3273,7 +3369,7 @@ class Mill {
   updateLabel() {
     const h = this.hopper.count + this.hopper.incoming;
     if (!h) { this.countEl.style.display = 'none'; return; }
-    setLabelText(this.countEl, `🌾 ×${fmt(h)}`);
+    setLabelText(this.countEl, `${ICONS[this.cfg.input]} ×${fmt(h)}`);
     placeLabel(this.countEl, this.labelPos(0.75));
   }
   update(dt) {
@@ -3282,8 +3378,8 @@ class Mill {
     const sw = Math.exp(-5 * this.swellT) * Math.sin(16 * this.swellT);
     this.home.scale.set(this.scaleNow * (1 + 0.12 * sw), this.scaleNow * (1 + 0.16 * sw), this.scaleNow * (1 + 0.12 * sw));
     this.dropT -= dt;
-    // grind: every 1 / phys s, 2q padi from the hopper become a sack at the door (while the pallet has room)
-    const h = this.hopper, P = PRODUCERS.beras();
+    // work: every 1 / phys s, ratio × q items from the hopper become one at the door (while the pallet has room)
+    const h = this.hopper, P = PRODUCERS[this.cfg.item]();
     h.cap = Math.max(this.spec.hopper, 4 * P.use);
     const working = h.count >= P.use && this.stack.space > 0;
     if (working) {
@@ -3307,14 +3403,16 @@ class Mill {
   }
   emit() {
     this.stack.incoming++;
-    const it = makeItem('beras');
+    const it = makeItem(this.cfg.item);
     it.position.set(this.exit.x * this.scaleNow, BELT_Y, this.beltStart() + 0.04);
     this.group.add(it);
     popIn(it, 0.3);
     this.belt.push(it);
   }
 }
-function buildMill(animate) { mill = new Mill(animate); }
+function buildMill(animate) { mill = new Plant('mill', animate); }
+function buildCreamery(animate) { creamery = new Plant('creamery', animate); }
+const plantList = () => [mill, creamery].filter(Boolean);
 
 // ================= Workers =================
 // Each worker brings one product to its own shelf, straight up its product's column; `via` (points walked
@@ -3326,7 +3424,11 @@ const WORKER_JOBS = {
   // the mill's worker carries sacks from the pallet to the rice shelf (Pegawai Sawah's model for now, owner 20 Dec 2026)
   // Pegawai Giling: the same model in blue (look `job`, 20 Dec 2026), so it is not taken for a Pegawai Sawah
   mill: { type: 'beras', stall: 'rice', who: 'Pegawai_Sawah', look: { job: '#3f8ed8' }, color: 0x3f8ed8, start: new V3(-14.2, 0, 4.6), via: [] },
+  // Pegawai Keju: the same model in yellow, from the cheese pallet to Meja Keju
+  creamery: { type: 'keju', stall: 'keju', who: 'Pegawai_Sawah', look: { job: '#f5c518' }, color: 0xf5c518, start: new V3(12.2, 0, -6.4), via: [] },
 };
+// Pegawai Sapi on the way to OLAH: round the north-west corner of the pasture
+const COW_TO_CREAMERY = [new V3(9.0, 0, 0.0)];
 const workers = [];
 class Worker {
   constructor(kind) {
@@ -3344,16 +3446,29 @@ class Worker {
     this.setState('collect');
     popIn(this.person.root, 0.5);
   }
+  get plant() { return this.kind === 'mill' ? mill : this.kind === 'creamery' ? creamery : null; } // the one it carries from
   source() {
     if (this.kind === 'coop') return tray;
     if (this.kind === 'cow') return crate;
-    if (this.kind === 'mill') return mill.stack;
-    return null;
+    return this.plant?.stack ?? null;
   }
-  pickSpot() { return this.kind === 'mill' ? mill.takeSpot : barns[this.job.type].padSpot; }
+  pickSpot() { return this.plant ? this.plant.takeSpot : barns[this.job.type].padSpot; }
+  // Pegawai Sapi with the cheese factory open, decided when setting off: every other trip to OLAH, or OLAH when the
+  // milk shelf is full (counting what is on its way), never when the vat is full. The owner's first rule (20 Dec 2026:
+  // the shelf first, the rest to OLAH) left the factory without milk: the cows give at most 6 milk a second and buyers
+  // empty the shelf long before it fills up, so "the rest" was nothing. Half and half matches CHEESE_SHARE.
+  wantsCreamery() {
+    if (this.kind !== 'cow' || !creamery || creamery.hopper.space <= 0) return false;
+    const t = stalls.milk?.table;
+    if (!t || t.count + t.incoming >= t.cap) return true;
+    this.trips = (this.trips || 0) + 1;
+    return this.trips % 2 === 0;
+  }
   setState(st) {
     this.state = st;
-    this.path = st === 'deliver' ? [...this.job.via] : [...this.job.via].reverse();
+    if (st === 'deliver') this.toPlant = this.wantsCreamery();
+    const via = this.kind === 'cow' && this.toPlant ? COW_TO_CREAMERY : this.job.via;
+    this.path = st === 'deliver' ? [...via] : [...via].reverse();
   }
   update(dt) {
     let r = { speed: 0, dx: 0, dz: 0 };
@@ -3385,14 +3500,21 @@ class Worker {
         }
       }
     } else {
-      // with the mill open, Pegawai Sawah takes the padi to GILING (the hopper) instead of the shelf
-      const toMill = this.kind === 'field' && mill;
-      const drop = toMill ? new V3(MILL.pad.x, 0, MILL.pad.z + this.off) : new V3(stall.x + this.off, 0, 1.15), dest = toMill ? mill.hopper : stall.table;
+      // with the mill open, Pegawai Sawah takes the padi to GILING (the hopper) instead of the shelf; Pegawai Sapi the
+      // milk the shelf has no room for to OLAH (the cheese factory's vat)
+      const plant = this.kind === 'field' ? mill : this.toPlant ? creamery : null;
+      const pad = plant?.cfg.at.pad;
+      const drop = plant ? new V3(pad.x + (plant === mill ? 0 : this.off), 0, pad.z + (plant === mill ? this.off : 0)) : stall.dropSpot(this.off), dest = plant ? plant.hopper : stall.table;
       r = moveTowards(this.pos, drop, spd, dt, true);
       if (this.pos.distanceTo(drop) < 0.35) {
         r.speed = 0;
-        faceTowards(this.person.root, toMill ? -1 : 0, toMill ? 0 : -1, dt);
-        if (this.timer <= 0 && transfer(this.stack, dest, { dur: 0.3, arc: 0.9 }, batch(this.stack.cap))) { this.timer = 0.1; sfx('drop'); }
+        faceTowards(this.person.root, plant === mill ? -1 : 0, plant === mill ? 0 : plant ? -1 : -stall.dir, dt);
+        const moved = this.timer <= 0 && transfer(this.stack, dest, { dur: 0.3, arc: 0.9 }, batch(this.stack.cap));
+        if (moved) { this.timer = 0.1; sfx('drop'); }
+        else if (this.timer <= 0 && this.kind === 'cow' && !plant && dest.space <= 0 && this.stack.count && creamery && creamery.hopper.space > 0) {
+          // the milk shelf filled up while unloading: the rest goes to OLAH
+          this.toPlant = true; this.path = [...COW_TO_CREAMERY];
+        }
         if (!this.stack.count && !this.stack.incoming) this.setState('collect');
       }
     }
@@ -3490,10 +3612,19 @@ class Customer {
   shop(dt) {
     const e = this.list[this.li], st = e.stall;
     if (!st.shoppers.includes(this)) st.shoppers.push(this);
+    // a shelf away from the row (Meja Keju): first round its end, when coming from the front
+    if (st.def.via && !e.round) {
+      if (this.pos.z < st.z - 0.9) e.round = true;
+      else {
+        const v = _tmp.set(st.def.via[0], 0, st.def.via[1]), r = moveTowards(this.pos, v, 3.0, dt);
+        if (this.pos.distanceTo(v) < 0.15) e.round = true;
+        return r;
+      }
+    }
     const spot = st.spot(st.shoppers.indexOf(this));
     const r = moveTowards(this.pos, spot, 3.0, dt);
     if (this.pos.distanceTo(spot) > 0.1) return r;
-    faceTowards(this.person.root, 0, 1, dt);
+    faceTowards(this.person.root, 0, st.dir, dt);
     this.takeT -= dt;
     if (e.got < e.want && st.table.count > 0) {
       if (this.takeT <= 0) {
@@ -3631,7 +3762,7 @@ function farmNeed(d) {
     if (n <= FIELD_CAPS[farmLevel() - 1]) return 0;
     return FIELD_CAPS.findIndex((c) => c >= n) + 1;
   }
-  if (d.millTier) { const t = MILL_TIERS[levelOf(d.id) + 1]; return t && t.farm > farmLevel() ? t.farm : 0; }
+  if (d.plantTier) { const t = PLANT_TIERS[d.plantTier][levelOf(d.id) + 1]; return t && t.farm > farmLevel() ? t.farm : 0; }
   if (!d.tier) return 0;
   const t = BARNS[d.tier].tiers[levelOf(d.id) + 1];
   return t && t.farm > farmLevel() ? t.farm : 0;
@@ -3642,7 +3773,7 @@ function padLabel(d) {
   if (farmNeed(d)) return 'Farm terlalu kecil';
   if (d.farmUp || d.lane || d.crew) return d.name;
   if (d.tier) return 'Upgrade Kandang';
-  if (d.millTier) return 'Upgrade Penggilingan';
+  if (d.plantTier) return d.plantTier === 'mill' ? 'Upgrade Penggilingan' : 'Upgrade Pabrik Keju';
   if (d.info) return d.name;
   return d.prices ? `${d.name} ${levelOf(d.id) + 1}` : d.name;
 }
@@ -3654,7 +3785,7 @@ function padSub(d) {
   if (d.lane) return `Jalur ${laneCount() + 1} dari ${LANES.x.length}`;
   if (d.crew) return `Pegawai ke-${levelOf(d.id) + 2} dari ${d.prices.length + 1}`;
   if (d.tier) { const b = BARNS[d.tier], t = b.tiers[levelOf(d.id) + 1]; return `Lv ${levelOf(d.id) + 2} · muat ${t.cap} ${b.unit}`; }
-  if (d.millTier) return `Lv ${levelOf(d.id) + 2} · ${MILL_TIERS[levelOf(d.id) + 1].name}`;
+  if (d.plantTier) return `Lv ${levelOf(d.id) + 2} · ${PLANT_TIERS[d.plantTier][levelOf(d.id) + 1].name}`;
   if (d.info) return `Lv ${levelOf(d.id) + 2} · ${d.info(levelOf(d.id) + 1)}`;
   if (!d.inf || (d.first && levelOf(d.id) === 0)) return '';
   const lv = shownLevel(d), ms = nextMilestone(lv);
@@ -3712,9 +3843,9 @@ function applyUnlock(id, animate) {
     }
     case 'kasir': lanes[0]?.setCashier(animate); break;
     case 'lanes': while (lanes.length < laneCount()) lanes.push(new Lane(lanes.length, animate)); break;
-    case 'up_rice': case 'up_egg': case 'up_milk': {
+    case 'up_rice': case 'up_egg': case 'up_milk': case 'up_keju': {
       const st = stalls[id.slice(3)];
-      if (st) { st.setLevel(1 + levelOf(id), animate); if (animate) burst(new V3(st.x, 1.2, 0)); }
+      if (st) { st.setLevel(1 + levelOf(id), animate); if (animate) burst(new V3(st.x, 1.2, st.z)); }
       break;
     }
     case 'more_hen': barns.egg?.sync(animate); break;
@@ -3729,13 +3860,21 @@ function applyUnlock(id, animate) {
     case 'mill_lv': mill?.setTier(millTier(), animate); break;
     case 'mill_spd': if (animate) mill?.swell(); break;
     case 'worker_mill': workers.push(new Worker('mill')); break;
+    // the cheese factory and its own shelf (milk is still sold on Meja Susu)
+    case 'creamery': buildCreamery(animate); stalls.keju = new Stall('keju', animate); break;
+    case 'creamery_lv': creamery?.setTier(creameryTier(), animate); break;
+    case 'creamery_spd': if (animate) creamery?.swell(); break;
+    case 'worker_creamery': workers.push(new Worker('creamery')); break;
   }
   applyStats();
 }
-const PRODUCT_NAMES = { rice: 'padi', beras: 'beras', egg: 'telur', milk: 'susu' };
-const PRODUCT_SPOTS = { rice: () => fieldCenter.clone().setY(0.5), beras: () => mill.labelPos(-1.5).clone(), egg: () => barns.egg.labelPos(-1.5).clone(), milk: () => barns.milk.labelPos(-1.5).clone() };
+const PRODUCT_NAMES = { rice: 'padi', beras: 'beras', egg: 'telur', milk: 'susu', keju: 'keju' };
+const PRODUCT_SPOTS = { rice: () => fieldCenter.clone().setY(0.5), beras: () => mill.labelPos(-1.5).clone(), keju: () => creamery.labelPos(-1.5).clone(), egg: () => barns.egg.labelPos(-1.5).clone(), milk: () => barns.milk.labelPos(-1.5).clone() };
 function completeUnlock(d) {
   const firstTime = levelOf(d.id) === 0;
+  // Meja Keju opens at the level Meja Susu has then: half the milk moves to it, and at level 1 it would sell that half
+  // for less than the milk shelf did (cheese ×3, a milk shelf at Lv 10 ×7)
+  if (d.id === 'creamery' && firstTime) state.levels.up_keju = Math.max(levelOf('up_keju'), levelOf('up_milk'));
   state.levels[d.id] = levelOf(d.id) + 1;
   state.paid[d.id] = 0;
   const pad = buyPads.get(d.id);
@@ -3753,8 +3892,9 @@ function completeUnlock(d) {
   else if (d.tier) {
     const b = BARNS[d.tier], t = tierOf(d.tier);
     toast(`${t.name}! Muat ${t.cap} ${b.unit} ${b.icon}🎉`, 3.2);
-  } else if (d.millTier) {
-    toast(`${MILL_TIERS[millTier()].name}! Giling ${oneDecimal(MILL_TIERS[millTier()].speed)}× lebih cepat 🍚🎉`, 3.2);
+  } else if (d.plantTier) {
+    const c = PLANTS[d.plantTier], t = c.tiers[c.tierOf()];
+    toast(`${t.name}! ${d.plantTier === 'mill' ? 'Giling' : 'Olah'} ${oneDecimal(t.speed)}× lebih cepat ${ICONS[c.item]}🎉`, 3.2);
   } else if (d.capBy && isFull(d) && levelOf(d.id) < maxLevel(d)) {
     toast(`Kandang penuh! Upgrade kandang supaya muat lebih banyak ${BARNS[d.capBy].unit} 🏠`, 3.2);
   } else if (d.inf && isMilestone(lv)) {
@@ -3829,7 +3969,7 @@ function guideTarget() {
   };
   if (st.count > 0 && (st.space <= 0 || !plots.some((p) => p.ripe))) {
     const g = nearest([...stallList().filter((s) => st.has(s.item) && s.table.space > 0).map((s) => s.sellPad),
-      ...(mill && st.has('rice') && mill.hopper.space > 0 ? [mill.dropPad] : [])]);
+      ...plantList().filter((m) => st.has(m.cfg.input) && m.hopper.space > 0).map((m) => m.dropPad)]);
     if (g) return g;
   }
   // nobody at the checkout yet: serve the buyer waiting there
@@ -3845,7 +3985,7 @@ function guideTarget() {
   if (st.count === 0) {
     if (tray && tray.count >= 6 && levelOf('worker_coop') === 0) return { pos: new V3(trayPad.x, 0, trayPad.z), pad: trayPad };
     if (crate && crate.count >= 4 && levelOf('worker_cow') === 0) return { pos: new V3(cratePad.x, 0, cratePad.z), pad: cratePad };
-    if (mill && mill.stack.count >= 4 && levelOf('worker_mill') === 0) return { pos: new V3(mill.takePad.x, 0, mill.takePad.z), pad: mill.takePad };
+    for (const m of plantList()) if (m.stack.count >= 4 && levelOf('worker_' + m.kind) === 0) return { pos: new V3(m.takePad.x, 0, m.takePad.z), pad: m.takePad };
     if (levelOf('worker_field') === 0) {
       let p = null; bd = 1e9;
       for (const q of plots) if (q.ripe) { const d = Math.hypot(q.x - pp.x, q.z - pp.z); if (d < bd) { bd = d; p = q; } }
@@ -3951,7 +4091,7 @@ function updatePlayer(dt) {
   // pick up eggs / milk: only after standing still on the pad for a moment, not while just walking past
   pickT -= dt;
   stillT = mag > 0 ? 0 : stillT + dt;
-  for (const [pad, src] of [[trayPad, tray], [cratePad, crate], [mill?.takePad, mill?.stack]]) {
+  for (const [pad, src] of [[trayPad, tray], [cratePad, crate], [mill?.takePad, mill?.stack], [creamery?.takePad, creamery?.stack]]) {
     if (!pad) continue;
     const inside = pad.contains(p);
     pad.setActive(inside);
@@ -3965,11 +4105,11 @@ function updatePlayer(dt) {
     s.sellT -= dt;
     if (s.playerOn && s.sellT <= 0 && transferType(st, s.table, s.item, { dur: 0.28, arc: 1.0 }, batch(st.cap, 30))) { s.sellT = 0.06; sfx('drop'); }
   }
-  // padi into the mill
-  if (mill) {
-    const on = mill.dropPad.contains(p);
-    mill.dropPad.setActive(on);
-    if (on && mill.dropT <= 0 && transferType(st, mill.hopper, 'rice', { dur: 0.4, arc: 1.6 }, batch(st.cap, 30))) { mill.dropT = 0.06; sfx('drop'); }
+  // padi into the mill, milk into the cheese factory
+  for (const m of plantList()) {
+    const on = m.dropPad.contains(p);
+    m.dropPad.setActive(on);
+    if (on && m.dropT <= 0 && transferType(st, m.hopper, m.cfg.input, { dur: 0.4, arc: 1.6 }, batch(st.cap, 30))) { m.dropT = 0.06; sfx('drop'); }
   }
   // pay into unlock pads
   let onPad = null;
@@ -4013,7 +4153,7 @@ const CAM_ZOOM = 1.08; // the distance at the start
 // with everything at its biggest); it glides there after each upgrade
 function camGoal() {
   const tier = (type) => (levelOf('coop') && type === 'egg') || (levelOf('cow') && type === 'milk') ? tierIndex(type) / 4 : 0;
-  const stall = Math.max(0, ...['rice', 'egg', 'milk'].map((t) => Math.min(8, levelOf('up_' + t) + 1) - 4)) / 4;
+  const stall = Math.max(0, ...['rice', 'egg', 'milk', 'keju'].map((t) => Math.min(8, levelOf('up_' + t) + 1) - 4)) / 4;
   return CAM_ZOOM * (1 + 0.16 * (farmLevel() - 1) / (FARM_LEVELS.length - 1) + 0.05 * tier('egg') + 0.05 * tier('milk') + 0.04 * stall);
 }
 let camZoom = 0; // set on the first frame, then follows camGoal()
@@ -4066,6 +4206,8 @@ function save() {
   state.crate = crate ? crate.count : 0;
   state.hopper = mill ? mill.hopper.count + mill.hopper.incoming : 0;
   state.pallet = mill ? mill.stack.count + mill.stack.incoming : 0;
+  state.vat = creamery ? creamery.hopper.count + creamery.hopper.incoming : 0;
+  state.cheesePallet = creamery ? creamery.stack.count + creamery.stack.incoming : 0;
   state.pos = [+player.pos.x.toFixed(2), +player.pos.z.toFixed(2)];
   try { localStorage.setItem(SAVE_KEY, JSON.stringify({ ...state, money: state.money + pendingMoney })); } catch (e) { /* storage full or blocked */ }
 }
@@ -4166,6 +4308,10 @@ if (mill) {
   mill.hopper.count = Math.min(state.hopper || 0, Math.max(mill.hopper.cap, 4 * PRODUCERS.beras().use));
   for (let i = 0; i < Math.min(state.pallet || 0, mill.stack.cap); i++) mill.stack.place(makeItem('beras'));
 }
+if (creamery) {
+  creamery.hopper.count = Math.min(state.vat || 0, Math.max(creamery.hopper.cap, 4 * PRODUCERS.keju().use));
+  for (let i = 0; i < Math.min(state.cheesePallet || 0, creamery.stack.cap); i++) creamery.stack.place(makeItem('keju'));
+}
 player.person.root.position.copy(player.pos);
 player.person.root.rotation.y = 0; // facing the camera
 resize();
@@ -4179,7 +4325,7 @@ loadCritters(flowerSpots).catch((e) => console.warn('birds and butterflies not l
 loadFarmPlants().catch((e) => console.warn('farm plants not loaded', e));
 
 // for automated checks only: index.html?debug exposes the game objects
-if (new URLSearchParams(location.search).has('debug')) window.PJ = { THREE, scene, camera, renderer, sun, payToWallet, DEFS, STALL_TYPES, BARNS, LANES, FIELD, FARM_LEVELS, GATE, plots, fieldMeshes, plotStage, plotProgress, updatePlots, get growTime() { return growTime; }, player, customers, lanes, workers, stalls, barns, get mill() { return mill; }, applyUnlock, MILL, MILL_TIERS, PRODUCERS, itemValue, productionOf, totalProduction, state, setHero, village, traffic, walkers, props, critters, farmPlants,
+if (new URLSearchParams(location.search).has('debug')) window.PJ = { THREE, scene, camera, renderer, sun, payToWallet, DEFS, STALL_TYPES, BARNS, LANES, FIELD, FARM_LEVELS, GATE, plots, fieldMeshes, plotStage, plotProgress, updatePlots, get growTime() { return growTime; }, player, customers, lanes, workers, stalls, barns, get mill() { return mill; }, get creamery() { return creamery; }, CREAMERY_STEP, PLANT_TIERS, CREAMERY, CREAMERY_TIERS, applyUnlock, MILL, MILL_TIERS, PRODUCERS, itemValue, productionOf, totalProduction, state, setHero, village, traffic, walkers, props, critters, farmPlants,
   layout: { DIRT, LANE_PLACES, HALL, ROAD_Z, SIDEWALK_Z, COOP, PASTURE, FIELD, FIELD_MAX, fieldSlot, FENCE_X0_MIN, VILLAGE_FRONT, VILLAGE_SPEC, VILLAGE_PAL, isLocked, isVisible, levelOf } };
 
 // ================= Main loop =================
@@ -4198,7 +4344,7 @@ function step(dt) {
   updateFarmAnim(dt);
   updatePlayer(dt);
   for (const b of Object.values(barns)) b.update(dt);
-  if (mill) mill.update(dt);
+  for (const m of plantList()) m.update(dt);
   for (const w of workers) w.update(dt);
   updateCustomers(dt);
   updateTraffic(dt);

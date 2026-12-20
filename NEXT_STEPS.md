@@ -739,6 +739,47 @@ Main harus terasa memuaskan. Terapkan di semua tahap, bukan di akhir saja:
     sama seperti sebelumnya: cadangan `poppins.json`).
   - Belum: uji di HP sungguhan; model pegawai giling sendiri (sekarang model Pegawai Sawah); kamera belum ikut menjauh untuk
     tingkat penggilingan; papan mill_5 menghadap timur sehingga hanya terlihat miring dari kamera.
+- **Pabrik Keju TERPASANG (20 Des 2026, tugas 16; pemilik: "setuju semua usulan meja keju dan pembagian susu")**. ZIP pemilik
+  `Panen_Jaya_16A.zip` (creamery_1..5) dan `Panen_Jaya_16B.zip` (keju, palet, ikon) → `assets/models/tugas16/` (`GLB/*.glb` +
+  `.json` base64, `Ikon/*.png`, `CATATAN_16A/B.md`, `Ukuran_16A/B.json`, `.blend`, contoh `pabrik_keju.mjs` / `susunan_keju.mjs`
+  dari ChatGPT, tidak dipakai kode). Model sesuai prompt (lebar 2,51–5,13, x paling kiri −0,1375, `ProductExit` (0,05, 0,38, 0),
+  `Spin` poros Y di creamery_1 dan Z di lainnya, `SignArea` di creamery_5 menghadap +Z; keju 0,338 × 0,2; palet 1,95 × 0,9,
+  `StackBase` y 0,2).
+  - Kode (`js/main.js`): kelas `Mill` diganti kelas umum `Plant` + `PLANTS` (`mill`, `creamery`): bingkai = pintu hasil, ban ke +z
+    bingkai; penggilingan bingkai = dunia (seperti dulu), pabrik keju bingkai diputar −90° (`rot`) sehingga model berdiri apa
+    adanya: fasad, tong susu, dan papan "PABRIK KEJU" menghadap kamera, pintu dan ban ke barat. `worldBox` membuat collider dunia
+    dari kotak bingkai. `plantList()`, `buildCreamery`, `PRODUCERS.keju`, `ITEMS.keju` (nilai 33 = 2 susu × 3, q 1/2/2/2/3 per
+    tingkat seperti beras), `itemValue('keju')`, label "+X/detik" keju di atas pabrik, label tong "🥛 ×N". `millTier: true` di
+    DEFS → `plantTier: 'mill' | 'creamery'` (`PLANT_TIERS`). Simpan: `state.vat`, `state.cheesePallet`.
+  - Denah (Farm Lv6, lahan utara padang sapi): `CREAMERY` pintu hasil (14,6, −4,6), palet 1,91 m ke barat, AMBIL KEJU (11,75, −4,6),
+    OLAH (17,0, −2,0) di depan tong, pad beli (16,7, −4,6), 6 pad upgrade dua baris (`CREAMERY_UP`: x 19,2 / 16,4 / 13,6, z −7,6 dan
+    −9,5): Upgrade Pabrik Keju, Kecepatan Olah, Meja Keju; Pegawai Keju, Kecepatan Pegawai Keju, Tas Pegawai Keju. 3 jalan tanah
+    baru di `DIRT` (Farm Lv6); tanaman peta 14 di sana hilang sendiri.
+  - **Meja Keju TIDAK di timur Meja Susu** (usulan yang disetujui): di x 10,4 pagar padang sapi (z 0,75–1,3) menabrak meja dan
+    petak TARUH-nya. Sekarang di (9,2, −4,2), 4,2 m lebih utara dari barisan meja, barat palet keju; TARUH di depan (z −2,6) seperti
+    meja lain, pembeli memutar lewat ujung barat (`via` di `STALL_TYPES.keju`, `Customer.shop`) ke belakang meja. `Stall` sekarang
+    punya `z` (dan `flip`/`dir` yang tidak dipakai lagi: dicoba dulu meja terbalik, TARUH di utara tertutup meja dari kamera).
+    `dropSpot`, `maxWant` umum (q dari `PRODUCERS[item]`).
+  - **Pembagian susu BEDA dari yang disetujui** ("Meja Susu dulu, sisanya ke OLAH"): uji di game (Farm Lv6, Meja Susu Lv7 muat
+    170) → 0 susu ke pabrik dalam 40 dtk, karena sapi maks 6 susu/dtk dan pembeli menghabiskan meja jauh sebelum penuh. Juga
+    dicoba "meja dulu kalau < 12" → tetap 0. Sekarang (`Worker.wantsCreamery`): Pegawai Sapi bergantian satu perjalanan ke Meja
+    Susu, satu ke OLAH; ke OLAH juga kalau meja penuh, tidak kalau tong penuh; meja penuh saat menurunkan → sisanya ke OLAH.
+    Jalan memutar pojok barat laut padang sapi (`COW_TO_CREAMERY`). Uji: 56 susu ke tong dalam ±40 dtk. Ekonomi memakai
+    `CHEESE_SHARE` 0,5 (setengah susu jadi keju) untuk "+X/detik" dan simulasi.
+  - Pegawai Keju: model Pegawai Sawah dengan topi/celemek kuning (`look: { job: '#f5c518' }`), palet → Meja Keju.
+  - **Meja Keju mulai di level Meja Susu** saat pabrik dibuka (`completeUnlock`): kalau mulai Lv1, setengah susu dijual ×3 di meja
+    ×1 padahal Meja Susu (mis. Lv10) ×7 → penghasilan TURUN saat pabrik dibuka. Toast: "Meja Keju mulai di Lv N, setara Meja Susu".
+  - Ekonomi (`preview/sim_seimbang.js`, sekarang mengerti `plantTier`, `kejuStep`, `kejuSpeeds`, dan Meja Keju awal): dengan angka
+    penggilingan keju 55 jt/dtk di jam ke-6 (beras 3,3 jt, telur 2,3 jt) karena susu mentah sudah sekuat telur dan pabrik mengalikan
+    lagi. Dicoba 9 varian; dipasang: tingkat ×1 / 1,15 / 1,3 / 1,45 / 1,6, Kecepatan Olah +10%/level (`CREAMERY_STEP`), harga
+    8 rb lalu 60 rb × 3,0^L, Meja Keju 3 rb × 2,2^L, Pabrik Keju 20 rb (dulu usul 40 rb), tingkat 80 rb / 800 rb / 10 jt / 200 jt
+    (Farm Lv6/7/8/9), Pegawai Keju 25 rb, Kecepatan Pegawai 30 rb–50 jt, Tas Pegawai 10 rb–300 jt. Hasil (6 jam, beli paling cepat
+    balik modal): tanpa pabrik keju 1 jt/dtk menit 91,9, jam ke-6 total 7,1 jt/dtk; dengan pabrik keju 1 jt/dtk menit ±95, 10 jt/dtk
+    menit ±196, jam ke-6 keju 6,1 jt + beras 3,3 + telur 2,3 + susu 0,7. Pembelian keju balik modal 2–80 mnt sampai menit ±130.
+    Simulasi membeli pabrik baru di menit 62 (tersedia menit 22,6) karena susu di awal masih kecil.
+  - Uji di game (headless): Farm Lv9 penuh (atas + kamera game), 5 tingkat × skala 0,82/1 (`preview/27_pabrik_keju_*.jpg`), simpanan
+    lama Farm Lv6 tanpa pabrik → beli lewat pad (harga 40 rb saat diuji), Pegawai Sapi membagi susu, pembeli mengambil keju,
+    Pegawai Keju, simpan + muat ulang, beli Meja Keju lewat pad: tanpa error. Belum: HP sungguhan, versi online (`.glb` diblokir).
 - **Pegawai Sawah maks 3 + karung kecil (20 Des 2026)**. Pemilik mencoba game: beras pelan karena panen padi lama, walau sudah
   dibantu. Usulan pemilik: pegawai lagi (maks 3) atau panen kritis (satu petak kadang dapat 5 padi). Keputusan: pasang pegawai
   tambahan dan karung kecil; **panen kritis DITUNDA** (menambah padi sungguhan: peluang 10% = +40% padi dan beras, jadi harus
@@ -1050,7 +1091,9 @@ yang terbuka di Farm Lv4/6/8 (z 11..23, timur sawah), dan jalur timur di Lv5/7 (
 6. Gerbang pembeli kedua dan meja baru di timur, dekat kandang.
 
 ## Tugas sesi berikutnya (ditulis 20 Des 2026 di akhir sesi; tugas lama di bawahnya)
-- **Pabrik Keju: keputusan pemilik 20 Des 2026 (sesi berikutnya), PROMPT DITULIS, menunggu model ChatGPT.**
+- **Pabrik Keju TERPASANG (20 Des 2026)**, lihat bagian "Pabrik Keju TERPASANG" di bawah "Penggilingan padi TERPASANG". Versi
+  online BELUM diperbarui (menunggu pemilik melihat letak Meja Keju dan aturan pembagian susu).
+- Sejarah: **Pabrik Keju: keputusan pemilik 20 Des 2026 (sesi berikutnya), PROMPT DITULIS, menunggu model ChatGPT.**
   - Pemilik setuju letak (lahan rumput utara padang sapi), Farm Lv6, alur (Pegawai Sapi → petak OLAH, Pegawai Keju baru →
     Meja Keju, pemain juga bisa OLAH / AMBIL KEJU), harga awal (Pabrik 40 rb; tingkat 80 rb / 800 rb / 10 jt / 200 jt di Farm
     Lv6/7/8/9; Kecepatan Olah 8 rb lalu 60 rb × 2,45^L; Pegawai Keju 25 rb; angka final dicek `preview/sim_seimbang.js`).

@@ -1,0 +1,107 @@
+{
+  "units": "m",
+  "up": "+Y",
+  "front": "+Z",
+  "assets": {
+    "cheese": {
+      "file": "GLB/cheese.glb",
+      "material": [
+        "Fixed"
+      ],
+      "sizeXYZ": [
+        0.338,
+        0.2,
+        0.338
+      ],
+      "minXYZ": [
+        -0.169,
+        0.0,
+        -0.169
+      ],
+      "maxXYZ": [
+        0.169,
+        0.2,
+        0.169
+      ],
+      "triangles": 200,
+      "limit": 200,
+      "trianglesPerMesh": {
+        "cheese_mesh": 200
+      },
+      "localMarkers": {}
+    },
+    "cheese_pallet": {
+      "file": "GLB/cheese_pallet.glb",
+      "material": [
+        "Fixed"
+      ],
+      "sizeXYZ": [
+        1.95,
+        0.293,
+        0.9
+      ],
+      "minXYZ": [
+        -0.975,
+        0.0,
+        -0.45
+      ],
+      "maxXYZ": [
+        0.975,
+        0.293,
+        0.45
+      ],
+      "triangles": 300,
+      "limit": 300,
+      "trianglesPerMesh": {
+        "cheese_pallet_mesh": 300
+      },
+      "localMarkers": {
+        "StackBase": [
+          0.0,
+          0.2,
+          0.0
+        ]
+      },
+      "gridXYZ": [
+        4,
+        8,
+        2
+      ],
+      "pitchXYZ": [
+        0.46,
+        0.2,
+        0.4
+      ],
+      "capacity": 64,
+      "topAtCapacity": 1.8,
+      "entry": "-Z",
+      "entryWidth": 0.698
+    }
+  },
+  "icons": {
+    "cheese": {
+      "file": "Ikon/cheese.png",
+      "size": [
+        256,
+        256
+      ],
+      "alpha": true
+    },
+    "creamery": {
+      "file": "Ikon/creamery.png",
+      "size": [
+        256,
+        256
+      ],
+      "alpha": true
+    },
+    "creamery_speed": {
+      "file": "Ikon/creamery_speed.png",
+      "size": [
+        256,
+        256
+      ],
+      "alpha": true
+    }
+  }
+}

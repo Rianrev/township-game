@@ -14,12 +14,14 @@ const { chromium } = require('playwright');
   await p.reload();
   await p.waitForFunction(() => window.PJ, null, { timeout: 180000 });
   const out = await p.evaluate(([noMill, ov]) => {
-    const { DEFS, state, totalProduction, productionOf, MILL_TIERS, BARNS, FARM_LEVELS } = PJ;
+    const { DEFS, state, totalProduction, productionOf, MILL_TIERS, PLANT_TIERS, BARNS, FARM_LEVELS } = PJ;
     const spd = DEFS.find((d) => d.id === 'mill_spd'), mlv = DEFS.find((d) => d.id === 'mill_lv');
     if (ov.spd) Object.assign(spd, ov.spd);
     if (ov.lv) mlv.prices = ov.lv;
     if (ov.speeds) ov.speeds.forEach((v, i) => { MILL_TIERS[i].speed = v; });
     if (ov.mill) DEFS.find((d) => d.id === 'mill').price = ov.mill;
+    if (ov.kejuStep) PJ.CREAMERY_STEP.spd = ov.kejuStep; // e.g. {"kejuStep":0.1,"kejuSpeeds":[1,1.15,1.3,1.45,1.6]}
+    if (ov.kejuSpeeds) ov.kejuSpeeds.forEach((v, i) => { PJ.CREAMERY_TIERS[i].speed = v; });
     for (const [id, o] of Object.entries(ov.defs || {})) Object.assign(DEFS.find((d) => d.id === id), o); // e.g. {"defs":{"farm":{"prices":[...]}}}
     const saved = JSON.stringify(state.levels);
     const L = state.levels; for (const k of Object.keys(L)) delete L[k];
@@ -31,7 +33,7 @@ const { chromium } = require('playwright');
     const locked = (d) => {
       if (d.capBy && BARNS[d.capBy].start + lv(d.id) >= BARNS[d.capBy].tiers[tierIdx(d.capBy)].cap) return true;
       if (d.tier) { const t = BARNS[d.tier].tiers[lv(d.id) + 1]; if (t && t.farm > farmLevel()) return true; }
-      if (d.millTier) { const t = MILL_TIERS[lv(d.id) + 1]; if (t && t.farm > farmLevel()) return true; }
+      if (d.plantTier) { const t = PLANT_TIERS[d.plantTier][lv(d.id) + 1]; if (t && t.farm > farmLevel()) return true; }
       return false;
     };
     const avail = (d) => !(noMill && /mill/.test(d.id)) && lv(d.id) < maxLevel(d) && d.req.every((r) => lv(r) > 0) && (!d.farm || farmLevel() >= d.farm) && !PJ.layout.isLocked(d);
@@ -45,7 +47,10 @@ const { chromium } = require('playwright');
         if (!avail(d)) continue;
         const sk = d.id + ':' + lv(d.id); if (!(sk in seen)) seen[sk] = [t, I];
         const pr = price(d);
+        const k0 = L.up_keju, first = d.id === 'creamery' && !lv('creamery'); // Meja Keju starts at Meja Susu's level
+        if (first) L.up_keju = Math.max(lv('up_keju'), lv('up_milk'));
         L[d.id] = lv(d.id) + 1; const g = totalProduction() - I; L[d.id]--; if (!L[d.id]) delete L[d.id];
+        if (first) { if (k0 === undefined) delete L.up_keju; else L.up_keju = k0; }
         let s = g > 1e-9 ? g / pr : (pr <= 60 * I ? 1e9 / pr : -1); // GATE: no-income things first once they cost ≤ 60 s
         if (s > bs) { bs = s; best = d; }
       }
@@ -54,6 +59,7 @@ const { chromium } = require('playwright');
       if (money < pr) { t += (pr - money) / I; money = pr; }
       money -= pr;
       const before = I;
+      if (best.id === 'creamery' && !lv('creamery')) L.up_keju = Math.max(lv('up_keju'), lv('up_milk')); // as completeUnlock
       L[best.id] = lv(best.id) + 1;
       const after = inc();
       const sk = best.id + ':' + (lv(best.id) - 1), [ta, Ia] = seen[sk] || [t, before];
@@ -62,7 +68,7 @@ const { chromium } = require('playwright');
       if (/mill|farm$/.test(best.id) || best.id === 'worker_field' || (n % 25 === 0))
         log.push(`${(t / 60).toFixed(1)}m ${best.id} L${lv(best.id)} price ${Math.round(pr)} income ${before.toFixed(1)} -> ${after.toFixed(1)} rice ${productionOf('rice').toFixed(1)}`);
     }
-    const share = { rice: productionOf('rice'), egg: productionOf('egg'), milk: productionOf('milk') };
+    const share = { rice: productionOf('rice'), egg: productionOf('egg'), milk: productionOf('milk'), keju: productionOf('keju') };
     const res = { rows, share, minutesToIncome: Object.fromEntries(Object.entries(hit).map(([k, v]) => [k, +(v / 60).toFixed(1)])), final: { t: +(t / 3600).toFixed(1), income: inc(), levels: { ...L } }, log };
     for (const k of Object.keys(L)) delete L[k]; Object.assign(L, JSON.parse(saved));
     return res;

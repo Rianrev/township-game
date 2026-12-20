@@ -1,0 +1,317 @@
+{
+  "units": "m",
+  "up": "+Y",
+  "front": "+Z",
+  "assets": {
+    "creamery_1": {
+      "file": "GLB/creamery_1.glb",
+      "material": [
+        "Fixed"
+      ],
+      "sizeXYZ": [
+        2.5055,
+        1.972,
+        1.978257
+      ],
+      "minXYZ": [
+        -0.1375,
+        0.0,
+        -0.991003
+      ],
+      "maxXYZ": [
+        2.368,
+        1.972,
+        0.987254
+      ],
+      "triangles": 1117,
+      "limit": 1200,
+      "trianglesPerMesh": {
+        "creamery_1_mesh": 1029,
+        "Spin": 88
+      },
+      "localMarkers": {
+        "InputPoint": [
+          1.963,
+          0.757,
+          0.75
+        ],
+        "ProductExit": [
+          0.05,
+          0.38,
+          0.0
+        ],
+        "Spin": [
+          0.62,
+          0.812,
+          0.735
+        ]
+      },
+      "spinAxis": "Y",
+      "spinRadius": 0.17892,
+      "sweptMinXYZ": [
+        -0.1375,
+        0.0,
+        -0.991003
+      ],
+      "sweptMaxXYZ": [
+        2.368,
+        1.972,
+        0.987254
+      ],
+      "clearWidth": 0.884,
+      "clearHeight": 1.014,
+      "clearWidthAt82": 0.7249,
+      "clearHeightAt82": 0.8315
+    },
+    "creamery_2": {
+      "file": "GLB/creamery_2.glb",
+      "material": [
+        "Fixed"
+      ],
+      "sizeXYZ": [
+        3.072856,
+        2.4415,
+        2.405655
+      ],
+      "minXYZ": [
+        -0.1375,
+        0.0,
+        -1.2
+      ],
+      "maxXYZ": [
+        2.935356,
+        2.4415,
+        1.205655
+      ],
+      "triangles": 1154,
+      "limit": 1200,
+      "trianglesPerMesh": {
+        "creamery_2_mesh": 950,
+        "Spin": 204
+      },
+      "localMarkers": {
+        "InputPoint": [
+          2.093,
+          0.739,
+          0.89
+        ],
+        "ProductExit": [
+          0.05,
+          0.38,
+          0.0
+        ],
+        "Spin": [
+          0.898,
+          0.962,
+          0.861
+        ]
+      },
+      "spinAxis": "Z",
+      "spinRadius": 0.416449,
+      "sweptMinXYZ": [
+        -0.1375,
+        0.0,
+        -1.2
+      ],
+      "sweptMaxXYZ": [
+        2.935356,
+        2.4415,
+        1.205655
+      ],
+      "clearWidth": 0.976,
+      "clearHeight": 1.082,
+      "clearWidthAt82": 0.8003,
+      "clearHeightAt82": 0.8872
+    },
+    "creamery_3": {
+      "file": "GLB/creamery_3.glb",
+      "material": [
+        "Fixed"
+      ],
+      "sizeXYZ": [
+        3.9325,
+        3.053,
+        2.834426
+      ],
+      "minXYZ": [
+        -0.1375,
+        0.0,
+        -1.421
+      ],
+      "maxXYZ": [
+        3.795,
+        3.053,
+        1.413426
+      ],
+      "triangles": 1675,
+      "limit": 1800,
+      "trianglesPerMesh": {
+        "creamery_3_mesh": 1507,
+        "Spin": 168
+      },
+      "localMarkers": {
+        "InputPoint": [
+          2.642,
+          1.048,
+          1.134
+        ],
+        "ProductExit": [
+          0.05,
+          0.38,
+          0.0
+        ],
+        "Spin": [
+          3.004,
+          2.485,
+          0.016
+        ]
+      },
+      "spinAxis": "Z",
+      "spinRadius": 0.572056,
+      "sweptMinXYZ": [
+        -0.1375,
+        0.0,
+        -1.421
+      ],
+      "sweptMaxXYZ": [
+        3.795,
+        3.057056,
+        1.413426
+      ],
+      "clearWidth": 1.076,
+      "clearHeight": 1.178,
+      "clearWidthAt82": 0.8823,
+      "clearHeightAt82": 0.966
+    },
+    "creamery_4": {
+      "file": "GLB/creamery_4.glb",
+      "material": [
+        "Fixed"
+      ],
+      "sizeXYZ": [
+        4.5295,
+        3.677,
+        2.947131
+      ],
+      "minXYZ": [
+        -0.1375,
+        0.0,
+        -1.471
+      ],
+      "maxXYZ": [
+        4.392,
+        3.677,
+        1.476131
+      ],
+      "triangles": 2469,
+      "limit": 2500,
+      "trianglesPerMesh": {
+        "creamery_4_mesh": 2313,
+        "Spin": 156
+      },
+      "localMarkers": {
+        "InputPoint": [
+          3.583,
+          1.296,
+          0.97
+        ],
+        "ProductExit": [
+          0.05,
+          0.38,
+          0.0
+        ],
+        "Spin": [
+          1.079,
+          2.101,
+          1.238
+        ]
+      },
+      "spinAxis": "Z",
+      "spinRadius": 0.419902,
+      "sweptMinXYZ": [
+        -0.1375,
+        0.0,
+        -1.471
+      ],
+      "sweptMaxXYZ": [
+        4.392,
+        3.677,
+        1.476131
+      ],
+      "clearWidth": 1.086,
+      "clearHeight": 1.221,
+      "clearWidthAt82": 0.8905,
+      "clearHeightAt82": 1.0012
+    },
+    "creamery_5": {
+      "file": "GLB/creamery_5.glb",
+      "material": [
+        "Fixed"
+      ],
+      "sizeXYZ": [
+        5.1305,
+        4.056,
+        3.128952
+      ],
+      "minXYZ": [
+        -0.1375,
+        0.0,
+        -1.563
+      ],
+      "maxXYZ": [
+        4.993,
+        4.056,
+        1.565952
+      ],
+      "triangles": 2444,
+      "limit": 2500,
+      "trianglesPerMesh": {
+        "creamery_5_mesh": 2286,
+        "SignArea": 2,
+        "Spin": 156
+      },
+      "localMarkers": {
+        "InputPoint": [
+          3.963,
+          1.317,
+          1.124
+        ],
+        "ProductExit": [
+          0.05,
+          0.38,
+          0.0
+        ],
+        "SignArea": [
+          1.344,
+          1.811,
+          1.222
+        ],
+        "Spin": [
+          1.3425,
+          2.55,
+          1.238
+        ]
+      },
+      "spinAxis": "Z",
+      "spinRadius": 0.308837,
+      "sweptMinXYZ": [
+        -0.1375,
+        0.0,
+        -1.563
+      ],
+      "sweptMaxXYZ": [
+        4.993,
+        4.056,
+        1.565952
+      ],
+      "clearWidth": 1.224,
+      "clearHeight": 1.274,
+      "clearWidthAt82": 1.0037,
+      "clearHeightAt82": 1.0447,
+      "signAreaWH": [
+        1.85,
+        0.418
+      ]
+    }
+  }
+}
