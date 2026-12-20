@@ -3,7 +3,7 @@
 ## Status sekarang
 - Game: `index.html`, `style.css`, `js/main.js` (three.js 0.187, lokal di `lib/`).
 - Versi online (artifact "Panen Jaya") = kode dengan kit petak/papan (tugas 10), desa lengkap 13A/13B/13C dan tanaman di dalam
-  farm, lalu peta desa/farm dari ChatGPT (tugas 14), versi `1797727335-c299` (20 Des 2026).
+  farm, lalu peta desa/farm dari ChatGPT (tugas 14), versi `1797728067-90c7` (20 Des 2026).
   Lihat "Versi online" di bagian Ekonomi incremental; setiap `.glb` punya `.json` base64 di sampingnya.
 - **Denah rapat + desa hidup TERPASANG (19 Des 2026)**, lihat bagian "Denah rapat" di bawah. Posisi di bagian "Denah kolom
   produk" yang berbeda dengan bagian itu adalah sejarah.
@@ -675,6 +675,16 @@ Main harus terasa memuaskan. Terapkan di semua tahap, bukan di akhir saja:
 ## Permintaan pemilik untuk sesi berikutnya
 - **SELESAI 19 Des 2026** (lihat "Denah rapat + desa hidup TERPASANG"): farm awal rapat + Perluas Farm lebih sering,
   tata ulang petak (plaza + baris belakang, pengaman diam 0,4 dtk), desa hidup dari 13A/13B.
+- **Jalan, trotoar dan padang sapi lebih lebar (20 Des 2026)**: pemilik: "trotoarnya bisa di perlebar sedikit sehingga
+  setidaknya muat untuk pejalan kaki, serta untuk jalan rayanya juga bisa di perluas sedikit, lalu mungkin untuk pagar kandang
+  sapi juga bisa diperluas lagi". Disetujui: aspal 3 → 4 m (lajur mobil di ±1 m), trotoar 0,5 → 1,2 m di tiap sisi
+  (`ROAD_HALF`, `WALK_W`, `ROAD_BAND`). Tepi selatan tetap di −11,2 (pagar farm tidak bergeser); `ROAD_Z` −13,2 → −14,4 dan
+  sisi utara (`NORTH_Z` = −17,6) mundur 2,4 m: balai desa, truk, lampu, bangku, dan semua isi peta 14 di utara jalan lama
+  (`mapZ`: z < −13,2 digeser `NORTH_SHIFT`). Warga dan pembeli berjalan di tengah trotoar. Padang sapi: tiap tingkat 3 m lebih
+  lebar (1,5 m tiap sisi) dan 1,5 m lebih dalam ke timur; petak Tambah Sapi/Pakan Sapi/Kandang Sapi z 8,6 → 9,6, petak pegawai
+  sapi 11,1 → 12,1, jalan tanahnya ikut. Tanaman peta 14 yang kini berada di lahan tetap dilewati (saat ini tidak ada; 60
+  tetap). Catatan: `prompt_chatgpt/14_peta/zona.json` dan denahnya masih memakai jalan dan padang lama; buat ulang bila
+  meminta peta baru ke ChatGPT. Gambar: `preview/20_jalan_lebar.jpg`, `preview/20_padang_sapi_lebar.jpg`.
 - **Peta desa + dalam farm dari ChatGPT TERPASANG (20 Des 2026)**: pemilik: "Mungkin untuk petanya saya minta chatgpt saja
   ya yang buat kamu tinggal ikuti perintah dimana untuk meletakkannya", lalu "Ya buatkan promptnya, untuk desa dan dalam
   farm", lalu mengirim `Panen_Jaya_14.zip`. Prompt: `prompt_chatgpt/14_peta_desa_farm.md` + `prompt_chatgpt/14_peta/`

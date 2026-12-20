@@ -93,8 +93,15 @@ const FARM_LEVELS = [
 const FENCE_X0_MIN = Math.min(...FARM_LEVELS.map((f) => f.x0));
 // FENCE / BOUNDS follow the fence as it is drawn (also while it slides, see setFence)
 const FENCE = { x0: FARM_LEVELS[0].x0, x1: FARM_LEVELS[0].x1, z0: -11, z1: FARM_LEVELS[0].z1 };
-const ROAD_Z = -13.2;
-const SIDEWALK_Z = ROAD_Z + 1.75; // the pavement on the farm side, where buyers walk (cars drive on the road)
+// road (owner, 20 Dec 2026: "trotoarnya bisa di perlebar ... muat untuk pejalan kaki, ... jalan rayanya juga bisa di
+// perluas sedikit"): 4 m of asphalt (two lanes) and a 1.2 m pavement on each side. The south edge stays just north of the
+// farm fence; the road grew northwards, so everything north of it (hall, truck, village) moved 2.4 m north.
+const ROAD_Z = -14.4;
+const ROAD_HALF = 2, WALK_W = 1.2, ROAD_BAND = ROAD_HALF + WALK_W; // asphalt half width, pavement width, middle to outer edge
+const SIDEWALK_Z = ROAD_Z + ROAD_HALF + WALK_W / 2; // the pavement on the farm side, where buyers walk (cars drive on the road)
+const NORTH_Z = ROAD_Z - ROAD_BAND; // north edge of the north pavement (-15.2 before the road grew)
+const NORTH_SHIFT = NORTH_Z + 15.2; // how far the north side moved (ChatGPT's map 14 was made for the narrow road)
+const mapZ = (z) => (z < -13.2 ? z + NORTH_SHIFT : z); // a map 14 z north of the old road's middle follows the north side
 const LAYOUT_VERSION = 8;
 // Upgrade plaza (north-west, a dead end no busy path crosses): columns A..C (east to west) × rows 1..4 (north to
 // south), 0.8 m between the pads across and 0.85 m down. Column C lies on land opened by farm level 3.
@@ -127,15 +134,15 @@ const DEFS = [
   { id: 'more_hen', name: 'Tambah Ayam', icon: '🐔', base: 100, growth: 1.15, inf: true, prod: 'egg', capBy: 'egg', req: ['coop'], x: COOP.x - 3.0, z: 10.9, w: 2.2, d: 1.7, toast: 'Ayam bertambah! Telur makin banyak 🐔' },
   { id: 'hen_feed', name: 'Pakan Ayam', icon: '🌽', base: 120, growth: 1.9, inf: true, prod: 'egg', req: ['more_hen'], x: COOP.x, z: 10.9, w: 2.2, d: 1.7, toast: 'Ayam bertelur lebih cepat! 🌽' },
   { id: 'coop_lv', name: 'Kandang Ayam', icon: '🏠', prices: [600, 6000, 2e5, 2e8], tier: 'egg', req: ['more_hen'], x: COOP.x + 3.0, z: 10.9, w: 2.2, d: 1.7 },
-  { id: 'more_cow', name: 'Tambah Sapi', icon: '🐄', base: 450, growth: 1.15, inf: true, prod: 'milk', capBy: 'milk', req: ['cow'], x: PASTURE.x + 0.5, z: 8.6, w: 2.2, d: 1.7, toast: 'Sapi bertambah! Susu makin banyak 🐄' },
-  { id: 'cow_feed', name: 'Pakan Sapi', icon: '🌾', base: 500, growth: 1.9, inf: true, prod: 'milk', req: ['more_cow'], x: PASTURE.x + 3.5, z: 8.6, w: 2.2, d: 1.7, toast: 'Sapi menghasilkan susu lebih cepat! 🌾' },
-  { id: 'barn_lv', name: 'Kandang Sapi', icon: '🏠', prices: [1800, 6000, 4e4, 1.2e6], tier: 'milk', req: ['more_cow'], x: PASTURE.x + 6.5, z: 8.6, w: 2.2, d: 1.7 },
+  { id: 'more_cow', name: 'Tambah Sapi', icon: '🐄', base: 450, growth: 1.15, inf: true, prod: 'milk', capBy: 'milk', req: ['cow'], x: PASTURE.x + 0.5, z: 9.6, w: 2.2, d: 1.7, toast: 'Sapi bertambah! Susu makin banyak 🐄' },
+  { id: 'cow_feed', name: 'Pakan Sapi', icon: '🌾', base: 500, growth: 1.9, inf: true, prod: 'milk', req: ['more_cow'], x: PASTURE.x + 3.5, z: 9.6, w: 2.2, d: 1.7, toast: 'Sapi menghasilkan susu lebih cepat! 🌾' },
+  { id: 'barn_lv', name: 'Kandang Sapi', icon: '🏠', prices: [1800, 6000, 4e4, 1.2e6], tier: 'milk', req: ['more_cow'], x: PASTURE.x + 6.5, z: 9.6, w: 2.2, d: 1.7 },
   { id: 'worker_cow', name: 'Pegawai Sapi', icon: '🧑‍🌾', price: 450, req: ['cow'], ...plaza(2, 1), toast: 'Pegawai sapi mulai kerja! 🧑‍🌾' },
   // worker upgrades: in a row behind their place (south of the field, of the coop's upgrade pads, of the barn's),
   // on land that farm level 4 opens
   ...workerUpgrades('field', 'sawah', { spd: [150, 600, 3000, 2e4, 2e5], bag: [100, 400, 1500, 6000, 3e4, 2e5, 1.5e6, 8e6] }, [-6.6, 13.6], [-9.6, 13.6], 4),
   ...workerUpgrades('coop', 'kandang', { spd: [1500, 6000, 3e4, 2e5, 2e6], bag: [1000, 3000, 1e4, 4e4, 2e5, 1e6, 4e6, 1.5e7] }, [COOP.x - 1.5, 13.5], [COOP.x + 1.5, 13.5], 4),
-  ...workerUpgrades('cow', 'sapi', { spd: [2500, 1e4, 5e4, 4e5, 4e6], bag: [1500, 5000, 1.5e4, 6e4, 3e5, 1.5e6, 6e6, 2e7] }, [PASTURE.x + 2.0, 11.1], [PASTURE.x + 5.0, 11.1], 4),
+  ...workerUpgrades('cow', 'sapi', { spd: [2500, 1e4, 5e4, 4e5, 4e6], bag: [1500, 5000, 1.5e4, 6e4, 3e5, 1.5e6, 6e6, 2e7] }, [PASTURE.x + 2.0, 12.1], [PASTURE.x + 5.0, 12.1], 4),
 ];
 function workerUpgrades(kind, who, prices, spdAt, bagAt, farm) {
   const hire = 'worker_' + kind;
@@ -203,11 +210,13 @@ const BARNS = {
     kind: 'cow', icon: '🐄', item: '🥛', at: PASTURE, rot: -Math.PI / 2, modelRot: Math.PI / 2, yard: 1.4, start: 2, roam: 3, model: 'barn',
     tierId: 'barn_lv', addId: 'more_cow', floor: 'pasture', fence: FENCE_WHITE, unit: 'sapi',
     tiers: [
-      { cap: 5, w: 3.6, d: 4.4, farm: 4, crate: 20, name: 'Gubuk Sapi' },
-      { cap: 12, w: 3.9, d: 5.0, farm: 4, crate: 50, name: 'Kandang Kayu' },
-      { cap: 25, w: 4.2, d: 5.8, farm: 6, crate: 90, name: 'Lumbung Sapi' },
-      { cap: 50, w: 4.5, d: 6.4, farm: 7, crate: 150, name: 'Lumbung Sapi + Silo' },
-      { cap: 100, w: 4.7, d: 7.0, farm: 8, crate: 200, name: 'Peternakan Susu Modern' },
+      // pens 1.5 m wider on each side and 1.5 m deeper than before 20 Dec 2026 (owner: "pagar kandang sapi juga bisa
+      // diperluas lagi"); the front fence with the crate stays, the upgrade pads south of it moved 1 m south
+      { cap: 5, w: 6.6, d: 5.9, farm: 4, crate: 20, name: 'Gubuk Sapi' },
+      { cap: 12, w: 6.9, d: 6.5, farm: 4, crate: 50, name: 'Kandang Kayu' },
+      { cap: 25, w: 7.2, d: 7.3, farm: 6, crate: 90, name: 'Lumbung Sapi' },
+      { cap: 50, w: 7.5, d: 7.9, farm: 7, crate: 150, name: 'Lumbung Sapi + Silo' },
+      { cap: 100, w: 7.7, d: 8.5, farm: 8, crate: 200, name: 'Peternakan Susu Modern' },
     ],
   },
 };
@@ -1491,9 +1500,9 @@ const DIRT = [
   [3, -3.4, 7.6, 1.8, 9.2], // between the field and the coop, down to the rows behind them
   [3, COOP.x, 10.9, 9.6, 2.1], // coop upgrades
   [4, -3.5, 13.55, 16, 2.1], // worker upgrades behind the field and the coop
-  [4, 6.9, 6.6, 1.8, 7.2], // east of the coop, down to the barn's upgrades
-  [4, 12.15, 8.6, 12.3, 2.1], // barn upgrades
-  [4, PASTURE.x + 3.5, 11.1, 6.6, 2.1], // barn worker upgrades
+  [4, 6.9, 7.1, 1.8, 8.2], // east of the coop, down to the barn's upgrades
+  [4, 12.15, 9.6, 12.3, 2.1], // barn upgrades
+  [4, PASTURE.x + 3.5, 12.1, 6.6, 2.1], // barn worker upgrades
   [1, -9.6, -4.75, 3.0, 10.2], // upgrade plaza: column B (Perluas Farm, Tas Besar, Pupuk, Perluas Sawah)
   [1, -6.6, -0.95, 3.0, 2.6], // ...Meja Padi
   [1, -8.1, -0.95, 3.0, 2.6], // ...between them (to the rice shelf)
@@ -1584,7 +1593,7 @@ function seeded(seed) {
   return () => { seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t ^= t + Math.imul(t ^ (t >>> 7), 61 | t); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 }
 // the village hall stands across the road from the gate (since 19 Dec 2026), its steps reaching the pavement
-const HALL = { x: -1, z: ROAD_Z - 3.8 };
+const HALL = { x: -1, z: NORTH_Z - 1.8 };
 // land used by something at any farm level: [x0, x1, z0, z1]
 const keepOut = [];
 function buildKeepOut() {
@@ -1598,7 +1607,7 @@ function buildKeepOut() {
   box(PASTURE.x + milk.d / 2, PASTURE.z, milk.d, milk.w, 0.25);
   box(1.2, 0, 15, 3.4); // the shelves
   box(HALL.x, HALL.z + 0.2, 7.2, 3.4);
-  box(10, ROAD_Z, 200, 4.4); // road and pavements
+  box(10, ROAD_Z, 200, 2 * ROAD_BAND + 0.4); // road and pavements
   for (const v of village) keepOut.push([v.x + v.b.x0, v.x + v.b.x1, v.z + v.b.z0, v.z + v.b.z1]);
   for (const p of props) keepOut.push([p.x + p.b.x0, p.x + p.b.x1, p.z + p.b.z0, p.z + p.b.z1]);
 }
@@ -1655,7 +1664,7 @@ function footprint(name, rot) {
 }
 const DEG = Math.PI / 180;
 const village = []; // { name, x, z, tint, b: footprint in game units around (x, z) }
-const VILLAGE_FRONT = ROAD_Z - 2.35; // fronts of the first row: a step back from the north pavement
+const VILLAGE_FRONT = NORTH_Z - 0.35; // fronts of the first row: a step back from the north pavement
 function houseBox(name) {
   const a = HOUSE_SPEC.assets[name], S = PACK_SCALE;
   return { x0: a.minXYZ[0] * S, x1: a.maxXYZ[0] * S, z0: a.minXYZ[2] * S, z1: a.maxXYZ[2] * S };
@@ -1664,7 +1673,7 @@ function layoutVillage() {
   if (!HOUSE_SPEC || !HOUSE_PAL) return;
   if (MAP14) {
     for (const it of MAP14.desa) if (it.model.startsWith('house_'))
-      village.push({ name: it.model, x: it.x, z: it.z, rot: (it.rotasi || 0) * DEG, tint: it.warna || HOUSE_PAL.wallTint[0], b: footprint(it.model, (it.rotasi || 0) * DEG) });
+      village.push({ name: it.model, x: it.x, z: mapZ(it.z), rot: (it.rotasi || 0) * DEG, tint: it.warna || HOUSE_PAL.wallTint[0], b: footprint(it.model, (it.rotasi || 0) * DEG) });
     return;
   }
   const names = Object.keys(HOUSE_SPEC.assets).filter((n) => n.startsWith('house_'));
@@ -1698,15 +1707,15 @@ const inHouse = (x, z, m) => village.some((v) => x > v.x + v.b.x0 - m && x < v.x
 // front of a door, the hall's yard or the truck. All share the houses' Fixed palette, so they are merged into the
 // houses' meshes of their area (no extra draw calls). The lamps have no real light (cheap on phones).
 const props = []; // { name, x, z, rot, b: footprint around (x, z) }
-const HALL_YARD = [HALL.x - 4.6, HALL.x + 4.6, HALL.z - 1.6, ROAD_Z - 2]; // [x0, x1, z0, z1]
-const TRUCK_YARD = [-11.4, -5.8, ROAD_Z - 4.2, ROAD_Z - 2];
+const HALL_YARD = [HALL.x - 4.6, HALL.x + 4.6, HALL.z - 1.6, NORTH_Z]; // [x0, x1, z0, z1]
+const TRUCK_YARD = [-11.4, -5.8, NORTH_Z - 2.2, NORTH_Z];
 const inBox = (x, z, m, [x0, x1, z0, z1]) => x > x0 - m && x < x1 + m && z > z0 - m && z < z1 + m;
 const inProp = (x, z, m) => props.some((p) => inBox(x, z, m, [p.x + p.b.x0, p.x + p.b.x1, p.z + p.b.z0, p.z + p.b.z1]));
 function layoutProps() {
   if (!VILLAGE_SPEC?.assets.lamp_post) return;
   if (MAP14) {
     for (const it of MAP14.desa) if (!it.model.startsWith('house_') && VILLAGE_SPEC.assets[it.model])
-      props.push({ name: it.model, x: it.x, z: it.z, rot: (it.rotasi || 0) * DEG, b: footprint(it.model, (it.rotasi || 0) * DEG) });
+      props.push({ name: it.model, x: it.x, z: mapZ(it.z), rot: (it.rotasi || 0) * DEG, b: footprint(it.model, (it.rotasi || 0) * DEG) });
     return;
   }
   const rnd = seeded(1314), r = (a, b) => a + rnd() * (b - a), S = PACK_SCALE;
@@ -1728,18 +1737,18 @@ function layoutProps() {
     if (pts.some(([px, pz]) => inHouse(px, pz, m)) || inHouse(x, z, m)) return null;
     if (props.some((p) => hit([p.x + p.b.x0, p.x + p.b.x1, p.z + p.b.z0, p.z + p.b.z1]))) return null;
     if (doors.some(hit) || hit(HALL_YARD) || hit(TRUCK_YARD)) return null;
-    if (pts.some(([, pz]) => pz > ROAD_Z - 1.98 && pz < ROAD_Z + 2.4)) return null; // road and pavements
+    if (pts.some(([, pz]) => pz > NORTH_Z + 0.02 && pz < ROAD_Z + ROAD_BAND + 0.4)) return null; // road and pavements
     if (pts.some(([px, pz]) => pz > FENCE.z0 - 0.6 && px > FENCE_X0_MIN - 4 && px < FARM_LEVELS.at(-1).x1 + 4)) return null; // the farm
     return b;
   };
   const add = (name, x, z, rot = 0, m = 0.25) => { const b = fits(name, x, z, rot, m); if (b) props.push({ name, x, z, rot, b }); return !!b; };
   // north pavement: a lamp every 9-11 m (moved along a little when a house is in the way), benches in wide gaps
-  for (let x = -46; x < 61; x += r(9, 11)) for (const dx of [0, 1, -1, 2, -2, 3]) if (add('lamp_post', x + dx, ROAD_Z - 2.3, 0, 0.15)) break;
+  for (let x = -46; x < 61; x += r(9, 11)) for (const dx of [0, 1, -1, 2, -2, 3]) if (add('lamp_post', x + dx, NORTH_Z - 0.3, 0, 0.15)) break;
   const row1 = village.filter((v) => v.z < ROAD_Z && v.z + v.b.z1 > VILLAGE_FRONT - 1).sort((a, b) => a.x - b.x);
   let benches = 0, lastBench = -99;
   for (let i = 1; i < row1.length && benches < 6; i++) {
     const a = row1[i - 1].x + row1[i - 1].b.x1, b = row1[i].x + row1[i].b.x0, x = (a + b) / 2;
-    if (b - a > 1.9 && x - lastBench > 10 && add('bench', x, ROAD_Z - 2.36, 0, 0.12)) { benches++; lastBench = x; }
+    if (b - a > 1.9 && x - lastBench > 10 && add('bench', x, NORTH_Z - 0.36, 0, 0.12)) { benches++; lastBench = x; }
   }
   // at the houses: planters beside the front, a bicycle or a vegetable bed in front yards, a cart by each warung
   for (const v of village) {
@@ -1764,10 +1773,10 @@ function layoutProps() {
 layoutProps();
 // trees, bushes and hay between and behind the houses (part of the scattered things, so placed in buildWorld)
 function villageGreen() {
-  if (MAP14) { for (const it of MAP14.desa) if (ENV_GREEN.has(it.model)) place(it.model, it.x, it.z, 1, (it.rotasi || 0) * DEG); return; }
+  if (MAP14) { for (const it of MAP14.desa) if (ENV_GREEN.has(it.model)) place(it.model, it.x, mapZ(it.z), 1, (it.rotasi || 0) * DEG); return; }
   const rnd = seeded(4242), r = (a, b) => a + rnd() * (b - a);
-  const hallFree = (x, z, m) => x > HALL.x - 4.6 - m && x < HALL.x + 4.6 + m && z > HALL.z - 1.6 - m && z < ROAD_Z - 2 + m;
-  const truckFree = (x, z, m) => x > -11.4 - m && x < -5.8 + m && z > ROAD_Z - 4.2 - m && z < ROAD_Z - 2 + m;
+  const hallFree = (x, z, m) => x > HALL.x - 4.6 - m && x < HALL.x + 4.6 + m && z > HALL.z - 1.6 - m && z < NORTH_Z + m;
+  const truckFree = (x, z, m) => x > -11.4 - m && x < -5.8 + m && z > NORTH_Z - 2.2 - m && z < NORTH_Z + m;
   const ok = (x, z, m) => !inHouse(x, z, m) && !inProp(x, z, m) && !hallFree(x, z, m) && !truckFree(x, z, m);
   const ring = (x, z, n) => { for (const it of around([], 0.7, 1.6, n)) it.o.position.set(x + it.dx, 0, z + it.dz); };
   // north of the road
@@ -1876,7 +1885,7 @@ async function loadTraffic() {
     g.traverse((o) => { const mk = CAR_SPEC.assets[kind].localMarkers[o.name]; if (mk && o.name.startsWith('Wheel_')) wheels.push({ o, r: mk[1] * PACK_SCALE }); });
     const base = kind === 'scooter' ? rand(4.8, 5.6) : rand(6, 7.5);
     const v = { g, dir, wheels, base, speed: base, x: TRAFFIC.x0 + ((k + (dir < 0 ? 0.5 : 0)) / 3) * L + rand(-5, 5) };
-    g.position.set(v.x, 0, ROAD_Z - dir * 0.75);
+    g.position.set(v.x, 0, ROAD_Z - dir * 1.0); // the middle of each 2 m lane
     g.rotation.y = dir > 0 ? 0 : Math.PI;
     scene.add(g);
     traffic.push(v);
@@ -1906,7 +1915,7 @@ const walkers = [];
 const WALK = { x0: -48, x1: 64, near: 24 };
 function spawnWalkers() {
   const rnd = seeded(77);
-  const lanes = [[1, ROAD_Z - 1.85], [-1, ROAD_Z - 1.65], [1, ROAD_Z - 1.85], [-1, SIDEWALK_Z + 0.12]];
+  const lanes = [[1, ROAD_Z - ROAD_BAND + 0.4], [-1, ROAD_Z - ROAD_BAND + 0.8], [1, ROAD_Z - ROAD_BAND + 0.4], [-1, SIDEWALK_Z + 0.25]];
   lanes.forEach(([dir, z], i) => {
     const p = makePerson(BUYERS[i % BUYERS.length]);
     const w = { p, dir, z, speed: 1.05 + rnd() * 0.35, x: WALK.x0 + (i + rnd() * 0.6) / lanes.length * (WALK.x1 - WALK.x0) };
@@ -1939,8 +1948,8 @@ async function loadCritters(flowerSpots) {
   if (MAP14) {
     // ChatGPT's flight centres and butterfly spots; butterflies on farm land only fly once that land is open
     const L9 = FARM_LEVELS.at(-1);
-    for (const b of MAP14.burung) critters.bird.push({ cx: b.x, cz: b.z, rx: b.rx, rz: b.rz, y: b.tinggi, speed: r(0.25, 0.4) * (rnd() < 0.5 ? 1 : -1), t: r(0, 100), phase: r(0, 6) });
-    for (const k of MAP14.kupu) critters.butterfly.push({ cx: k.x, cz: k.z, rx: r(0.6, 1.4), rz: r(0.5, 1.2), y: r(0.45, 1.1), speed: r(0.6, 1.0), t: r(0, 100), phase: r(0, 6),
+    for (const b of MAP14.burung) critters.bird.push({ cx: b.x, cz: mapZ(b.z), rx: b.rx, rz: b.rz, y: b.tinggi, speed: r(0.25, 0.4) * (rnd() < 0.5 ? 1 : -1), t: r(0, 100), phase: r(0, 6) });
+    for (const k of MAP14.kupu) critters.butterfly.push({ cx: k.x, cz: mapZ(k.z), rx: r(0.6, 1.4), rz: r(0.5, 1.2), y: r(0.45, 1.1), speed: r(0.6, 1.0), t: r(0, 100), phase: r(0, 6),
       farm: k.x > L9.x0 && k.x < L9.x1 && k.z > FENCE.z0 && k.z < L9.z1 });
   }
   // birds: loops 6-14 m wide, 4-7 m up, some over the farm, some over the village
@@ -2023,7 +2032,7 @@ function layoutFarmPlants() {
   const box = (x, z, w, d) => [x - w / 2, x + w / 2, z - d / 2, z + d / 2];
   const egg = BARNS.egg.tiers.at(-1), milk = BARNS.milk.tiers.at(-1);
   const permanent = [...LANE_PLACES.map((q) => box(q.x, q.z, q.w, q.d)), box(COOP.x, COOP.z + egg.d / 2, egg.w + 0.5, egg.d + 0.5),
-    box(PASTURE.x + milk.d / 2, PASTURE.z, milk.d + 0.5, milk.w + 0.5), box(1.2, 0, 15, 3.4), box(HALL.x, HALL.z + 0.2, 7.2, 3.4), box(10, ROAD_Z, 200, 4.4)];
+    box(PASTURE.x + milk.d / 2, PASTURE.z, milk.d + 0.5, milk.w + 0.5), box(1.2, 0, 15, 3.4), box(HALL.x, HALL.z + 0.2, 7.2, 3.4), box(10, ROAD_Z, 200, 2 * ROAD_BAND + 0.4)];
   // (the Lv1 paths, the first pads and the first plots are there from the start: taken)
   const early = (d) => !d.farm && d.req.every((q) => q === 'field2');
   DIRT.forEach(([l, x, z, w, d]) => { if (l <= 1) permanent.push(box(x, z, w, d)); });
@@ -2043,6 +2052,7 @@ function layoutFarmPlants() {
       const b = { x0: it.x + f.x0, x1: it.x + f.x1, z0: it.z + f.z0, z1: it.z + f.z1 };
       const lv = 1 + FARM_LEVELS.findIndex((L) => b.x0 > L.x0 + 0.5 && b.x1 < L.x1 - 0.5 && b.z0 > FENCE.z0 + 0.5 && b.z1 < L.z1 - 0.5);
       if (lv < 1) { console.warn('map plant outside the farm', it); return; }
+      if (permanent.some((q) => over(b, q))) return; // land always used since the map was made (the wider pasture)
       farmPlants.push({ name: it.model, x: it.x, z: it.z, rot, lv, uses: reserved.filter(([r]) => over(b, r)).map(([, used]) => used), s: 1, k: 0, target: 0 });
     });
     return;
@@ -2133,10 +2143,10 @@ function buildWorld() {
 
   makeDirtPlane();
 
-  // road: asphalt (3 m), a dashed line down the middle and a pavement on each side
-  groundPatch(10, ROAD_Z, 160, 3, 'asphalt', 0.006);
+  // road: asphalt (4 m), a dashed line down the middle and a pavement on each side
+  groundPatch(10, ROAD_Z, 160, 2 * ROAD_HALF, 'asphalt', 0.006);
   for (let x = -60; x < 80; x += 3) groundPatch(x, ROAD_Z, 1.4, 0.16, 'marking', 0.008);
-  for (const s of [-1, 1]) groundPatch(10, ROAD_Z + s * 1.75, 160, 0.5, 'sidewalk', 0.007);
+  for (const s of [-1, 1]) groundPatch(10, ROAD_Z + s * (ROAD_HALF + WALK_W / 2), 160, WALK_W, 'sidewalk', 0.007);
 
   // outer fence: every side follows the farm level (the north side stays on its line, its ends move)
   const last = FARM_LEVELS[FARM_LEVELS.length - 1], X0 = FENCE_X0_MIN;
@@ -2184,8 +2194,8 @@ function buildWorld() {
 
   // decorative pickup parked on the grass west of the hall (the road has traffic now), cab to +x,
   // three bundles of rice across its bed around StackBase; the wheels stay still while it is parked
-  const truck = asset('truck'); truck.position.set(-8.6, 0, ROAD_Z - 3.0); scene.add(truck); // parked beside the hall, off the road
-  colliders.push({ x0: -11, x1: -6.2, z0: ROAD_Z - 3.9, z1: ROAD_Z - 2.1 });
+  const truck = asset('truck'); truck.position.set(-8.6, 0, NORTH_Z - 1.0); scene.add(truck); // parked beside the hall, off the road
+  colliders.push({ x0: -11, x1: -6.2, z0: NORTH_Z - 1.9, z1: NORTH_Z - 0.1 });
   let base = null;
   truck.traverse((o) => { if (!base && o.name.startsWith('StackBase')) base = o.position; });
   for (const dx of [-0.464, 0, 0.464]) {
@@ -3114,9 +3124,9 @@ class Customer {
     this.list = shoppingList(u);
     this.want = this.list.reduce((s, e) => s + e.want, 0);
     this.li = 0; this.visited = new Set();
-    this.pos = new V3(-22, 0, SIDEWALK_Z - 0.1); // along the pavement (cars use the road)
+    this.pos = new V3(-22, 0, SIDEWALK_Z - 0.25); // along the pavement (cars use the road)
     const gx = GATE.x0 + 0.5;
-    this.path = [new V3(gx, 0, SIDEWALK_Z - 0.1), new V3(gx, 0, FENCE.z0 + 0.7), new V3(AISLE_X, 0, FENCE.z0 + 1.5), new V3(AISLE_X, 0, SHOP_Z)];
+    this.path = [new V3(gx, 0, SIDEWALK_Z - 0.25), new V3(gx, 0, FENCE.z0 + 0.7), new V3(AISLE_X, 0, FENCE.z0 + 1.5), new V3(AISLE_X, 0, SHOP_Z)];
     this.state = 'enter';
     this.value = 0; this.waitT = 0; this.takeT = 0; this.scan = 0; this.lane = null;
     this.stack = basketStack(this.person, this.want);
@@ -3230,7 +3240,7 @@ class Customer {
     if (this.payT <= 0) {
       const l = this.lane, gx = GATE.x1 - 0.6;
       this.state = 'leave';
-      this.path = [new V3(l.x, 0, l.z - 2.3), new V3(gx, 0, FENCE.z0 + 0.6), new V3(gx, 0, SIDEWALK_Z + 0.1), new V3(-22, 0, SIDEWALK_Z + 0.1)];
+      this.path = [new V3(l.x, 0, l.z - 2.3), new V3(gx, 0, FENCE.z0 + 0.6), new V3(gx, 0, SIDEWALK_Z + 0.25), new V3(-22, 0, SIDEWALK_Z + 0.25)];
     }
     return { speed: 0, dx: 0, dz: 0 };
   }
