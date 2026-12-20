@@ -3,7 +3,8 @@
 ## Status sekarang
 - Game: `index.html`, `style.css`, `js/main.js` (three.js 0.187, lokal di `lib/`).
 - Versi online (artifact "Panen Jaya") = kode dengan kit petak/papan (tugas 10), desa lengkap 13A/13B/13C dan tanaman di dalam
-  farm, lalu peta desa/farm dari ChatGPT (tugas 14), versi `1797729378-f00a` (20 Des 2026).
+  farm, lalu peta desa/farm dari ChatGPT (tugas 14), jalan lebar + peta 14 revisi 2, lalu balancing telur dan susu, versi `1797732034-8f43`
+  (20 Des 2026).
   Lihat "Versi online" di bagian Ekonomi incremental; setiap `.glb` punya `.json` base64 di sampingnya.
 - **Denah rapat + desa hidup TERPASANG (19 Des 2026)**, lihat bagian "Denah rapat" di bawah. Posisi di bagian "Denah kolom
   produk" yang berbeda dengan bagian itu adalah sejarah.
@@ -688,6 +689,8 @@ Main harus terasa memuaskan. Terapkan di semua tahap, bukan di akhir saja:
     awal telur 0,76 → 1,78, susu 0,30 → 0,77; tengah (tas pegawai Lv2) telur 2,68 → 2,59 (dibatasi pengangkutan), susu 1,41 → 2,57;
     tengah dengan tas pegawai Lv4 telur 3,45 → 4,87, susu 1,40 → 4,32. Tanpa error. Simpanan lama tetap jalan (+2 ayam, +1 sapi).
   - Belum diuji: HP sungguhan; rasa main langsung. Kalau masih kurang: tas pegawai awal (`WORKER_CAPS[0]` 6) lebih besar.
+  - Versi online diperbarui: hanya `js/main.js` (artifact sebelumnya sudah sama dengan commit `aa79a6b`, peta 14 v2 sama),
+    versi `1797732034-8f43`.
 - **SELESAI 19 Des 2026** (lihat "Denah rapat + desa hidup TERPASANG"): farm awal rapat + Perluas Farm lebih sering,
   tata ulang petak (plaza + baris belakang, pengaman diam 0,4 dtk), desa hidup dari 13A/13B.
 - **Peta 14 revisi 2 dari ChatGPT TERPASANG (20 Des 2026)**: pemilik mengirim `Panen_Jaya_14_v2.zip` ("Ini yang baru"),
