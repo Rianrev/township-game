@@ -985,6 +985,19 @@ yang terbuka di Farm Lv4/6/8 (z 11..23, timur sawah), dan jalur timur di Lv5/7 (
 5. Dekorasi yang memberi bonus (kincir angin, kolam, kebun bunga: +% produksi di sekitarnya), ditaruh bebas.
 6. Gerbang pembeli kedua dan meja baru di timur, dekat kandang.
 
+## Tugas sesi berikutnya (diminta pemilik 20 Des 2026, dibahas dulu di awal sesi)
+1. **Ganti nama pad upgrade pegawai giling** supaya tidak kembar dengan pegawai sawah (misalnya "Kecepatan Pegawai Giling",
+   "Tas Pegawai Giling"; `workerUpgrades` memberi nama yang sama untuk semua pegawai).
+2. **Rumah Giling 4 padi per karung**: `MILL_TIERS[1].q` 1 → 2, supaya upgrade pertama juga menambah kapasitas giling. Uang per
+   padi tidak berubah.
+3. **Karakter modular (bongkar pasang)**: karakter (pembeli, pegawai, mungkin pemain) dirakit dari bagian yang bisa ditukar
+   (kepala/rambut, baju, celana, topi, warna kulit, dsb.) supaya tidak sama terus. Bahas dulu: bagian apa saja, siapa yang memakai,
+   model dari ChatGPT (prompt baru: kerangka dan animasi sama, bagian terpisah) atau dari model yang ada.
+4. **Produk olahan berikutnya** dengan pola penggilingan beras (lihat "Penggilingan padi TERPASANG"): pilih produknya bersama
+   pemilik (misalnya telur → kue, susu → keju), letak, alur, harga, upgrade, pegawai; usulkan dengan denah sebelum mengubah kode,
+   lalu prompt model ke ChatGPT.
+- Ditunda: panen kritis (lihat "Pegawai Sawah maks 3 + karung kecil").
+
 ## Ide berikutnya (belum diminta)
 - Lahan kosong bekas sawah di barat: pemilik memilih penggilingan padi (lihat di atas).
 - Meja kasir dibuat dari kotak three.js; bisa dibuat ulang di Blender supaya gayanya sama dengan meja jual.
