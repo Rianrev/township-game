@@ -529,7 +529,9 @@ Kerjakan ini sebelum Tahap 3. Kesepakatan:
   panjang), pembeli VIP/borongan, kantor pegawai sebagai tempat semua upgrade pegawai.
 
 ### Tahap 3: penghasilan offline dan prestise
-- Penghasilan offline saat game dibuka lagi (batas awal 2 jam, bisa di-upgrade), tampil di panel "Selama kamu pergi...".
+- ~~Penghasilan offline~~ **TIDAK DIPAKAI (keputusan pemilik, 20 Des 2026: "untuk sistem offline earning itu tidak usah").**
+- Prestise: **pemilik masih ragu (20 Des 2026)**, belum diputuskan. Catatan: simulasi menunjukkan permainan melambat setelah
+  ±2 jam (upgrade balik modal 200–480 menit), dengan atau tanpa usulan keseimbangan.
 - Prestise "Panen Raya": reset desa untuk mendapat **Bibit Emas** (+10% semua produksi per bibit) dan pohon skill.
   Target: prestise pertama sekitar 30–60 menit main.
 

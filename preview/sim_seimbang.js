@@ -20,6 +20,7 @@ const { chromium } = require('playwright');
     if (ov.lv) mlv.prices = ov.lv;
     if (ov.speeds) ov.speeds.forEach((v, i) => { MILL_TIERS[i].speed = v; });
     if (ov.mill) DEFS.find((d) => d.id === 'mill').price = ov.mill;
+    for (const [id, o] of Object.entries(ov.defs || {})) Object.assign(DEFS.find((d) => d.id === id), o); // e.g. {"defs":{"farm":{"prices":[...]}}}
     const saved = JSON.stringify(state.levels);
     const L = state.levels; for (const k of Object.keys(L)) delete L[k];
     const lv = (id) => L[id] || 0;
