@@ -25,7 +25,7 @@ Semua model dibuat di ChatGPT dalam paket per tugas (prompt di `prompt_chatgpt/`
 dan `assets/characters/tugas02`, `tugas03` (GLB + `.blend` sumber + catatan). Tiap `.glb` punya `.json` (GLB base64) di
 sampingnya untuk host yang tidak bisa melayani `.glb` (versi online). Kalau sebuah `.glb` diganti, buat ulang `.json`-nya.
 
-- Karakter: `tugas02` (Nara, Raka, pembeli), `tugas03` (pegawai, kasir).
+- Karakter: `tugas02` (Nara, Raka, pembeli), `tugas03` (pegawai, kasir), `tugas04` (kit pembeli bongkar pasang, dirakit oleh `js/buyers.js`).
 - Barang dan hewan: `tugas05`. Sawah: `tugas06`. Meja pasar `stall_1..8`: `tugas07AB`. Meja kasir: `tugas07C`.
 - Kandang ayam `coop_1..5`: `tugas08A_v2`. Kandang sapi `barn_1..5`: `tugas08B`. Ban berjalan: `tugas08C`.
 - Lingkungan (balai desa, truk, pohon, semak, jerami, pagar, hiasan kecil, tekstur tanah): `tugas09`.

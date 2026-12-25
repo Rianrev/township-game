@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { loadBuyerKit } from './buyers.js';
 
 const V3 = THREE.Vector3;
 const $ = (id) => document.getElementById(id);
@@ -72,9 +73,10 @@ const FENCE_WOOD = 0xc58247, FENCE_WHITE = 0xfff9e9; // fence colours (task 09 P
 // side by side: x = the lane where buyers queue (going south from the counter at z), the counter is just
 // east of it and the cashier east of the counter. Lane 1 is there from the start (the player serves it
 // until Pegawai Kasir is hired); Tambah Kasir opens lanes 2-4, each with its own cashier.
-// The lanes are 2.24 package units apart (task 07C, lanePitchX × 0.85 = 1.904 m).
-const LANES = { x: [0, 1, 2, 3].map((i) => -1.9 + i * 2.24 * 0.85), z: -7.4, gap: 0.8 };
-const AISLE_X = -3.7; // buyers walk in along the west side of the lanes, then along z = SHOP_Z behind the shelves
+// The lanes are 2.24 package units apart (task 07C, lanePitchX × 0.85 = 1.904 m). Moved 0.7 m west on
+// 25 Dec 2026 (owner: the fourth cashier stood on the grass); the dirt in DIRT is wide enough for the aisle and lane 4.
+const LANES = { x: [0, 1, 2, 3].map((i) => -2.6 + i * 2.24 * 0.85), z: -7.4, gap: 0.8 };
+const AISLE_X = -4.4; // buyers walk in along the west side of the lanes, then along z = SHOP_Z behind the shelves
 const SHOP_Z = -1.95;
 const KASIR_SPEEDS = [1, 1.4, 1.9, 2.5, 3.2, 4]; // Kecepatan Kasir: scan speed of every cashier
 const SCAN_TIME = 0.25; // seconds per item at speed 1 (the player too)
@@ -1338,7 +1340,13 @@ const LOOK_CELLS = {
   Nara: { top: [[4, 0], [4, 1], [4, 2]] },
   Raka: { top: [[4, 0], [4, 1], [4, 2]] },
   Pegawai_Sawah: { job: [[5, 1], [5, 2]] },
+  Kasir: { skin: [[7, 0], [7, 2]], hair: [[5, 0], [6, 5], [6, 7]], top: [[4, 0], [4, 1], [4, 2]], bottom: [[4, 3], [4, 4], [4, 5]] },
 };
+// one look per checkout lane, so the four cashiers differ; the red cap and apron stay, they are the uniform
+const KASIR_LOOKS = [null,
+  { skin: '#9a6440', hair: '#1f1a17', top: '#f7d774', bottom: '#3d4a3d' },
+  { skin: '#e6b089', hair: '#2e231d', top: '#9fd3e8', bottom: '#5a4636' },
+  { skin: '#c98d62', hair: '#b0aaa3', top: '#bfe3b4', bottom: '#2c3e66' }];
 const LOOK_PAL = {
   skin: ['#f3c9a0', '#e6b089', '#d39a6e', '#b97f55', '#9a6440', '#7a4c30'],
   hair: ['#1f1a17', '#2e231d', '#4a3222', '#6b4426', '#8a5a33'],
@@ -1410,6 +1418,9 @@ function makePerson(name, look = null) {
   const src = CHARS[name];
   const model = cloneSkinned(src.scene);
   if (look) model.traverse((o) => { if (o.isMesh && o.material.map) o.material = lookMaterial(name, look, o.material); });
+  return personOf(name, model, src.clips);
+}
+function personOf(name, model, clips) {
   const body = new THREE.Group();
   body.scale.setScalar(CHAR_SCALE);
   body.add(model);
@@ -1417,11 +1428,27 @@ function makePerson(name, look = null) {
   root.add(body);
   const mixer = new THREE.AnimationMixer(model);
   const actions = {};
-  for (const [n, clip] of Object.entries(src.clips)) actions[n] = mixer.clipAction(clip);
+  for (const [n, clip] of Object.entries(clips)) actions[n] = mixer.clipAction(clip);
   if (actions.Pay) { actions.Pay.setLoop(THREE.LoopOnce, 1); actions.Pay.clampWhenFinished = true; }
   actions.Idle.play();
   actions.Idle.time = rand(0, actions.Idle.getClip().duration);
   return { name, root, body, model, mixer, actions, cur: 'Idle', bone: (n) => model.getObjectByName(n), stackAnchor: null };
+}
+// Buyers and villagers: put together from the modular kit (task 04, js/buyers.js), now and then one of the four original
+// buyers. The kit loads in the background; until then, or if it can't be loaded, everyone is an original.
+let buyerKit = null;
+const KIT_DIR = 'assets/characters/tugas04/', ORIGINALS = 0.15; // share of original buyers
+const kitLoad = loadBuyerKit({ dir: KIT_DIR, load: loadPack, rng: seeded(408) }).then((k) => { buyerKit = k; }, (e) => console.warn('buyer kit not loaded, original buyers only', e));
+function makeBuyer() {
+  if (!buyerKit || Math.random() < ORIGINALS) { const n = BUYERS[randInt(0, BUYERS.length - 1)]; return makePerson(n, buyerLook(n)); }
+  const { model, dispose } = buyerKit.make(), p = personOf('Buyer', model, buyerKit.clips);
+  p.dispose = dispose;
+  return p;
+}
+function dropPerson(p) {
+  p.root.removeFromParent();
+  p.mixer.stopAllAction(); p.mixer.uncacheRoot(p.model);
+  p.dispose?.();
 }
 // crossfade to another clip; between two run clips the step phase carries over (same 0.55 s cycle)
 function setClip(p, name, fade = 0.18) {
@@ -1724,8 +1751,8 @@ const DIRT = [
   [1, -8.1, -0.95, 3.0, 2.6], // ...between them (to the rice shelf)
   [3, -6.6, -5.6, 3.0, 8.4], // ...the rest of column A (Pegawai Kasir, Meja Susu, Meja Telur)
   [3, -12.6, -4.75, 2.8, 10.2], // ...column C
-  [1, -2.0, -5.7, 5.2, 10.6], // market: behind the rice shelf, checkout lane 1, up to the gate
-  [3, 2.4, -5.7, 4.6, 10.6], // ...lanes 2-4, behind the egg shelf
+  [1, -2.2, -5.7, 5.6, 10.6], // market: behind the rice shelf, checkout lane 1, up to the gate
+  [3, 2.65, -5.7, 5.1, 10.6], // ...lanes 2-4, behind the egg shelf
   [4, 5.6, -1.9, 2.8, 3.0], // ...behind the milk shelf
   [1, (GATE.x0 + GATE.x1) / 2, -11.4, GATE.x1 - GATE.x0, 1.6],
   [5, -15.3, 6.2, 3.6, 21.4], // rice mill yard, its pallet and the row of its upgrades
@@ -2077,7 +2104,24 @@ async function loadVillage() {
       scene.add(mesh);
     }
   }
+  // the warungs' boards (house_3 has a SignArea), one name each
+  const area = packs[names.indexOf('house_3')]?.scene.getObjectByName('SignArea');
+  if (area) {
+    const bb = new THREE.Box3().setFromBufferAttribute(area.geometry.attributes.position), w = bb.max.x - bb.min.x, h = bb.max.y - bb.min.y;
+    const g = new THREE.PlaneGeometry(w, h).applyMatrix4(area.matrixWorld);
+    village.filter((v) => v.name === 'house_3').forEach((v, i) => {
+      const { c, g: ctx, W, H } = boardCanvas(w / h, '#2F7F6F', '#FFF0CA'), name = WARUNG[i % WARUNG.length];
+      fitFont(ctx, name, H * 0.5, W * 0.9);
+      outlined(ctx, name, W / 2, H * 0.52, '#FFF8E0', '#1F4A41', H * 0.012);
+      const sign = new THREE.Mesh(g, boardMat(boardTexture(c)));
+      sign.name = 'WarungName';
+      sign.position.set(v.x, 0, v.z); sign.rotation.y = v.rot || 0;
+      sign.translateZ(0.003 * PACK_SCALE);
+      scene.add(sign);
+    });
+  }
 }
+const WARUNG = ['WARUNG JAYA', 'WARUNG KOPI', 'WARUNG SAYUR'];
 // traffic: 3 vehicles a lane, eastbound in the north lane, westbound in the south lane, wrapping around far off screen
 const TRAFFIC = { x0: -55, x1: 70, gap: 7, kinds: ['car_1', 'car_3', 'scooter', 'car_2', 'car_1', 'car_3'] };
 const traffic = [];
@@ -2131,14 +2175,14 @@ function updateTraffic(dt) {
     for (const w of v.wheels) w.o.rotation.z = (w.o.rotation.z - step / w.r) % (Math.PI * 2);
   }
 }
-// villagers: buyer models strolling along the pavements (most on the north one; buyers use the south one)
+// villagers: buyers strolling along the pavements (most on the north one; buyers use the south one)
 const walkers = [];
 const WALK = { x0: -48, x1: 64, near: 24 };
 function spawnWalkers() {
   const rnd = seeded(77);
   const lanes = [[1, ROAD_Z - ROAD_BAND + 0.4], [-1, ROAD_Z - ROAD_BAND + 0.8], [1, ROAD_Z - ROAD_BAND + 0.4], [-1, SIDEWALK_Z + 0.25]];
   lanes.forEach(([dir, z], i) => {
-    const n = BUYERS[i % BUYERS.length], p = makePerson(n, buyerLook(n));
+    const p = makeBuyer();
     const w = { p, dir, z, speed: 1.05 + rnd() * 0.35, x: WALK.x0 + (i + rnd() * 0.6) / lanes.length * (WALK.x1 - WALK.x0) };
     p.root.position.set(w.x, 0, z); p.root.rotation.y = dir * Math.PI / 2;
     scene.add(p.root);
@@ -2818,7 +2862,7 @@ class Lane {
   setCashier(animate) {
     if (this.cashier) return;
     if (this.servePad) { this.servePad.dispose(); this.servePad = null; }
-    const p = makePerson('Kasir');
+    const p = makePerson('Kasir', KASIR_LOOKS[this.i]);
     // east of the counter facing it (-x). At 0.125 s of Scan the package is 0.025 to the cashier's right
     // (Catatan_Teknis tugas 03), so standing 0.025 south of ScanPoint the sweep passes over the scanner.
     p.root.position.set(this.cx + CHECKOUT.cashierX * PACK_SCALE, 0, this.z + (CHECKOUT.scan.z + 0.025) * PACK_SCALE);
@@ -3048,10 +3092,62 @@ class Conveyor {
     this.slats.instanceMatrix.needsUpdate = true;
   }
 }
+// A big building between the camera and the player turns see-through (owner, 25 Dec 2026). Looked up a few times a second:
+// two rays from the camera to the player against the building's own shape, only when they cross its bounding box. While
+// it is faded every mesh has its own see-through material and a twin that only fills the depth buffer, so the walls and
+// beams behind the front ones don't show through; the shared materials come back once it is solid again.
+const FADE = { opacity: 0.3, time: 0.25, every: 0.12 };
+const depthOnly = new THREE.MeshBasicMaterial({ colorWrite: false, transparent: true, side: THREE.DoubleSide, name: 'FadeDepth' });
+const _ray = new THREE.Raycaster(), _box = new THREE.Box3(), _to = new V3(), _hit = new V3();
+class Fader {
+  constructor(...labels) { this.labels = labels; this.model = null; this.k = 0; this.hides = false; this.t = rand(0, FADE.every); this.parts = null; }
+  between(model) {
+    _box.setFromObject(model);
+    for (const y of [0.5, 1.3]) {
+      _to.copy(player.pos).setY(y).sub(camera.position);
+      _ray.far = _to.length() - 0.2; _ray.set(camera.position, _to.normalize());
+      if (!_ray.ray.intersectBox(_box, _hit) || _hit.distanceTo(camera.position) > _ray.far) continue;
+      if (_ray.intersectObject(model, true).length) return true;
+    }
+    return false;
+  }
+  start(model) {
+    const mats = new Map();
+    this.parts = [];
+    model.traverse((o) => {
+      if (!o.isMesh || !o.visible) return;
+      let m = mats.get(o.material);
+      if (!m) { m = o.material.clone(); m.transparent = true; mats.set(o.material, m); }
+      this.parts.push({ o, own: o.material, order: o.renderOrder, faded: m });
+    });
+    for (const p of this.parts) {
+      p.depth = new THREE.Mesh(p.o.geometry, depthOnly); p.depth.renderOrder = 1; p.depth.raycast = () => {};
+      p.o.material = p.faded; p.o.renderOrder = 2; p.o.add(p.depth);
+    }
+  }
+  stop() {
+    if (!this.parts) return;
+    for (const p of this.parts) { p.o.material = p.own; p.o.renderOrder = p.order; p.depth.removeFromParent(); p.faded.dispose(); }
+    this.parts = null; this.k = 0;
+    this.fadeLabels();
+  }
+  // the numbers above the building fade with it, they hang right over the player
+  fadeLabels() { for (const el of this.labels) el().style.opacity = this.k ? 1 - 0.75 * this.k : ''; }
+  update(dt, model) {
+    if (model !== this.model) { this.stop(); this.model = model; } // the next level's building
+    if ((this.t -= dt) <= 0) { this.t = FADE.every; this.hides = this.between(model); }
+    if (!this.hides && !this.parts) return;
+    if (!this.parts) this.start(model);
+    this.k = clamp(this.k + (this.hides ? dt : -dt) / FADE.time, 0, 1);
+    if (!this.k) return this.stop();
+    for (const p of this.parts) p.faded.opacity = 1 - (1 - FADE.opacity) * smooth(this.k);
+    this.fadeLabels();
+  }
+}
 class Barn {
   constructor(type, animate) {
     const cfg = BARNS[type], cr = CRATES[type];
-    Object.assign(this, { type, cfg, cr, tier: -1, model: null, animals: [], belt: [], emitT: 1, scaleNow: 0, swellT: 9, shown: -1 });
+    Object.assign(this, { type, cfg, cr, tier: -1, model: null, fader: new Fader(() => this.countEl, () => rateLabels[type].el), animals: [], belt: [], emitT: 1, scaleNow: 0, swellT: 9, shown: -1 });
     this.group = new THREE.Group(); this.group.position.set(cfg.at.x, 0, cfg.at.z); this.group.rotation.y = cfg.rot;
     scene.add(this.group); this.group.updateMatrixWorld(true);
     this.pen = null;
@@ -3247,6 +3343,7 @@ class Barn {
     }
     this.conveyor.layout(this.beltStart(), this.beltEnd); // follows the door as the building grows
     this.conveyor.update(dt);
+    this.fader.update(dt, this.model);
   }
 }
 function buildBarn(type, animate) {
@@ -3280,7 +3377,7 @@ const PLANTS = {
 class Plant {
   constructor(kind, animate) {
     const cfg = PLANTS[kind], A = cfg.at;
-    Object.assign(this, { kind, cfg, tier: -1, model: null, spins: [], belt: [], work: 0, spinV: 0, scaleNow: 0, swellT: 9, dropT: 0 });
+    Object.assign(this, { kind, cfg, tier: -1, model: null, fader: new Fader(() => this.countEl, () => rateLabels[kind === 'mill' ? 'rice' : 'keju'].el), spins: [], belt: [], work: 0, spinV: 0, scaleNow: 0, swellT: 9, dropT: 0 });
     this.group = new THREE.Group(); this.group.position.set(A.x, 0, A.z); this.group.rotation.y = cfg.rot; scene.add(this.group);
     this.home = new THREE.Group(); this.group.add(this.home);
     const pz = cfg.palletAt;
@@ -3400,6 +3497,7 @@ class Plant {
     }
     this.conveyor.layout(this.beltStart(), this.beltEnd);
     this.conveyor.update(dt);
+    this.fader.update(dt, this.model);
   }
   emit() {
     this.stack.incoming++;
@@ -3573,8 +3671,7 @@ function shoppingList(u) {
 }
 class Customer {
   constructor(u) {
-    const n = BUYERS[randInt(0, BUYERS.length - 1)];
-    this.person = makePerson(n, buyerLook(n));
+    this.person = makeBuyer();
     this.list = shoppingList(u);
     this.want = this.list.reduce((s, e) => s + e.want, 0);
     this.li = 0; this.visited = new Set();
@@ -3717,7 +3814,7 @@ class Customer {
     placeLabel(this.badge, _tmp.copy(this.pos).setY(1.95));
   }
   remove() {
-    scene.remove(this.person.root);
+    dropPerson(this.person);
     this.badge.remove();
     customers.splice(customers.indexOf(this), 1);
   }
@@ -4317,15 +4414,15 @@ player.person.root.rotation.y = 0; // facing the camera
 resize();
 const intro = () => { if (!state.seenIntro) { state.seenIntro = true; setTimeout(() => toast('Panen padi, taruh di meja, lalu layani pembeli di kasir! 🌾', 3.2), 600); } };
 if (!HEROES.includes(state.hero)) openPicker(); else intro();
-// the village comes in the background: villagers now (their models are loaded), houses and traffic when their GLBs are
-spawnWalkers();
+// the village comes in the background: villagers with the buyer kit, houses and traffic when their GLBs are there
+kitLoad.then(spawnWalkers);
 loadVillage().catch((e) => console.warn('village houses not loaded', e));
 loadTraffic().catch((e) => console.warn('traffic not loaded', e));
 loadCritters(flowerSpots).catch((e) => console.warn('birds and butterflies not loaded', e));
 loadFarmPlants().catch((e) => console.warn('farm plants not loaded', e));
 
 // for automated checks only: index.html?debug exposes the game objects
-if (new URLSearchParams(location.search).has('debug')) window.PJ = { THREE, scene, camera, renderer, sun, payToWallet, DEFS, STALL_TYPES, BARNS, LANES, FIELD, FARM_LEVELS, GATE, plots, fieldMeshes, plotStage, plotProgress, updatePlots, get growTime() { return growTime; }, player, customers, lanes, workers, stalls, barns, get mill() { return mill; }, get creamery() { return creamery; }, CREAMERY_STEP, PLANT_TIERS, CREAMERY, CREAMERY_TIERS, applyUnlock, MILL, MILL_TIERS, PRODUCERS, itemValue, productionOf, totalProduction, state, setHero, village, traffic, walkers, props, critters, farmPlants,
+if (new URLSearchParams(location.search).has('debug')) window.PJ = { THREE, makeBuyer, dropPerson, animatePerson, get buyerKit() { return buyerKit; }, scene, camera, renderer, sun, payToWallet, DEFS, STALL_TYPES, BARNS, LANES, FIELD, FARM_LEVELS, GATE, plots, fieldMeshes, plotStage, plotProgress, updatePlots, get growTime() { return growTime; }, player, customers, lanes, workers, stalls, barns, get mill() { return mill; }, get creamery() { return creamery; }, CREAMERY_STEP, PLANT_TIERS, CREAMERY, CREAMERY_TIERS, applyUnlock, MILL, MILL_TIERS, PRODUCERS, itemValue, productionOf, totalProduction, state, setHero, village, traffic, walkers, props, critters, farmPlants,
   layout: { DIRT, LANE_PLACES, HALL, ROAD_Z, SIDEWALK_Z, COOP, PASTURE, FIELD, FIELD_MAX, fieldSlot, FENCE_X0_MIN, VILLAGE_FRONT, VILLAGE_SPEC, VILLAGE_PAL, isLocked, isVisible, levelOf } };
 
 // ================= Main loop =================

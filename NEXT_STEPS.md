@@ -1,5 +1,25 @@
 # Catatan untuk sesi berikutnya
 
+## Sesi 25 Des 2026: Pabrik Keju online, kit pembeli, perbaikan kecil (bagian terbaru, menggantikan status lama di bawah)
+- **Versi online `1798242212-7613`** = kode ini. Pabrik Keju online sejak `1798241846-b154`; pemilik menyetujui letak Meja Keju dan
+  pembagian susu bergantian.
+- **Kit pembeli tugas 04 TERPASANG** (`js/buyers.js`, `loadBuyerKit`; dari `pembeli.mjs` ChatGPT, diubah untuk HP):
+  24 bentuk (`POOL`) dirakit satu per satu saat pembeli datang lalu dipakai bersama; warna = tekstur 8 × 16 milik tiap pembeli
+  (dibuang di `dropPerson`). Bentuk berikutnya = yang paling sedikit dipakai saat itu. Aturan tambahan: `ONLY` (wajah berkumis,
+  peci → M; rok, kebaya, kerudung → F) dan `NOT_WITH` (kerudung hanya dengan lengan dan bawahan panjang).
+  `makeBuyer()` dipakai pembeli dan warga; 15% (`ORIGINALS`) tetap Bimo/Lila/Sari/Joko. Kit dimuat di latar belakang; gagal →
+  semua pembeli asli (diuji). Merakit 0,2 ms (maks 2,8 ms, headless). Lembar contoh: `preview/kit_pembeli.html`
+  (`?cat=Hair`, `?clip=BasketRun&t=0.14`). Gambar: `preview/28_pembeli_kit_*.jpg`.
+- **Kasir**: `KASIR_LOOKS`, kulit/rambut/kaus/celana berbeda per jalur, topi dan celemek merah tetap.
+- **Jalur kasir digeser 0,7 m ke barat** (permintaan pemilik: kasir ke-4 berdiri di rumput): `LANES.x` mulai −2,6, `AISLE_X` −4,4,
+  jalan tanah pasar melebar (x −5,0 sampai 5,2). `preview/28_kasir_digeser.jpg`.
+- **Papan warung** (`WARUNG`): WARUNG JAYA (dekat gerbang), WARUNG KOPI, WARUNG SAYUR.
+- **Bangunan tembus pandang** (`Fader`) saat menutupi pemain: kandang, penggilingan, pabrik keju; label angkanya ikut memudar.
+  `preview/28_bangunan_tembus.jpg`.
+- Uji headless: save baru, Farm Lv1, farm penuh (28–30 pembeli, masuk sampai pulang), muat ulang, versi online tiruan (`.glb`
+  diblokir): tanpa error. BELUM: HP sungguhan.
+- Berikutnya: Dapur Kue (telur → kue, rinciannya belum disetujui pemilik), ide ChatGPT (belum dipilih), efek (getar HP, kilau).
+
 ## Status sekarang
 - Game: `index.html`, `style.css`, `js/main.js` (three.js 0.187, lokal di `lib/`).
 - Versi online (artifact "Panen Jaya") = kode dengan kit petak/papan (tugas 10), desa lengkap 13A/13B/13C dan tanaman di dalam
