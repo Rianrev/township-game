@@ -27,7 +27,7 @@
 | `15_penggilingan.md` | penggilingan padi Lv1–5, karung beras, palet beras, ikon (2 tahap) |
 | `16_pabrik_keju.md` | pabrik keju Lv1–5, roda keju, palet keju, ikon (2 tahap; lampirkan GLB tugas 15, `Panen_Jaya_05.glb`, `Nara_Mobile.glb`) |
 | `17_dapur_kue.md` | dapur kue Lv1–5, kue, palet kue, ikon (2 tahap; lampirkan GLB tugas 16, `Panen_Jaya_05.glb`, `Panen_Jaya_08C.glb`, `Nara_Mobile.glb`) |
-| `18_toko_olahan.md` | bangunan Toko Olahan Lv1–5, papan stok, papan upgrade, ikon (3 tahap; lampirkan `18_skema_toko.png`, `18_contoh_kamera.jpg`, `creamery_5.glb`, `bakery_5.glb`, `stall_8.glb`, `Nara_Mobile.glb`) |
+| `18_toko_olahan.md` | bangunan Toko Olahan Lv1–5, papan upgrade, ikon (3 tahap; lampirkan `18_skema_toko.png`, `creamery_5.glb`, `bakery_5.glb`, `stall_8.glb`, `Nara_Mobile.glb`) |
 
 Urutan yang disarankan: 02 (wajib sebelum karakter dipasang) → 04 → 03 → 05 → 06 → 07 → 08 → 09 → 10.
 Tata letak farm memakai denah baru "kolom produk" (`12_usulan_kolom_produk.png`): sawah maks 9 × 9 di belakang meja

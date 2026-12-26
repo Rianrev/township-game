@@ -32,9 +32,8 @@
 - Cabang utama repo = `claude/lucid-meitner-k0c5ga` (tidak ada cabang bernama `main`).
 
 ## Usulan truk + papan upgrade + hambatan (26 Des 2026) — DISETUJUI PEMILIK, dikerjakan sesi 26 Des 2026
-**Toko Olahan: tetap menghadap ke selatan** (keputusan terakhir pemilik, sebelumnya sempat "ke kanan"), papan stok TERPISAH yang ditancap di
-tanah (`stock_board`, `StockArea` 2,2 × 1,6) di depan toko. Prompt 18 + skema sudah disesuaikan dan diuji di kamera game (`prompt_chatgpt/18_contoh_kamera.jpg`):
-toko di (−9,4, −5,6), papan di z +1,75, TARUH di x −2,05, pembeli di kanan.
+**Toko Olahan: tetap menghadap ke selatan** (keputusan terakhir pemilik), papan stok **menempel di muka toko** (`StockArea`) seperti prompt 18 semula dan uji
+`preview/32_uji_papan_stok.jpg`. Papan tancap di tanah hanya untuk toko yang menghadap ke kanan, jadi TIDAK dipakai.
 Gambar: `preview/33_usulan_truk_papan_denah.jpg`, `preview/33_usulan_truk_papan_layar.jpg`.
 - **Truk**: mundur masuk lewat gerbang TRUK (x 9,2..11,6), parkir di (10,4, −9,05), petak ISI TRUK (8,3, −8,1), papan pesanan (8,0, −9,75).
   Pad "Pangkalan Truk" 1,5 rb setelah Peternakan Sapi (Farm Lv4). Isi: 2–3 produk yang sudah terbuka, ±2–3 kali angkut tas pemain.
