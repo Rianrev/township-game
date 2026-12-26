@@ -46,7 +46,11 @@ const { chromium } = require('playwright');
         if (open) { const m = PRODUCERS[item](); sell(item, Math.min(m.phys, K / 2 / m.use), carry(w)); }
       }
       for (const [val, left] of jobs.sort((a, b) => b[0] - a[0])) { const n = Math.min(hand, left); sum += n * val; hand -= n; }
-      return Math.max(sum, 0.4) * (lv('worker_truck') ? 1 + 0.2 * (1 + ((PJ.WORKER_LEVELS || [])[lv('wup_truck')]?.[2] || 0)) : lv('truck') ? 1.1 : 1);
+      // order truck: the reward of ORDER (goods in seconds of production per farm level, measured 26 Dec 2026), one truck in about
+      // 250 s; without Pegawai Truk the player fills every second one
+      const goods = [2.3, 2.3, 2.3, 2.3, 3.7, 13.3, 21.5, 25.9, 25.2][lv('farm')], W = (PJ.WORKER_LEVELS || [])[lv('wup_truck')]?.[2] || 0;
+      const order = lv('truck') ? (1 + (lv('worker_truck') ? W : 0)) * (PJ.ORDER.itemMult * goods + PJ.ORDER.bonus) * PJ.totalProduction() / 250 * (lv('worker_truck') ? 1 : 0.5) : 0;
+      return Math.max(sum, 0.4) + (ov.noTruck ? 0 : order);
     };
     if (check) { // the fit: Farm Lv7, workers all at one level
       Object.assign(L, check); return [0, 2, 3, 5, 6, 8, 9, 11, 12, 14].map((i) => { for (const k of Object.keys(WAY)) L['wup_' + k] = i; return [i + 1, Math.round(income(false))]; });

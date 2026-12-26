@@ -247,10 +247,11 @@ const CAKE_SHARE = 0.5; // share of the eggs that is made into cake (as CHEESE_S
 // Order truck (Pesanan Truk, owner 26 Dec 2026): it backs in through its own gate between checkout 4 and the cheese factory,
 // cab to the road, and waits `wait` s for an order of 2-3 products, about ORDER.bags × the player's bag in all. Filled:
 // every item pays `itemMult` × its price plus `bonus` s of the farm's income; not filled in time: what is loaded pays the
-// plain price, nothing is lost. The next truck comes after `away` s. Simulation (income +22% on average): 1 jt/s at min 87
-// (95 without the truck), 10 jt/s at min 151 (196).
+// plain price, nothing is lost. The next truck comes after `away` s. Lowered 26 Dec 2026 (owner: nobody should sit and wait
+// for the truck; it was 2× and 60 s): an order is worth 23 s of the farm's income at Farm Lv4, 57 s at Lv8 and 113 s with the
+// UFO (before: 65, 112 and 218 s), while a truck comes about every 4 minutes.
 const DOCK = { x: 10.4, z: -9.05, pad: { x: 8.3, z: -8.1, w: 1.7, d: 1.5 }, board: { x: 8.0, z: -9.75 } };
-const ORDER = { wait: 240, away: 150, bags: 1.8, perItem: 60, itemMult: 2, bonus: 60 };
+const ORDER = { wait: 240, away: 150, bags: 1.8, perItem: 60, itemMult: 1.5, bonus: 20 };
 const PLANT_TIERS = { mill: MILL_TIERS, creamery: CREAMERY_TIERS, bakery: BAKERY_TIERS }; // building levels of `plantTier` pads
 
 // Prices of Upgrade Pegawai, level 2-19 (from preview/sim_tempo.js, see NEXT_STEPS.md)
@@ -263,6 +264,12 @@ const WUP = {
   creamery: [8e4, 8e5, 6e6, 8e6, 1e7, 1.2e7, 2.5e7, 4e7, 6e7, 1.2e8, 2e8, 4e8, 6e8, 8e8, 1.2e9, 3e9, 7e9, 1.2e10],
   bakery: [6e5, 3e6, 1.5e7, 2e7, 2.5e7, 4e7, 6e7, 8e7, 1.5e8, 2.5e8, 4e8, 6e8, 1e9, 1.2e9, 2e9, 5e9, 1.2e10, 2e10],
 };
+
+// Upgrades only on the Papan Upgrade (owner, 26 Dec 2026, to try it out): true brings the upgrade pads next to the buildings
+// back. New buildings are always bought on their own land.
+const GROUND_PADS = false;
+const BUILDINGS = new Set(['coop', 'cow', 'mill', 'creamery', 'bakery', 'truck']);
+const boardOnly = (d) => d.board || (!GROUND_PADS && !BUILDINGS.has(d.id));
 
 // Unlockable things. pos = pad centre, w/d = pad size.
 const DEFS = [
@@ -2040,6 +2047,7 @@ function setFence(x0, x1, z1) {
 // mask: the rectangles of the land shown, blurred and cut at half (alphaTest 0.5 on the mask), so the outer and the
 // inner corners are rounded as in ChatGPT's preview and overlaps merge. Texture UVs follow the world (setSurfaceUV);
 // the mask uses the second UV set (uv1).
+const withPads = () => GROUND_PADS, noPads = () => !GROUND_PADS;
 const DIRT = [
   [1, -3.1, 1.6, 3.8, 2.4], // in front of the rice shelf: its TARUH pad
   [3, 1.2, 1.6, 5.0, 2.4], // ...the egg shelf's
@@ -2047,11 +2055,11 @@ const DIRT = [
   [3, 0.4, 3.9, 3.8, 1.8, 6], [6, 1.6, 3.9, 3.8, 1.8, 8], [8, 9.4, 7.7, 6.2, 3.4, 9], [9, 10.7, 13.9, 6.2, 3.4], // between the egg shelf and the coop: crate and (west of it) the pick-up pad
   [4, 8.65, 3.6, 2.5, 4.0, 6], [6, 12.65, 4.6, 2.5, 4.0, 8], [8, 17.45, 10.6, 2.6, 6.4, 9], [9, 20.15, 14.1, 2.6, 6.4], [6, 9.6, 1.9, 7.4, 2.6], // west of the barn: crate and pick-up pad
   [3, -3.4, 7.6, 1.8, 9.2], [6, -2.9, 7.6, 2.8, 9.2], // between the field and the coop, down to the rows behind them
-  [3, COOP.x, 10.9, 9.6, 2.1, 6], [6, COOP.x + 1.2, 10.9, 9.6, 2.1, 8], [8, 10.2, 17.3, 9.6, 2.1, 9], [9, 11.5, 23.5, 9.6, 2.1], // coop upgrades
-  [4, -4.6, 13.55, 13.6, 2.1], [6, -3.6, 13.55, 14.8, 2.1, 8], [8, -4.4, 13.55, 14.0, 2.1], [8, 10.2, 19.9, 6.6, 2.1, 9], [9, 11.5, 26.1, 6.6, 2.1], // worker upgrades behind the field and the coop
-  [4, 6.9, 7.1, 1.8, 8.2, 6], [6, 8.9, 7.6, 3.4, 9.2, 8], // east of the coop, down to the barn's upgrades
-  [4, 12.15, 9.6, 12.3, 2.1, 6], [6, 15.4, 10.6, 14.0, 2.1, 8], [8, 20.2, 18.3, 14.0, 2.1, 9], [9, 22.9, 21.8, 14.0, 2.1], // barn upgrades
-  [4, PASTURE.x + 3.5, 12.1, 3.6, 2.1, 6], [6, PASTURE.x + 7.5, 13.1, 3.6, 2.1, 8], [8, 22.3, 20.8, 3.6, 2.1, 9], [9, 25.0, 24.3, 3.6, 2.1], // barn worker upgrades
+  [3, COOP.x, 10.9, 9.6, 2.1, 6, withPads], [6, COOP.x + 1.2, 10.9, 9.6, 2.1, 8, withPads], [8, 10.2, 17.3, 9.6, 2.1, 9, withPads], [9, 11.5, 23.5, 9.6, 2.1, 0, withPads], // coop upgrades
+  [4, -4.6, 13.55, 13.6, 2.1, 0, withPads], [6, -3.6, 13.55, 14.8, 2.1, 8, withPads], [8, -4.4, 13.55, 14.0, 2.1, 0, withPads], [8, 10.2, 19.9, 6.6, 2.1, 9, withPads], [9, 11.5, 26.1, 6.6, 2.1, 0, withPads], // worker upgrades behind the field and the coop
+  [4, 6.9, 7.1, 1.8, 8.2, 6, withPads], [6, 8.9, 7.6, 3.4, 9.2, 8, withPads], // east of the coop, down to the barn's upgrades
+  [4, 12.15, 9.6, 12.3, 2.1, 6, withPads], [6, 15.4, 10.6, 14.0, 2.1, 8, withPads], [8, 20.2, 18.3, 14.0, 2.1, 9, withPads], [9, 22.9, 21.8, 14.0, 2.1, 0, withPads], // barn upgrades
+  [4, PASTURE.x + 3.5, 12.1, 3.6, 2.1, 6, withPads], [6, PASTURE.x + 7.5, 13.1, 3.6, 2.1, 8, withPads], [8, 22.3, 20.8, 3.6, 2.1, 9, withPads], [9, 25.0, 24.3, 3.6, 2.1, 0, withPads], // barn worker upgrades
   [1, -9.6, -4.75, 3.0, 10.2], // north-west plaza (the Toko Olahan, Papan Upgrade at its south end)
   [1, -6.6, -0.95, 3.0, 2.6],
   [1, UPGRADE_BOARD.pad.x, 1.0, 3.6, 2.7], // the pad of Papan Upgrade
@@ -2063,7 +2071,8 @@ const DIRT = [
   [4, 5.6, -1.9, 2.8, 3.0], // ...behind the milk shelf
   [1, gateX(GATES.in), -10.9, 2.4, 2.6], // the way in
   [1, gateX(GATES.out), -10.6, 2.4, 3.2], // the way out
-  [5, -15.3, 6.2, 3.6, 21.4], // rice mill yard, its pallet and the row of its upgrades
+  [5, -15.3, 6.2, 3.6, 21.4, 0, withPads], // rice mill yard, its pallet and the row of its upgrades
+  [5, -15.3, 0.75, 3.6, 10.5, 0, noPads], // ...without that row
   [5, -13.6, -0.2, 2.6, 2.6], // ...the GILING pad, joined to the plaza
   // the ways to the pens of Farm Lv8 and Lv9
   [8, 16.1, 13.0, 2.2, 13.0, 9], [8, 5.6, 4.9, 4.4, 6.6, 9], [8, 13.0, 5.0, 10.0, 3.4, 9],
@@ -2076,7 +2085,7 @@ const DIRT = [
   [6, 8.9, 0.6, 2.0, 2.4], // ...the way round the pasture's corner to the barn's crate
   [7, -8.7, 18.1, 10.8, 5.2], // bakery: the building, its pallet, AMBIL KUE (joined to the mill's yard) and ADON
   [7, -2.9, 16.8, 2.8, 7.0], // ...the way down from the coop
-  [7, 1.9, 17.5, 9.0, 4.2], // ...its two rows of upgrades
+  [7, 1.9, 17.5, 9.0, 4.2, 0, withPads], // ...its two rows of upgrades
 ];
 const DIRT_PX = 10; // mask texels per metre
 const DIRT_BLUR = 5; // box blur radius in texels (3 passes): about 0.6 m corner radius
@@ -2128,9 +2137,9 @@ let farmShown = 0; // farm level whose land is shown (lags behind during the Per
 function showLand(lv, animate) {
   farmShown = lv;
   showDeco(lv, animate).catch((e) => console.warn('decoration not shown', e));
-  DIRT.forEach(([l, , , , , until], i) => {
+  DIRT.forEach(([l, , , , , until, when], i) => {
     const g = dirtGrow[i];
-    if (until && lv >= until) { if (g.k || g.t) { g.k = g.t = 0; dirtDirty = true; } return; }
+    if ((until && lv >= until) || (when && !when())) { if (g.k || g.t) { g.k = g.t = 0; dirtDirty = true; } return; }
     if (g.k > 0 || g.t > 0 || l > lv) return;
     if (animate) { g.t = 1e-6; g.delay = rand(0, 0.25); } else g.k = 1;
     dirtDirty = true;
@@ -4843,22 +4852,19 @@ function syncWorkers(kind, animate) {
 
 // ================= Customers =================
 // A customer comes in through the west gate (MASUK), walks down the west side of the checkout, takes what is on their
-// shopping list (1-3 products, more often the ones with a full shelf) from the back of the shelves, queues
+// shopping list (1-3 products, any of them in any order) from the back of the shelves, queues
 // at the checkout lane with the shortest queue, pays there and leaves through the gate behind the checkouts (KELUAR).
 const customers = [];
+const BORED = 10; // s at empty shelves until a buyer wants something else
 function unlockedCount() { return DEFS.reduce((s, d) => s + (state.levels[d.id] || 0), 0); }
+// Every product is as likely as any other, and so is the shelf they go to first (owner, 26 Dec 2026: they always came to the padi
+// or beras first, and more often the fuller its shelf was, so the player only carried that). The racks of the Toko Olahan
+// are one stop.
 function shoppingList(u) {
-  const pool = stallList();
-  const n = randInt(1, Math.min(3, pool.length));
-  const picked = [];
-  while (picked.length < n) {
-    const total = pool.reduce((s, st) => s + 1 + st.table.count, 0);
-    let r = Math.random() * total, k = 0;
-    while (k < pool.length - 1 && (r -= 1 + pool[k].table.count) > 0) k++;
-    picked.push(pool.splice(k, 1)[0]);
-  }
-  picked.sort((a, b) => a.x - b.x); // from west to east, the way they walk in: the Toko Olahan first
-  return picked.map((stall) => ({ stall, want: stall.maxWant(u), got: 0 }));
+  const mix = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = randInt(0, i); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const pool = mix(stallList()), picked = pool.slice(0, randInt(1, Math.min(3, pool.length)));
+  const stops = mix([picked.filter((s) => s.rack), ...picked.filter((s) => !s.rack).map((s) => [s])]);
+  return stops.flat().map((stall) => ({ stall, want: stall.maxWant(u), got: 0 }));
 }
 class Customer {
   constructor(u) {
@@ -4922,6 +4928,10 @@ class Customer {
     // or when another shelf on the list has stock (with nothing anywhere they keep waiting)
     const elsewhere = this.list.some((o, j) => j !== this.li && o.got < o.want && o.stall.table.count > 0);
     if (e.got >= e.want || (this.waitT > 2.5 && (this.basket > 0 || elsewhere))) this.nextShelf();
+    else if (this.waitT > BORED) { // nothing they came for is there: they take something else, or the farm would stand still
+      const other = stallList().filter((o) => o.table.count > 0 && !this.list.some((l) => l.stall === o));
+      if (other.length) { this.list.push({ stall: other[randInt(0, other.length - 1)], want: Math.min(e.want, this.want), got: 0 }); this.nextShelf(); }
+    }
     return r;
   }
   nextShelf() {
@@ -5048,7 +5058,7 @@ function priceOf(d) {
   return d.prices ? d.prices[L] : d.price;
 }
 // pads on land the farm hasn't opened yet stay hidden
-const isVisible = (d) => !d.board && levelOf(d.id) < maxLevel(d) && d.req.every((r) => levelOf(r) > 0) && (!d.farm || farmShown >= d.farm);
+const isVisible = (d) => !boardOnly(d) && levelOf(d.id) < maxLevel(d) && d.req.every((r) => levelOf(r) > 0) && (!d.farm || farmShown >= d.farm);
 // Upgrade Kandang waits for Perluas Farm when the next building needs a bigger farm
 function farmNeed(d) {
   if (d.field) { // Perluas Sawah: the next 4 plots need room on the farm
@@ -5210,11 +5220,10 @@ function completeUnlock(d, n = 1) {
 let hold = null; // what holds the farm up now (see Yang menghambat)
 // ================= Papan Upgrade =================
 // One board north of the field with every upgrade in a list (owner, 26 Dec 2026; it replaced the 13 pads of the old plaza,
-// `board` in DEFS). Standing on its pad opens the list; the pads next to the buildings still work, both change the same
-// levels. Each row shows the income before → after and how soon the price is earned back. The board itself is made here
+// `board` in DEFS). Standing on its pad opens the list; the pads next to the buildings (hidden now, see GROUND_PADS)
+// change the same levels. Each row shows the income before → after and how soon the price is earned back. The board itself is made here
 // until the `upgrade_board` model (task 18) comes. New buildings are bought on their own land, not here.
 const upg = { open: false, armed: true, mult: 1, tab: 'all', rows: new Map(), order: [], sortT: 0, drawT: 0, seen: new Set(), pad: null, el: $('upgrades'), list: $('upgradeList') };
-const BUILDINGS = new Set(['coop', 'cow', 'mill', 'creamery', 'bakery', 'truck']);
 const listed = (d) => !BUILDINGS.has(d.id) && levelOf(d.id) < maxLevel(d) && d.req.every((r) => levelOf(r) > 0) && (!d.farm || farmLevel() >= d.farm);
 const WORKER_GROUP = { field: 'rice', mill: 'rice', coop: 'egg', cow: 'milk', creamery: 'keju', bakery: 'kue' };
 const TIER_GROUP = { egg: 'egg', milk: 'milk', mill: 'rice', creamery: 'keju', bakery: 'kue' };
@@ -5367,7 +5376,7 @@ function updateUpgrades(dt) {
   if (upg.drawT <= 0) { upg.drawT = 0.4; drawUpgrades(upg.sortT <= 0 && upg.list.scrollTop < 8); }
 }
 // something new on the board that the money is enough for and that was not there when it was last open: for the arrow
-const newOnBoard = () => DEFS.some((d) => d.board && listed(d) && !(d.inf && levelOf(d.id) > 0) && !isLocked(d) && !upg.seen.has(d.id + levelOf(d.id)) && state.money >= priceOf(d) - (state.paid[d.id] || 0));
+const newOnBoard = () => DEFS.some((d) => boardOnly(d) && listed(d) && !(d.inf && levelOf(d.id) > 0) && !isLocked(d) && !upg.seen.has(d.id + levelOf(d.id)) && state.money >= priceOf(d) - (state.paid[d.id] || 0));
 function buildUpgradeBoard() {
   const g = asset('upgrade_board'); g.position.set(UPGRADE_BOARD.x, 0, UPGRADE_BOARD.z); scene.add(g);
   const FW = 2.9, FH = 1.5; // SignArea in the model's units (Ukuran.json); it keeps its place and tilt, the game draws on it
