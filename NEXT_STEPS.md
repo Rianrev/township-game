@@ -56,17 +56,22 @@ Gambar: `preview/33_usulan_truk_papan_denah.jpg`, `preview/33_usulan_truk_papan_
   - **NOMOR 3 TERPASANG**: bagian "Yang menghambat" (`holdChecks`, angka di `HOLD`) dan `tidyLabels` (urutan penting di `LABEL_RANK`; yang
     bertabrakan disembunyikan, gelembung pembeli naik dulu). PENUH menyatu dengan label pemain. Gambar: `preview/36_hambatan_label.jpg`.
 
-## Usulan perluasan tanah (26 Des 2026) — MENUNGGU PERSETUJUAN, kode game belum diubah
-Kata pemilik: tanah saat di-upgrade lebih luas dari nilai sekarang, untuk tambahan bangunan; "lokasi bangunan sekarang juga agak bergeser".
-Gambar: `preview/37_usulan_perluasan_tanah.jpg`. Purwarupa: `preview/purwarupa_37/tanah_luas.patch` (terhadap `js/main.js`; baris PJ di dalamnya hanya untuk uji).
-- Luas Lv1–9: 250 / 328 / 580 / 986 / 1260 / 1462 / 1656 / 1861 / 2098 m² (sekarang 250 / 279 / 482 / 850 / 1016 / 1100 / 1179 / 1269 / 1354). Harga tetap.
-- **Syarat pemilik: harus ada level maksimal, tanah tidak terus melebar.** Batasnya Farm Lv9 (2.098 m², pagar x −17,8..36, z −11..28). Jangan menambah level;
-  bangunan baru masuk ke tiga lahan kosong di gambar.
-- Desa di timur (peta 14, x > 29, z > −12) digeser 11,5 m ke timur, kalau tidak farm menimpanya.
-- Usul geser sekali saja saat Farm Lv6: sapi +4 m timur dan +1 m selatan (di Lv4 belum muat), ayam +1,2 m, Pabrik Keju +4 m (terbuka di Lv6, jadi langsung di
-  tempat baru). Yang lain tetap.
-- Kalau disetujui: ukur penghasilan sebelum/sesudah (jalan pegawai lebih jauh), periksa rute pegawai, jalan tanah, simpanan lama, animasi.
-- Judul PAPAN UPGRADE tertutup atap merah papannya kalau dilihat dari kamera: ikut diperbaiki.
+## Perluasan tanah + kandang bergeser (26 Des 2026) — SUDAH DIPASANG, disetujui pemilik ("Saya setuju, pasang perluasan tanah sampai Lv9")
+- Luas Lv1–9: 250 / 328 / 580 / 986 / 1260 / 1462 / 1656 / 1861 / 2098 m² (dulu 250 / 279 / 482 / 850 / 1016 / 1100 / 1179 / 1269 / 1354). Harga tetap.
+- **Syarat pemilik: harus ada level maksimal, tanah tidak terus melebar.** Batasnya Farm Lv9 (pagar x −17,8..36, z −11..28). Jangan menambah level;
+  bangunan baru masuk ke lahan kosong (`preview/37_usulan_perluasan_tanah.jpg`): A x 25..35 z −10..4, B x 25..35 z 6..18, C x 0..22 z 18,5..27.
+- **Bergeser sekali, saat Farm Lv6 dibeli** (`PENS`, `placePens`, `movePens`): kandang ayam +1,2 m timur, kandang sapi +4 m timur dan +1 m selatan, dengan
+  pad upgrade-nya (`pen` di DEFS) dan jalan tanahnya (angka keenam di `DIRT` = level yang menghapusnya). Simpanan Lv6+ langsung di tempat baru.
+  Pabrik Keju tetap satu tempat, 4 m lebih ke timur dari dulu. `LAYOUT_VERSION` 9 (pemain mulai lagi di titik awal; level dan uang tetap).
+- Desa di timur (peta 14) ikut mundur 11,5 m lewat kode, berkas petanya tidak diubah.
+- Jalan pegawai lebih jauh: tanpa imbangan Pegawai Sapi turun dari 119 ke 103 susu/menit (Farm Lv6). `pace` 1,35 untuk Pegawai Sapi dan Pegawai Keju
+  mengembalikannya ke 121. Ayam, giling, truk sama seperti dulu.
+- Uji headless: Lv3–9 tidak ada bangunan/pad di luar pagar atau bertumpuk, animasi Lv5 → Lv6, level simpanan tetap, truk, lalu lintas, label.
+
+## Model toko (tugas 18) sudah datang: `assets/models/tugas18/` (26 Des 2026)
+- Lolos periksa: segitiga, ukuran, `DropPoint` / `PickPoint` / `StockArea` / `SignArea`, satu material. `.json` base64 sudah dibuat.
+- **Sudah dipakai:** `upgrade_board` (menggantikan papan sementara, judulnya sekarang terbaca) dan ikon `upgrade`. `shop_1..5` dan ikon `shop` BELUM.
+- `SignArea` / `StockArea`: ganti geometrinya dengan `PlaneGeometry` sesuai ukuran, tempat dan kemiringan node dipertahankan (lihat `buildUpgradeBoard`).
 
 ## Urutan kerja berikutnya (dibahas 26 Des 2026)
 Kata pemilik: Cadangan simpanan nanti saja; Toko Olahan menunggu model ChatGPT; Papan Upgrade (versi pintar) dan Dapur Kue dulu; pesan "yang
