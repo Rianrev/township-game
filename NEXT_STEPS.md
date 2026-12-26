@@ -7,8 +7,11 @@
   MASUK); papan upgrade di area itu "dijadikan papan upgrade saja"; lalu "jangan stand seperti itu, kita buat khusus bangunan toko
   olahan". Prompt modelnya: `prompt_chatgpt/18_toko_olahan.md` + `18_skema_toko.png` (`shop_1..5`, `upgrade_board`, ikon `shop`,
   `upgrade`). MENUNGGU `Panen_Jaya_18.zip`.
-- **Belum dijawab pemilik**: (1) Papan Upgrade = satu papan yang membuka daftar (tafsiran Claude) atau petak biasa yang dipindahkan;
-  (2) beras ikut masuk toko atau tidak (prompt memakai keju + kue saja); (3) persetujuan memasang.
+- **Dijawab pemilik (26 Des)**: Papan Upgrade = satu papan yang membuka daftar. Toko menjual "semua hasil produksi", dan modelnya
+  tidak boleh bergantung pada tumpukan barang tetapi stok harus terlihat → stok = ikon + angka + garis di papan stok (`StockArea`,
+  digambar game, "HABIS" merah kalau 0); barang masuk lewat `DropPoint`, keluar lewat `PickPoint`; tidak ada rak per produk.
+- **Belum dijawab**: (1) "semua" = beras + keju + kue (tafsiran Claude: Meja Beras hilang setelah toko dibuka) atau telur + susu mentah
+  juga; model cocok untuk keduanya; (2) persetujuan memasang.
 - **Usulan denah** (`preview/31_usulan2_toko_olahan_*.jpg`; versi pertama dengan Meja Kue terpisah: `31_usulan_dapur_kue_denah.jpg`):
   - Dapur di selatan sawah: pintu hasil (−9,0, 17,2), ADON (−6,4, 19,6), AMBIL KUE (−11,85, 17,2), 6 pad upgrade x −1,0 / 1,9 / 4,8,
     z 16,2 / 18,4. Farm Lv7 z1 19 → 21, Lv8 x1 24,5 → 23 (Lv9 tetap).
