@@ -1,5 +1,10 @@
 # Catatan untuk sesi berikutnya
 
+## Jalur drone (26 Des 2026) — USULAN, menunggu persetujuan pemilik
+Gambar: `preview/46_usulan_jalur_drone.jpg`. Terukur: dengan semua pegawai drone, ada drone yang bertumpuk selama 51 (drone) sampai 57 (Drone Emas) dari 60 detik.
+Usul: tempat tunggu sendiri-sendiri (truk terpisah), jalur kanan, tiga ketinggian (bawah membawa barang, tengah kosong, atas truk), titik taruh terpisah di toko,
+jalur telur memutari Dapur Kue, dan saling menghindar di persilangan yang tersisa (kue dan padi). Target di bawah 5 detik per menit, antaran tetap.
+
 ## Portal DIHAPUS, Drone Emas TERPASANG, UFO MENUNGGU MODEL (26 Des 2026, permintaan pemilik)
 Pemilik: penempatan portal aneh dan "malah mempersulit untuk membawa item oleh player". Disetujui ("boleh tuh"): Drone Emas, lalu UFO sebagai level maksimal.
 Gambar: `preview/45_drone_emas.jpg`. Bagian di bawah yang menyebut portal sudah tidak berlaku.
