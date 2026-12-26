@@ -164,3 +164,15 @@ html, body {
   border-radius: 4px; background: #5fd34a; border: 2px solid #2f8f25; box-shadow: 0 2px 4px rgba(0,0,0,.3);
   transition: transform .6s cubic-bezier(.45, -0.35, .75, 1); will-change: transform; z-index: 50; pointer-events: none;
 }
+/* the order of the truck that is waiting (OrderTruck.drawCard) */
+#truckCard {
+  position: fixed; left: calc(env(safe-area-inset-left) + 8px); top: calc(env(safe-area-inset-top) + 64px); z-index: 5; pointer-events: none;
+  background: rgba(23,60,102,.92); border: 2px solid #fff; border-radius: 12px; padding: 4px 10px 4px 6px; color: #fff;
+  font: 700 14px/24px "Poppins", "Trebuchet MS", sans-serif; box-shadow: 0 3px 0 rgba(0,0,0,.2);
+}
+#truckCard.hidden { display: none; }
+#truckCard div { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+#truckCard img { width: 22px; height: 22px; object-fit: contain; }
+#truckCard .ok { color: #9be86f; }
+#truckCard .pay { color: #ffe26e; }
+#truckCard .late { color: #ffb08a; }

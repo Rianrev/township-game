@@ -69,7 +69,8 @@ const PASTURE = { x: 10.0, z: 4.6 }; // 1 m further east than before 19 Dec 2026
 // Two gaps in the top fence (owner, 26 Dec 2026): buyers come in on the west, straight down the aisle, and leave in the
 // middle, right behind the checkouts, so nobody walks past checkout 1 on the way in. The way out is not in the east
 // corner because the farm is only 2 m wide there at first. Only buyers use them: the player stays inside (BOUNDS).
-const GATES = { in: { x0: -5.4, x1: -3.4 }, out: { x0: -0.6, x1: 1.4 } };
+// `truck`: a third one, only there once Pangkalan Truk is bought (owner, 26 Dec 2026).
+const GATES = { in: { x0: -5.4, x1: -3.4 }, out: { x0: -0.6, x1: 1.4 }, truck: { x0: 9.2, x1: 11.6 } };
 const gateX = (g) => (g.x0 + g.x1) / 2;
 const FENCE_WOOD = 0xc58247, FENCE_WHITE = 0xfff9e9; // fence colours (task 09 Palet.json): outer fence and coop, pasture
 // Market (pasar swalayan): the stalls are shelves; buyers take what is on their shopping list from the
@@ -164,6 +165,13 @@ const CREAMERY_TIERS = [
 const CREAMERY_UP = (i) => ({ x: [19.2, 16.4, 13.6][i % 3], z: i < 3 ? -7.6 : -9.5, w: 2.2, d: 1.7 });
 // share of the milk that is made into cheese, for "+X/detik" and the balance (on the farm it depends on where the milk goes)
 const CHEESE_SHARE = 0.5;
+// Order truck (Pesanan Truk, owner 26 Dec 2026): it backs in through its own gate between checkout 4 and the cheese factory,
+// cab to the road, and waits `wait` s for an order of 2-3 products, about ORDER.bags × the player's bag in all. Filled:
+// every item pays `itemMult` × its price plus `bonus` s of the farm's income; not filled in time: what is loaded pays the
+// plain price, nothing is lost. The next truck comes after `away` s. Simulation (income +22% on average): 1 jt/s at min 87
+// (95 without the truck), 10 jt/s at min 151 (196).
+const DOCK = { x: 10.4, z: -9.05, pad: { x: 8.3, z: -8.1, w: 1.7, d: 1.5 }, board: { x: 8.0, z: -9.75 } };
+const ORDER = { wait: 240, away: 150, bags: 1.8, perItem: 60, itemMult: 2, bonus: 60 };
 const PLANT_TIERS = { mill: MILL_TIERS, creamery: CREAMERY_TIERS }; // building levels of `plantTier` pads
 
 // Unlockable things. pos = pad centre, w/d = pad size.
@@ -216,6 +224,10 @@ const DEFS = [
   { id: 'worker_mill', name: 'Pegawai Giling', icon: '👨‍🌾', price: 2000, req: ['mill'], farm: 5, ...MILL_UP(11.0), toast: 'Pegawai giling mulai kerja! Beras diantar ke meja 🍚' },
   // named "… Giling" (owner, 20 Dec 2026): they stand near the Pegawai Sawah pads, which had the same names
   ...workerUpgrades('mill', 'giling', { spd: [2500, 1e4, 5e4, 4e5, 4e6], bag: [700, 3000, 1.5e4, 6e4, 3e5, 1.5e6, 6e6, 2e7] }, [MILL_UP(0).x, 13.1], [MILL_UP(0).x, 15.2], 5, ' Giling'),
+  // order truck: the pad stands where the truck will park. Its worker and upgrades are only on the Papan Upgrade (`board`)
+  { id: 'truck', name: 'Pangkalan Truk', icon: '🚚', price: 1500, req: ['cow'], farm: 4, x: DOCK.x, z: DOCK.z + 0.4, w: 2.2, d: 1.9, toast: 'Pangkalan truk dibuka! Penuhi pesanannya, bonusnya besar 🚚' },
+  { id: 'worker_truck', name: 'Pegawai Truk', icon: '👨‍🌾', price: 1.5e4, req: ['truck'], board: true, toast: 'Pegawai truk membantu mengisi pesanan! 🚚' },
+  ...workerUpgrades('truck', 'truk', { spd: [2500, 1e4, 5e4, 4e5, 4e6], bag: [700, 3000, 1.5e4, 6e4, 3e5, 1.5e6, 6e6, 2e7] }, null, null, 0, ' Truk'),
   // cheese factory (north of the pasture, Farm Lv6): the building where it will stand, then its upgrades north of it
   { id: 'creamery', name: 'Pabrik Keju', icon: '🧀', price: 2e4, req: ['worker_cow'], farm: 6, x: CREAMERY.x + 2.1, z: CREAMERY.z, w: 2.6, d: 2.2, toast: () => `Pabrik keju dibuka! Meja Keju mulai di Lv ${1 + levelOf('up_keju')}, setara Meja Susu 🧀` },
   { id: 'creamery_lv', name: 'Pabrik Keju', icon: '🏠', prices: [8e4, 8e5, 1e7, 2e8], plantTier: 'creamery', req: ['creamery'], farm: 6, ...CREAMERY_UP(0) },
@@ -226,7 +238,7 @@ const DEFS = [
 ];
 function workerUpgrades(kind, who, prices, spdAt, bagAt, farm, tag = '') {
   const hire = 'worker_' + kind;
-  const pad = (at) => ({ x: at[0], z: at[1], w: 2.2, d: 1.7, req: [hire], ...(farm ? { farm } : {}) });
+  const pad = (at) => ({ ...(at ? { x: at[0], z: at[1], w: 2.2, d: 1.7 } : { board: true }), req: [hire], ...(farm ? { farm } : {}) });
   return [
     { id: 'wspd_' + kind, name: 'Kecepatan Pegawai' + tag, icon: '⚡', prices: prices.spd, worker: kind, ...pad(spdAt),
       info: (i) => `${oneDecimal(WORKER_SPEEDS[i] / WORKER_SPEEDS[0])}× cepat`, toast: () => `Pegawai ${who} makin cepat! ⚡` },
@@ -1064,6 +1076,15 @@ await Promise.all([...ICON_NAMES, ...ICON_15, ...ICON_16].map(async (n) => {
   img.src = ICON_15.includes(n) ? `${MILL_DIR}Ikon/${n}.png` : ICON_16.includes(n) ? `${CREAMERY_DIR}Ikon/${n}.png` : `assets/models/tugas10/Ikon/${n}.png`;
   try { await img.decode(); ICON_IMG[n] = img; } catch (e) { console.warn('icon not loaded', n); }
 }));
+// icons ChatGPT didn't make: small SVGs in the same colours
+const SVG_ICONS = {
+  truck: '<path d="M6 40h34V16H6z" fill="#e88c2e"/><path d="M6 24h34M6 32h34" stroke="#b8651a" stroke-width="2.5"/><path d="M40 40h19V28l-7-10H40z" fill="#2aa58c"/><path d="M44 22h6.5l5 7H44z" fill="#dff3f7"/><path d="M4 40h56v6H4z" fill="#1d7a68"/><circle cx="18" cy="47" r="7" fill="#33323a"/><circle cx="18" cy="47" r="3" fill="#d8d2c4"/><circle cx="48" cy="47" r="7" fill="#33323a"/><circle cx="48" cy="47" r="3" fill="#d8d2c4"/>',
+};
+await Promise.all(Object.entries(SVG_ICONS).map(async ([n, body]) => {
+  const img = new Image();
+  img.src = 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 64 64">${body}</svg>`);
+  try { await img.decode(); ICON_IMG[n] = img; } catch (e) { console.warn('icon not drawn', n); }
+}));
 // the icon of each buy pad (the emoji in DEFS stay for toasts)
 const PAD_ICON = {
   farm: 'farm', field2: 'rice', up_rice: 'stall', coop: 'chicken', up_egg: 'stall', bag: 'bag', kasir: 'cashier', kasir_spd: 'speed',
@@ -1071,6 +1092,7 @@ const PAD_ICON = {
   up_milk: 'stall', more_hen: 'chicken', hen_feed: 'feed_chicken', coop_lv: 'barn', more_cow: 'cow', cow_feed: 'feed_cow',
   barn_lv: 'barn', worker_cow: 'worker_cow', crew_field: 'worker_field', mill: 'mill', mill_lv: 'mill', mill_spd: 'mill_speed', worker_mill: 'worker_field',
   creamery: 'creamery', creamery_lv: 'creamery', creamery_spd: 'creamery_speed', up_keju: 'stall', worker_creamery: 'worker_cow',
+  truck: 'truck', worker_truck: 'worker_field',
 };
 const padIcon = (d) => PAD_ICON[d.id] ?? (d.id.startsWith('wspd_') ? 'speed' : d.id.startsWith('wbag_') ? 'bag' : 'stall');
 // canvas helpers: an icon centred on (x, y), and text squeezed to a font size and width with the kit's outline
@@ -1655,7 +1677,7 @@ function fenceSide(maxLen, start, dir) {
   fenceSides.push({ posts, endPost, rails, start, dir });
 }
 // a gate's two tall posts and the board between them, leaning back a little towards the camera
-function gateBoard(gate, text, bg, outline) {
+function gateBoard(gate, text, bg, outline, animate = false) {
   const w = gate.x1 - gate.x0, h = 0.46, y = 1.98;
   for (const x of [gate.x0, gate.x1]) { const p = paintFence(asset('fence_post')); p.scale.set(1.3, 2.55, 1.3); p.position.set(x, 0, FENCE.z0); scene.add(p); }
   const g = new THREE.Group(); g.position.set(gateX(gate), y, FENCE.z0 + 0.1); g.rotation.x = -0.35; g.name = 'Gate_' + text;
@@ -1666,6 +1688,7 @@ function gateBoard(gate, text, bg, outline) {
   outlined(ctx, text, W / 2, H * 0.53, '#FFF8E0', outline, H * 0.016);
   const face = new THREE.Mesh(new THREE.PlaneGeometry(w, h * 1.02), boardMat(boardTexture(c))); face.position.z = 0.04;
   g.add(back, face); scene.add(g);
+  if (animate) popIn(g, 0.6, 0.2);
 }
 const lightGrass = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), surfaceMats.grass_inner);
 lightGrass.rotation.x = -Math.PI / 2; lightGrass.position.y = 0.002; lightGrass.receiveShadow = true; lightGrass.renderOrder = GROUND_ORDER.grass_inner;
@@ -1715,6 +1738,7 @@ function setFence(x0, x1, z1) {
     const [sx, sz, len] = sd.start(F);
     const [dx, dz] = sd.dir;
     sd.posts.forEach((p, i) => { const a = i * POST_GAP; p.visible = a < len - 0.45; p.position.set(sx + dx * a, 0, sz + dz * a); });
+    sd.endPost.visible = len > 0; for (const rl of sd.rails) rl.visible = len > 0;
     sd.endPost.position.set(sx + dx * len, 0, sz + dz * len);
     for (const r of sd.rails) { r.position.x = sx + dx * len / 2; r.position.z = sz + dz * len / 2; r.scale.x = Math.max(0.01, len) / PACK_SCALE; }
   }
@@ -1738,7 +1762,7 @@ function setFence(x0, x1, z1) {
   }
   for (const fd of fenceDeco) {
     const sd = fenceSides[fd.side], [sx, sz, len] = sd.start(F), [dx, dz] = sd.dir;
-    // the farm side is +z of the north sides (0, 4 and 5) and -z of the south side, -x of the east and +x of the west side
+    // the farm side is +z of the north sides (0, 4, 5 and 6) and -z of the south side, -x of the east and +x of the west side
     const nx = fd.side === 1 ? -1 : fd.side === 3 ? 1 : 0, nz = fd.side === 0 || fd.side >= 4 ? 1 : fd.side === 2 ? -1 : 0;
     const x = sx + dx * fd.a + nx * fd.off, z = sz + dz * fd.a + nz * fd.off;
     const show = fd.a < len - 0.3 && (fd.off < 0 || isFree(x, z, 0.15));
@@ -1776,6 +1800,9 @@ const DIRT = [
   [5, -15.3, 6.2, 3.6, 21.4], // rice mill yard, its pallet and the row of its upgrades
   [5, -13.6, -0.2, 2.6, 2.6], // ...the GILING pad, joined to plaza column C
   [6, 15.6, -5.7, 10.8, 9.4], // cheese factory: the building, its pallet, AMBIL KEJU, OLAH and its two rows of upgrades
+  [4, 6.0, -5.6, 3.6, 6.0], // to the order truck, east of checkout 4
+  [4, 8.9, -8.6, 5.6, 4.7], // ...its pad ISI TRUK, the order board and the truck
+  [4, gateX(GATES.truck), -10.9, 2.6, 2.4], // ...the way out to the road
   [6, 9.2, -4.0, 4.6, 5.8], // ...Meja Keju, its TARUH pad and its buyers (north)
   [6, 8.9, 0.6, 2.0, 2.4], // ...the way round the pasture's corner to the barn's crate
 ];
@@ -1865,7 +1892,7 @@ const keepOut = [];
 function buildKeepOut() {
   const box = (x, z, w, d, m = 0) => keepOut.push([x - w / 2 - m, x + w / 2 + m, z - d / 2 - m, z + d / 2 + m]);
   for (const [, x, z, w, d] of DIRT) box(x, z, w, d);
-  for (const d of DEFS) box(d.x, d.z, d.w, d.d);
+  for (const d of DEFS) if (!d.board) box(d.x, d.z, d.w, d.d);
   for (const p of LANE_PLACES) box(p.x, p.z, p.w, p.d);
   for (let k = 0; k < FIELD_MAX; k++) { const [x, z] = fieldSlot(k); box(x, z, FIELD.pitch, FIELD.pitch); }
   const egg = BARNS.egg.tiers.at(-1), milk = BARNS.milk.tiers.at(-1);
@@ -2184,7 +2211,10 @@ function updateTraffic(dt) {
       const d = (((o.x - v.x) * v.dir) % L + L) % L;
       if (d < ahead) { ahead = d; aheadSpeed = o.speed; }
     }
-    const want = ahead < TRAFFIC.gap ? Math.min(v.base, aheadSpeed * 0.9) : v.base;
+    // the order truck turning in or out of its gate
+    const tr = v.dir < 0 && truck?.onRoad ? v.x - truck.group.position.x : -1;
+    if (tr > 0 && tr < TRAFFIC.gap + 1.5) { ahead = tr; aheadSpeed = truck.phase === 'drive' ? truck.v : 0; }
+    const want = ahead < TRAFFIC.gap + (tr > 0 ? 1.5 : 0) ? Math.min(v.base, aheadSpeed * 0.9) : v.base;
     v.speed += (want - v.speed) * Math.min(1, dt * 2);
     const step = v.speed * dt;
     v.x += step * v.dir;
@@ -2209,13 +2239,14 @@ function spawnWalkers() {
 }
 function updateWalkers(dt) {
   for (const w of walkers) {
-    w.x += w.speed * w.dir * dt;
+    const stop = w.z > ROAD_Z && truck?.stops(w.x, w.dir); // the order truck crosses the south pavement
+    if (!stop) w.x += w.speed * w.dir * dt;
     if (w.x > WALK.x1) w.x = WALK.x0; else if (w.x < WALK.x0) w.x = WALK.x1;
     const near = Math.abs(w.x - camTarget.x) < WALK.near && Math.abs(w.z - camTarget.z) < WALK.near + 6;
     w.p.root.visible = near;
     if (!near) continue;
     w.p.root.position.x = w.x;
-    animatePerson(w.p, w.speed, dt);
+    animatePerson(w.p, stop ? 0 : w.speed, dt);
   }
 }
 
@@ -2319,11 +2350,11 @@ function layoutFarmPlants() {
   // (the Lv1 paths, the first pads and the first plots are there from the start: taken)
   const early = (d) => !d.farm && d.req.every((q) => q === 'field2');
   DIRT.forEach(([l, x, z, w, d]) => { if (l <= 1) permanent.push(box(x, z, w, d)); });
-  DEFS.forEach((d) => { if (early(d)) permanent.push(box(d.x, d.z, d.w, d.d)); });
+  DEFS.forEach((d) => { if (!d.board && early(d)) permanent.push(box(d.x, d.z, d.w, d.d)); });
   for (let k = 0; k < FIELD.start; k++) { const [x, z] = fieldSlot(k); permanent.push(box(x, z, FIELD.pitch, FIELD.pitch)); }
   const reserved = [
     ...DIRT.filter(([l]) => l > 1).map(([l, x, z, w, d]) => [box(x, z, w, d), () => farmShown >= l]),
-    ...DEFS.filter((d) => !early(d)).map((d) => [box(d.x, d.z, d.w, d.d), () => isVisible(d) || levelOf(d.id) > 0]),
+    ...DEFS.filter((d) => !d.board && !early(d)).map((d) => [box(d.x, d.z, d.w, d.d), () => isVisible(d) || levelOf(d.id) > 0]),
     ...Array.from({ length: FIELD_MAX - FIELD.start }, (_, i) => { const k = i + FIELD.start, [x, z] = fieldSlot(k); return [box(x, z, FIELD.pitch, FIELD.pitch), () => k < plots.length]; }),
   ];
   if (MAP14) {
@@ -2433,12 +2464,13 @@ function buildWorld() {
 
   // outer fence: every side follows the farm level (the north side stays on its line, its ends move)
   const last = FARM_LEVELS[FARM_LEVELS.length - 1], X0 = FENCE_X0_MIN;
-  fenceSide(last.x1 - GATES.out.x1, (f) => [GATES.out.x1, f.z0, f.x1 - GATES.out.x1], [1, 0]); // north, east of the way out
+  fenceSide(last.x1 - GATES.out.x1, (f) => [GATES.out.x1, f.z0, (levelOf('truck') ? GATES.truck.x0 : f.x1) - GATES.out.x1], [1, 0]); // north, east of the way out (up to the truck's gate)
   fenceSide(last.z1 - F.z0, (f) => [f.x1, f.z0, f.z1 - f.z0], [0, 1]); // east
   fenceSide(last.x1 - X0, (f) => [f.x0, f.z1, f.x1 - f.x0], [1, 0]); // south
   fenceSide(last.z1 - F.z0, (f) => [f.x0, f.z0, f.z1 - f.z0], [0, 1]); // west
   fenceSide(GATES.in.x0 - X0, (f) => [f.x0, f.z0, GATES.in.x0 - f.x0], [1, 0]); // north, west of the way in
   fenceSide(GATES.out.x0 - GATES.in.x1, (f) => [GATES.in.x1, f.z0, GATES.out.x0 - GATES.in.x1], [1, 0]); // north, between the gates
+  fenceSide(last.x1 - GATES.truck.x1, (f) => [GATES.truck.x1, f.z0, levelOf('truck') ? f.x1 - GATES.truck.x1 : 0], [1, 0]); // north, east of the truck's gate
   gateBoard(GATES.in, 'MASUK', '#2F9E57', '#1C5A33');
   gateBoard(GATES.out, 'KELUAR', '#D84A3C', '#7A2219');
 
@@ -2466,7 +2498,7 @@ function buildWorld() {
   for (const [x, z] of fixed) for (let i = 0; i < 2; i++) { const a = rand(0, 6.28), d = rand(0.7, 1.2); if (isFree(x + Math.cos(a) * d, z + Math.sin(a) * d, 0.1)) deco(x + Math.cos(a) * d, z + Math.sin(a) * d); }
   const lastLv = FARM_LEVELS.at(-1);
   // the north side's outer side is the pavement: decorations on its farm side only
-  fenceSides.forEach((sd, i) => fenceDecos(i, [lastLv.x1 - GATES.out.x1, lastLv.z1 - F.z0, lastLv.x1 - X0, lastLv.z1 - F.z0, GATES.in.x0 - X0, GATES.out.x0 - GATES.in.x1][i], i === 0 || i >= 4 ? [1] : [1, -1]));
+  fenceSides.forEach((sd, i) => fenceDecos(i, [lastLv.x1 - GATES.out.x1, lastLv.z1 - F.z0, lastLv.x1 - X0, lastLv.z1 - F.z0, GATES.in.x0 - X0, GATES.out.x0 - GATES.in.x1, lastLv.x1 - GATES.truck.x1][i], i === 0 || i >= 4 ? [1] : [1, -1]));
   decorate(fixed);
   buildScatter();
 
@@ -2480,13 +2512,13 @@ function buildWorld() {
 
   // decorative pickup parked on the grass west of the hall (the road has traffic now), cab to +x,
   // three bundles of rice across its bed around StackBase; the wheels stay still while it is parked
-  const truck = asset('truck'); truck.position.set(-8.6, 0, NORTH_Z - 1.0); scene.add(truck); // parked beside the hall, off the road
+  const pickup = asset('truck'); pickup.position.set(-8.6, 0, NORTH_Z - 1.0); scene.add(pickup); // parked beside the hall, off the road
   colliders.push({ x0: -11, x1: -6.2, z0: NORTH_Z - 1.9, z1: NORTH_Z - 0.1 });
   let base = null;
-  truck.traverse((o) => { if (!base && o.name.startsWith('StackBase')) base = o.position; });
+  pickup.traverse((o) => { if (!base && o.name.startsWith('StackBase')) base = o.position; });
   for (const dx of [-0.464, 0, 0.464]) {
     const r = at(makeItem('rice'), (base.x + dx) * PACK_SCALE, base.y * PACK_SCALE, base.z * PACK_SCALE);
-    r.rotation.y = Math.PI / 2; truck.add(r);
+    r.rotation.y = Math.PI / 2; pickup.add(r);
   }
 }
 // "BALAI DESA" on the task 10 hall board
@@ -3543,6 +3575,8 @@ const WORKER_JOBS = {
   // the mill's worker carries sacks from the pallet to the rice shelf (Pegawai Sawah's model for now, owner 20 Dec 2026)
   // Pegawai Giling: the same model in blue (look `job`, 20 Dec 2026), so it is not taken for a Pegawai Sawah
   mill: { type: 'beras', stall: 'rice', who: 'Pegawai_Sawah', look: { job: '#3f8ed8' }, color: 0x3f8ed8, start: new V3(-14.2, 0, 4.6), via: [] },
+  // Pegawai Truk: the same model in teal, see TruckWorker
+  truck: { who: 'Pegawai_Sawah', look: { job: '#17a398' }, color: 0x17a398, start: new V3(6.6, 0, -6.4), via: [] },
   // Pegawai Keju: the same model in yellow, from the cheese pallet to Meja Keju
   creamery: { type: 'keju', stall: 'keju', who: 'Pegawai_Sawah', look: { job: '#f5c518' }, color: 0xf5c518, start: new V3(12.2, 0, -6.4), via: [] },
 };
@@ -3671,6 +3705,295 @@ function payToWallet(value, from) {
   }
 }
 
+// ================= Order truck (Pesanan Truk) =================
+// What a truck can order, one line per product (kue: add a line here). `open`: sold at the moment; `src`: the stack the
+// truck's worker takes it from, `spot`: where that worker stands, `via`: the way from there to TRUCK_HUB; `rate`: how many a
+// second come out (an order never asks for more than ORDER.perItem s of it). The player brings them from the same places.
+const TRUCK_HUB = new V3(6.4, 0, -5.4);
+const TRUCK_GOODS = {
+  rice: { open: () => !milled(), src: () => stalls.rice.table, spot: () => stalls.rice.dropSpot(0.5), via: [[-1.1, 1.8], [-1.1, -1.9], [6.4, -3.6]], rate: () => PRODUCERS.rice().phys },
+  beras: { open: () => !!mill, src: () => mill.stack, spot: () => mill.takeSpot, via: [[-13.7, 4.2], [-5.8, 1.7], [-5.8, -1.9], [6.4, -3.6]], rate: () => Math.min(MILL_PHYS_MAX, PRODUCERS.rice().phys / PRODUCERS.beras().use) },
+  egg: { open: () => !!tray, src: () => tray, spot: () => barns.egg.padSpot, via: [[0.2, 2.7], [3.5, 2.4], [3.5, -1.9]], rate: () => PRODUCERS.egg().phys },
+  milk: { open: () => !!crate, src: () => crate, spot: () => barns.milk.padSpot, via: [[8.3, 1.2], [8.0, 0], [6.8, -2.4]], rate: () => PRODUCERS.milk().phys },
+  keju: { open: () => !!creamery, src: () => creamery.stack, spot: () => creamery.takeSpot, via: [[11.7, -6.5], [8.4, -6.5]], direct: true, rate: () => Math.min(CREAMERY_PHYS_MAX, PRODUCERS.milk().phys * CHEESE_SHARE / PRODUCERS.keju().use) },
+};
+const goodVia = (type) => { const g = TRUCK_GOODS[type]; return [...g.via.map(([x, z]) => new V3(x, 0, z)), ...(g.direct ? [] : [TRUCK_HUB])]; };
+function newOrder() {
+  const pool = Object.keys(TRUCK_GOODS).filter((k) => TRUCK_GOODS[k].open());
+  const n = Math.min(pool.length, pool.length > 2 && Math.random() < 0.35 ? 3 : 2);
+  while (pool.length > n) pool.splice(randInt(0, pool.length - 1), 1);
+  const total = ORDER.bags * player.stack.cap;
+  return pool.map((item) => {
+    const want = Math.min(total / n * rand(0.75, 1.25), ORDER.perItem * TRUCK_GOODS[item].rate());
+    return { item, need: Math.max(5, Math.round(want / 5) * 5) };
+  });
+}
+// The way in and out: `s` metres from where it stands, straight north, a quarter turn (TURN.r) into the westbound lane,
+// then west along it. It backs in along it and drives out the same way.
+const TURN = { z: -11.6, r: 1.8, lane: ROAD_Z + 1.0 };
+TURN.a = DOCK.z - TURN.z; TURN.b = TURN.a + TURN.r * Math.PI / 2;
+const TURN_STOP = TURN.b + 2.2; // how far past the turn it stops before backing in
+function truckAt(s, out) { // → x, z and heading (0 = +x, π/2 = north, π = west)
+  if (s <= TURN.a) return out.set(DOCK.x, DOCK.z - s, Math.PI / 2);
+  if (s >= TURN.b) return out.set(DOCK.x - TURN.r - (s - TURN.b), TURN.lane, Math.PI);
+  const k = (s - TURN.a) / TURN.r;
+  return out.set(DOCK.x - TURN.r + TURN.r * Math.cos(k), TURN.z - TURN.r * Math.sin(k), Math.PI / 2 + k);
+}
+const mmss = (t) => { const n = Math.max(0, Math.ceil(t)); return `${Math.floor(n / 60)}:${String(n % 60).padStart(2, '0')}`; };
+let truck = null;
+class OrderTruck {
+  constructor(animate) {
+    gateBoard(GATES.truck, 'TRUK', '#2F6FB8', '#173C66', animate);
+    setFence(FENCE.x0, FENCE.x1, FENCE.z1); // the fence opens at the gate
+    this.group = new THREE.Group(); scene.add(this.group);
+    const model = asset('truck'); this.group.add(model);
+    this.wheels = []; model.traverse((o) => { if (o.name.startsWith('Wheel_')) this.wheels.push(o); });
+    this.pad = new Pad({ ...DOCK.pad, icon: 'truck', text: 'ISI TRUK' });
+    this.collider = { x0: 1e6, x1: 1e6, z0: 1e6, z1: 1e6 };
+    const B = DOCK.board;
+    colliders.push(this.collider, { x0: B.x - 1.05, x1: B.x + 1.05, z0: B.z - 0.1, z1: B.z + 0.1 });
+    this.buildBoard();
+    if (animate) { popIn(this.board, 0.6, 0.3); popIn(this.pad.group, 0.5, 0.4); }
+    this.card = $('truckCard');
+    this.lines = []; this.dropT = 0; this.v = 0; this.s = 0; this.sig = '';
+    // phases: away → drive (along the road) → back (in) → here → out → away
+    const sv = state.truck;
+    if (sv && sv.phase === 'here' && sv.order?.every((o) => ITEMS[o.item])) {
+      this.setOrder(sv.order); this.park(clamp(sv.t, 1, ORDER.wait));
+      for (const l of this.lines) for (let i = 0; i < Math.min(l.saved || 0, l.need); i++) l.stack.place(makeItem(l.item));
+    } else { this.phase = 'away'; this.t = sv ? clamp(sv.t || 0, 0, ORDER.away) : 0; this.group.visible = false; }
+    this.drawBoard();
+  }
+  saved() {
+    if (this.phase !== 'here') return { phase: 'away', t: this.phase === 'away' ? +this.t.toFixed(1) : this.phase === 'out' ? ORDER.away : 0 };
+    return { phase: 'here', t: +this.t.toFixed(1), order: this.lines.map((l) => ({ item: l.item, need: l.need, got: this.got(l) })) };
+  }
+  // the board beside it (made here, no ChatGPT model yet): the order, the reward, or when the next truck comes
+  buildBoard() {
+    const g = this.board = new THREE.Group(); g.position.set(DOCK.board.x, 0, DOCK.board.z); g.rotation.x = -0.12; scene.add(g);
+    for (const x of [-0.95, 0.95]) g.add(at(boxM(0.12, 1.95, 0.12, 0x8a4f28), x, 0.97, 0));
+    g.add(at(boxM(2.2, 1.42, 0.08, FENCE_WOOD), 0, 1.45, 0));
+    this.face = new THREE.Mesh(new THREE.PlaneGeometry(2.05, 1.27), boardMat(null)); this.face.position.set(0, 1.45, 0.05); g.add(this.face);
+  }
+  reward() { return ORDER.itemMult * this.lines.reduce((t, l) => t + l.need * itemValue(l.item), 0) + ORDER.bonus * totalProduction(); }
+  drawBoard() {
+    const here = this.phase === 'here';
+    const rows = here ? this.lines.map((l) => [itemIcon(l.item), this.got(l), l.need]) : [];
+    const pay = here ? fmt(this.reward()) : '', next = here ? '' : this.phase === 'away' ? mmss(this.t) : this.phase === 'out' ? '...' : 'Datang!';
+    const sig = JSON.stringify([rows, pay, next]);
+    if (sig === this.sig) return;
+    this.sig = sig;
+    const { c, g, W, H } = boardCanvas(2.05 / 1.27, '#173C66', '#FFF0CA');
+    const text = (t, x, y, size, maxW, fill) => { fitFont(g, t, size, maxW); g.fillStyle = fill; g.fillText(t, x, y); };
+    if (here) {
+      text('PESANAN', W / 2, H * 0.155, H * 0.15, W * 0.8, '#FFE26E');
+      const step = rows.length > 2 ? 0.185 : 0.235;
+      rows.forEach(([icon, a, b], i) => {
+        const y = H * ((rows.length > 2 ? 0.34 : 0.38) + step * i), done = a >= b;
+        drawIcon(g, icon, W * 0.2, y, H * (step + 0.02));
+        text(`${a}/${b}${done ? ' ✓' : ''}`, W * 0.6, y, H * (step - 0.03), W * 0.6, done ? '#9BE86F' : '#FFF9E7');
+      });
+      drawIcon(g, 'money', W * 0.2, H * 0.87, H * 0.17);
+      text(pay, W * 0.6, H * 0.875, H * 0.15, W * 0.6, '#FFE26E');
+    } else {
+      drawIcon(g, 'truck', W / 2, H * 0.31, H * 0.46);
+      text('TRUK BERIKUTNYA', W / 2, H * 0.61, H * 0.13, W * 0.86, '#FFF9E7');
+      text(next, W / 2, H * 0.81, H * 0.2, W * 0.8, '#FFE26E');
+    }
+    this.face.material.map?.dispose(); this.face.material.map = boardTexture(c); this.face.material.needsUpdate = true;
+  }
+  // the card under the title while an order waits
+  drawCard() {
+    const on = this.phase === 'here' && !farmAnim;
+    this.card.classList.toggle('hidden', !on);
+    if (!on) return;
+    const img = (n) => `<img src="${ICON_IMG[n]?.src || ''}" alt="">`;
+    const html = `<div class="t${this.t < 30 ? ' late' : ''}">${img('truck')}${mmss(this.t)}</div>`
+      + this.lines.map((l) => { const a = this.got(l); return `<div class="${a >= l.need ? 'ok' : ''}">${img(itemIcon(l.item))}${a}/${l.need}</div>`; }).join('')
+      + `<div class="pay">${img('money')}${fmt(this.reward())}</div>`;
+    if (html !== this.cardHtml) { this.cardHtml = html; this.card.innerHTML = html; }
+  }
+  // each product of the order has its own strip across the bed (1.36 × 1.19 m), the rest of a big order is only counted
+  setOrder(order) {
+    this.clear();
+    const w = 1.36 / order.length;
+    this.lines = order.map((o, i) => {
+      const it = ITEMS[o.item], turn = it.w > w, [a, b] = turn ? [it.d, it.w] : [it.w, it.d], px = a + 0.03, pz = b - (turn ? 0.04 : -0.03);
+      const cols = Math.max(1, Math.floor((w - a) / px + 1e-6) + 1), rows = Math.max(1, Math.floor((1.19 - b) / pz + 1e-6) + 1), layers = Math.max(1, Math.floor(0.8 / it.h));
+      const stack = new Stack(this.group, new V3(-0.64 - 0.68 + w * (i + 0.5), 1.13 * PACK_SCALE, 0), o.need, gridLayout(cols, rows, px, pz, it.h), cols * rows * layers);
+      if (turn) stack.itemRot = () => Math.PI / 2;
+      return { item: o.item, need: o.need, saved: o.got, stack };
+    });
+  }
+  clear() { for (const l of this.lines) l.stack.anchor.removeFromParent(); this.lines = []; }
+  got(l) { return l.stack.count + l.stack.incoming; }
+  line(item) { return this.phase === 'here' ? this.lines.find((l) => l.item === item && l.stack.space > 0) : null; }
+  wants(st) { return this.phase === 'here' && this.lines.some((l) => l.stack.space > 0 && st.has(l.item)); }
+  // up to n items the order still misses, from a carried stack
+  load(st, n) {
+    let k = 0;
+    if (this.phase === 'here') for (const l of this.lines) if (k < n) k += transferType(st, l.stack, l.item, { dur: 0.35, arc: 1.3 }, n - k);
+    return k;
+  }
+  park(t) {
+    this.phase = 'here'; this.t = t; this.s = 0; this.group.visible = true;
+    Object.assign(this.collider, { x0: DOCK.x - 0.8, x1: DOCK.x + 0.8, z0: DOCK.z - 1.45, z1: DOCK.z + 1.45 });
+    this.pose();
+  }
+  pose() {
+    const p = truckAt(this.s, _tmp);
+    this.group.position.set(p.x, 0, p.y); this.group.rotation.y = p.z;
+  }
+  roll(d) { for (const w of this.wheels) w.rotation.z = (w.rotation.z - d / (0.395 * PACK_SCALE)) % (Math.PI * 2); }
+  // on the road or crossing the pavement: the cars behind it wait, and people stop before its driveway
+  get onRoad() { return this.phase === 'drive' || ((this.phase === 'back' || this.phase === 'out') && this.group.position.z < -10.95); }
+  stops(x, dir) {
+    if (this.phase !== 'back' && !(this.phase === 'out' && this.s < TURN.b)) return false;
+    return dir > 0 ? x > 7.2 && x < 8.4 : x > 12.4 && x < 13.6;
+  }
+  clearWay() {
+    const inWay = (x, z) => x >= 8.4 && x <= 12.4 && z < FENCE.z0 && z > ROAD_Z + ROAD_HALF - 0.3;
+    return !customers.some((c) => inWay(c.pos.x, c.pos.z)) && !walkers.some((w) => inWay(w.x, w.z));
+  }
+  carIn(x0, x1) { return traffic.some((v) => v.dir < 0 && v.x > x0 && v.x < x1); }
+  finish(full) {
+    this.phase = 'out'; this.v = 0; this.hold = full ? 1.3 : 0.6;
+    const from = new V3(DOCK.x, 1.6, DOCK.z + 0.8);
+    if (full) {
+      const pay = Math.round(this.reward());
+      state.orders = (state.orders || 0) + 1;
+      payToWallet(pay, from);
+      popup('+' + fmt(pay), from.clone().setY(2.4));
+      burst(from); sfx('unlock');
+      toast(`Pesanan terpenuhi! +${fmt(pay)} 🚚🎉`, 3.2);
+    } else {
+      const n = this.lines.reduce((t, l) => t + this.got(l), 0), pay = Math.round(this.lines.reduce((t, l) => t + this.got(l) * itemValue(l.item), 0));
+      if (pay) { payToWallet(pay, from); popup('+' + fmt(pay), from.clone().setY(2.4)); sfx('cash'); }
+      toast(n ? `Waktu habis. ${n} barang di truk dibayar +${fmt(pay)}` : 'Truk pergi tanpa muatan. Nanti datang lagi 🚚', 3);
+    }
+    save();
+  }
+  update(dt) {
+    this.dropT -= dt;
+    if (this.phase === 'away') {
+      this.t = Math.max(0, this.t - dt);
+      const x = Math.max(46, camTarget.x + 36);
+      if (this.t <= 0 && !farmAnim && !this.carIn(x - 7, x + 7)) {
+        this.phase = 'drive'; this.v = 6; this.group.visible = true;
+        this.group.position.set(x, 0, TURN.lane); this.group.rotation.y = Math.PI;
+      }
+    } else if (this.phase === 'drive') {
+      const p = this.group.position, stop = DOCK.x - TURN.r - (TURN_STOP - TURN.b);
+      let want = clamp((p.x - stop) * 1.2, 0.5, 6.5);
+      for (const v of traffic) if (v.dir < 0 && v.x < p.x && p.x - v.x < TRAFFIC.gap) want = Math.min(want, v.speed * 0.9);
+      this.v += (want - this.v) * Math.min(1, dt * 4);
+      const d = Math.min(this.v * dt, p.x - stop);
+      p.x -= d; this.roll(d);
+      if (p.x - stop < 0.02) { this.phase = 'back'; this.s = TURN_STOP; this.v = 0; this.hold = 0.4; }
+    } else if (this.phase === 'back') {
+      this.hold -= dt;
+      const go = this.hold <= 0 && (this.s < TURN.b || this.clearWay());
+      this.v += ((go ? clamp(this.s * 1.5, 0.4, 2.4) : 0) - this.v) * Math.min(1, dt * 4);
+      const d = Math.min(this.v * dt, this.s);
+      this.s -= d; this.roll(-d); this.pose();
+      if (this.s < 0.02) { this.setOrder(newOrder()); this.park(ORDER.wait); sfx('level'); toast('Truk datang! Lihat pesanannya di samping truk 🚚', 2.6); }
+    } else if (this.phase === 'here') {
+      this.t -= dt;
+      if (this.lines.every((l) => l.stack.count >= l.need)) this.finish(true);
+      else if (this.t <= 0 && !this.lines.some((l) => l.stack.incoming)) this.finish(false);
+    } else if (this.phase === 'out') {
+      this.hold -= dt;
+      const go = this.hold <= 0 && (this.s > 0.3 || (this.clearWay() && !this.carIn(3, 14)));
+      if (go) Object.assign(this.collider, { x0: 1e6, x1: 1e6, z0: 1e6, z1: 1e6 });
+      this.v += ((go ? (this.s < TURN.b ? 2.6 : 7) : 0) - this.v) * Math.min(1, dt * (this.s < TURN.b ? 3 : 1.2));
+      let d = this.v * dt;
+      const p = this.group.position;
+      if (this.s > TURN.b && traffic.some((v) => v.dir < 0 && v.x < p.x && p.x - v.x < 5)) d *= 0.5;
+      this.s += d; this.roll(d); this.pose();
+      if (p.x < Math.min(-46, camTarget.x - 36)) { this.phase = 'away'; this.t = ORDER.away; this.group.visible = false; this.clear(); }
+    }
+    this.drawT = (this.drawT || 0) - dt;
+    if (this.drawT <= 0) { this.drawT = 0.25; this.drawBoard(); this.drawCard(); }
+  }
+}
+// Pegawai Truk: while an order waits, takes what it still misses from the crates and pallets (padi from the shelf) to
+// the truck. What no longer fits (the order was filled, or the truck left) goes back where it came from.
+class TruckWorker extends Worker {
+  constructor(kind) { super(kind); this.at = null; this.item = null; this.state = 'idle'; this.path = []; }
+  // walk to a product's pick-up spot (null = to the truck), round the shelves
+  route(item) {
+    const from = this.at;
+    this.path = item === from ? [] : [...(from ? goodVia(from) : []), ...(item ? goodVia(item).reverse() : [])];
+    this.at = item;
+  }
+  missing(item) { const l = truck.line(item); return l ? l.stack.space : 0; }
+  pick() {
+    let best = null, most = 0;
+    for (const l of truck.phase === 'here' ? truck.lines : []) {
+      const g = TRUCK_GOODS[l.item], n = g.open() ? Math.min(l.stack.space, g.src().count) : 0;
+      if (n > most) { most = n; best = l.item; }
+    }
+    return best;
+  }
+  update(dt) {
+    let r = { speed: 0, dx: 0, dz: 0 };
+    const spd = WORKER_SPEEDS[levelOf('wspd_truck')], st = this.stack, carried = st.count + st.incoming;
+    this.timer -= dt;
+    if (this.path.length) {
+      r = moveTowards(this.pos, this.path[0], spd, dt, true);
+      if (r.arrived || this.pos.distanceTo(this.path[0]) < 0.35) this.path.shift();
+    } else if (this.state === 'idle') {
+      const item = this.timer <= 0 ? this.pick() : null;
+      if (this.timer <= 0) this.timer = 0.4;
+      if (item) { this.item = item; this.route(item); this.state = 'collect'; this.wait = 0; }
+      else if (this.at) this.route(null);
+      else r = moveTowards(this.pos, this.job.start, spd, dt, true);
+    } else if (this.state === 'collect') {
+      const g = TRUCK_GOODS[this.item], src = g.open() ? g.src() : null, spot = g.open() ? g.spot() : this.pos;
+      r = moveTowards(this.pos, spot, spd, dt, true);
+      if (r.arrived || this.pos.distanceTo(spot) < 0.35) {
+        r.speed = 0;
+        const left = Math.min(st.space, this.missing(this.item) - carried);
+        if (left > 0 && src?.count) {
+          this.wait = 0;
+          if (this.timer <= 0 && transferType(src, st, this.item, { dur: 0.25, arc: 0.8 }, Math.min(left, batch(st.cap)))) { this.timer = 0.12; sfx('pop'); }
+        } else {
+          this.wait += dt;
+          if (left <= 0 || !src || this.wait > (carried ? 1 : 3)) {
+            this.wait = 0;
+            if (!carried) this.state = 'idle';
+            else if (this.missing(this.item)) { this.route(null); this.state = 'deliver'; }
+            else this.state = 'return';
+          }
+        }
+      }
+    } else if (this.state === 'deliver') {
+      const P = DOCK.pad, drop = new V3(P.x - 0.5, 0, P.z + 0.35);
+      r = moveTowards(this.pos, drop, spd, dt, true);
+      if (r.arrived || this.pos.distanceTo(drop) < 0.35) {
+        r.speed = 0; faceTowards(this.person.root, 1, -0.3, dt);
+        if (this.timer <= 0 && truck.load(st, batch(st.cap))) { this.timer = 0.1; sfx('drop'); }
+        else if (!carried) this.state = 'idle';
+        else if (!st.incoming && !truck.wants(st)) { this.route(this.item); this.state = 'return'; }
+      }
+    } else { // return
+      const g = TRUCK_GOODS[this.item], src = g.open() ? g.src() : null, spot = g.open() ? g.spot() : this.pos;
+      r = moveTowards(this.pos, spot, spd, dt, true);
+      if (r.arrived || this.pos.distanceTo(spot) < 0.35) {
+        r.speed = 0;
+        if (!carried) this.state = 'idle';
+        else if (this.missing(this.item) && !st.incoming) { this.route(null); this.state = 'deliver'; }
+        else if (!src) { while (st.count) scene.remove(st.takeTop()); } // padi after the mill opened: not sold any more
+        else if (this.timer <= 0 && transfer(st, src, { dur: 0.25, arc: 0.8 }, batch(st.cap))) this.timer = 0.12;
+      }
+    }
+    this.person.root.position.copy(this.pos);
+    if (r.speed > 0) faceTowards(this.person.root, r.dx, r.dz, dt);
+    animatePerson(this.person, r.speed, dt, carried > 0);
+    swayStack(st, r.speed > 0 ? 0.25 : 0, dt);
+  }
+}
+
 // ================= Customers =================
 // A customer comes in through the west gate (MASUK), walks down the west side of the checkout, takes what is on their
 // shopping list (1-3 products, more often the ones with a full shelf) from the back of the shelves, queues
@@ -3709,7 +4032,8 @@ class Customer {
   get basket() { return this.stack.count + this.stack.incoming; }
   update(dt) {
     let r = { speed: 0, dx: 0, dz: 0 };
-    if (this.path.length) {
+    if (this.path.length && this.state === 'leave' && this.pos.z < FENCE.z0 && truck?.stops(this.pos.x, 1)) { /* wait for the order truck */ }
+    else if (this.path.length) {
       r = moveTowards(this.pos, this.path[0], 3.4, dt);
       if (r.arrived) {
         this.path.shift();
@@ -3875,7 +4199,7 @@ function priceOf(d) {
   return d.prices ? d.prices[L] : d.price;
 }
 // pads on land the farm hasn't opened yet stay hidden
-const isVisible = (d) => levelOf(d.id) < maxLevel(d) && d.req.every((r) => levelOf(r) > 0) && (!d.farm || farmShown >= d.farm);
+const isVisible = (d) => !d.board && levelOf(d.id) < maxLevel(d) && d.req.every((r) => levelOf(r) > 0) && (!d.farm || farmShown >= d.farm);
 // Upgrade Kandang waits for Perluas Farm when the next building needs a bigger farm
 function farmNeed(d) {
   if (d.field) { // Perluas Sawah: the next 4 plots need room on the farm
@@ -3986,6 +4310,8 @@ function applyUnlock(id, animate) {
     case 'creamery_lv': creamery?.setTier(creameryTier(), animate); break;
     case 'creamery_spd': if (animate) creamery?.swell(); break;
     case 'worker_creamery': workers.push(new Worker('creamery')); break;
+    case 'truck': truck = new OrderTruck(animate); break;
+    case 'worker_truck': workers.push(new TruckWorker('truck')); break;
   }
   applyStats();
 }
@@ -4089,6 +4415,7 @@ function guideTarget() {
     return b && { pos: new V3(b.x, 0, b.z), pad: b };
   };
   if (st.count > 0 && (st.space <= 0 || !plots.some((p) => p.ripe))) {
+    if (truck?.wants(st)) return { pos: new V3(truck.pad.x, 0, truck.pad.z), pad: truck.pad }; // the order first: it pays more
     const g = nearest([...stallList().filter((s) => st.has(s.item) && s.table.space > 0).map((s) => s.sellPad),
       ...plantList().filter((m) => st.has(m.cfg.input) && m.hopper.space > 0).map((m) => m.dropPad)]);
     if (g) return g;
@@ -4232,6 +4559,12 @@ function updatePlayer(dt) {
     m.dropPad.setActive(on);
     if (on && m.dropT <= 0 && transferType(st, m.hopper, m.cfg.input, { dur: 0.4, arc: 1.6 }, batch(st.cap, 30))) { m.dropT = 0.06; sfx('drop'); }
   }
+  // the order truck: only what is still missing
+  if (truck) {
+    const on = truck.pad.contains(p);
+    truck.pad.setActive(on);
+    if (on && truck.dropT <= 0 && truck.load(st, batch(st.cap, 30))) { truck.dropT = 0.06; sfx('drop'); }
+  }
   // pay into unlock pads
   let onPad = null;
   for (const pad of buyPads.values()) if (pad.contains(p)) { onPad = pad; break; }
@@ -4329,6 +4662,7 @@ function save() {
   state.pallet = mill ? mill.stack.count + mill.stack.incoming : 0;
   state.vat = creamery ? creamery.hopper.count + creamery.hopper.incoming : 0;
   state.cheesePallet = creamery ? creamery.stack.count + creamery.stack.incoming : 0;
+  if (truck) state.truck = truck.saved();
   state.pos = [+player.pos.x.toFixed(2), +player.pos.z.toFixed(2)];
   try { localStorage.setItem(SAVE_KEY, JSON.stringify({ ...state, money: state.money + pendingMoney })); } catch (e) { /* storage full or blocked */ }
 }
@@ -4446,7 +4780,7 @@ loadCritters(flowerSpots).catch((e) => console.warn('birds and butterflies not l
 loadFarmPlants().catch((e) => console.warn('farm plants not loaded', e));
 
 // for automated checks only: index.html?debug exposes the game objects
-if (new URLSearchParams(location.search).has('debug')) window.PJ = { THREE, makeBuyer, dropPerson, animatePerson, get buyerKit() { return buyerKit; }, scene, camera, renderer, sun, payToWallet, DEFS, STALL_TYPES, BARNS, LANES, FIELD, FARM_LEVELS, GATES, plots, fieldMeshes, plotStage, plotProgress, updatePlots, get growTime() { return growTime; }, player, customers, lanes, workers, stalls, barns, get mill() { return mill; }, get creamery() { return creamery; }, CREAMERY_STEP, PLANT_TIERS, CREAMERY, CREAMERY_TIERS, applyUnlock, MILL, MILL_TIERS, PRODUCERS, itemValue, productionOf, totalProduction, state, setHero, village, traffic, walkers, props, critters, farmPlants,
+if (new URLSearchParams(location.search).has('debug')) window.PJ = { THREE, makeItem, makeBuyer, dropPerson, animatePerson, get buyerKit() { return buyerKit; }, scene, camera, renderer, sun, payToWallet, DEFS, STALL_TYPES, BARNS, LANES, FIELD, FARM_LEVELS, GATES, plots, fieldMeshes, plotStage, plotProgress, updatePlots, get growTime() { return growTime; }, player, customers, lanes, workers, stalls, barns, get mill() { return mill; }, get creamery() { return creamery; }, get truck() { return truck; }, ORDER, DOCK, CREAMERY_STEP, PLANT_TIERS, CREAMERY, CREAMERY_TIERS, applyUnlock, MILL, MILL_TIERS, PRODUCERS, itemValue, productionOf, totalProduction, state, setHero, village, traffic, walkers, props, critters, farmPlants,
   layout: { DIRT, LANE_PLACES, HALL, ROAD_Z, SIDEWALK_Z, COOP, PASTURE, FIELD, FIELD_MAX, fieldSlot, FENCE_X0_MIN, VILLAGE_FRONT, VILLAGE_SPEC, VILLAGE_PAL, isLocked, isVisible, levelOf } };
 
 // ================= Main loop =================
@@ -4466,6 +4800,7 @@ function step(dt) {
   updatePlayer(dt);
   for (const b of Object.values(barns)) b.update(dt);
   for (const m of plantList()) m.update(dt);
+  truck?.update(dt);
   for (const w of workers) w.update(dt);
   updateCustomers(dt);
   updateTraffic(dt);
