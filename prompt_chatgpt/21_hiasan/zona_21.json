@@ -1,0 +1,1287 @@
+{
+ "catatan": "Semua angka dalam meter game. x ke timur, z ke selatan (ke arah kamera), y ke atas. kotak = [x0, x1, z0, z1].",
+ "kamera": {
+  "arah": "dari selatan menghadap utara, condong 53 derajat dari datar",
+  "jarak_m": 24,
+  "fov_vertikal_derajat": 36,
+  "terlihat_di_hp_tegak_m": "kira-kira 14 lebar x 20 dalam di sekitar pemain"
+ },
+ "skala_paket_ke_game": 0.85,
+ "aturan": {
+  "jarak_dari_pagar": 0.4,
+  "jarak_dari_zona": 0.2,
+  "tinggi_rendah": 1.2,
+  "bayangan_kamera": 0.75,
+  "tinggi_jalur_drone": 2.2,
+  "jarak_dari_jalur_drone": 1.0,
+  "batas": {
+   "8": {
+    "benda": 110,
+    "segitiga": 26000
+   },
+   "9": {
+    "benda": 150,
+    "segitiga": 36000
+   }
+  }
+ },
+ "level": {
+  "8": {
+   "pagar": {
+    "x0": -17.8,
+    "x1": 32.5,
+    "z0": -11,
+    "z1": 26
+   },
+   "zona": [
+    {
+     "nama": "Toko Olahan",
+     "jenis": "bangunan",
+     "kotak": [-12.79, -6.01, -10.3, -5.82],
+     "tinggi": 4.4
+    },
+    {
+     "nama": "Penggilingan",
+     "jenis": "bangunan",
+     "kotak": [-17.1, -13.8, -3.12, 2.33],
+     "tinggi": 4.11
+    },
+    {
+     "nama": "Pabrik Keju",
+     "jenis": "bangunan",
+     "kotak": [17.64, 23.53, -0.19, 3.4],
+     "tinggi": 4.65
+    },
+    {
+     "nama": "Dapur Kue",
+     "jenis": "bangunan",
+     "kotak": [-9.15, -3.24, 15.34, 19.05],
+     "tinggi": 4.86
+    },
+    {
+     "nama": "Kandang ayam (pagar)",
+     "jenis": "kandang",
+     "kotak": [5.86, 14.54, 9, 15.16]
+    },
+    {
+     "nama": "Kandang ayam (bangunan)",
+     "jenis": "bangunan",
+     "kotak": [7.35, 13.59, 10.62, 14.56],
+     "tinggi": 5.2
+    },
+    {
+     "nama": "Kandang ayam (peti hasil dan ban)",
+     "jenis": "barang",
+     "kotak": [9.29, 11.11, 8.03, 9]
+    },
+    {
+     "nama": "Petak ambil telur",
+     "jenis": "petak",
+     "kotak": [7.54, 9.34, 7.5, 9.3]
+    },
+    {
+     "nama": "Kandang sapi (pagar)",
+     "jenis": "kandang",
+     "kotak": [18.8, 30.28, 6.8, 17.2]
+    },
+    {
+     "nama": "Kandang sapi (bangunan)",
+     "jenis": "bangunan",
+     "kotak": [20.42, 28.49, 10.07, 13.95],
+     "tinggi": 4.76
+    },
+    {
+     "nama": "Kandang sapi (peti hasil dan ban)",
+     "jenis": "barang",
+     "kotak": [17.84, 18.8, 11.24, 12.76]
+    },
+    {
+     "nama": "Petak ambil susu",
+     "jenis": "petak",
+     "kotak": [17.3, 19.1, 9.69, 11.49]
+    },
+    {
+     "nama": "Petak taruh Penggilingan",
+     "jenis": "petak",
+     "kotak": [-13.8, -12.4, -1.1, 0.7]
+    },
+    {
+     "nama": "Petak ambil Penggilingan",
+     "jenis": "petak",
+     "kotak": [-16.25, -14.65, 4.45, 5.45]
+    },
+    {
+     "nama": "Penggilingan (ban dan palet)",
+     "jenis": "barang",
+     "kotak": [-16.28, -14.62, 2.4, 4.19]
+    },
+    {
+     "nama": "Petak taruh Pabrik Keju",
+     "jenis": "petak",
+     "kotak": [19.9, 21.3, 3.9, 5.7]
+    },
+    {
+     "nama": "Petak ambil Pabrik Keju",
+     "jenis": "petak",
+     "kotak": [14.45, 15.45, 0.8, 2.4]
+    },
+    {
+     "nama": "Pabrik Keju (ban dan palet)",
+     "jenis": "barang",
+     "kotak": [15.5, 17.6, 0.77, 2.43]
+    },
+    {
+     "nama": "Petak taruh Dapur Kue",
+     "jenis": "petak",
+     "kotak": [-7.3, -5.5, 18.9, 20.3]
+    },
+    {
+     "nama": "Petak ambil Dapur Kue",
+     "jenis": "petak",
+     "kotak": [-12.35, -11.35, 16.4, 18]
+    },
+    {
+     "nama": "Dapur Kue (ban dan palet)",
+     "jenis": "barang",
+     "kotak": [-11.3, -9.2, 16.37, 18.03]
+    },
+    {
+     "nama": "Sawah 9 x 9",
+     "jenis": "sawah",
+     "kotak": [-13.53, -4.5, 2.9, 11.93]
+    },
+    {
+     "nama": "Rak pasar dan tempat pembeli",
+     "jenis": "pasar",
+     "kotak": [-6.3, 8.7, -2.9, 2.3]
+    },
+    {
+     "nama": "Petak upgrade Tambah Kasir",
+     "jenis": "petak",
+     "kotak": [-1.1, 0.6, -8.25, -6.55]
+    },
+    {
+     "nama": "Petak upgrade Tambah Pegawai Sawah",
+     "jenis": "petak",
+     "kotak": [-10.7, -8.5, 12.75, 14.45]
+    },
+    {
+     "nama": "Petak upgrade Tambah Ayam",
+     "jenis": "petak",
+     "kotak": [6.1, 8.3, 16.45, 18.15]
+    },
+    {
+     "nama": "Petak upgrade Pakan Ayam",
+     "jenis": "petak",
+     "kotak": [9.1, 11.3, 16.45, 18.15]
+    },
+    {
+     "nama": "Petak upgrade Kandang Ayam",
+     "jenis": "petak",
+     "kotak": [12.1, 14.3, 16.45, 18.15]
+    },
+    {
+     "nama": "Petak upgrade Tambah Sapi",
+     "jenis": "petak",
+     "kotak": [18.2, 20.4, 17.45, 19.15]
+    },
+    {
+     "nama": "Petak upgrade Pakan Sapi",
+     "jenis": "petak",
+     "kotak": [21.2, 23.4, 17.45, 19.15]
+    },
+    {
+     "nama": "Petak upgrade Kandang Sapi",
+     "jenis": "petak",
+     "kotak": [24.2, 26.4, 17.45, 19.15]
+    },
+    {
+     "nama": "Petak upgrade Upgrade Pegawai",
+     "jenis": "petak",
+     "kotak": [-2.3, -0.1, 12.75, 14.45]
+    },
+    {
+     "nama": "Petak upgrade Upgrade Pegawai",
+     "jenis": "petak",
+     "kotak": [7.6, 9.8, 19.05, 20.75]
+    },
+    {
+     "nama": "Petak upgrade Upgrade Pegawai",
+     "jenis": "petak",
+     "kotak": [21.2, 23.4, 19.95, 21.65]
+    },
+    {
+     "nama": "Petak upgrade Penggilingan",
+     "jenis": "petak",
+     "kotak": [-16.9, -14.7, 5.95, 7.65]
+    },
+    {
+     "nama": "Petak upgrade Kecepatan Giling",
+     "jenis": "petak",
+     "kotak": [-16.9, -14.7, 8.05, 9.75]
+    },
+    {
+     "nama": "Petak upgrade Upgrade Pegawai Giling",
+     "jenis": "petak",
+     "kotak": [-16.9, -14.7, 12.25, 13.95]
+    },
+    {
+     "nama": "Petak upgrade Pabrik Keju",
+     "jenis": "petak",
+     "kotak": [17.3, 19.5, -2.25, -0.55]
+    },
+    {
+     "nama": "Petak upgrade Kecepatan Olah",
+     "jenis": "petak",
+     "kotak": [14.5, 16.7, -2.25, -0.55]
+    },
+    {
+     "nama": "Petak upgrade Rak Keju",
+     "jenis": "petak",
+     "kotak": [11.7, 13.9, -2.25, -0.55]
+    },
+    {
+     "nama": "Petak upgrade Upgrade Pegawai Keju",
+     "jenis": "petak",
+     "kotak": [14.5, 16.7, -4.15, -2.45]
+    },
+    {
+     "nama": "Petak upgrade Dapur Kue",
+     "jenis": "petak",
+     "kotak": [-2.1, 0.1, 15.35, 17.05]
+    },
+    {
+     "nama": "Petak upgrade Kecepatan Panggang",
+     "jenis": "petak",
+     "kotak": [0.8, 3, 15.35, 17.05]
+    },
+    {
+     "nama": "Petak upgrade Rak Kue",
+     "jenis": "petak",
+     "kotak": [3.7, 5.9, 15.35, 17.05]
+    },
+    {
+     "nama": "Petak upgrade Upgrade Pegawai Kue",
+     "jenis": "petak",
+     "kotak": [0.8, 3, 17.55, 19.25]
+    },
+    {
+     "nama": "Petak upgrade Tambah Pegawai Kandang",
+     "jenis": "petak",
+     "kotak": [10.6, 12.8, 19.05, 20.75]
+    },
+    {
+     "nama": "Jalan tanah",
+     "jenis": "jalan",
+     "kotak": [-5, -1.2, 0.4, 2.8]
+    },
+    {
+     "nama": "Jalan tanah",
+     "jenis": "jalan",
+     "kotak": [-1.3, 3.7, 0.4, 2.8]
+    },
+    {
+     "nama": "Jalan tanah",
+     "jenis": "jalan",
+     "kotak": [3.7, 7.9, 0.4, 2.8]
+    },
+    {
+     "nama": "Jalan tanah",
+     "jenis": "jalan",
+     "kotak": [6.3, 12.5, 6, 9.4]
+    },
+    {
+     "nama": "Jalan tanah",
+     "jenis": "jalan",
+     "kotak": [16.15, 18.75, 7.4, 13.8]
+    },
+    {
+     "nama": "Jalan tanah",
+     "jenis": "jalan",
+     "kotak": [5.9, 13.3, 0.6, 3.2]
+    },
+    {
+     "nama": "Jalan tanah",
+     "jenis": "jalan",
+     "kotak": [-4.3, -2.5, 3, 12.2]
+    },
+    {
+     "nama": "Jalan tanah",
+     "jenis": "jalan",
+     "kotak": [-4.3, -1.5, 3, 12.2]
+    },
+    {
+     "nama": "Jalan tanah",
+     "jenis": "jalan",
+     "kotak": [5.4, 15, 16.25, 18.35]
+    },
+    {
+     "nama": "Jalan tanah",
+     "jenis": "jalan",
+     "kotak": [-11.4, 2.2, 12.5, 14.6]
+    },
+    {
+     "nama": "Jalan tanah",
+     "jenis": "jalan",
+     "kotak": [-11.4, 2.6, 12.5, 14.6]
+    },
+    {
+     "nama": "Jalan tanah",
+     "jenis": "jalan",
+     "kotak": [6.9, 13.5, 18.85, 20.95]
+    },
+    {
+     "nama": "Jalan tanah",
+     "jenis": "jalan",
+     "kotak": [15, 17.2, 6.5, 19.5]
+    },
+    {
+     "nama": "Jalan tanah",
+     "jenis": "jalan",
+     "kotak": [3.4, 7.8, 1.6, 8.2]
+    },
+    {
+     "nama": "Jalan tanah",
+     "jenis": "jalan",
+     "kotak": [8, 18, 3.3, 6.7]
+    },
+    {
+     "nama": "Jalan tanah",
+     "jenis": "jalan",
+     "kotak": [13.2, 27.2, 17.25, 19.35]
+    },
+    {
+     "nama": "Jalan tanah",
+     "jenis": "jalan",
+     "kotak": [20.5, 24.1, 19.75, 21.85]
+    },
+    {
+     "nama": "Jalan tanah",
+     "jenis": "jalan",
+     "kotak": [-11.1, -8.1, -9.85, 0.35]
+    },
+    {
+     "nama": "Jalan tanah",
+     "jenis": "jalan",
+     "kotak": [-8.1, -5.1, -2.25, 0.35]
+    },
+    {
+     "nama": "Jalan tanah",
+     "jenis": "jalan",
+     "kotak": [-9.9, -6.3, -0.35, 2.35]
+    },
+    {
+     "nama": "Jalan tanah",
+     "jenis": "jalan",
+     "kotak": [-9.6, -6.6, -2.25, 0.35]
+    },
+    {
+     "nama": "Jalan tanah",
+     "jenis": "jalan",
+     "kotak": [-8.1, -5.1, -9.8, -1.4]
+    },
+    {
+     "nama": "Jalan tanah",
+     "jenis": "jalan",
+     "kotak": [-14, -11.2, -9.85, 0.35]
+    },
+    {
+     "nama": "Jalan tanah",
+     "jenis": "jalan",
+     "kotak": [-5, 0.6, -11, -0.4]
+    },
+    {
+     "nama": "Jalan tanah",
+     "jenis": "jalan",
+     "kotak": [0.1, 5.2, -11, -0.4]
+    },
+    {
+     "nama": "Jalan tanah",
+     "jenis": "jalan",
+     "kotak": [4.2, 7, -3.4, -0.4]
+    },
+    {
+     "nama": "Jalan tanah",
+     "jenis": "jalan",
+     "kotak": [-5.6, -3.2, -12.2, -9.6]
+    },
+    {
+     "nama": "Jalan tanah",
+     "jenis": "jalan",
+     "kotak": [-0.8, 1.6, -12.2, -9]
+    },
+    {
+     "nama": "Jalan tanah",
+     "jenis": "jalan",
+     "kotak": [-17.1, -13.5, -4.5, 16.9]
+    },
+    {
+     "nama": "Jalan tanah",
+     "jenis": "jalan",
+     "kotak": [-14.9, -12.3, -1.5, 1.1]
+    },
+    {
+     "nama": "Jalan tanah",
+     "jenis": "jalan",
+     "kotak": [9.4, 24.2, -4.4, 5.8]
+    },
+    {
+     "nama": "Jalan tanah",
+     "jenis": "jalan",
+     "kotak": [4.2, 7.8, -8.6, -2.6]
+    },
+    {
+     "nama": "Jalan tanah",
+     "jenis": "jalan",
+     "kotak": [6.1, 11.7, -10.95, -6.25]
+    },
+    {
+     "nama": "Jalan tanah",
+     "jenis": "jalan",
+     "kotak": [9.1, 11.7, -12.1, -9.7]
+    },
+    {
+     "nama": "Jalan tanah",
+     "jenis": "jalan",
+     "kotak": [6.9, 11.5, -6.9, -1.1]
+    },
+    {
+     "nama": "Jalan tanah",
+     "jenis": "jalan",
+     "kotak": [7.9, 9.9, -0.6, 1.8]
+    },
+    {
+     "nama": "Jalan tanah",
+     "jenis": "jalan",
+     "kotak": [-14.1, -3.3, 15.5, 20.7]
+    },
+    {
+     "nama": "Jalan tanah",
+     "jenis": "jalan",
+     "kotak": [-4.3, -1.5, 13.3, 20.3]
+    },
+    {
+     "nama": "Jalan tanah",
+     "jenis": "jalan",
+     "kotak": [-2.6, 6.4, 15.4, 19.6]
+    }
+   ],
+   "jalur_drone": [
+    {
+     "nama": "padi",
+     "titik": [
+      [-6.71, 5.15],
+      [-6.98, 4.55],
+      [-7.24, 3.9],
+      [-7.55, 3.21],
+      [-7.95, 2.54],
+      [-8.49, 1.93],
+      [-9.09, 1.44],
+      [-9.71, 1.03],
+      [-10.32, 0.66],
+      [-10.92, 0.31],
+      [-11.49, -0.05]
+     ]
+    },
+    {
+     "nama": "telur",
+     "titik": [
+      [6.55, 8.19],
+      [6.27, 7.51],
+      [6.01, 6.81],
+      [5.73, 6.11],
+      [5.42, 5.4],
+      [5.06, 4.7],
+      [4.65, 4.03],
+      [4.2, 3.4],
+      [3.74, 2.8],
+      [3.28, 2.21],
+      [2.85, 1.63]
+     ]
+    },
+    {
+     "nama": "telur",
+     "titik": [
+      [5.69, 7.98],
+      [4.47, 8.96],
+      [3.25, 10],
+      [2.08, 11.07],
+      [0.93, 12.17],
+      [-0.17, 13.35],
+      [-1.15, 14.7],
+      [-1.93, 16.06],
+      [-2.78, 17.2],
+      [-3.95, 17.99],
+      [-5.38, 18.73]
+     ]
+    },
+    {
+     "nama": "susu",
+     "titik": [
+      [18.45, 7.7],
+      [17.29, 7.12],
+      [16.13, 6.56],
+      [14.98, 6],
+      [13.86, 5.41],
+      [12.77, 4.78],
+      [11.72, 4.09],
+      [10.69, 3.35],
+      [9.68, 2.58],
+      [8.66, 1.79],
+      [7.63, 1.01]
+     ]
+    },
+    {
+     "nama": "susu",
+     "titik": [
+      [18.68, 8.46],
+      [18.86, 8.12],
+      [19.02, 7.79],
+      [19.17, 7.48],
+      [19.32, 7.19],
+      [19.48, 6.93],
+      [19.65, 6.72],
+      [19.86, 6.53],
+      [20.11, 6.35],
+      [20.41, 6.16],
+      [20.73, 5.94]
+     ]
+    },
+    {
+     "nama": "beras",
+     "titik": [
+      [-15.02, 6.49],
+      [-14.34, 5.74],
+      [-13.6, 4.92],
+      [-12.94, 3.92],
+      [-12.62, 2.73],
+      [-12.56, 1.62],
+      [-12.48, 0.62],
+      [-12.28, -0.38],
+      [-12.03, -1.4],
+      [-11.77, -2.43],
+      [-11.51, -3.47]
+     ]
+    },
+    {
+     "nama": "keju",
+     "titik": [
+      [12.82, 1.12],
+      [10.8, 0],
+      [8.8, -1.12],
+      [6.9, -2.35],
+      [4.78, -3.51],
+      [2.38, -4.04],
+      [0.03, -4.11],
+      [-2.25, -4.11],
+      [-4.52, -4.28],
+      [-6.8, -4.51],
+      [-9.1, -4.75]
+     ]
+    },
+    {
+     "nama": "kue",
+     "titik": [
+      [-13.52, 17.36],
+      [-12.93, 15.4],
+      [-12.32, 13.44],
+      [-11.68, 11.52],
+      [-10.96, 9.6],
+      [-10.27, 7.63],
+      [-9.76, 5.58],
+      [-9.51, 3.48],
+      [-9.45, 1.38],
+      [-9.59, -0.72],
+      [-9.8, -2.74]
+     ]
+    }
+   ]
+  },
+  "9": {
+   "pagar": {
+    "x0": -17.8,
+    "x1": 36,
+    "z0": -11,
+    "z1": 28
+   },
+   "zona": [
+    {
+     "nama": "Toko Olahan",
+     "jenis": "bangunan",
+     "kotak": [-12.79, -6.01, -10.3, -5.82],
+     "tinggi": 4.4
+    },
+    {
+     "nama": "Penggilingan",
+     "jenis": "bangunan",
+     "kotak": [-17.1, -13.8, -3.12, 2.33],
+     "tinggi": 4.11
+    },
+    {
+     "nama": "Pabrik Keju",
+     "jenis": "bangunan",
+     "kotak": [20.14, 26.03, 2.81, 6.4],
+     "tinggi": 4.65
+    },
+    {
+     "nama": "Dapur Kue",
+     "jenis": "bangunan",
+     "kotak": [-9.15, -3.24, 15.34, 19.05],
+     "tinggi": 4.86
+    },
+    {
+     "nama": "Kandang ayam (pagar)",
+     "jenis": "kandang",
+     "kotak": [6.6, 16.4, 15.2, 21.92]
+    },
+    {
+     "nama": "Kandang ayam (bangunan)",
+     "jenis": "bangunan",
+     "kotak": [7.24, 15.76, 16.82, 21.46],
+     "tinggi": 5.2
+    },
+    {
+     "nama": "Kandang ayam (peti hasil dan ban)",
+     "jenis": "barang",
+     "kotak": [10.59, 12.41, 14.23, 15.2]
+    },
+    {
+     "nama": "Petak ambil telur",
+     "jenis": "petak",
+     "kotak": [8.84, 10.64, 13.7, 15.5]
+    },
+    {
+     "nama": "Kandang sapi (pagar)",
+     "jenis": "kandang",
+     "kotak": [21.5, 32.98, 10.3, 20.7]
+    },
+    {
+     "nama": "Kandang sapi (bangunan)",
+     "jenis": "bangunan",
+     "kotak": [23.12, 31.19, 13.57, 17.45],
+     "tinggi": 4.76
+    },
+    {
+     "nama": "Kandang sapi (peti hasil dan ban)",
+     "jenis": "barang",
+     "kotak": [20.54, 21.5, 14.74, 16.26]
+    },
+    {
+     "nama": "Petak ambil susu",
+     "jenis": "petak",
+     "kotak": [20, 21.8, 13.19, 14.99]
+    },
+    {
+     "nama": "Petak taruh Penggilingan",
+     "jenis": "petak",
+     "kotak": [-13.8, -12.4, -1.1, 0.7]
+    },
+    {
+     "nama": "Petak ambil Penggilingan",
+     "jenis": "petak",
+     "kotak": [-16.25, -14.65, 4.45, 5.45]
+    },
+    {
+     "nama": "Penggilingan (ban dan palet)",
+     "jenis": "barang",
+     "kotak": [-16.28, -14.62, 2.4, 4.19]
+    },
+    {
+     "nama": "Petak taruh Pabrik Keju",
+     "jenis": "petak",
+     "kotak": [22.4, 23.8, 6.9, 8.7]
+    },
+    {
+     "nama": "Petak ambil Pabrik Keju",
+     "jenis": "petak",
+     "kotak": [16.95, 17.95, 3.8, 5.4]
+    },
+    {
+     "nama": "Pabrik Keju (ban dan palet)",
+     "jenis": "barang",
+     "kotak": [18, 20.1, 3.77, 5.43]
+    },
+    {
+     "nama": "Petak taruh Dapur Kue",
+     "jenis": "petak",
+     "kotak": [-7.3, -5.5, 18.9, 20.3]
+    },
+    {
+     "nama": "Petak ambil Dapur Kue",
+     "jenis": "petak",
+     "kotak": [-12.35, -11.35, 16.4, 18]
+    },
+    {
+     "nama": "Dapur Kue (ban dan palet)",
+     "jenis": "barang",
+     "kotak": [-11.3, -9.2, 16.37, 18.03]
+    },
+    {
+     "nama": "Sawah 9 x 9",
+     "jenis": "sawah",
+     "kotak": [-13.53, -4.5, 2.9, 11.93]
+    },
+    {
+     "nama": "Rak pasar dan tempat pembeli",
+     "jenis": "pasar",
+     "kotak": [-6.3, 8.7, -2.9, 2.3]
+    },
+    {
+     "nama": "Petak upgrade Tambah Kasir",
+     "jenis": "petak",
+     "kotak": [-1.1, 0.6, -8.25, -6.55]
+    },
+    {
+     "nama": "Petak upgrade Tambah Pegawai Sawah",
+     "jenis": "petak",
+     "kotak": [-10.7, -8.5, 12.75, 14.45]
+    },
+    {
+     "nama": "Petak upgrade Tambah Ayam",
+     "jenis": "petak",
+     "kotak": [7.4, 9.6, 22.65, 24.35]
+    },
+    {
+     "nama": "Petak upgrade Pakan Ayam",
+     "jenis": "petak",
+     "kotak": [10.4, 12.6, 22.65, 24.35]
+    },
+    {
+     "nama": "Petak upgrade Kandang Ayam",
+     "jenis": "petak",
+     "kotak": [13.4, 15.6, 22.65, 24.35]
+    },
+    {
+     "nama": "Petak upgrade Tambah Sapi",
+     "jenis": "petak",
+     "kotak": [20.9, 23.1, 20.95, 22.65]
+    },
+    {
+     "nama": "Petak upgrade Pakan Sapi",
+     "jenis": "petak",
+     "kotak": [23.9, 26.1, 20.95, 22.65]
+    },
+    {
+     "nama": "Petak upgrade Kandang Sapi",
+     "jenis": "petak",
+     "kotak": [26.9, 29.1, 20.95, 22.65]
+    },
+    {
+     "nama": "Petak upgrade Upgrade Pegawai",
+     "jenis": "petak",
+     "kotak": [-2.3, -0.1, 12.75, 14.45]
+    },
+    {
+     "nama": "Petak upgrade Upgrade Pegawai",
+     "jenis": "petak",
+     "kotak": [8.9, 11.1, 25.25, 26.95]
+    },
+    {
+     "nama": "Petak upgrade Upgrade Pegawai",
+     "jenis": "petak",
+     "kotak": [23.9, 26.1, 23.45, 25.15]
+    },
+    {
+     "nama": "Petak upgrade Penggilingan",
+     "jenis": "petak",
+     "kotak": [-16.9, -14.7, 5.95, 7.65]
+    },
+    {
+     "nama": "Petak upgrade Kecepatan Giling",
+     "jenis": "petak",
+     "kotak": [-16.9, -14.7, 8.05, 9.75]
+    },
+    {
+     "nama": "Petak upgrade Upgrade Pegawai Giling",
+     "jenis": "petak",
+     "kotak": [-16.9, -14.7, 12.25, 13.95]
+    },
+    {
+     "nama": "Petak upgrade Pabrik Keju",
+     "jenis": "petak",
+     "kotak": [19.8, 22, 0.75, 2.45]
+    },
+    {
+     "nama": "Petak upgrade Kecepatan Olah",
+     "jenis": "petak",
+     "kotak": [17, 19.2, 0.75, 2.45]
+    },
+    {
+     "nama": "Petak upgrade Rak Keju",
+     "jenis": "petak",
+     "kotak": [14.2, 16.4, 0.75, 2.45]
+    },
+    {
+     "nama": "Petak upgrade Upgrade Pegawai Keju",
+     "jenis": "petak",
+     "kotak": [17, 19.2, -1.15, 0.55]
+    },
+    {
+     "nama": "Petak upgrade Dapur Kue",
+     "jenis": "petak",
+     "kotak": [-2.1, 0.1, 15.35, 17.05]
+    },
+    {
+     "nama": "Petak upgrade Kecepatan Panggang",
+     "jenis": "petak",
+     "kotak": [0.8, 3, 15.35, 17.05]
+    },
+    {
+     "nama": "Petak upgrade Rak Kue",
+     "jenis": "petak",
+     "kotak": [3.7, 5.9, 15.35, 17.05]
+    },
+    {
+     "nama": "Petak upgrade Upgrade Pegawai Kue",
+     "jenis": "petak",
+     "kotak": [0.8, 3, 17.55, 19.25]
+    },
+    {
+     "nama": "Petak upgrade Tambah Pegawai Kandang",
+     "jenis": "petak",
+     "kotak": [11.9, 14.1, 25.25, 26.95]
+    },
+    {
+     "nama": "Jalan tanah",
+     "jenis": "jalan",
+     "kotak": [-5, -1.2, 0.4, 2.8]
+    },
+    {
+     "nama": "Jalan tanah",
+     "jenis": "jalan",
+     "kotak": [-1.3, 3.7, 0.4, 2.8]
+    },
+    {
+     "nama": "Jalan tanah",
+     "jenis": "jalan",
+     "kotak": [3.7, 7.9, 0.4, 2.8]
+    },
+    {
+     "nama": "Jalan tanah",
+     "jenis": "jalan",
+     "kotak": [7.6, 13.8, 12.2, 15.6]
+    },
+    {
+     "nama": "Jalan tanah",
+     "jenis": "jalan",
+     "kotak": [18.85, 21.45, 10.9, 17.3]
+    },
+    {
+     "nama": "Jalan tanah",
+     "jenis": "jalan",
+     "kotak": [5.9, 13.3, 0.6, 3.2]
+    },
+    {
+     "nama": "Jalan tanah",
+     "jenis": "jalan",
+     "kotak": [-4.3, -2.5, 3, 12.2]
+    },
+    {
+     "nama": "Jalan tanah",
+     "jenis": "jalan",
+     "kotak": [-4.3, -1.5, 3, 12.2]
+    },
+    {
+     "nama": "Jalan tanah",
+     "jenis": "jalan",
+     "kotak": [6.7, 16.3, 22.45, 24.55]
+    },
+    {
+     "nama": "Jalan tanah",
+     "jenis": "jalan",
+     "kotak": [-11.4, 2.2, 12.5, 14.6]
+    },
+    {
+     "nama": "Jalan tanah",
+     "jenis": "jalan",
+     "kotak": [-11.4, 2.6, 12.5, 14.6]
+    },
+    {
+     "nama": "Jalan tanah",
+     "jenis": "jalan",
+     "kotak": [8.2, 14.8, 25.05, 27.15]
+    },
+    {
+     "nama": "Jalan tanah",
+     "jenis": "jalan",
+     "kotak": [3.6, 6.4, 1.25, 14.75]
+    },
+    {
+     "nama": "Jalan tanah",
+     "jenis": "jalan",
+     "kotak": [4.1, 21.1, 9.6, 12.4]
+    },
+    {
+     "nama": "Jalan tanah",
+     "jenis": "jalan",
+     "kotak": [17.3, 19.9, 11.4, 23.4]
+    },
+    {
+     "nama": "Jalan tanah",
+     "jenis": "jalan",
+     "kotak": [17, 20.2, 7.2, 11.6]
+    },
+    {
+     "nama": "Jalan tanah",
+     "jenis": "jalan",
+     "kotak": [15.9, 29.9, 20.75, 22.85]
+    },
+    {
+     "nama": "Jalan tanah",
+     "jenis": "jalan",
+     "kotak": [23.2, 26.8, 23.25, 25.35]
+    },
+    {
+     "nama": "Jalan tanah",
+     "jenis": "jalan",
+     "kotak": [-11.1, -8.1, -9.85, 0.35]
+    },
+    {
+     "nama": "Jalan tanah",
+     "jenis": "jalan",
+     "kotak": [-8.1, -5.1, -2.25, 0.35]
+    },
+    {
+     "nama": "Jalan tanah",
+     "jenis": "jalan",
+     "kotak": [-9.9, -6.3, -0.35, 2.35]
+    },
+    {
+     "nama": "Jalan tanah",
+     "jenis": "jalan",
+     "kotak": [-9.6, -6.6, -2.25, 0.35]
+    },
+    {
+     "nama": "Jalan tanah",
+     "jenis": "jalan",
+     "kotak": [-8.1, -5.1, -9.8, -1.4]
+    },
+    {
+     "nama": "Jalan tanah",
+     "jenis": "jalan",
+     "kotak": [-14, -11.2, -9.85, 0.35]
+    },
+    {
+     "nama": "Jalan tanah",
+     "jenis": "jalan",
+     "kotak": [-5, 0.6, -11, -0.4]
+    },
+    {
+     "nama": "Jalan tanah",
+     "jenis": "jalan",
+     "kotak": [0.1, 5.2, -11, -0.4]
+    },
+    {
+     "nama": "Jalan tanah",
+     "jenis": "jalan",
+     "kotak": [4.2, 7, -3.4, -0.4]
+    },
+    {
+     "nama": "Jalan tanah",
+     "jenis": "jalan",
+     "kotak": [-5.6, -3.2, -12.2, -9.6]
+    },
+    {
+     "nama": "Jalan tanah",
+     "jenis": "jalan",
+     "kotak": [-0.8, 1.6, -12.2, -9]
+    },
+    {
+     "nama": "Jalan tanah",
+     "jenis": "jalan",
+     "kotak": [-17.1, -13.5, -4.5, 16.9]
+    },
+    {
+     "nama": "Jalan tanah",
+     "jenis": "jalan",
+     "kotak": [-14.9, -12.3, -1.5, 1.1]
+    },
+    {
+     "nama": "Jalan tanah",
+     "jenis": "jalan",
+     "kotak": [11.9, 26.7, -1.4, 8.8]
+    },
+    {
+     "nama": "Jalan tanah",
+     "jenis": "jalan",
+     "kotak": [4.2, 7.8, -8.6, -2.6]
+    },
+    {
+     "nama": "Jalan tanah",
+     "jenis": "jalan",
+     "kotak": [6.1, 11.7, -10.95, -6.25]
+    },
+    {
+     "nama": "Jalan tanah",
+     "jenis": "jalan",
+     "kotak": [9.1, 11.7, -12.1, -9.7]
+    },
+    {
+     "nama": "Jalan tanah",
+     "jenis": "jalan",
+     "kotak": [6.9, 11.5, -6.9, -1.1]
+    },
+    {
+     "nama": "Jalan tanah",
+     "jenis": "jalan",
+     "kotak": [7.9, 9.9, -0.6, 1.8]
+    },
+    {
+     "nama": "Jalan tanah",
+     "jenis": "jalan",
+     "kotak": [-14.1, -3.3, 15.5, 20.7]
+    },
+    {
+     "nama": "Jalan tanah",
+     "jenis": "jalan",
+     "kotak": [-4.3, -1.5, 13.3, 20.3]
+    },
+    {
+     "nama": "Jalan tanah",
+     "jenis": "jalan",
+     "kotak": [-2.6, 6.4, 15.4, 19.6]
+    }
+   ],
+   "jalur_drone": [
+    {
+     "nama": "padi",
+     "titik": [
+      [-6.71, 5.15],
+      [-6.98, 4.55],
+      [-7.24, 3.9],
+      [-7.55, 3.21],
+      [-7.95, 2.54],
+      [-8.49, 1.93],
+      [-9.09, 1.44],
+      [-9.71, 1.03],
+      [-10.32, 0.66],
+      [-10.92, 0.31],
+      [-11.49, -0.05]
+     ]
+    },
+    {
+     "nama": "telur",
+     "titik": [
+      [7.86, 14.42],
+      [7.43, 13.15],
+      [7.01, 11.87],
+      [6.58, 10.58],
+      [6.11, 9.3],
+      [5.59, 8.03],
+      [5.03, 6.78],
+      [4.45, 5.56],
+      [3.86, 4.34],
+      [3.27, 3.13],
+      [2.7, 1.92]
+     ]
+    },
+    {
+     "nama": "telur",
+     "titik": [
+      [7.42, 14.06],
+      [6.08, 13.77],
+      [4.64, 13.46],
+      [3.05, 13.43],
+      [1.56, 13.89],
+      [0.23, 14.57],
+      [-1, 15.35],
+      [-2.18, 16.17],
+      [-3.36, 17.04],
+      [-4.45, 18.03],
+      [-5.47, 18.99]
+     ]
+    },
+    {
+     "nama": "susu",
+     "titik": [
+      [21.19, 11.22],
+      [19.72, 10.34],
+      [18.25, 9.48],
+      [16.8, 8.61],
+      [15.38, 7.7],
+      [14.03, 6.73],
+      [12.72, 5.68],
+      [11.45, 4.57],
+      [10.2, 3.43],
+      [8.94, 2.28],
+      [7.66, 1.14]
+     ]
+    },
+    {
+     "nama": "susu",
+     "titik": [
+      [21.41, 11.9],
+      [21.55, 11.51],
+      [21.68, 11.14],
+      [21.8, 10.78],
+      [21.93, 10.45],
+      [22.07, 10.15],
+      [22.23, 9.9],
+      [22.44, 9.67],
+      [22.69, 9.43],
+      [22.98, 9.17],
+      [23.29, 8.89]
+     ]
+    },
+    {
+     "nama": "beras",
+     "titik": [
+      [-15.02, 6.49],
+      [-14.34, 5.74],
+      [-13.6, 4.92],
+      [-12.94, 3.92],
+      [-12.62, 2.73],
+      [-12.56, 1.62],
+      [-12.48, 0.62],
+      [-12.28, -0.38],
+      [-12.03, -1.4],
+      [-11.77, -2.43],
+      [-11.51, -3.47]
+     ]
+    },
+    {
+     "nama": "keju",
+     "titik": [
+      [15.41, 4.19],
+      [13.44, 2.39],
+      [11.41, 0.58],
+      [9.21, -1.03],
+      [6.91, -2.51],
+      [4.37, -3.66],
+      [1.58, -4.11],
+      [-1.13, -4.11],
+      [-3.76, -4.21],
+      [-6.42, -4.47],
+      [-9.1, -4.75]
+     ]
+    },
+    {
+     "nama": "kue",
+     "titik": [
+      [-13.52, 17.36],
+      [-12.93, 15.4],
+      [-12.32, 13.44],
+      [-11.68, 11.52],
+      [-10.96, 9.6],
+      [-10.27, 7.63],
+      [-9.76, 5.58],
+      [-9.51, 3.48],
+      [-9.45, 1.38],
+      [-9.59, -0.72],
+      [-9.8, -2.74]
+     ]
+    }
+   ]
+  }
+ },
+ "model_lama": {
+  "tree_1": {
+   "min": [-1.036, 0.0, -1.022],
+   "max": [1.036, 3.089, 1.022],
+   "segitiga": 300,
+   "penanda": []
+  },
+  "tree_2": {
+   "min": [-0.9, 0.0, -1.006],
+   "max": [1.007, 3.24, 0.893],
+   "segitiga": 290,
+   "penanda": []
+  },
+  "tree_3": {
+   "min": [-0.936, 0.0, -1.028],
+   "max": [0.923, 2.959, 0.93],
+   "segitiga": 294,
+   "penanda": []
+  },
+  "bush_1": {
+   "min": [-0.45, 0.0, -0.45],
+   "max": [0.558, 0.789, 0.45],
+   "segitiga": 138,
+   "penanda": []
+  },
+  "bush_2": {
+   "min": [-0.45, 0.0, -0.45],
+   "max": [0.558, 0.789, 0.45],
+   "segitiga": 146,
+   "penanda": []
+  },
+  "hay": {
+   "min": [-0.501, 0.0, -0.451],
+   "max": [0.501, 0.903, 0.451],
+   "segitiga": 188,
+   "penanda": []
+  },
+  "tuft": {
+   "min": [-0.233, 0.0, -0.172],
+   "max": [0.19, 0.149, 0.283],
+   "segitiga": 48,
+   "penanda": []
+  },
+  "flowers": {
+   "min": [-0.125, 0.0, -0.159],
+   "max": [0.185, 0.268, 0.164],
+   "segitiga": 54,
+   "penanda": []
+  },
+  "stone": {
+   "min": [-0.247, 0.0, -0.163],
+   "max": [0.219, 0.168, 0.163],
+   "segitiga": 58,
+   "penanda": []
+  },
+  "lamp_post": {
+   "min": [-0.306, 0.0, -0.265],
+   "max": [0.306, 2.995, 0.265],
+   "segitiga": 150,
+   "penanda": ["LightPoint"]
+  },
+  "bench": {
+   "min": [-0.68, 0.0, -0.24],
+   "max": [0.68, 0.685, 0.217],
+   "segitiga": 148,
+   "penanda": ["SitPoint"]
+  },
+  "well": {
+   "min": [-0.619, 0.0, -0.602],
+   "max": [0.619, 1.91, 0.602],
+   "segitiga": 292,
+   "penanda": []
+  },
+  "cart": {
+   "min": [-0.684, 0.0, -0.386],
+   "max": [0.684, 1.146, 0.386],
+   "segitiga": 290,
+   "penanda": []
+  },
+  "bicycle": {
+   "min": [-0.71, 0.0, -0.211],
+   "max": [0.71, 0.856, 0.204],
+   "segitiga": 300,
+   "penanda": []
+  },
+  "planter": {
+   "min": [-0.255, 0.0, -0.254],
+   "max": [0.317, 0.817, 0.287],
+   "segitiga": 120,
+   "penanda": []
+  },
+  "garden_bed": {
+   "min": [-1.02, 0.0, -0.51],
+   "max": [1.02, 0.361, 0.51],
+   "segitiga": 244,
+   "penanda": []
+  },
+  "tree_4": {
+   "min": [-1.343, 0.0, -1.589],
+   "max": [1.98, 4.543, 1.601],
+   "segitiga": 296,
+   "penanda": []
+  },
+  "tree_5": {
+   "min": [-1.217, 0.0, -1.146],
+   "max": [0.87, 2.529, 1.027],
+   "segitiga": 246,
+   "penanda": []
+  }
+ }
+}

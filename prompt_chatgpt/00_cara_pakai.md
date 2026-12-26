@@ -30,6 +30,7 @@
 | `18_toko_olahan.md` | bangunan Toko Olahan Lv1–5, papan upgrade, ikon (3 tahap; lampirkan `18_skema_toko.png`, `creamery_5.glb`, `bakery_5.glb`, `stall_8.glb`, `Nara_Mobile.glb`) |
 | `19_upgrade_pegawai.md` | bentuk upgrade pegawai: gerobak, sepeda kargo, traktor mini, robot, drone, portal, klip, ikon (3 tahap; lampirkan `Pegawai_Sawah.glb`, `Nara_Mobile.glb`, `Panen_Jaya_05.glb`, `Panen_Jaya_06.glb`, `rice_sack.glb`, `cheese.glb`) |
 | `20_ufo_panen.md` | UFO Panen, bentuk terakhir pegawai, dan ikon (2 tahap; lampirkan `worker_drone.glb`, `worker_robot.glb`, `Nara_Mobile.glb`, `Panen_Jaya_05.glb`, `rice_sack.glb`, `cheese.glb`) |
+| `21_hiasan_farm.md` | denah hiasan Farm Lv8 dan Lv9, 15 hiasan baru, perombakan 18 hiasan lama dan pohon (4 tahap; lampiran di `21_hiasan/`, ditambah GLB lama tugas 09 dan 13) |
 
 Urutan yang disarankan: 02 (wajib sebelum karakter dipasang) → 04 → 03 → 05 → 06 → 07 → 08 → 09 → 10.
 Tata letak farm memakai denah baru "kolom produk" (`12_usulan_kolom_produk.png`): sawah maks 9 × 9 di belakang meja

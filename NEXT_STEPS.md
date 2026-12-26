@@ -1,6 +1,6 @@
 # Catatan untuk sesi berikutnya
 
-## Farm besar di Lv8 dan Lv9: kandang jauh, Pabrik Keju dekat sapi, bangunan besar, hiasan (26 Des 2026) — DENAH DIBUAT, menunggu persetujuan pemilik
+## Farm besar di Lv8 dan Lv9: kandang jauh, Pabrik Keju dekat sapi, bangunan besar (26 Des 2026) — LETAK DISETUJUI pemilik ("Sudah cocok"), belum dipasang; hiasannya dirancang ulang ChatGPT (tugas 21)
 Permintaan pemilik: (1) kandang ayam dan sapi saja yang makin jauh, supaya pemain butuh drone; (2) bangunan bisa diperbesar dan ruang kosong dihias; (3) Pabrik Keju
 dipindah lebih dekat ke kandang sapi (dilingkari di gambar). Gambar: `preview/48_usulan_farm_besar.jpg`, dengan jalur drone `preview/49_usulan_jalur_farm_besar.jpg`.
 Dirender dari game yang ditambal saat dimuat; kode game belum diubah. Semua tambalan (letak, `DIRT`, skala) ada di `preview/denah_usulan/gambar.js`, hiasan di `deco.js`
@@ -9,14 +9,18 @@ Dirender dari game yang ditambal saat dimuat; kode game belum diubah. Semua tamb
 - Skala: kandang 1,5× (pagar ±1,4×), Pabrik Keju dan Dapur Kue 1,35×, Penggilingan dan Toko Olahan 1,15×. Saran: membesar saat Farm Lv8, bukan sejak awal.
 - Pad upgrade Pegawai Sawah pindah ke (-1,2 13,6), karena Dapur Kue yang besar menutupinya; periksa juga pad `crew_field` (-9,6 13,6) kalau belum mentok.
 - Jarak lurus, sekarang / Lv8 / Lv9: telur ke meja 2 / 10 / 16; telur ke ADON 17 / 19 / 17; susu ke meja 8 / 16 / 20; susu ke OLAH 10 / 6 / 7; keju ke toko 27 / 26 / 30.
-- Belum dijawab pemilik: semua bangunan atau kandang saja yang diperbesar; hiasan otomatis (saran) atau dibeli.
+- Disetujui: semua bangunan membesar seperti di gambar, hiasan **muncul otomatis** saat Farm Lv8 dan Lv9 dibeli.
+- **Tata letak hiasan di gambar 48 TIDAK disukai pemilik**, jangan dipasang. Menunggu `Panen_Jaya_21.zip` dari prompt `prompt_chatgpt/21_hiasan_farm.md`: denah hiasan
+  (`Panen_Jaya_21_Peta.json`, `lv8` / `lv9`), 18 model lama yang dirombak (nama sama: tugas 09 dan 13), 15 model baru. Periksa dengan
+  `prompt_chatgpt/21_hiasan/periksa_hiasan.py`. **Letak bangunan jangan digeser lagi** setelah ini, karena denah hiasan memakai angka di `21_hiasan/zona_21.json`.
+- Kandang, bangunan besar, Pabrik Keju, dan jalur drone bisa dipasang lebih dulu tanpa hiasan.
 - Syarat: pegawai yang belum di-upgrade masih mengantar kira-kira separuh, robot/drone sudah terjangkau saat itu (cek `sim_tempo.js`), ada pesan sebelum membeli Lv8 dan Lv9.
 - Saat memasang: `PENS` tiga tahap dan ikut memindahkan Pabrik Keju; `via` pegawai dan truk; tabrakan pemain dengan hiasan; fps di HP; simpanan lama Lv8-9; `LAYOUT_VERSION` naik.
 - Kerjakan bersama jalur drone di bawah; jalur telur, susu, dan keju mengikuti gambar 49.
 
-## Jalur drone (26 Des 2026) — USULAN, menunggu persetujuan pemilik
+## Jalur drone (26 Des 2026) — DISETUJUI pemilik, belum dipasang
 Gambar: `preview/46_usulan_jalur_drone.jpg`. Terukur: dengan semua pegawai drone, ada drone yang bertumpuk selama 51 (drone) sampai 57 (Drone Emas) dari 60 detik.
-Usul: tempat tunggu sendiri-sendiri (truk terpisah), jalur kanan, tiga ketinggian (bawah membawa barang, tengah kosong, atas truk), titik taruh terpisah di toko,
+Disetujui bersama gambar 49 (letak farm besar). Isi: tempat tunggu sendiri-sendiri (truk terpisah), jalur kanan, tiga ketinggian (bawah membawa barang, tengah kosong, atas truk), titik taruh terpisah di toko,
 jalur telur memutari Dapur Kue, dan saling menghindar di persilangan yang tersisa (kue dan padi). Target di bawah 5 detik per menit, antaran tetap.
 
 ## Portal DIHAPUS, Drone Emas TERPASANG, UFO MENUNGGU MODEL (26 Des 2026, permintaan pemilik)
