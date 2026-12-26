@@ -1,5 +1,16 @@
 # Catatan untuk sesi berikutnya
 
+## Portal DIHAPUS, Drone Emas TERPASANG, UFO MENUNGGU MODEL (26 Des 2026, permintaan pemilik)
+Pemilik: penempatan portal aneh dan "malah mempersulit untuk membawa item oleh player". Disetujui ("boleh tuh"): Drone Emas, lalu UFO sebagai level maksimal.
+Gambar: `preview/45_drone_emas.jpg`. Bagian di bawah yang menyebut portal sudah tidak berlaku.
+- **Drone Emas** (Lv16–18): model drone yang sama, emas, 1,25× lebih besar, baling-baling tetap berwarna pegawai, bintang berkelip. Harga jual barang yang diantarnya
+  +50 / 60 / 75% (`WORKER_LEVELS[i][2]`, `workerBonus`, `BROUGHT_BY`). Pegawai Sawah juga menaikkan harga beras (padi masuk penggilingan); Pegawai Truk menaikkan hadiah truk.
+- Robot dan drone menyisakan sampai 20 barang (paling banyak 35% isi) di peti dan palet untuk pemain (`kept`). Drone menunggu di luar petak ambil, bukan di atasnya.
+- Simulasi: Drone Emas pertama ±menit 142 (Sawah), terakhir ±231 (Kue); jeda terpanjang 3 jam pertama 4,7 menit, jam ke-3 sampai ke-5 ±6 menit (dulu 8).
+- Model portal tetap ada di repo (`worker_portal`), tidak dipakai dan sudah dihapus dari versi online.
+- **BERIKUTNYA: UFO Panen, Lv19** setelah pemilik mengirim `Panen_Jaya_20.zip` (prompt `prompt_chatgpt/20_ufo_panen.md`). Rencana: harga jual 2×; barang terangkat lewat
+  cahaya (`BeamArea`, material dibuat game); di sawah memanen beberapa petak sekaligus; tambah satu baris di `WORKER_LEVELS`, `WORKER_FORMS`, dan harga di `WUP`, cek dengan `sim_tempo.js`.
+
 ## Upgrade Pegawai TERPASANG + keseimbangan baru (26 Des 2026, permintaan pemilik)
 Sudah online, versi `1798278385-d81d`. Gambar: `preview/43_upgrade_pegawai_terpasang.jpg`. Kode: `WORKER_LEVELS`, `WORKER_FORMS`, `WUP` (harga), `workerUpgrade`, `Worker.wear`, `Link` / `Gate` (portal),
 `syncWorkers` di `js/main.js`.

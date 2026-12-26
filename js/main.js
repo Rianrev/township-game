@@ -28,17 +28,19 @@ const ITEMS = {
 };
 const BAG_CAPS = [8, 12, 16, 22, 30, 45, 65, 90, 120, 150];
 const SPEEDS = [4.2, 5.0, 5.8, 6.6];
-// Workers (owner, 26 Dec 2026): one upgrade each, "Upgrade Pegawai" (`wup_<kind>`), level 1-16. Every third level they look and
+// Workers (owner, 26 Dec 2026): one upgrade each, "Upgrade Pegawai" (`wup_<kind>`), level 1-18. Every third level they look and
 // work differently (WORKER_FORMS); the levels between make them faster and give them more room in turn.
-// WORKER_LEVELS[level - 1] = [m/s, what one of them carries]. Robots and drones come as several (workerUnits), drones fly
-// straight there, portals (level 16) need nobody at all; only Pegawai Sawah still harvests, with drones.
+// WORKER_LEVELS[level - 1] = [m/s, what one of them carries, more money for it]. Robots and drones come as several
+// (workerUnits), drones fly straight there. From about level 10 on everything made is carried already, so the golden drones
+// raise the price of what they bring (workerBonus). Portals (level 16 for a few hours) went: they emptied the crates and stood
+// in the player's way (owner). Level 19 will be the UFO (prompt_chatgpt/20_ufo_panen.md).
 const WORKER_LEVELS = [
   [3.3, 6], [3.8, 6], [3.8, 8],
   [3.8, 12], [4.4, 12], [4.4, 15],
   [4.8, 18], [5.4, 18], [5.4, 23],
   [5.4, 18], [6.0, 18], [6.0, 23],
   [8.0, 20], [9.5, 20], [9.5, 26],
-  [9.5, 26],
+  [10.5, 50, 0.5], [11.5, 50, 0.6], [11.5, 65, 0.75],
 ];
 const WORKER_FORMS = [
   { name: 'Jalan Kaki', icon: 'worker_field' },
@@ -46,10 +48,9 @@ const WORKER_FORMS = [
   { name: 'Sepeda Kargo', model: 'worker_bike', idle: 'RideIdle', go: 'Ride', tall: 0.95 },
   { name: 'Robot', model: 'worker_robot', tall: 0.95 },
   { name: 'Drone', model: 'worker_drone', tall: 0.68, fly: true },
-  { name: 'Portal', model: 'worker_portal' },
+  { name: 'Drone Emas', model: 'worker_drone', icon: 'worker_drone_gold', tall: 0.85, fly: true, gold: true, scale: 1.25 },
 ];
 const TRACTOR = { name: 'Traktor Mini', model: 'worker_tractor', idle: 'Drive', go: 'Drive', tall: 0.95 }; // Pegawai Sawah's third form
-const PORTAL_FORM = WORKER_FORMS.length - 1;
 const formOf = (i) => Math.floor(i / 3); // i = level - 1
 const formSpec = (kind, f) => (kind === 'field' && f === 2 ? TRACTOR : WORKER_FORMS[f]);
 // egg tray / milk crate capacity by Tambah Ayam / Tambah Sapi level (stays at the last value); the
@@ -231,15 +232,15 @@ const DOCK = { x: 10.4, z: -9.05, pad: { x: 8.3, z: -8.1, w: 1.7, d: 1.5 }, boar
 const ORDER = { wait: 240, away: 150, bags: 1.8, perItem: 60, itemMult: 2, bonus: 60 };
 const PLANT_TIERS = { mill: MILL_TIERS, creamery: CREAMERY_TIERS, bakery: BAKERY_TIERS }; // building levels of `plantTier` pads
 
-// Prices of Upgrade Pegawai, level 2-16 (from preview/sim_tempo.js, see NEXT_STEPS.md)
+// Prices of Upgrade Pegawai, level 2-18 (from preview/sim_tempo.js, see NEXT_STEPS.md)
 const WUP = {
-  field: [60, 400, 2500, 6000, 1.2e4, 4e4, 1.5e5, 5e5, 2.5e6, 6e6, 1.2e7, 3e7, 6e7, 1.2e8, 2.5e8],
-  coop: [300, 1500, 1e4, 3e4, 8e4, 3e5, 1e6, 2.5e6, 8e6, 1.5e7, 3e7, 6e7, 1.2e8, 2e8, 4e8],
-  cow: [500, 4000, 3e4, 1e5, 2.5e5, 1e6, 2.5e6, 5e6, 1.2e7, 2.5e7, 4e7, 1e8, 2e8, 3e8, 5e8],
-  mill: [4000, 6e4, 8e5, 1.5e6, 2.5e6, 5e6, 8e6, 1.2e7, 2e7, 4e7, 8e7, 1.5e8, 2e8, 3e8, 5e8],
-  truck: [6000, 8e4, 1.2e6, 2.5e6, 4e6, 8e6, 1.2e7, 2e7, 4e7, 6e7, 1.2e8, 1.5e8, 2e8, 4e8, 7e8],
-  creamery: [8e4, 8e5, 6e6, 8e6, 1e7, 1.2e7, 2.5e7, 4e7, 6e7, 1.2e8, 2e8, 4e8, 6e8, 8e8, 1.2e9],
-  bakery: [6e5, 3e6, 1.5e7, 2e7, 2.5e7, 4e7, 6e7, 8e7, 1.5e8, 2.5e8, 4e8, 6e8, 1e9, 1.2e9, 2e9],
+  field: [60, 400, 2500, 6000, 1.2e4, 4e4, 1.5e5, 5e5, 2.5e6, 6e6, 1.2e7, 3e7, 6e7, 1.2e8, 2.5e8, 6e8, 1.2e9],
+  coop: [300, 1500, 1e4, 3e4, 8e4, 3e5, 1e6, 2.5e6, 8e6, 1.5e7, 3e7, 6e7, 1.2e8, 2e8, 4e8, 9e8, 2e9],
+  cow: [500, 4000, 3e4, 1e5, 2.5e5, 1e6, 2.5e6, 5e6, 1.2e7, 2.5e7, 4e7, 1e8, 2e8, 3e8, 5e8, 1.2e9, 2.5e9],
+  mill: [4000, 6e4, 8e5, 1.5e6, 2.5e6, 5e6, 8e6, 1.2e7, 2e7, 4e7, 8e7, 1.5e8, 2e8, 3e8, 5e8, 1.2e9, 2.5e9],
+  truck: [6000, 8e4, 1.2e6, 2.5e6, 4e6, 8e6, 1.2e7, 2e7, 4e7, 6e7, 1.2e8, 1.5e8, 2e8, 4e8, 7e8, 1.5e9, 3e9],
+  creamery: [8e4, 8e5, 6e6, 8e6, 1e7, 1.2e7, 2.5e7, 4e7, 6e7, 1.2e8, 2e8, 4e8, 6e8, 8e8, 1.2e9, 3e9, 7e9],
+  bakery: [6e5, 3e6, 1.5e7, 2e7, 2.5e7, 4e7, 6e7, 8e7, 1.5e8, 2.5e8, 4e8, 6e8, 1e9, 1.2e9, 2e9, 5e9, 1.2e10],
 };
 
 // Unlockable things. pos = pad centre, w/d = pad size.
@@ -320,7 +321,7 @@ function workerUpgrade(kind, who, prices, at, farm, tag = '') {
   return { id: 'wup_' + kind, name: 'Upgrade Pegawai' + tag, icon: '⭐', prices, worker: kind, ...(at && pen ? { pen } : {}),
     ...(at ? { x: at[0], z: at[1], w: 2.2, d: 1.7 } : { board: true }), req: ['worker_' + kind], ...(farm ? { farm } : {}),
     info: (i) => workerChange(kind, i - 1, i)[1].split(' · ')[0], // (short: it has to be readable on the pad)
-    toast: () => { const i = workerLevel(kind); return i % 3 ? `Pegawai ${who}: ${workerChange(kind, i - 1, i)[1]}! ⭐` : `Pegawai ${who} sekarang ${i === 15 ? 'memakai portal' : 'jadi ' + formSpec(kind, formOf(i)).name}! 🎉`; } };
+    toast: () => { const i = workerLevel(kind); return i % 3 ? `Pegawai ${who}: ${workerChange(kind, i - 1, i)[1]}! ⭐` : `Pegawai ${who} sekarang jadi ${formSpec(kind, formOf(i)).name}! 🎉`; } };
 }
 const workerLevel = (kind) => Math.min(levelOf('wup_' + kind), WORKER_LEVELS.length - 1);
 // what one of them carries at level i + 1 (`load` in WORKER_JOBS: a bigger bag for a longer way)
@@ -329,12 +330,17 @@ const workerCrew = (kind) => (levelOf('worker_' + kind) ? 1 + levelOf('crew_' + 
 // how many are on the farm: a robot more than were hired, two drones more
 function workerUnits(kind, i = workerLevel(kind)) {
   const n = workerCrew(kind), f = formOf(i);
-  return n && (f === PORTAL_FORM ? (kind === 'field' ? n + 2 : 0) : f === 4 ? n + 2 : f === 3 ? n + 1 : n);
+  return n && (f >= 4 ? n + 2 : f === 3 ? n + 1 : n);
 }
+// golden drones: what they bring sells for more. Padi goes to the mill, so Pegawai Sawah's counts for the beras too
+const workerBonus = (kind) => 1 + (levelOf('worker_' + kind) ? WORKER_LEVELS[workerLevel(kind)][2] || 0 : 0);
+const BROUGHT_BY = { rice: ['field'], beras: ['field', 'mill'], egg: ['coop'], milk: ['cow'], keju: ['creamery'], kue: ['bakery'] };
 // what changes from level a + 1 to b + 1, as [before, after] for the pads and the Papan Upgrade
 function workerChange(kind, a, b) {
   const f = formOf(b), [v0, c0] = [WORKER_LEVELS[a][0], workerCap(kind, a)], [v1, c1] = [WORKER_LEVELS[b][0], workerCap(kind, b)];
-  if (f !== formOf(a)) return ['', `jadi ${formSpec(kind, f).name}${f === PORTAL_FORM ? '' : ` · muat ${workerUnits(kind, b) > workerCrew(kind) ? `${workerUnits(kind, b)} × ` : ''}${c1}`}`];
+  const more = (i) => `${kind === 'truck' ? 'hadiah' : 'harga jual'} +${100 * (WORKER_LEVELS[i][2] || 0)}%`;
+  if (f !== formOf(a)) return ['', `jadi ${formSpec(kind, f).name} · ${WORKER_LEVELS[b][2] ? more(b) : `muat ${workerUnits(kind, b) > workerCrew(kind) ? `${workerUnits(kind, b)} × ` : ''}${c1}`}`];
+  if (WORKER_LEVELS[b][2]) return [more(a), more(b)];
   if (c1 !== c0) return [`muat ${c0}`, `muat ${c1}`];
   const x = (v) => `${oneDecimal(v / WORKER_LEVELS[0][0])}× cepat`;
   return [x(v0), x(v1)];
@@ -488,7 +494,7 @@ const RAW = { beras: 'rice', keju: 'milk', kue: 'egg' }; // what a processed pro
 const PRODUCED_BY = { rice: () => true, egg: () => levelOf('coop') > 0, milk: () => levelOf('cow') > 0, keju: creameryOpen, kue: bakeryOpen };
 const producing = (type) => PRODUCED_BY[type]();
 const STALL_KEY = { beras: 'rice' }; // Rak Beras keeps the levels of Meja Padi
-function stallMult(type) { const k = 'up_' + (STALL_KEY[type] || type); return (1 + 0.25 * levelOf(k)) * msMult(k); }
+function stallMult(type) { const k = 'up_' + (STALL_KEY[type] || type); return (1 + 0.25 * levelOf(k)) * msMult(k) * BROUGHT_BY[type].reduce((n, w) => n * workerBonus(w), 1); }
 // money per second a product makes if everything is sold; with the mill open the rice column sells sacks: as many
 // as the field's padi make, up to what the mill turns out
 function productionOf(type) {
@@ -1264,7 +1270,7 @@ const ICON_15 = ['rice_sack', 'mill', 'mill_speed']; // task 15B icons
 const ICON_16 = ['cheese', 'creamery', 'creamery_speed']; // task 16B icons
 const ICON_18 = ['upgrade', 'shop']; // task 18 icons
 const ICON_17 = ['cake', 'bakery', 'bakery_speed']; // task 17 icons
-const ICON_19 = ['worker_cart', 'worker_bike', 'worker_tractor', 'worker_robot', 'worker_drone', 'worker_portal']; // task 19 icons
+const ICON_19 = ['worker_cart', 'worker_bike', 'worker_tractor', 'worker_robot', 'worker_drone', 'worker_drone_gold']; // task 19 icons (the golden one is a recoloured copy)
 const ICON_IMG = {};
 await Promise.all([...ICON_NAMES, ...ICON_15, ...ICON_16, ...ICON_17, ...ICON_18, ...ICON_19].map(async (n) => {
   const img = new Image();
@@ -1293,7 +1299,8 @@ const PAD_ICON = {
 // Upgrade Pegawai: the form the next level gives, or what it makes better
 function workerIcon(d) {
   const i = Math.min(workerLevel(d.worker) + 1, WORKER_LEVELS.length - 1);
-  return i % 3 === 0 ? formSpec(d.worker, formOf(i)).model : WORKER_LEVELS[i][1] > WORKER_LEVELS[i - 1][1] ? 'bag' : 'speed';
+  const f = formSpec(d.worker, formOf(i));
+  return i % 3 === 0 ? f.icon || f.model : WORKER_LEVELS[i][2] ? 'money' : WORKER_LEVELS[i][1] > WORKER_LEVELS[i - 1][1] ? 'bag' : 'speed';
 }
 const padIcon = (d) => (d.worker ? workerIcon(d) : stalls[d.stall]?.rack ? 'shop' : PAD_ICON[d.id] ?? 'stall');
 // canvas helpers: an icon centred on (x, y), and text squeezed to a font size and width with the kit's outline
@@ -4003,16 +4010,35 @@ function loadWorkerModel(name) {
   }
   return p;
 }
-// a copy with WorkerPaint (light grey palette) times the worker's colour; geometry and materials are shared per colour
+// a copy with WorkerPaint (light grey palette) times the worker's colour; geometry and materials are shared per colour.
+// `gold`: a golden body, only the propellers keep the worker's colour
+const GOLD = 0xffc21a;
+const GLINT = (() => {
+  const c = document.createElement('canvas'); c.width = c.height = 64;
+  const g = c.getContext('2d'); g.fillStyle = '#fffbe0'; g.beginPath();
+  for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, q = i % 2 ? 7 : 31; g.lineTo(32 + Math.cos(a) * q, 32 + Math.sin(a) * q); }
+  g.fill();
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  return new THREE.SpriteMaterial({ map: t, depthWrite: false });
+})();
+function goldGlint(k) { // three small stars that twinkle around it
+  const g = new THREE.Group();
+  for (const [x, y, z] of [[-0.5, 1.15, 0.35], [0.45, 1.3, -0.1], [0.1, 1.0, 0.55]]) { const o = new THREE.Sprite(GLINT); o.position.set(x, y, z).multiplyScalar(k); o.scale.setScalar(0.001); g.add(o); }
+  return g;
+}
 const workerPaints = new Map();
-function workerModel(name, color) {
+function workerModel(name, color, gold) {
   const tpl = workerTpl.get(name);
   if (!tpl) return null;
   const m = tpl.clone();
   m.traverse((o) => {
     if (!o.isMesh || o.material.name !== 'WorkerPaint') return;
-    const key = name + color;
-    if (!workerPaints.has(key)) { const c = o.material.clone(); c.color.multiply(new THREE.Color(color)); workerPaints.set(key, c); }
+    const shine = gold && !/Spin_/.test(o.name + o.parent.name), key = name + (shine ? 'gold' : color);
+    if (!workerPaints.has(key)) {
+      const c = o.material.clone(); c.color.multiply(new THREE.Color(shine ? GOLD : color));
+      if (shine) c.emissive?.set(0x5a3600);
+      workerPaints.set(key, c);
+    }
     o.material = workerPaints.get(key);
   });
   return m;
@@ -4032,10 +4058,11 @@ class CargoStack extends Stack {
   catch(o, opts) { this.fit(o.userData.type); super.catch(o, opts); }
   place(o) { this.fit(o.userData.type); super.place(o); }
 }
-// robots, drones and portals would empty a crate at once: this many stay in it for the truck while its order misses them
-function keptForTruck(type) {
+// robots and drones would empty a crate at once: some stay in it for the player (owner, 26 Dec 2026), and for the truck
+// while its order misses them
+function kept(type, src) {
   const l = levelOf('worker_truck') ? truck?.line(type) : null;
-  return l ? Math.min(30, l.stack.space) : 0;
+  return Math.max(Math.min(20, Math.floor(src.cap * 0.35)), l ? Math.min(30, l.stack.space) : 0);
 }
 const workers = [];
 let eggsAhead = 0; // eggs the shelf's Pegawai Kandang took more than the bakery's
@@ -4046,11 +4073,11 @@ class Worker {
     this.idx = workers.filter((w) => w.kind === kind).length; // several stand beside each other
     this.pos = this.job.start.clone(); this.pos.x += this.off;
     this.timer = 0; this.target = null;
-    this.wear(Math.min(formOf(workerLevel(kind)), 4), false);
+    this.wear(formOf(workerLevel(kind)), false);
     this.setState('collect');
     popIn(this.root, 0.5);
   }
-  get off() { return [0, -1, 1, -2, 2][this.idx % 5] * (this.fly ? 1.25 : this.form ? 1.0 : 0.55); }
+  get off() { return [0, -1, 1, -2, 2][this.idx % 5] * (this.fly ? 1.25 * (this.spec.scale || 1) : this.form ? 1.0 : 0.55); }
   get speed() { return WORKER_LEVELS[workerLevel(this.kind)][0] * (!this.fly && PENS.k ? this.job.pace || 1 : 1); }
   // put on form f: the person walking, pushing or riding, or the machine alone. What was being carried comes along
   wear(f, animate) {
@@ -4064,7 +4091,7 @@ class Worker {
     this.form = shown; this.fly = !!(tpl && spec.fly); this.spec = tpl ? spec : WORKER_FORMS[0];
     this.root = new THREE.Group(); scene.add(this.root); this.root.rotation.y = turn;
     this.body = new THREE.Group(); this.root.add(this.body);
-    this.wheels = []; this.rotors = []; this.pedal = null; this.person = null;
+    this.wheels = []; this.rotors = []; this.pedal = null; this.person = null; this.glint = null;
     if (!tpl || spec.go) {
       this.person = makePerson(this.job.who, this.job.look);
       this.body.add(this.person.root);
@@ -4073,12 +4100,13 @@ class Worker {
       this.stack = backStack(this.person, workerCap(this.kind));
       this.stack.label = stackLabel(this.stack, null, false, this.root);
     } else {
-      const m = workerModel(spec.model, this.job.color); this.body.add(m);
+      const m = workerModel(spec.model, this.job.color, spec.gold), k = PACK_SCALE * (spec.scale || 1); m.scale.setScalar(k); this.body.add(m);
+      if (spec.gold) this.body.add(this.glint = goldGlint(k));
       m.traverse((o) => { if (o.name.startsWith('Wheel_')) this.wheels.push([o, o.position.y * PACK_SCALE]); else if (o.name.startsWith('Spin_')) this.rotors.push(o); else if (o.name === 'Pedal') this.pedal = o; });
       const seat = m.getObjectByName('SeatPoint');
       if (seat && this.person) this.person.root.position.copy(seat.position).multiplyScalar(PACK_SCALE);
       this.person?.model.traverse((o) => { if (o.name.startsWith('Harness')) o.visible = false; });
-      this.stack = new CargoStack(this.body, m.getObjectByName('CargoBase').position.clone().multiplyScalar(PACK_SCALE), workerCap(this.kind), tpl.userData.cargo, spec.tall);
+      this.stack = new CargoStack(this.body, m.getObjectByName('CargoBase').position.clone().multiplyScalar(k), workerCap(this.kind), tpl.userData.cargo.map((v) => v * (spec.scale || 1)), spec.tall);
     }
     this.root.position.copy(this.pos);
     // the load, also what is still flying to the old stack
@@ -4095,7 +4123,7 @@ class Worker {
     if (this.person) dropPerson(this.person);
     this.root.removeFromParent();
   }
-  // gone for good (a portal does the work, or fewer are needed): what it carried goes back to where it came from
+  // gone for good (fewer are needed): what it carried goes back to where it came from
   quit() {
     this.gone = true;
     const src = this.home(), back = (o) => { if (src) src.place(o); else scene.remove(o); };
@@ -4117,6 +4145,7 @@ class Worker {
       this.bob = (this.bob || this.idx) + dt * 3;
       this.body.position.y = Math.sin(this.bob) * 0.05;
       this.body.rotation.x += ((go ? 0.14 : 0) - this.body.rotation.x) * Math.min(1, dt * 6);
+      this.glint?.children.forEach((o, i) => { const t = Math.sin(this.bob * 0.9 + i * 2.1); o.scale.setScalar(Math.max(0.001, t) * 0.34); o.material.rotation = this.bob * 0.4; });
       this.rotors.forEach((o, i) => { o.rotation.y += dt * 26 * (i % 3 ? -1 : 1); });
       return;
     }
@@ -4141,8 +4170,14 @@ class Worker {
   }
   pickSpot() { return this.plant ? this.plant.takeSpot : barns[this.job.type].padSpot; }
   get odd() { const n = workerUnits(this.kind); return n % 2 === 1 && this.idx === n - 1; }
-  // several at one pick-up pad stand side by side
-  beside(spot) { return this.idx ? new V3(spot.x + this.off * (this.form && !this.fly ? 0.8 : 1), 0, spot.z) : spot; }
+  // several at one pick-up pad stand side by side; drones wait outside it, so the player sees the pad and can use it
+  beside(spot, src) {
+    if (this.fly && src?.anchor) {
+      const p = src.anchor.getWorldPosition(new V3()), dx = spot.x - p.x, dz = spot.z - p.z, d = Math.hypot(dx, dz) || 1, ux = dx / d, uz = dz / d;
+      return new V3(spot.x + ux * 1.9 - uz * this.off, 0, spot.z + uz * 1.9 + ux * this.off);
+    }
+    return this.idx ? new V3(spot.x + this.off * (this.form && !this.fly ? 0.8 : 1), 0, spot.z) : spot;
+  }
   // where Pegawai Sapi / Kandang take what they do not bring to the shelf, and the way there
   get extra() { return this.kind === 'cow' ? creamery : this.kind === 'coop' ? bakery : null; }
   get extraVia() { return this.kind === 'cow' ? COW_TO_CREAMERY : COOP_TO_BAKERY; }
@@ -4190,12 +4225,12 @@ class Worker {
           if (Math.hypot(this.target.x - this.pos.x, this.target.z - this.pos.z) < 0.45) { harvest(this.target, this.stack); this.target = null; }
         } else if (this.stack.count > 0) this.setState('deliver');
       } else {
-        const src = this.source(), spot = this.beside(goal = this.pickSpot()); // the pick-up pad beside the crate / the pallet
+        const src = this.source(), spot = this.beside(goal = this.pickSpot(), src); // the pick-up pad beside the crate / the pallet
         r = moveTowards(this.pos, spot, spd, dt, solid);
         if (r.arrived || this.pos.distanceTo(spot) < 0.3) {
           // two Pegawai Kandang share the eggs: when they are scarce the shelf's waits while it is a bag ahead of the bakery's
           const wait = this.kind === 'coop' && this.idx % 2 === 0 && !this.odd && levelOf('crew_coop') > 0 && src.count < src.cap / 2 && bakery.hopper.space > 0 && eggsAhead >= Math.min(this.stack.cap, 40);
-          const some = src.count - (this.form >= 3 ? keptForTruck(this.job.type) : 0);
+          const some = src.count - (this.form >= 3 ? kept(this.job.type, src) : 0);
           if ((some <= 0 || wait) && this.stack.count > 0) this.setState('deliver');
           else if (!wait && some > 0 && this.timer <= 0) {
             const n = transfer(src, this.stack, { dur: 0.25, arc: 0.8 }, Math.min(some, batch(this.stack.cap)));
@@ -4208,13 +4243,13 @@ class Worker {
       // with the mill open, Pegawai Sawah takes the padi to GILING (the hopper) instead of the shelf; Pegawai Sapi the
       // milk the shelf has no room for to OLAH (the cheese factory's vat), Pegawai Kandang eggs to ADON (the bakery's bowl)
       const plant = this.kind === 'field' ? mill : this.toPlant ? this.extra : null;
-      const pad = plant?.cfg.at.pad, gate = links.field && this.kind === 'field' ? links.field : null; // with their portal: to it
-      const drop = gate ? new V3(gate.from.x + this.off * 0.6, 0, gate.from.z + 0.9) : plant ? new V3(pad.x + (plant === mill ? 0 : this.off), 0, pad.z + (plant === mill ? this.off : 0)) : stall.dropSpot(this.off), dest = gate ? gate : plant ? plant.hopper : stall.table;
+      const pad = plant?.cfg.at.pad;
+      const drop = plant ? new V3(pad.x + (plant === mill ? 0 : this.off), 0, pad.z + (plant === mill ? this.off : 0)) : stall.dropSpot(this.off), dest = plant ? plant.hopper : stall.table;
       goal = drop;
       r = moveTowards(this.pos, drop, spd, dt, solid);
       if (this.pos.distanceTo(drop) < 0.35) {
         r.speed = 0;
-        faceTowards(this.root, plant === mill && !gate ? -1 : 0, plant === mill && !gate ? 0 : -1, dt);
+        faceTowards(this.root, plant === mill ? -1 : 0, plant === mill ? 0 : -1, dt);
         const moved = this.timer <= 0 && transfer(this.stack, dest, { dur: 0.3, arc: 0.9 }, batch(this.stack.cap));
         if (moved) { this.timer = 0.1; sfx('drop'); }
         else if (this.timer <= 0 && !plant && dest.space <= 0 && this.stack.count && this.extra?.hopper.space > 0) {
@@ -4326,7 +4361,7 @@ class OrderTruck {
     g.add(at(boxM(2.2, 1.42, 0.08, FENCE_WOOD), 0, 1.45, 0));
     this.face = new THREE.Mesh(new THREE.PlaneGeometry(2.05, 1.27), boardMat(null)); this.face.position.set(0, 1.45, 0.05); g.add(this.face);
   }
-  reward() { return ORDER.itemMult * this.lines.reduce((t, l) => t + l.need * itemValue(l.item), 0) + ORDER.bonus * totalProduction(); }
+  reward() { return workerBonus('truck') * (ORDER.itemMult * this.lines.reduce((t, l) => t + l.need * itemValue(l.item), 0) + ORDER.bonus * totalProduction()); }
   drawBoard() {
     const here = this.phase === 'here';
     const rows = here ? this.lines.map((l) => [itemIcon(l.item), this.got(l), l.need]) : [];
@@ -4519,7 +4554,7 @@ class TruckWorker extends Worker {
       else if (this.at) this.route(null);
       else r = moveTowards(this.pos, goal = this.beside(this.job.start), spd, dt, solid);
     } else if (this.state === 'collect') {
-      const g = TRUCK_GOODS[this.item], src = g.open() ? g.src() : null, spot = g.open() ? this.beside(g.spot()) : this.pos;
+      const g = TRUCK_GOODS[this.item], src = g.open() ? g.src() : null, spot = g.open() ? this.beside(g.spot(), g.src()) : this.pos;
       goal = spot;
       r = moveTowards(this.pos, spot, spd, dt, solid);
       if (r.arrived || this.pos.distanceTo(spot) < 0.35) {
@@ -4549,7 +4584,7 @@ class TruckWorker extends Worker {
         else if (!st.incoming && !truck.wants(st)) { this.route(this.item); this.state = 'return'; }
       }
     } else { // return
-      const g = TRUCK_GOODS[this.item], src = g.open() ? g.src() : null, spot = g.open() ? this.beside(g.spot()) : this.pos;
+      const g = TRUCK_GOODS[this.item], src = g.open() ? g.src() : null, spot = g.open() ? this.beside(g.spot(), g.src()) : this.pos;
       goal = spot;
       r = moveTowards(this.pos, spot, spd, dt, solid);
       if (r.arrived || this.pos.distanceTo(spot) < 0.35) {
@@ -4564,136 +4599,12 @@ class TruckWorker extends Worker {
   }
 }
 
-// ================= Portals (Upgrade Pegawai level 16) =================
-// One at the place where a worker picked up and one where it put down. What comes out of the crate or the door goes into the
-// first and comes out of the other at once. `to` lists where its goods go: eggs and milk are shared between the shelf and
-// the bakery / cheese factory; the Toko Olahan has one portal for all its racks. Pegawai Sawah's drones bring the padi to
-// the first one; the truck's takes what the order misses from every crate and pallet.
-const PORTAL_AT = {
-  egg: () => [barns.egg.padSpot.x - 1.75, barns.egg.padSpot.z - 0.4], stall_egg: () => [3.05, 1.7],
-  milk: () => [barns.milk.padSpot.x - 1.75, barns.milk.padSpot.z - 0.2], stall_milk: () => [7.65, 1.7],
-  field: () => [-5.9, 1.9], stall_rice: () => [-1.5, 1.7], hopper_mill: () => [-11.3, -0.3], hopper_creamery: () => [19.4, -2.1], hopper_bakery: () => [-4.6, 19.6],
-  mill: () => [-13.7, 2.0], creamery: () => [14.2, -4.6], bakery: () => [-13.4, 17.3], shop: () => [-12.6, -4.2], truck: () => [6.5, -8.0],
-};
-const swirl = (() => {
-  const c = document.createElement('canvas'); c.width = c.height = 256;
-  const g = c.getContext('2d'), rg = g.createRadialGradient(128, 128, 6, 128, 128, 128);
-  rg.addColorStop(0, '#f4ecff'); rg.addColorStop(0.18, '#b7a2ff'); rg.addColorStop(0.55, '#5a5bf0'); rg.addColorStop(1, '#2b2a8c');
-  g.fillStyle = rg; g.fillRect(0, 0, 256, 256);
-  g.lineCap = 'round';
-  for (let a = 0; a < 5; a++) for (let k = 0; k < 46; k++) {
-    const u = k / 45, t = a * Math.PI * 0.4 + u * 4.2, rad = 10 + u * 112;
-    g.fillStyle = `rgba(${a % 2 ? '190,240,255' : '235,205,255'},${0.75 * (1 - u) + 0.12})`;
-    g.beginPath(); g.arc(128 + Math.cos(t) * rad, 128 + Math.sin(t) * rad, 5 + u * 9, 0, 7); g.fill();
-  }
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.center.set(0.5, 0.5);
-  return new THREE.MeshBasicMaterial({ map: t, toneMapped: false });
-})();
-const gates = new Map();
-class Gate {
-  constructor(key, color, animate) {
-    this.key = key; this.group = new THREE.Group(); scene.add(this.group); this.puff = 0;
-    const m = workerModel('worker_portal', color);
-    this.point = new V3(0, 1, 0.1);
-    if (m) {
-      this.group.add(m);
-      this.area = m.getObjectByName('PortalArea'); this.area.material = swirl; this.area.castShadow = false;
-      this.spin = m.getObjectByName('Spin_1');
-      this.point.copy(m.getObjectByName('PortalPoint').position).multiplyScalar(PACK_SCALE);
-    }
-    this.place();
-    if (animate) { popIn(this.group, 0.7); burst(new V3(this.x, 1.6, this.z)); }
-  }
-  get x() { return this.group.position.x; }
-  get z() { return this.group.position.z; }
-  place() { const [x, z] = PORTAL_AT[this.key](); this.group.position.set(x, 0, z); }
-  world() { return this.point.clone().add(this.group.position); }
-  update(dt) {
-    this.place(); // (the pens may move)
-    if (this.spin) this.spin.rotation.y += dt * 1.6;
-    this.puff = Math.max(0, this.puff - dt * 4);
-    this.area?.scale.setScalar(1 + 0.07 * this.puff);
-  }
-}
-const gateAt = (key, color, animate) => { let g = gates.get(key); if (!g) gates.set(key, g = new Gate(key, color, animate)); return g; };
-const links = {}; // kind → its Link
-class Link {
-  constructor(kind, animate) {
-    Object.assign(this, { kind, job: WORKER_JOBS[kind], animate, timer: 0, sent: new Map(), going: new Map() });
-    this.from = gateAt({ field: 'field', coop: 'egg', cow: 'milk' }[kind] || kind, this.job.color, animate);
-    this.ends(); this.animate = true;
-  }
-  source() { return { coop: tray, cow: crate, mill: mill?.stack, creamery: creamery?.stack, bakery: bakery?.stack }[this.kind]; }
-  // [where the goods go, the portal they come out of]
-  ends() {
-    const c = this.job.color, a = this.animate, hopper = (m) => [m.hopper, gateAt('hopper_' + m.kind, c, a)];
-    if (this.kind === 'field' && mill && gates.has('stall_rice')) { scene.remove(gates.get('stall_rice').group); gates.delete('stall_rice'); } // Meja Padi is gone
-    if (this.kind === 'field') return [mill ? hopper(mill) : [stalls.rice.table, gateAt('stall_rice', c, a)]];
-    if (this.kind === 'coop' || this.kind === 'cow') {
-      const type = this.job.type, plant = type === 'egg' ? bakery : creamery;
-      return [[stalls[type].table, gateAt('stall_' + type, c, a)], ...(plant ? [hopper(plant)] : [])];
-    }
-    return [[stalls[this.job.stall].table, gateAt('shop', 0xb04ad8, a)]];
-  }
-  room(dest) { return dest.space - (this.going.get(dest) || 0); }
-  get space() { return this.ends().reduce((n, [d]) => n + Math.max(0, this.room(d)), 0); }
-  // like a stack: into the first portal, out of the one whose turn it is
-  catch(o, opts) {
-    const free = this.ends().filter(([d]) => this.room(d) > 0), n = (d) => this.sent.get(d) || 0;
-    const [dest, gate] = free.reduce((a, b) => (n(b[0]) < n(a[0]) ? b : a));
-    const low = Math.min(...this.ends().map(([d]) => n(d)));
-    for (const [d, k] of this.sent) this.sent.set(d, clamp(k - low, 0, 40)); // only the last ones count: a full shelf is not made up for
-    this.sent.set(dest, n(dest) + 1);
-    this.pass(o, this.from, gate, dest, opts);
-  }
-  pass(o, from, gate, dest, opts) {
-    this.going.set(dest, (this.going.get(dest) || 0) + 1);
-    fly(o, () => from.world(), { dur: 0.3, arc: 0.4, ...opts, onDone: (x) => {
-      from.puff = gate.puff = 1;
-      x.position.copy(gate.world());
-      this.going.set(dest, this.going.get(dest) - 1);
-      dest.catch(x, { dur: 0.35, arc: 0.7 });
-    } });
-  }
-  update(dt) {
-    if (this.kind === 'field' || (this.timer -= dt) > 0) return;
-    this.timer = 0.16;
-    const src = this.source(), n = src ? src.count - keptForTruck(this.job.type) : 0;
-    if (n > 0 && transfer(src, this, {}, clamp(Math.ceil(n / 10), 1, 10))) this.hum();
-  }
-  hum() { if (this.from.group.position.distanceTo(player.pos) < 9) sfx('pop'); }
-}
-class TruckLink extends Link {
-  ends() { return [[null, gateAt('truck', this.job.color, this.animate)]]; }
-  update(dt) {
-    if (!truck || (this.timer -= dt) > 0) return;
-    this.timer = 0.16;
-    for (const l of truck.phase === 'here' ? truck.lines : []) {
-      const g = TRUCK_GOODS[l.item], src = g.open() ? g.src() : null;
-      const own = links[{ egg: 'coop', milk: 'cow', beras: 'mill', keju: 'creamery', kue: 'bakery' }[l.item]];
-      for (let n = Math.min(4, this.room(l.stack), src?.count || 0); n > 0 && src.has(l.item); n--) {
-        const o = src.takeType(l.item), up = o.position.clone().add(new V3(0, 1.4, 0));
-        this.pass(o, own ? own.from : { world: () => up }, this.from, l.stack);
-      }
-    }
-  }
-}
-function updatePortals(dt) {
-  if (!gates.size) return;
-  swirl.map.rotation -= dt * 1.1;
-  for (const l of Object.values(links)) if (l) l.update(dt);
-  for (const g of gates.values()) g.update(dt);
-}
-// as many workers of a kind as its level needs, in its form; at level 16 its portals
+// as many workers of a kind as its level needs, in its form
 function syncWorkers(kind, animate) {
   const i = workerLevel(kind), f = formOf(i), mine = () => workers.filter((w) => w.kind === kind), want = workerUnits(kind, i);
   if (!workerCrew(kind)) return;
   for (const w of mine()) if (w.idx >= want) w.quit();
-  if (f === PORTAL_FORM && !links[kind]) {
-    links[kind] = 0; // being loaded
-    loadWorkerModel('worker_portal').then(() => { links[kind] = new (kind === 'truck' ? TruckLink : Link)(kind, animate); });
-  }
-  for (const w of mine()) w.wear(Math.min(f, 4), animate);
+  for (const w of mine()) w.wear(f, animate);
   while (mine().length < want) workers.push(new (kind === 'truck' ? TruckWorker : Worker)(kind));
   const next = i + 1 < WORKER_LEVELS.length && formSpec(kind, formOf(i + 1)).model; // ready when it is bought
   if (next) loadWorkerModel(next);
@@ -4906,9 +4817,7 @@ function priceOf(d) {
   return d.prices ? d.prices[L] : d.price;
 }
 // pads on land the farm hasn't opened yet stay hidden
-// Tambah Pegawai Kandang is no use any more once the portals carry the eggs
-const noUse = (d) => d.id === 'crew_coop' && workerLevel('coop') === WORKER_LEVELS.length - 1;
-const isVisible = (d) => !d.board && !noUse(d) && levelOf(d.id) < maxLevel(d) && d.req.every((r) => levelOf(r) > 0) && (!d.farm || farmShown >= d.farm);
+const isVisible = (d) => !d.board && levelOf(d.id) < maxLevel(d) && d.req.every((r) => levelOf(r) > 0) && (!d.farm || farmShown >= d.farm);
 // Upgrade Kandang waits for Perluas Farm when the next building needs a bigger farm
 function farmNeed(d) {
   if (d.field) { // Perluas Sawah: the next 4 plots need room on the farm
@@ -5075,7 +4984,7 @@ let hold = null; // what holds the farm up now (see Yang menghambat)
 // until the `upgrade_board` model (task 18) comes. New buildings are bought on their own land, not here.
 const upg = { open: false, armed: true, mult: 1, tab: 'all', rows: new Map(), order: [], sortT: 0, drawT: 0, seen: new Set(), pad: null, el: $('upgrades'), list: $('upgradeList') };
 const BUILDINGS = new Set(['coop', 'cow', 'mill', 'creamery', 'bakery', 'truck']);
-const listed = (d) => !BUILDINGS.has(d.id) && !noUse(d) && levelOf(d.id) < maxLevel(d) && d.req.every((r) => levelOf(r) > 0) && (!d.farm || farmLevel() >= d.farm);
+const listed = (d) => !BUILDINGS.has(d.id) && levelOf(d.id) < maxLevel(d) && d.req.every((r) => levelOf(r) > 0) && (!d.farm || farmLevel() >= d.farm);
 const WORKER_GROUP = { field: 'rice', mill: 'rice', coop: 'egg', cow: 'milk', creamery: 'keju', bakery: 'kue' };
 const TIER_GROUP = { egg: 'egg', milk: 'milk', mill: 'rice', creamery: 'keju', bakery: 'kue' };
 function upgradeGroup(d) {
@@ -5701,7 +5610,7 @@ await checkoutLoad;
 for (let i = 0; i < laneCount(); i++) lanes.push(new Lane(i, false));
 if (farmLevel() >= PENS.farm) placePens(1); // a save from a bigger farm: the pens are built at their later place
 // the forms the workers have now, before the first frame
-await Promise.all(Object.keys(WORKER_JOBS).filter(workerCrew).map((k) => formSpec(k, formOf(workerLevel(k)))).concat(WORKER_JOBS.field && workerCrew('field') && workerLevel('field') === 15 ? WORKER_FORMS[4] : []).filter((f) => f.model).map((f) => loadWorkerModel(f.model)));
+await Promise.all(Object.keys(WORKER_JOBS).filter(workerCrew).map((k) => formSpec(k, formOf(workerLevel(k)))).filter((f) => f.model).map((f) => loadWorkerModel(f.model)));
 // restore unlocks
 for (const d of DEFS) if (levelOf(d.id) > 0) applyUnlock(d.id, false);
 applyStats();
@@ -5740,7 +5649,7 @@ loadCritters(flowerSpots).catch((e) => console.warn('birds and butterflies not l
 loadFarmPlants().catch((e) => console.warn('farm plants not loaded', e));
 
 // for automated checks only: index.html?debug exposes the game objects
-if (new URLSearchParams(location.search).has('debug')) window.PJ = { THREE, MUSIC, get actx() { return actx; }, get music() { return music; }, get song() { return song; }, makeItem, makeBuyer, dropPerson, animatePerson, get buyerKit() { return buyerKit; }, scene, camera, renderer, sun, payToWallet, DEFS, STALL_TYPES, BARNS, LANES, FIELD, FARM_LEVELS, GATES, plots, fieldMeshes, plotStage, plotProgress, updatePlots, get growTime() { return growTime; }, player, customers, lanes, workers, stalls, barns, get mill() { return mill; }, get creamery() { return creamery; }, get bakery() { return bakery; }, WORKER_LEVELS, WUP, links, gates, syncWorkers, workerUnits, workerCap, WORKER_JOBS, BAKERY, BAKERY_STEP, BAKERY_TIERS, get truck() { return truck; }, get shop() { return shop; }, SHOP, colliders, upg, offerOf, buyUpgrade, openUpgrades, closeUpgrades, drawUpgrades, completeUnlock, listed, fmt, get hold() { return hold; }, holdT, holdChecks, HOLD, ORDER, DOCK, CREAMERY_STEP, PLANT_TIERS, CREAMERY, CREAMERY_TIERS, applyUnlock, MILL, MILL_TIERS, PRODUCERS, itemValue, productionOf, totalProduction, state, setHero, village, traffic, walkers, props, critters, farmPlants,
+if (new URLSearchParams(location.search).has('debug')) window.PJ = { THREE, MUSIC, get actx() { return actx; }, get music() { return music; }, get song() { return song; }, makeItem, makeBuyer, dropPerson, animatePerson, get buyerKit() { return buyerKit; }, scene, camera, renderer, sun, payToWallet, DEFS, STALL_TYPES, BARNS, LANES, FIELD, FARM_LEVELS, GATES, plots, fieldMeshes, plotStage, plotProgress, updatePlots, get growTime() { return growTime; }, player, customers, lanes, workers, stalls, barns, get mill() { return mill; }, get creamery() { return creamery; }, get bakery() { return bakery; }, WORKER_LEVELS, WUP, syncWorkers, workerUnits, workerCap, WORKER_JOBS, BAKERY, BAKERY_STEP, BAKERY_TIERS, get truck() { return truck; }, get shop() { return shop; }, SHOP, colliders, upg, offerOf, buyUpgrade, openUpgrades, closeUpgrades, drawUpgrades, completeUnlock, listed, fmt, get hold() { return hold; }, holdT, holdChecks, HOLD, ORDER, DOCK, CREAMERY_STEP, PLANT_TIERS, CREAMERY, CREAMERY_TIERS, applyUnlock, MILL, MILL_TIERS, PRODUCERS, itemValue, productionOf, totalProduction, state, setHero, village, traffic, walkers, props, critters, farmPlants,
   PENS, layout: { DIRT, LANE_PLACES, HALL, ROAD_Z, SIDEWALK_Z, COOP, PASTURE, FIELD, FIELD_MAX, fieldSlot, FENCE_X0_MIN, VILLAGE_FRONT, VILLAGE_SPEC, VILLAGE_PAL, isLocked, isVisible, levelOf } };
 
 // ================= Main loop =================
@@ -5764,7 +5673,6 @@ function step(dt) {
   truck?.update(dt);
   shop?.update(dt);
   for (const w of workers) w.update(dt);
-  updatePortals(dt);
   updateCustomers(dt);
   updateTraffic(dt);
   updateWalkers(dt);

@@ -27,7 +27,7 @@ const { chromium } = require('playwright');
       const load = PJ.WORKER_JOBS ? PJ.WORKER_JOBS[kind].load || 1 : { creamery: 3, bakery: 3 }[kind] || 1;
       let v, c, n = crew, fly = false;
       if (old) { v = SPD[lv('wspd_' + kind)]; c = CAP[lv('wbag_' + kind)] * load; } else {
-        const i = lv('wup_' + kind); if (i === 15 && kind !== 'field') return 1e3;
+        const i = lv('wup_' + kind);
         [v, c] = PJ.WORKER_LEVELS[i]; c *= load; n = PJ.workerUnits(kind, i); fly = i >= 12;
       }
       if (FAR[kind] && !fly && lv('farm') >= 5) v *= 1.35;
@@ -45,10 +45,10 @@ const { chromium } = require('playwright');
         if (open) { const m = PRODUCERS[item](); sell(item, Math.min(m.phys, K / 2 / m.use), carry(w)); }
       }
       for (const [val, left] of jobs.sort((a, b) => b[0] - a[0])) { const n = Math.min(hand, left); sum += n * val; hand -= n; }
-      return Math.max(sum, 0.4) * (lv('worker_truck') ? 1.2 : lv('truck') ? 1.1 : 1);
+      return Math.max(sum, 0.4) * (lv('worker_truck') ? 1 + 0.2 * (1 + ((PJ.WORKER_LEVELS || [])[lv('wup_truck')]?.[2] || 0)) : lv('truck') ? 1.1 : 1);
     };
     if (check) { // the fit: Farm Lv7, workers all at one level
-      Object.assign(L, check); return [0, 2, 3, 5, 6, 8, 9, 11, 12, 14, 15].map((i) => { for (const k of Object.keys(WAY)) L['wup_' + k] = i; return [i + 1, Math.round(income(false))]; });
+      Object.assign(L, check); return [0, 2, 3, 5, 6, 8, 9, 11, 12, 14].map((i) => { for (const k of Object.keys(WAY)) L['wup_' + k] = i; return [i + 1, Math.round(income(false))]; });
     }
     const maxL = (d) => d.max || (d.capBy ? BARNS[d.capBy].tiers.at(-1).cap - BARNS[d.capBy].start : d.inf ? Infinity : d.prices ? d.prices.length : 1);
     const price = (d) => { const l = lv(d.id); return d.inf ? (l === 0 && d.first ? d.first : d.base * d.growth ** l) : d.prices ? d.prices[l] : d.price; };
@@ -85,7 +85,7 @@ const { chromium } = require('playwright');
   const at = (id, l) => { const r = rows.find((x) => x[1] === id && x[2] === l); return r ? Math.round(r[0]) : '-'; };
   console.log('farm', [1, 2, 3, 4, 5, 6, 7, 8].map((l) => at('farm', l)).join(' '), '| mill', at('mill', 1), 'creamery', at('creamery', 1), 'bakery', at('bakery', 1), 'truck', at('truck', 1));
   for (const k of ['field', 'coop', 'cow', 'mill', 'truck', 'creamery', 'bakery']) {
-    if (rows.some((x) => x[1].startsWith('wup_'))) console.log(k.padEnd(9), 'hired', at('worker_' + k, 1), '| level 2-16:', Array.from({ length: 15 }, (_, i) => (i % 3 === 2 ? `[${at('wup_' + k, i + 1)}]` : at('wup_' + k, i + 1))).join(' '));
+    if (rows.some((x) => x[1].startsWith('wup_'))) console.log(k.padEnd(9), 'hired', at('worker_' + k, 1), '| level 2-18:', Array.from({ length: 17 }, (_, i) => (i % 3 === 2 ? `[${at('wup_' + k, i + 1)}]` : at('wup_' + k, i + 1))).join(' '));
     else console.log(k.padEnd(9), 'hired', at('worker_' + k, 1), '| spd', [1, 2, 3, 4, 5].map((l) => at('wspd_' + k, l)).join(' '), '| bag', [1, 2, 3, 4, 5, 6, 7, 8].map((l) => at('wbag_' + k, l)).join(' '));
   }
   if (process.env.ROWS) for (const r of rows) console.log(r[0].toFixed(1), r[1], r[2], Math.round(r[3]), Math.round(r[4]), Math.round(r[5]));
