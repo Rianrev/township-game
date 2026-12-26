@@ -1,5 +1,8 @@
 # Tugas 17: dapur kue (5 tingkat), kue, palet kue, ikon
 
+**Semua lampiran ada di dalam satu ZIP yang saya kirim. Ekstrak dulu, lalu periksa isinya sebelum mulai.** Gambar acuan gaya:
+`Acuan_gaya.png` (enam karakter dan lima pabrik keju) dan `Contoh_pabrik_keju_di_game.jpg` (tampilan di dalam game).
+
 Produk olahan ketiga di Panen Jaya, dengan pola yang **sama persis dengan tugas 16 (pabrik keju)**. GLB tugas 16 terlampir
 (`creamery_1`–`creamery_5`, `cheese`, `cheese_pallet`) sebagai acuan ukuran, gaya, dan aturan. `Panen_Jaya_05.glb` juga
 terlampir karena berisi telur (`egg`). `Nara_Mobile.glb` terlampir sebagai acuan skala, `Panen_Jaya_08C.glb` berisi ban
@@ -117,11 +120,14 @@ tulisan, gaya Pasar Pagi.
 - **Tahap 2:** tumpukan 4 × 2 × 8 kue di palet, dan satu kue di samping roda keju, karung beras, botol susu, telur, dan ikat padi.
 
 ## Serahkan
-Setiap tahap diserahkan dalam **satu ZIP** (`Panen_Jaya_17A.zip`, lalu `Panen_Jaya_17B.zip`) berisi:
-- `GLB/`: satu GLB per aset, dengan node akar bernama persis seperti di atas;
-- `Ikon/` (tahap 2): `cake.png`, `bakery.png`, `bakery_speed.png`;
-- `Ukuran.json` dengan susunan yang sama seperti tugas 16 (terlampir);
-- `.blend` sumber, gambar uji, dan catatan teknis.
+Hasil akhirnya **SATU ZIP saja**, `Panen_Jaya_17.zip`, berisi semua file dari kedua tahap:
+- `GLB/`: satu GLB per aset (`bakery_1`–`bakery_5`, `cake`, `cake_pallet`), dengan node akar bernama persis seperti di atas;
+- `Ikon/`: `cake.png`, `bakery.png`, `bakery_speed.png`;
+- satu `Ukuran.json` untuk semua aset dan ikon, dengan susunan yang sama seperti `Ukuran_16A.json` dan `Ukuran_16B.json`;
+- `.blend` sumber, gambar uji, dan satu catatan teknis.
+
+Setelah tahap 1, tunjukkan gambar ujinya di chat dan beri ZIP sementara sebagai cadangan. Setelah tahap 2, gabungkan semuanya
+ke `Panen_Jaya_17.zip`. Jangan memecahnya menjadi beberapa ZIP.
 
 Catatan teknis tahap 1: ukuran tiap bangunan, x paling kiri, jumlah segitiga, posisi `ProductExit` dan `InputPoint`, serta
 daftar node `Spin` dengan sumbu putarnya. Catatan teknis tahap 2: tinggi kue dan posisi `StackBase` palet.
