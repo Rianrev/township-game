@@ -1,5 +1,16 @@
 # Catatan untuk sesi berikutnya
 
+## Tugas berikutnya: Dapur Kue (ditulis 26 Des 2026)
+- Pemilik minta Dapur Kue. Prompt model: `prompt_chatgpt/17_dapur_kue.md` (`bakery_1..5`, `cake` tinggi 0,22, `cake_pallet`, ikon
+  `cake` / `bakery` / `bakery_speed`; bentuk dan penanda sama dengan `creamery_*`). MENUNGGU ZIP `Panen_Jaya_17A` / `17B`.
+- Pola kode: tambah `PLANTS.bakery` di kelas `Plant` (seperti `creamery`), `PRODUCERS.kue`, `ITEMS.kue`, `STALL_TYPES.kue`,
+  `plantTier: 'bakery'`, Pegawai Kue; cari semua tempat yang menyebut `creamery` / `keju`. File ke `assets/models/tugas17/`.
+- Anggapan di prompt (ikut pola keju): 2 telur → 1 kue, telur TETAP dijual mentah, Meja Kue = meja baru.
+- **Tanyakan dengan denah SEBELUM kode**: letak dapur (usulan lama di `preview/25_usulan_olahan_denah.jpg`: selatan kandang ayam,
+  z 17–19, Farm Lv7; jauh dari pasar, ±17 m), letak Meja Kue (barisan meja z 0 sudah penuh sampai padang sapi), pembagian telur
+  (usul: Pegawai Kandang bergantian, seperti susu), harga (cek `preview/sim_seimbang.js`).
+- Cabang utama repo = `claude/lucid-meitner-k0c5ga` (tidak ada cabang bernama `main`); berisi semua pekerjaan sampai 26 Des 2026.
+
 ## Gerbang MASUK dan KELUAR (26 Des 2026, usulan disetujui pemilik; versi online `1798246088-790b`)
 - `GATES` (dulu `GATE`): masuk x −5,4..−3,4 (lurus dengan `AISLE_X` −4,4), keluar x −0,6..1,4 di belakang barisan kasir; di
   antaranya pagar (`fenceSides` ke-6). Keluar tidak di ujung timur karena Farm Lv1–2 hanya sampai x 2. Papan: `gateBoard`.
