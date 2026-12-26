@@ -56,7 +56,7 @@ Gambar: `preview/33_usulan_truk_papan_denah.jpg`, `preview/33_usulan_truk_papan_
   - **NOMOR 3 TERPASANG**: bagian "Yang menghambat" (`holdChecks`, angka di `HOLD`) dan `tidyLabels` (urutan penting di `LABEL_RANK`; yang
     bertabrakan disembunyikan, gelembung pembeli naik dulu). PENUH menyatu dengan label pemain. Gambar: `preview/36_hambatan_label.jpg`.
 
-## Perluasan tanah + kandang bergeser (26 Des 2026) — SUDAH DIPASANG, disetujui pemilik ("Saya setuju, pasang perluasan tanah sampai Lv9")
+## Perluasan tanah + kandang bergeser (26 Des 2026) — SUDAH DIPASANG dan ONLINE (versi `1798267449-81f7`), disetujui pemilik ("Saya setuju, pasang perluasan tanah sampai Lv9")
 - Luas Lv1–9: 250 / 328 / 580 / 986 / 1260 / 1462 / 1656 / 1861 / 2098 m² (dulu 250 / 279 / 482 / 850 / 1016 / 1100 / 1179 / 1269 / 1354). Harga tetap.
 - **Syarat pemilik: harus ada level maksimal, tanah tidak terus melebar.** Batasnya Farm Lv9 (pagar x −17,8..36, z −11..28). Jangan menambah level;
   bangunan baru masuk ke lahan kosong (`preview/37_usulan_perluasan_tanah.jpg`): A x 25..35 z −10..4, B x 25..35 z 6..18, C x 0..22 z 18,5..27.
@@ -72,6 +72,15 @@ Gambar: `preview/33_usulan_truk_papan_denah.jpg`, `preview/33_usulan_truk_papan_
 - Lolos periksa: segitiga, ukuran, `DropPoint` / `PickPoint` / `StockArea` / `SignArea`, satu material. `.json` base64 sudah dibuat.
 - **Sudah dipakai:** `upgrade_board` (menggantikan papan sementara, judulnya sekarang terbaca) dan ikon `upgrade`. `shop_1..5` dan ikon `shop` BELUM.
 - `SignArea` / `StockArea`: ganti geometrinya dengan `PlaneGeometry` sesuai ukuran, tempat dan kemiringan node dipertahankan (lihat `buildUpgradeBoard`).
+
+## Usulan pemasangan Toko Olahan (26 Des 2026) — MENUNGGU PERSETUJUAN, kode game belum diubah
+Gambar: `preview/38_usulan_toko_olahan.jpg` (model asli di game, x −9,4, muka depan z −6, skala 0,85).
+- Terbuka setelah Pabrik Keju, 40 rb. Saat dibuka Meja Beras dan Meja Keju hilang, isinya pindah ke toko. Meja Telur dan Susu tetap.
+- Upgrade Meja Beras dan Meja Keju tetap dua upgrade terpisah dengan id, level, harga, dan efek yang sama; hanya namanya jadi Rak Beras / Rak Keju
+  (menggantikan ide lama satu upgrade gabungan, supaya level pemilik tidak hilang dan ekonomi tidak dihitung ulang).
+- Tampilan toko (tingkat 1–5) naik sendiri mengikuti level raknya, tanpa upgrade tambahan.
+- Satu pad TARUH untuk semua olahan. Pegawai Giling dan Pegawai Keju mengantar ke toko; jalan Pegawai Keju jauh lebih panjang, jadi UKUR dan imbangi (`pace`).
+- Dapur Kue dikerjakan sesudahnya, kue = satu baris lagi di toko dan di pesanan truk.
 
 ## Urutan kerja berikutnya (dibahas 26 Des 2026)
 Kata pemilik: Cadangan simpanan nanti saja; Toko Olahan menunggu model ChatGPT; Papan Upgrade (versi pintar) dan Dapur Kue dulu; pesan "yang
