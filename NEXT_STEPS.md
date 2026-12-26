@@ -1,6 +1,6 @@
 # Catatan untuk sesi berikutnya
 
-## Toko Olahan TERPASANG (26 Des 2026, usulan disetujui pemilik) — __ONLINE__
+## Toko Olahan TERPASANG (26 Des 2026, usulan disetujui pemilik) — SUDAH ONLINE, versi `1798271666-f98e`
 Gambar: `preview/39_toko_olahan_terpasang.jpg`. Kode: `SHOP`, `SHOP_GOODS`, `loadShopModel`, dan bagian "Toko Olahan" di `js/main.js`.
 - Toko muncul gratis saat Penggilingan dibuka (`openRack`); Meja Padi hilang, padi sisa masuk penggilingan, pembelinya pindah ke toko. Keju
   langsung masuk toko, Meja Keju tidak ada lagi. Kunci di save tetap (`tables.rice`, `tables.keju`, `up_rice`, `up_keju`), jadi stok dan level
