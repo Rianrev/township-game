@@ -31,6 +31,18 @@
   milik sesi itu.
 - Cabang utama repo = `claude/lucid-meitner-k0c5ga` (tidak ada cabang bernama `main`).
 
+## Urutan kerja berikutnya (dibahas 26 Des 2026)
+Kata pemilik: Cadangan simpanan nanti saja; Toko Olahan menunggu model ChatGPT; Papan Upgrade (versi pintar) dan Dapur Kue dulu; pesan "yang
+menghambat" + label rapi setuju; dari fitur baru, pesanan truk dulu (Produk Primadona sesudahnya).
+Saran Claude, MENUNGGU JAWABAN PEMILIK (jangan ubah kode sebelum dijawab):
+1. Papan Upgrade pintar: satu papan yang membuka daftar; efek sebelum → sesudah, tanda "paling cepat balik modal", beli ×1/×10/maks. Papan
+   sementara dari kode sampai model `upgrade_board` (tugas 18) datang. Id dan level upgrade di save tidak berubah.
+2. Pesan "yang menghambat" + label yang bertumpuk (mis. jumlah ayam di atas produksi telur).
+3. Dapur Kue + Toko Olahan sekaligus saat model tiba, karena kue dijual di toko. Kalau model lama: Dapur Kue dulu, kue dijual di meja lama
+   (`stall_N`) di lokasi toko, lalu tampilannya diganti.
+4. Pesanan truk: usulkan dulu letak truk, isi pesanan, dan hadiahnya.
+Tidak dipakai: penghasilan offline, prestise (keputusan lama pemilik).
+
 ## Gelembung pembeli (26 Des 2026, permintaan pemilik; SUDAH ONLINE, versi `1798262212-0088`)
 - Daftar belanja di atas kepala pembeli hanya muncul saat mereka berdiri di mejanya, dan hanya barang meja itu (`Customer.updateBadge`).
   "💵 …" di kasir tetap. Online: hanya `js/main.js` diganti; diuji dulu dengan `.glb` diblokir (farm penuh dan save baru). Uji headless sampai 30 pembeli pulang: tanpa error. `preview/32_gelembung_pembeli.jpg`.
