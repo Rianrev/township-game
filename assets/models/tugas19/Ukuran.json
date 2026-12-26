@@ -1,0 +1,488 @@
+{
+  "units": "m",
+  "up": "+Y",
+  "front": "+Z",
+  "assets": {
+    "worker_cart": {
+      "file": "GLB/worker_cart.glb",
+      "material": [
+        "Fixed",
+        "WorkerPaint"
+      ],
+      "sizeXYZ": [
+        0.98738,
+        0.986723,
+        1.400625
+      ],
+      "minXYZ": [
+        -0.49369,
+        0.0,
+        0.304375
+      ],
+      "maxXYZ": [
+        0.49369,
+        0.986723,
+        1.705
+      ],
+      "triangles": 476,
+      "limit": 500,
+      "trianglesPerMesh": {
+        "Wheel_1": 92,
+        "Wheel_2": 92,
+        "worker_cart_mesh": 292
+      },
+      "localMarkers": {
+        "CargoBase": [
+          0.0,
+          0.711,
+          1.239
+        ],
+        "GripL": [
+          0.312,
+          0.919,
+          0.365
+        ],
+        "GripR": [
+          -0.312,
+          0.919,
+          0.365
+        ],
+        "Wheel_1": [
+          -0.427,
+          0.3,
+          1.241
+        ],
+        "Wheel_2": [
+          0.427,
+          0.3,
+          1.241
+        ]
+      },
+      "cargoXZ": [
+        0.8,
+        0.8
+      ],
+      "wheelRadius": {
+        "Wheel_1": 0.3,
+        "Wheel_2": 0.3
+      },
+      "spinAxis": {},
+      "bytes": 29812,
+      "icon": "Ikon/worker_cart.png"
+    },
+    "worker_bike": {
+      "file": "GLB/worker_bike.glb",
+      "material": [
+        "Fixed",
+        "WorkerPaint"
+      ],
+      "sizeXYZ": [
+        0.977136,
+        1.169532,
+        2.2035
+      ],
+      "minXYZ": [
+        -0.488568,
+        0.0,
+        -1.08
+      ],
+      "maxXYZ": [
+        0.488568,
+        1.169532,
+        1.1235
+      ],
+      "triangles": 1152,
+      "limit": 1200,
+      "trianglesPerMesh": {
+        "Pedal": 132,
+        "Wheel_1": 122,
+        "Wheel_2": 122,
+        "Wheel_3": 152,
+        "worker_bike_mesh": 624
+      },
+      "localMarkers": {
+        "CargoBase": [
+          0.0,
+          0.647,
+          0.722
+        ],
+        "GripL": [
+          0.279,
+          1.132,
+          -0.053
+        ],
+        "GripR": [
+          -0.279,
+          1.132,
+          -0.053
+        ],
+        "Pedal": [
+          0.0,
+          0.354,
+          -0.232
+        ],
+        "SeatPoint": [
+          0.0,
+          0.145,
+          -0.458
+        ],
+        "Wheel_1": [
+          -0.435,
+          0.253,
+          0.721
+        ],
+        "Wheel_2": [
+          0.435,
+          0.253,
+          0.721
+        ],
+        "Wheel_3": [
+          0.0,
+          0.325,
+          -0.755
+        ]
+      },
+      "cargoXZ": [
+        0.8,
+        0.7
+      ],
+      "wheelRadius": {
+        "Wheel_1": 0.253,
+        "Wheel_2": 0.253,
+        "Wheel_3": 0.325
+      },
+      "spinAxis": {
+        "Pedal": "X"
+      },
+      "bytes": 64520,
+      "icon": "Ikon/worker_bike.png"
+    },
+    "worker_tractor": {
+      "file": "GLB/worker_tractor.glb",
+      "material": [
+        "Fixed",
+        "WorkerPaint"
+      ],
+      "sizeXYZ": [
+        1.079232,
+        1.237,
+        2.3785
+      ],
+      "minXYZ": [
+        -0.539616,
+        0.0,
+        -1.1965
+      ],
+      "maxXYZ": [
+        0.539616,
+        1.237,
+        1.182
+      ],
+      "triangles": 1500,
+      "limit": 1500,
+      "trianglesPerMesh": {
+        "Spin_1": 264,
+        "Wheel_1": 135,
+        "Wheel_2": 135,
+        "Wheel_3": 95,
+        "Wheel_4": 95,
+        "worker_tractor_mesh": 776
+      },
+      "localMarkers": {
+        "CargoBase": [
+          0.0,
+          0.811,
+          -0.745
+        ],
+        "GripL": [
+          0.236,
+          1.084,
+          0.285
+        ],
+        "GripR": [
+          -0.236,
+          1.084,
+          0.285
+        ],
+        "SeatPoint": [
+          0.0,
+          0.092,
+          -0.071
+        ],
+        "Spin_1": [
+          0.0,
+          0.233,
+          0.977
+        ],
+        "Wheel_1": [
+          -0.444,
+          0.34,
+          -0.645
+        ],
+        "Wheel_2": [
+          0.444,
+          0.34,
+          -0.645
+        ],
+        "Wheel_3": [
+          -0.444,
+          0.225,
+          0.448
+        ],
+        "Wheel_4": [
+          0.444,
+          0.225,
+          0.448
+        ]
+      },
+      "cargoXZ": [
+        0.9,
+        0.8
+      ],
+      "wheelRadius": {
+        "Wheel_1": 0.34,
+        "Wheel_2": 0.34,
+        "Wheel_3": 0.225,
+        "Wheel_4": 0.225
+      },
+      "spinAxis": {
+        "Spin_1": "X"
+      },
+      "bytes": 82776,
+      "icon": "Ikon/worker_tractor.png"
+    },
+    "worker_robot": {
+      "file": "GLB/worker_robot.glb",
+      "material": [
+        "Fixed",
+        "WorkerPaint"
+      ],
+      "sizeXYZ": [
+        0.884,
+        1.489,
+        0.877
+      ],
+      "minXYZ": [
+        -0.442,
+        0.0,
+        -0.437
+      ],
+      "maxXYZ": [
+        0.442,
+        1.489,
+        0.44
+      ],
+      "triangles": 1172,
+      "limit": 1200,
+      "trianglesPerMesh": {
+        "Wheel_1": 212,
+        "worker_robot_mesh": 960
+      },
+      "localMarkers": {
+        "CargoBase": [
+          0.0,
+          0.596,
+          -0.15
+        ],
+        "Wheel_1": [
+          0.0,
+          0.179,
+          0.15
+        ]
+      },
+      "cargoXZ": [
+        0.76,
+        0.5
+      ],
+      "wheelRadius": {
+        "Wheel_1": 0.179
+      },
+      "spinAxis": {},
+      "bytes": 54304,
+      "icon": "Ikon/worker_robot.png"
+    },
+    "worker_drone": {
+      "file": "GLB/worker_drone.glb",
+      "material": [
+        "Fixed",
+        "WorkerPaint"
+      ],
+      "sizeXYZ": [
+        1.421947,
+        1.327,
+        1.409543
+      ],
+      "minXYZ": [
+        -0.710973,
+        0.0,
+        -0.704771
+      ],
+      "maxXYZ": [
+        0.710973,
+        1.327,
+        0.704771
+      ],
+      "triangles": 796,
+      "limit": 800,
+      "trianglesPerMesh": {
+        "Spin_1": 42,
+        "Spin_2": 42,
+        "Spin_3": 42,
+        "Spin_4": 42,
+        "worker_drone_mesh": 628
+      },
+      "localMarkers": {
+        "CargoBase": [
+          0.0,
+          0.093,
+          0.0
+        ],
+        "Spin_1": [
+          -0.512,
+          1.254,
+          0.512
+        ],
+        "Spin_2": [
+          0.512,
+          1.254,
+          0.512
+        ],
+        "Spin_3": [
+          -0.512,
+          1.254,
+          -0.512
+        ],
+        "Spin_4": [
+          0.512,
+          1.254,
+          -0.512
+        ]
+      },
+      "cargoXZ": [
+        0.8,
+        0.7
+      ],
+      "wheelRadius": {},
+      "spinAxis": {
+        "Spin_1": "Y",
+        "Spin_2": "Y",
+        "Spin_3": "Y",
+        "Spin_4": "Y"
+      },
+      "bytes": 46428,
+      "rotorRadius": 0.223062,
+      "sweptXZ": [
+        1.470123,
+        1.470123
+      ],
+      "clearanceAboveCargo": 0.825,
+      "icon": "Ikon/worker_drone.png"
+    },
+    "worker_portal": {
+      "file": "GLB/worker_portal.glb",
+      "material": [
+        "Fixed",
+        "WorkerPaint"
+      ],
+      "sizeXYZ": [
+        1.765,
+        2.387,
+        0.691532
+      ],
+      "minXYZ": [
+        -0.8825,
+        0.0,
+        -0.34
+      ],
+      "maxXYZ": [
+        0.8825,
+        2.387,
+        0.351532
+      ],
+      "triangles": 856,
+      "limit": 900,
+      "trianglesPerMesh": {
+        "PortalArea": 24,
+        "Spin_1": 12,
+        "worker_portal_mesh": 820
+      },
+      "localMarkers": {
+        "PortalArea": [
+          0.0,
+          1.161,
+          -0.024
+        ],
+        "PortalPoint": [
+          0.0,
+          1.161,
+          0.076
+        ],
+        "Spin_1": [
+          0.0,
+          2.239,
+          -0.208
+        ]
+      },
+      "cargoXZ": null,
+      "wheelRadius": {},
+      "spinAxis": {
+        "Spin_1": "Y"
+      },
+      "bytes": 63120,
+      "portalAreaWH": [
+        1.25,
+        1.574
+      ],
+      "portalNormal": [
+        0.0,
+        0.258819,
+        0.965926
+      ],
+      "portalTiltDeg": 15,
+      "portalUV": 0,
+      "paletteUVFixed": 1,
+      "icon": "Ikon/worker_portal.png"
+    }
+  },
+  "animationFile": "GLB/Klip_Pegawai.glb",
+  "clips": {
+    "PushIdle": {
+      "durationSec": 3,
+      "fps": 24,
+      "loop": true,
+      "vehicle": "worker_cart",
+      "maxHandErrorMM": 0.0005
+    },
+    "PushRun": {
+      "durationSec": 0.55,
+      "fps": 24,
+      "loop": true,
+      "vehicle": "worker_cart",
+      "maxHandErrorMM": 0.0439
+    },
+    "RideIdle": {
+      "durationSec": 3,
+      "fps": 24,
+      "loop": true,
+      "vehicle": "worker_bike",
+      "maxHandErrorMM": 0.0005,
+      "maxSoleErrorMM": 0.0002
+    },
+    "Ride": {
+      "durationSec": 0.6,
+      "fps": 24,
+      "loop": true,
+      "vehicle": "worker_bike",
+      "maxHandErrorMM": 0.0025,
+      "maxSoleErrorMM": 0.4248
+    },
+    "Drive": {
+      "durationSec": 2,
+      "fps": 24,
+      "loop": true,
+      "vehicle": "worker_tractor",
+      "maxHandErrorMM": 0.029,
+      "maxSoleErrorMM": 0.0191
+    }
+  }
+}

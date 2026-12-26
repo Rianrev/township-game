@@ -12,9 +12,13 @@ Lagu pilihan pemilik dari Gemini ("Sunny Market Morning", 2:57, 104 BPM, C mayor
 - Diunduh setelah sentuhan pertama dan hanya kalau suara nyala. Berhenti saat game tidak tampil di layar. Kalau file gagal dimuat, game jalan tanpa musik.
 - Tombol 🔊 masih dua keadaan (nyala / mati semua). Usul tiga keadaan (dengan "tanpa musik") BELUM dijawab pemilik.
 
-## Upgrade Pegawai: 6 bentuk (26 Des 2026) — DISETUJUI PEMILIK, menunggu model tugas 19, dikerjakan SESUDAH Dapur Kue
+## Upgrade Pegawai: 6 bentuk (26 Des 2026) — DISETUJUI PEMILIK, model tugas 19 SUDAH ADA, dikerjakan SESUDAH Dapur Kue
 Ide pemilik: "awalnya pegawai biasa terus diganti drone terus jadi portal", lalu minta urutannya lebih dari 3. Rancangan Claude disetujui ("Setuju, catat dan
-buatkan prompt modelnya"). Prompt: `prompt_chatgpt/19_upgrade_pegawai.md`. MENUNGGU `Panen_Jaya_19.zip`. Kode game belum diubah.
+buatkan prompt modelnya"). Prompt: `prompt_chatgpt/19_upgrade_pegawai.md`. Kode game belum diubah.
+- **Model sudah diterima dan lolos periksa** (26 Des 2026): `assets/models/tugas19/` (GLB + `.json` base64, ikon, `Ukuran.json`, `CATATAN.md` berisi cara
+  pasang). Ukuran, segitiga, penanda, dan rig klip (sama dengan Pegawai_Sawah, 5 klip berulang mulus) cocok dengan prompt. Gambar: `preview/40_...`, `41_...`.
+  Belum dicoba di game. Awas: di `worker_portal` material `Fixed` memakai UV kedua (TEXCOORD_1), jadi jangan hilang saat diubah ke Lambert; `PortalArea`
+  pakai UV pertama untuk pusaran buatan game; sembunyikan mesh `Harness_` saat pegawai naik kendaraan; robot hanya punya alas 0,76 × 0,50.
 - **Kecepatan Pegawai (5×) dan Tas Pegawai (8×) digabung** jadi satu "Upgrade Pegawai" per pegawai (Sawah, Kandang, Sapi, Giling, Keju, Truk, nanti Kue),
   Lv 1–16. Efek tiap level bergantian: lebih cepat, lalu lebih muat. Petak di tanah jadi 1 per pegawai. Rekrut, Tambah Pegawai Sawah, dan Kasir tetap.
 - **Bentuk berubah tiap 3 level:** 1 jalan kaki, 4 gerobak (muat jauh lebih banyak), 7 sepeda kargo (muat banyak dan lebih cepat), 10 robot (datang
