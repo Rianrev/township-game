@@ -1,5 +1,19 @@
 # Catatan untuk sesi berikutnya
 
+## Upgrade Pegawai: 6 bentuk (26 Des 2026) — DISETUJUI PEMILIK, menunggu model tugas 19, dikerjakan SESUDAH Dapur Kue
+Ide pemilik: "awalnya pegawai biasa terus diganti drone terus jadi portal", lalu minta urutannya lebih dari 3. Rancangan Claude disetujui ("Setuju, catat dan
+buatkan prompt modelnya"). Prompt: `prompt_chatgpt/19_upgrade_pegawai.md`. MENUNGGU `Panen_Jaya_19.zip`. Kode game belum diubah.
+- **Kecepatan Pegawai (5×) dan Tas Pegawai (8×) digabung** jadi satu "Upgrade Pegawai" per pegawai (Sawah, Kandang, Sapi, Giling, Keju, Truk, nanti Kue),
+  Lv 1–16. Efek tiap level bergantian: lebih cepat, lalu lebih muat. Petak di tanah jadi 1 per pegawai. Rekrut, Tambah Pegawai Sawah, dan Kasir tetap.
+- **Bentuk berubah tiap 3 level:** 1 jalan kaki, 4 gerobak (muat jauh lebih banyak), 7 sepeda kargo (muat banyak dan lebih cepat), 10 robot (datang
+  berdua), 13 drone (beberapa, terbang lurus melewati bangunan dan antrean), 16 portal (barang langsung pindah, tidak ada yang berjalan).
+- **Pegawai Sawah:** 7 = traktor mini, 10 dan 13 = robot dan drone yang memanen, 16 = drone memanen dan portal di pinggir sawah.
+- **Simpanan lama:** level baru = 1 + `wspd_X` + `wbag_X` (keduanya mentok = Lv 14, drone). Uang yang baru dibayar sebagian (`state.paid`) dikembalikan.
+- **Harga dihitung ulang dengan simulasi** (`preview/sim_seimbang.js`): kecepatan permainan mirip sekarang, tingkat atas naik tajam, dan antaran
+  simpanan lama tidak boleh lebih lambat dari sebelumnya di level gabungan mana pun (ukur seperti di bagian Toko Olahan).
+- Yang ikut berubah: `workerUpgrades`, `WORKER_SPEEDS` / `WORKER_CAPS`, `workerCap` (`load` Pegawai Keju), `pace`, `Worker` dan `TruckWorker`, `effectOf`,
+  dan `carry()` di pesan yang menghambat (`wbag_` / `wspd_`).
+
 ## Toko Olahan TERPASANG (26 Des 2026, usulan disetujui pemilik) — SUDAH ONLINE, versi `1798271666-f98e`
 Gambar: `preview/39_toko_olahan_terpasang.jpg`. Kode: `SHOP`, `SHOP_GOODS`, `loadShopModel`, dan bagian "Toko Olahan" di `js/main.js`.
 - Toko muncul gratis saat Penggilingan dibuka (`openRack`); Meja Padi hilang, padi sisa masuk penggilingan, pembelinya pindah ke toko. Keju
