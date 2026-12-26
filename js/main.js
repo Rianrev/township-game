@@ -967,9 +967,36 @@ const batch = (cap, ticks = 25) => Math.max(1, Math.ceil(cap / ticks));
 let actx = null;
 let muted = localStorage.getItem(SAVE_KEY + '-mute') === '1';
 function unlockAudio() {
-  if (actx) { if (actx.state === 'suspended') actx.resume(); return; }
-  try { actx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { actx = null; }
+  if (actx) { if (actx.state !== 'running') actx.resume().catch(() => {}); }
+  else try { actx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { actx = null; }
+  playMusic();
 }
+// Background music (owner's song, made with Gemini). It plays from the start, then repeats between two spots that sound the same
+// (42 bars apart, the join is blended in the file), so there is no gap. Fetched after the first touch, and only with the sound on.
+const MUSIC = { file: 'assets/audio/Sunny_Market_Morning.mp3', from: 44.7898, to: 141.71302, vol: 0.2 }; // vol: just under the coin sound
+let song = null; // promise of the decoded song (null inside: it could not be loaded, the game stays without music)
+let music = null; // { src, gain } while it plays
+async function playMusic() {
+  if (!actx || muted || music) return;
+  // decoded at the file's own 32 kHz: a third less memory than at the phone's 48 kHz
+  song ??= fetch(MUSIC.file).then((r) => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
+    .then((b) => new OfflineAudioContext(1, 1, 32000).decodeAudioData(b)).catch(() => null);
+  const buffer = await song;
+  if (!buffer || muted || music) return;
+  const src = new AudioBufferSourceNode(actx, { buffer, loop: true, loopStart: MUSIC.from, loopEnd: MUSIC.to });
+  const gain = new GainNode(actx, { gain: 0 });
+  gain.gain.setTargetAtTime(MUSIC.vol, actx.currentTime, 0.4);
+  src.connect(gain).connect(actx.destination); src.start();
+  music = { src, gain };
+}
+function stopMusic() {
+  if (!music) return;
+  music.gain.gain.setTargetAtTime(0, actx.currentTime, 0.06);
+  music.src.stop(actx.currentTime + 0.4);
+  music = null;
+}
+// silent while the game is not on the screen
+addEventListener('visibilitychange', () => { if (actx) (document.hidden ? actx.suspend() : actx.resume()).catch(() => {}); });
 function beep(freq, dur = 0.08, type = 'sine', vol = 0.12, slide = 0) {
   if (!actx || muted) return;
   const t = actx.currentTime;
@@ -4960,6 +4987,7 @@ function updateGuide(dt) {
 const keys = {};
 addEventListener('keydown', (e) => { keys[e.code] = true; unlockAudio(); });
 addEventListener('keyup', (e) => { keys[e.code] = false; });
+addEventListener('pointerup', unlockAudio); // on a touch screen the browser allows sound only from the moment the finger lifts
 const joyEl = $('joy'), knobEl = $('joyKnob');
 const joy = { active: false, id: null, ox: 0, oy: 0, dx: 0, dy: 0 };
 const JOY_R = 50;
@@ -5168,7 +5196,7 @@ addEventListener('pagehide', save);
 const btnSound = $('btnSound');
 const syncSoundBtn = () => { btnSound.textContent = muted ? '🔇' : '🔊'; };
 syncSoundBtn();
-btnSound.addEventListener('click', () => { muted = !muted; localStorage.setItem(SAVE_KEY + '-mute', muted ? '1' : '0'); syncSoundBtn(); unlockAudio(); });
+btnSound.addEventListener('click', () => { muted = !muted; localStorage.setItem(SAVE_KEY + '-mute', muted ? '1' : '0'); syncSoundBtn(); if (muted) stopMusic(); else unlockAudio(); });
 // hero picker: shown at the first start, and from the 🧑‍🌾 button. Portraits are rendered once from the models.
 let portraitsDone = null; // the shirt colour the portraits were rendered in
 function renderPortraits() {
@@ -5278,7 +5306,7 @@ loadCritters(flowerSpots).catch((e) => console.warn('birds and butterflies not l
 loadFarmPlants().catch((e) => console.warn('farm plants not loaded', e));
 
 // for automated checks only: index.html?debug exposes the game objects
-if (new URLSearchParams(location.search).has('debug')) window.PJ = { THREE, makeItem, makeBuyer, dropPerson, animatePerson, get buyerKit() { return buyerKit; }, scene, camera, renderer, sun, payToWallet, DEFS, STALL_TYPES, BARNS, LANES, FIELD, FARM_LEVELS, GATES, plots, fieldMeshes, plotStage, plotProgress, updatePlots, get growTime() { return growTime; }, player, customers, lanes, workers, stalls, barns, get mill() { return mill; }, get creamery() { return creamery; }, get truck() { return truck; }, get shop() { return shop; }, SHOP, colliders, upg, offerOf, buyUpgrade, openUpgrades, closeUpgrades, drawUpgrades, completeUnlock, listed, fmt, get hold() { return hold; }, holdT, holdChecks, HOLD, ORDER, DOCK, CREAMERY_STEP, PLANT_TIERS, CREAMERY, CREAMERY_TIERS, applyUnlock, MILL, MILL_TIERS, PRODUCERS, itemValue, productionOf, totalProduction, state, setHero, village, traffic, walkers, props, critters, farmPlants,
+if (new URLSearchParams(location.search).has('debug')) window.PJ = { THREE, MUSIC, get actx() { return actx; }, get music() { return music; }, get song() { return song; }, makeItem, makeBuyer, dropPerson, animatePerson, get buyerKit() { return buyerKit; }, scene, camera, renderer, sun, payToWallet, DEFS, STALL_TYPES, BARNS, LANES, FIELD, FARM_LEVELS, GATES, plots, fieldMeshes, plotStage, plotProgress, updatePlots, get growTime() { return growTime; }, player, customers, lanes, workers, stalls, barns, get mill() { return mill; }, get creamery() { return creamery; }, get truck() { return truck; }, get shop() { return shop; }, SHOP, colliders, upg, offerOf, buyUpgrade, openUpgrades, closeUpgrades, drawUpgrades, completeUnlock, listed, fmt, get hold() { return hold; }, holdT, holdChecks, HOLD, ORDER, DOCK, CREAMERY_STEP, PLANT_TIERS, CREAMERY, CREAMERY_TIERS, applyUnlock, MILL, MILL_TIERS, PRODUCERS, itemValue, productionOf, totalProduction, state, setHero, village, traffic, walkers, props, critters, farmPlants,
   PENS, layout: { DIRT, LANE_PLACES, HALL, ROAD_Z, SIDEWALK_Z, COOP, PASTURE, FIELD, FIELD_MAX, fieldSlot, FENCE_X0_MIN, VILLAGE_FRONT, VILLAGE_SPEC, VILLAGE_PAL, isLocked, isVisible, levelOf } };
 
 // ================= Main loop =================

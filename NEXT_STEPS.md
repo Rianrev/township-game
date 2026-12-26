@@ -1,5 +1,12 @@
 # Catatan untuk sesi berikutnya
 
+## Lagu latar TERPASANG (26 Des 2026)
+Lagu pilihan pemilik dari Gemini ("Sunny Market Morning", 2:57, 104 BPM, C mayor, sama dengan nada bunyi game).
+- File aslinya 192 kbps dengan penutup memudar. Yang di repo dipotong sampai 2:22, dikecilkan 4 dB, 32 kHz 96 kbps (1,7 MB). Main dari awal, lalu berulang dari
+  141,71 dtk ke 44,79 dtk (tepat 42 birama, bagiannya hampir sama persis, sambungannya sudah dilebur di file). Jangan ubah `MUSIC.from` / `to` tanpa membuat ulang file.
+- Diunduh setelah sentuhan pertama dan hanya kalau suara nyala. Berhenti saat game tidak tampil di layar. Kalau file gagal dimuat, game jalan tanpa musik.
+- Tombol 🔊 masih dua keadaan (nyala / mati semua). Usul tiga keadaan (dengan "tanpa musik") BELUM dijawab pemilik.
+
 ## Upgrade Pegawai: 6 bentuk (26 Des 2026) — DISETUJUI PEMILIK, menunggu model tugas 19, dikerjakan SESUDAH Dapur Kue
 Ide pemilik: "awalnya pegawai biasa terus diganti drone terus jadi portal", lalu minta urutannya lebih dari 3. Rancangan Claude disetujui ("Setuju, catat dan
 buatkan prompt modelnya"). Prompt: `prompt_chatgpt/19_upgrade_pegawai.md`. MENUNGGU `Panen_Jaya_19.zip`. Kode game belum diubah.

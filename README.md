@@ -23,6 +23,10 @@ Game idle arcade 3D di browser: panen padi, taruh di meja, layani pembeli di kas
 
 Dibuat dengan [three.js](https://threejs.org) (lisensi MIT, ada di `lib/`).
 
+## Musik
+Lagu latar `assets/audio/Sunny_Market_Morning.mp3` dibuat pemilik dengan Gemini. Lagu mulai setelah sentuhan pertama, berulang tanpa jeda, dan
+ikut tombol 🔊. Volumenya di `MUSIC.vol` (`js/main.js`).
+
 ## Model 3D
 
 Semua model dibuat di ChatGPT dalam paket per tugas (prompt di `prompt_chatgpt/`), disimpan di `assets/models/tugasNN/`
