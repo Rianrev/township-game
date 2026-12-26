@@ -1,5 +1,8 @@
 # Cara memakai prompt ChatGPT untuk aset Panen Jaya
 
+**Mulai tugas 22: satu file saja.** Prompt dan semua lampiran digabung dalam satu ZIP (`python3 prompt_chatgpt/buat_paket.py <keluaran.zip>`). Pemilik cukup
+melampirkan ZIP itu di chat baru dan menulis "Buka ZIP ini, baca BACA_DULU.md, lalu kerjakan". Langkah di bawah ini berlaku untuk tugas 01–21.
+
 1. Buka chat baru di ChatGPT untuk setiap file tugas (chat yang panjang membuat gaya melenceng).
 2. Lampirkan `Referensi_6_Karakter.png` dari paket Pasar Pagi. Untuk bangunan dan lingkungan (05–10, 13), lampirkan juga
    `Referensi/Pasar_Pagi.png`. (`assets/models/assets.glb`, model Blender lama, sudah dihapus 19 Des 2026; untuk tugas 13
@@ -31,7 +34,7 @@
 | `19_upgrade_pegawai.md` | bentuk upgrade pegawai: gerobak, sepeda kargo, traktor mini, robot, drone, portal, klip, ikon (3 tahap; lampirkan `Pegawai_Sawah.glb`, `Nara_Mobile.glb`, `Panen_Jaya_05.glb`, `Panen_Jaya_06.glb`, `rice_sack.glb`, `cheese.glb`) |
 | `20_ufo_panen.md` | UFO Panen, bentuk terakhir pegawai, dan ikon (2 tahap; lampirkan `worker_drone.glb`, `worker_robot.glb`, `Nara_Mobile.glb`, `Panen_Jaya_05.glb`, `rice_sack.glb`, `cheese.glb`) |
 | `21_hiasan_farm.md` | denah hiasan Farm Lv8 dan Lv9, 15 hiasan baru, perombakan 18 hiasan lama dan pohon (4 tahap; lampiran di `21_hiasan/`, ditambah GLB lama tugas 09 dan 13) |
-| `22_hiasan_lv1-7.md` | denah hiasan Farm Lv1–7, calon Toko Olahan, bekas meja padi, sawah yang belum dibeli (2 tahap; lampirkan `Panen_Jaya_22_Lampiran.zip`, isinya `22_hiasan/`, GLB tugas 21, dan `preview/51_hiasan_semua_level.jpg`) |
+| `22_hiasan_lv1-7.md` | denah hiasan Farm Lv1–7, calon Toko Olahan, bekas meja padi, sawah yang belum dibeli (2 tahap; satu ZIP dari `buat_paket.py`) |
 
 Urutan yang disarankan: 02 (wajib sebelum karakter dipasang) → 04 → 03 → 05 → 06 → 07 → 08 → 09 → 10.
 Tata letak farm memakai denah baru "kolom produk" (`12_usulan_kolom_produk.png`): sawah maks 9 × 9 di belakang meja

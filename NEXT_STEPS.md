@@ -1,16 +1,18 @@
 # Catatan untuk sesi berikutnya
 
-## Pembeli acak, upgrade hanya di papan, truk (26 Des 2026) — versi online `1798296309-0c15` (commit `b7f09e5`)
+## Pembeli acak, upgrade hanya di papan, truk (26 Des 2026) — versi online `1798297013-3948`
 - **MENUNGGU: hasil tugas 22 dari ChatGPT** (`Panen_Jaya_22.zip`; prompt `prompt_chatgpt/22_hiasan_lv1-7.md`): denah hiasan Lv1–7, ditambah `calon_toko_kecil` / `calon_toko_besar`
   (sampai Penggilingan dibeli), `bekas_meja_padi` (sesudahnya), dan `sawah` (per blok 4 petak yang belum dibeli). Pemilik memilih tempat itu **dibiarkan kosong dulu**.
   Saat datang: periksa dengan `prompt_chatgpt/22_hiasan/periksa_hiasan_22.py`; ganti `Peta_Lv1-7.json`; di `showDeco` tambahkan daftar sesuai `milled()` dan `fieldPlots(lv)`, dan panggil
   lagi setelah `field2` dan `mill` dibeli; tiga baris DIRT plaza barat laut hanya tampil kalau `milled()`; benda di sawah tanpa collider. Lalu `uji_rute.js` Lv3–9.
 - **Pembeli** (`shoppingList`): barang dan rak pertama acak dengan peluang sama (rak-rak toko = satu tujuan). Dulu selalu dari barat (padi / beras) dan lebih sering ke rak yang penuh.
-  Setelah `BORED` (10 dtk) di rak kosong tanpa pilihan lain, pembeli memilih barang lain yang ada. Uji: Lv4 penjualan sama; Lv7 rata-rata tiga kali uji −4% (di dalam variasi antar uji);
-  tunggu terlama di rak kosong 58–129 dtk → 10 dtk.
+  Pembeli **tetap mengantre di rak kosong** (permintaan pemilik: itu kerjaan pemain); jangan tambahkan batas waktu lagi.
 - **Petak upgrade di tanah disembunyikan, DICOBA DULU** (`GROUND_PADS = false`; `true` mengembalikan petak dan tanahnya). Petak bangunan baru tetap di tanah. Tanya pemilik mana yang lebih enak.
 - **Truk**: hadiah 1,5 × harga + 20 dtk penghasilan (dulu 2 × + 60). Nilai satu pesanan dalam detik penghasilan: Lv4 65 → 23, Lv8 112 → 59, UFO 218 → 113. `sim_tempo.js` sekarang menghitung
   hadiah sebenarnya: Farm Lv9 menit 148 (hadiah lama 129, tanpa truk 191).
+- **Uji truk di game sebenarnya** (`preview/uji_truk.js`, 1000 dtk game, pemain diam, hanya pegawai; pesanan yang sama dihitung dengan rumus lama dan baru). Bagian truk dari semua
+  pemasukan, lama → baru: Lv4 46 → 24%, Lv5 47 → 25%, Lv7 35 → 19%, Lv8 35 → 21%, Lv9 Drone Emas 53 → 38%, Lv9 UFO 61 → 46%. Satu pesanan dalam detik penghasilan kasir:
+  215 → 77, 226 → 84, 137 → 58, 134 → 66, 229 → 122, 316 → 171. Di Lv9 truk masih besar karena bonus 1,5× / 2× dari Pegawai Truk; usul ke pemilik: kurangi bonus itu khusus truk.
 - Uji: semua upgrade terbeli lewat papan di Lv2–9 dengan `.glb` diblokir, tanpa error; semua rute bebas. **Belum dicek**: HP sungguhan.
 
 ## Hiasan SEMUA level farm + UFO Panen TERPASANG (26 Des 2026)

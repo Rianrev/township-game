@@ -4855,11 +4855,10 @@ function syncWorkers(kind, animate) {
 // shopping list (1-3 products, any of them in any order) from the back of the shelves, queues
 // at the checkout lane with the shortest queue, pays there and leaves through the gate behind the checkouts (KELUAR).
 const customers = [];
-const BORED = 10; // s at empty shelves until a buyer wants something else
 function unlockedCount() { return DEFS.reduce((s, d) => s + (state.levels[d.id] || 0), 0); }
 // Every product is as likely as any other, and so is the shelf they go to first (owner, 26 Dec 2026: they always came to the padi
 // or beras first, and more often the fuller its shelf was, so the player only carried that). The racks of the Toko Olahan
-// are one stop.
+// are one stop. They may queue at an empty shelf as long as it takes (owner): filling it is the player's work.
 function shoppingList(u) {
   const mix = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = randInt(0, i); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const pool = mix(stallList()), picked = pool.slice(0, randInt(1, Math.min(3, pool.length)));
@@ -4928,10 +4927,6 @@ class Customer {
     // or when another shelf on the list has stock (with nothing anywhere they keep waiting)
     const elsewhere = this.list.some((o, j) => j !== this.li && o.got < o.want && o.stall.table.count > 0);
     if (e.got >= e.want || (this.waitT > 2.5 && (this.basket > 0 || elsewhere))) this.nextShelf();
-    else if (this.waitT > BORED) { // nothing they came for is there: they take something else, or the farm would stand still
-      const other = stallList().filter((o) => o.table.count > 0 && !this.list.some((l) => l.stall === o));
-      if (other.length) { this.list.push({ stall: other[randInt(0, other.length - 1)], want: Math.min(e.want, this.want), got: 0 }); this.nextShelf(); }
-    }
     return r;
   }
   nextShelf() {

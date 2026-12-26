@@ -6,7 +6,7 @@ supaya farm terasa tumbuh dari kebun kecil sampai menjadi Farm Lv8 buatanmu. Ada
 **Pakai 33 model tugas 21 apa adanya. Jangan membuat atau mengubah model.** Hasil tugas ini adalah satu berkas JSON dan gambar-gambarnya.
 Bangunan, petak, jalan tanah, sawah, kandang, dan pagar tidak boleh dipindah atau diubah.
 
-Isi `Panen_Jaya_22_Lampiran.zip`:
+Isi ZIP ini:
 - `denah_lv1.jpg` … `denah_lv7.jpg`: tampak atas, angka di tepi = meter, kisi 2 m. Yang diwarnai harus kosong.
   Garis ungu = jalan pegawai. Kotak biru muda = petak cadangan. Garis merah muda = tempat kosong di bagian C.
 - `farm_lv1_kosong.jpg` … `farm_lv7_kosong.jpg`: farm tanpa hiasan, dari arah kamera game. Sawahnya terlihat penuh; di game petaknya dibeli sedikit demi sedikit.
