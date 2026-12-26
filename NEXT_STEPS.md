@@ -1,6 +1,6 @@
 # Catatan untuk sesi berikutnya
 
-## Farm besar + jalur drone TERPASANG (26 Des 2026, disetujui pemilik), tanpa hiasan
+## Farm besar + jalur drone TERPASANG (26 Des 2026, disetujui pemilik), tanpa hiasan — SUDAH ONLINE, versi `1798283811-b315`
 Gambar: `preview/50_farm_besar_terpasang.jpg` (Lv8, Lv9, lalu tampilan HP keduanya). Usulan yang disetujui: gambar 48 (letak) dan 49 (jalur).
 **Masih menunggu**: hiasan (`Panen_Jaya_21.zip`), UFO (bagian di bawah), dan uji di HP sungguhan (fps, tampilan).
 
