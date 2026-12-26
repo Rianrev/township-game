@@ -31,9 +31,9 @@
   milik sesi itu.
 - Cabang utama repo = `claude/lucid-meitner-k0c5ga` (tidak ada cabang bernama `main`).
 
-## Gelembung pembeli (26 Des 2026, permintaan pemilik; KODE SUDAH DIUBAH, belum di versi online)
+## Gelembung pembeli (26 Des 2026, permintaan pemilik; SUDAH ONLINE, versi `1798262212-0088`)
 - Daftar belanja di atas kepala pembeli hanya muncul saat mereka berdiri di mejanya, dan hanya barang meja itu (`Customer.updateBadge`).
-  "💵 …" di kasir tetap. Uji headless sampai 30 pembeli pulang: tanpa error. `preview/32_gelembung_pembeli.jpg`.
+  "💵 …" di kasir tetap. Online: hanya `js/main.js` diganti; diuji dulu dengan `.glb` diblokir (farm penuh dan save baru). Uji headless sampai 30 pembeli pulang: tanpa error. `preview/32_gelembung_pembeli.jpg`.
 
 ## Gerbang MASUK dan KELUAR (26 Des 2026, usulan disetujui pemilik; versi online `1798246088-790b`)
 - `GATES` (dulu `GATE`): masuk x −5,4..−3,4 (lurus dengan `AISLE_X` −4,4), keluar x −0,6..1,4 di belakang barisan kasir; di
