@@ -1073,8 +1073,8 @@ function tidyLabels() {
     kept.push({ x: el._x, y, hw: el._w / 2, h: el._h });
   }
 }
-// "🌾 ×87": on people's heads (`head` = the person) whenever they carry something (mixed loads list each
-// product), above stalls and crates only when some items are hidden (see Stack.maxShown)
+// "🌾 ×87": on the workers' heads (`head` = the person) whenever they carry something (mixed loads list each
+// product; the player only gets "PENUH"), above stalls and crates only when some items are hidden (see Stack.maxShown)
 const stackLabels = [];
 const ICONS = { rice: '🌾', beras: '🍚', egg: '🥚', milk: '🥛', keju: '🧀' };
 function stackLabel(stack, icon = null, onlyHidden = false, head = null) {
@@ -1111,16 +1111,16 @@ function updateStackLabels() {
   updateCarryLimits();
   for (const l of stackLabels) {
     const st = l.stack;
-    if (!st.count || (l.onlyHidden && !st.hidden)) { l.el.style.display = 'none'; continue; }
+    const me = st === player.stack; // the player's own load: no numbers, only a sign when it is full (owner, 26 Dec 2026)
+    if (!st.count || (l.onlyHidden && !st.hidden) || (me && st.space > 0)) { l.el.style.display = 'none'; continue; }
     let t;
-    const me = st === player.stack;
-    if (l.icon) t = `${l.icon} ×${fmt(st.count)}`;
+    if (me) t = 'PENUH';
+    else if (l.icon) t = `${l.icon} ×${fmt(st.count)}`;
     else {
       const n = {};
       for (const o of st.items) n[o.userData.type] = (n[o.userData.type] || 0) + 1;
       t = Object.keys(ICONS).filter((k) => n[k]).map((k) => `${ICONS[k]} ×${fmt(n[k])}`).join('  ');
     }
-    if (me) { const full = st.space <= 0; if (full) t += ' · PENUH'; if (l.full !== full) { l.full = full; l.el.classList.toggle('full', full); } }
     setLabelText(l.el, t);
     if (l.head) placeLabel(l.el, _tmp.copy(l.head.position).setY(CARRY_LABEL_Y));
     else placeLabel(l.el, l.at || st.anchor.localToWorld(_tmp.set(0, st.topY + 0.3, 0)));
@@ -3310,7 +3310,7 @@ function setHero(name) {
   if (!player.stack) {
     player.stack = backStack(p, BAG_CAPS[0]);
     player.stack.label = stackLabel(player.stack, null, false, p.root);
-    player.stack.label.el.classList.add('me');
+    player.stack.label.el.classList.add('me', 'full');
   } else {
     p.bone('StackSocket').add(player.stack.anchor);
     p.stackAnchor = player.stack.anchor;

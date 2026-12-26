@@ -1,5 +1,9 @@
 # Catatan untuk sesi berikutnya
 
+## Label bawaan pemain (26 Des 2026)
+Permintaan pemilik: jumlah barang yang dibawa pemain tidak ditampilkan, hanya tanda "PENUH" saat tas penuh. Label pegawai, meja, dan peti tidak berubah.
+Pemilik juga bilang volume lagu latar sudah pas.
+
 ## Lagu latar TERPASANG (26 Des 2026)
 Lagu pilihan pemilik dari Gemini ("Sunny Market Morning", 2:57, 104 BPM, C mayor, sama dengan nada bunyi game).
 - File aslinya 192 kbps dengan penutup memudar. Yang di repo dipotong sampai 2:22, dikecilkan 4 dB, 32 kHz 96 kbps (1,7 MB). Main dari awal, lalu berulang dari
