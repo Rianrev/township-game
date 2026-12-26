@@ -48,6 +48,9 @@ Gambar: `preview/33_usulan_truk_papan_denah.jpg`, `preview/33_usulan_truk_papan_
     belakangnya. Diperbaiki: mobil ke barat berhenti di garis `BRAKE.line` (x 15,4) sejak truk datang sampai masuk gerbang dan saat keluar, truk
     menunggu mobil yang sudah terlalu dekat, dan truk pertama menunggu mobil selesai dimuat (`trafficReady`). Diuji dengan bentuk badan
     kendaraan: 96 putaran, 0 tabrakan, jarak terkecil 0,09 m (lajur seberang) dan 1,48 m (lajur yang sama).
+  - **SUDAH ONLINE** (nomor 1-3), versi `1798265900-8c72`, 26 Des 2026: hanya `index.html` (importmap jsDelivr), `js/main.js`, `style.css`.
+  - **BELUM DIKERJAKAN, tunggu jawaban pemilik** (26 Des 2026): "upgrade perluasan tanah perlu ditambah dari nilai awal untuk mengakomodasi
+    banyak tambahan bangunan dan fitur". Belum jelas: tanah awal lebih luas, level Perluas Farm ditambah, atau harganya dinaikkan.
   - **NOMOR 2 TERPASANG**: bagian "Papan Upgrade" di `js/main.js`; upgrade yang hanya ada di papan bertanda `board: true` di `DEFS`. Upgrade baru
     otomatis masuk daftar. `offerOf(d, n)` menghitung harga dan kenaikan. Maks tidak pernah menarik lebih dari yang tertulis di tombol.
     Papan (`buildUpgradeBoard`) sementara dari kode, menunggu model `upgrade_board` (tugas 18). Gambar: `preview/35_papan_upgrade.jpg`.
