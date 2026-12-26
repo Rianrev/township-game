@@ -1,5 +1,15 @@
 # Catatan untuk sesi berikutnya
 
+## Kandang makin jauh di Farm Lv8 dan Lv9 (26 Des 2026) — DENAH DIBUAT, menunggu persetujuan pemilik
+Ide pemilik: jalur drone terlalu pendek; bangunan yang bergeser jauh saat farm diperluas memaksa pemain meng-upgrade pegawai sampai drone. Pemilik memastikan:
+**hanya kandang ayam dan kandang sapi**. Gambar: `preview/47_usulan_kandang_jauh.jpg` (dirender dari game dengan letak baru, kode game belum diubah).
+- Letak (`COOP` / `PASTURE`, x z): Lv6–7 tetap (2,4 4,6) / (14 5,6); **Lv8 (10,2 8,6) / (20 9)**; **Lv9 (10,5 17) / (23,5 15)**. `PENS` perlu tiga tahap, bukan satu.
+- Jarak lurus petak ambil ke tujuan, sekarang → Lv8 → Lv9: telur ke meja 2 → 10 → 17 m; telur ke ADON 17 → 19 → 15; susu ke meja 8 → 15 → 21; susu ke OLAH 10 → 10 → 16.
+- Pad upgrade ikut kandang; pad pegawai sawah tetap; jalan tanah (`DIRT`) digambar ulang per tahap.
+- Syarat: pegawai yang belum di-upgrade masih mengantar kira-kira separuh, robot/drone sudah terjangkau saat itu (cek `sim_tempo.js`), ada pesan sebelum membeli Lv8 dan Lv9.
+- Periksa juga: jalan pemain ke kandang, jalan Pegawai Truk (`via`), simpanan lama Lv8–9 langsung di tempat baru, `LAYOUT_VERSION` naik.
+- Kerjakan bersama jalur drone di bawah; jalur telur dan susu mengikuti denah ini.
+
 ## Jalur drone (26 Des 2026) — USULAN, menunggu persetujuan pemilik
 Gambar: `preview/46_usulan_jalur_drone.jpg`. Terukur: dengan semua pegawai drone, ada drone yang bertumpuk selama 51 (drone) sampai 57 (Drone Emas) dari 60 detik.
 Usul: tempat tunggu sendiri-sendiri (truk terpisah), jalur kanan, tiga ketinggian (bawah membawa barang, tengah kosong, atas truk), titik taruh terpisah di toko,
