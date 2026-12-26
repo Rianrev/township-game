@@ -34,7 +34,9 @@
 ## Urutan kerja berikutnya (dibahas 26 Des 2026)
 Kata pemilik: Cadangan simpanan nanti saja; Toko Olahan menunggu model ChatGPT; Papan Upgrade (versi pintar) dan Dapur Kue dulu; pesan "yang
 menghambat" + label rapi setuju; dari fitur baru, pesanan truk dulu (Produk Primadona sesudahnya).
-Jawaban pemilik atas saran urutan: "Pesanan truk dibuat dulu nanti bisa ditambahkan kue jika sudah ada, kita kerjakan di sesi baru". Satu sesi per nomor:
+Jawaban pemilik atas saran urutan: "Pesanan truk dibuat dulu nanti bisa ditambahkan kue jika sudah ada, kita kerjakan di sesi baru", lalu
+"Sekalian saja semuanya": semua nomor dalam satu sesi baru, dengan SATU usulan (denah + tampilan HP) untuk semuanya di awal. Kerjakan berurutan;
+uji, commit, dan push setelah tiap nomor, supaya tidak ada yang hilang kalau sesinya terputus:
 1. **Pesanan truk.** USULKAN DULU dengan gambar denah, tunggu persetujuan, baru ubah kode. Yang diusulkan: letak truk (model `truck` tugas 09
    sudah ada; jangan memakai lahan Toko Olahan / Papan Upgrade di plaza barat laut atau Dapur Kue di selatan sawah, lihat "Sedang berjalan"),
    isi dan jumlah pesanan menurut produk yang sudah terbuka, siapa yang mengantar (pemain / pegawai), batas waktu atau tidak, hadiah
