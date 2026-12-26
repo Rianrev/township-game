@@ -60,6 +60,8 @@ Gambar: `preview/33_usulan_truk_papan_denah.jpg`, `preview/33_usulan_truk_papan_
 Kata pemilik: tanah saat di-upgrade lebih luas dari nilai sekarang, untuk tambahan bangunan; "lokasi bangunan sekarang juga agak bergeser".
 Gambar: `preview/37_usulan_perluasan_tanah.jpg`. Purwarupa: `preview/purwarupa_37/tanah_luas.patch` (terhadap `js/main.js`; baris PJ di dalamnya hanya untuk uji).
 - Luas Lv1–9: 250 / 328 / 580 / 986 / 1260 / 1462 / 1656 / 1861 / 2098 m² (sekarang 250 / 279 / 482 / 850 / 1016 / 1100 / 1179 / 1269 / 1354). Harga tetap.
+- **Syarat pemilik: harus ada level maksimal, tanah tidak terus melebar.** Batasnya Farm Lv9 (2.098 m², pagar x −17,8..36, z −11..28). Jangan menambah level;
+  bangunan baru masuk ke tiga lahan kosong di gambar.
 - Desa di timur (peta 14, x > 29, z > −12) digeser 11,5 m ke timur, kalau tidak farm menimpanya.
 - Usul geser sekali saja saat Farm Lv6: sapi +4 m timur dan +1 m selatan (di Lv4 belum muat), ayam +1,2 m, Pabrik Keju +4 m (terbuka di Lv6, jadi langsung di
   tempat baru). Yang lain tetap.
