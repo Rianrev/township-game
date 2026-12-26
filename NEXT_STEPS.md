@@ -1,5 +1,23 @@
 # Catatan untuk sesi berikutnya
 
+## Dapur Kue TERPASANG (26 Des 2026, permintaan pemilik)
+Gambar: `preview/42_dapur_kue_terpasang.jpg`. Kode: `BAKERY…`, `PRODUCERS.kue`, `PLANTS.bakery`, `WORKER_JOBS.bakery` di `js/main.js`.
+- Terbuka di Farm Lv7 (100 rb, perlu Pegawai Kandang), selatan sawah. Telur → petak ADON → 2 telur jadi 1 kue → palet → Rak Kue di Toko Olahan. Telur
+  mentah tetap dijual. Rak Kue mulai di level Meja Telur. Truk bisa memesan kue. Tab Kue ada di Papan Upgrade.
+- Pegawai Kandang bergantian: meja, lalu ADON. Tambah Pegawai Kandang (50 rb): yang kedua khusus ADON. Yang pertama menunggu giliran hanya kalau peti
+  terisi kurang dari separuh (`eggsAhead`); tanpa syarat itu peti penuh tetapi pegawai meja menganggur (182 telur per menit, sendirian 207).
+- Pegawai Kue memakai `pace 1.35` dan `load 3` seperti Pegawai Keju; di level awal mengantar 43 dari 48 kue per menit.
+- Terukur (Farm Lv7, simpanan sama): tanpa dapur 10,5 rb/dtk, dapur 12,4 rb, dengan pegawai kedua 17,9 rb. Farm Lv9: 0,72 → 3,97 jt/dtk.
+- Simulasi 6 jam: kue 6,7 jt/dtk, keju 5,9 jt; 1 jt/dtk di menit 106 (tanpa kue 105), 10 jt/dtk di menit 178 (tanpa kue 205). Harga dari purwarupa tidak diubah.
+- Uji headless tanpa error: beli lewat petak, telur dan kue dengan tangan, 5 tingkat, pesanan truk, muat ulang, simpanan awal, `.glb` diblokir,
+  pegawai tidak menembus bangunan. BELUM: HP sungguhan.
+- **BERIKUTNYA: Upgrade Pegawai** (bagian di bawah), sekarang termasuk Pegawai Kue dan Pegawai Kandang ke-2.
+
+## Giliran pembeli (26 Des 2026)
+Pertanyaan pemilik: pembeli di baris belakang sudah punya label padahal belum gilirannya. Sebelumnya semua baris boleh mengambil barang. Sekarang hanya
+baris depan (`Shelf.row`: 4 di toko, 3 di meja) yang mengambil barang dan punya label. Di toko, pembeli depan yang barangnya HABIS bertukar tempat
+dengan pembeli belakang yang barangnya ada, supaya antrean tidak macet. Jumlah terjual tidak berubah.
+
 ## Label bawaan pemain (26 Des 2026)
 Permintaan pemilik: jumlah barang yang dibawa pemain tidak ditampilkan, hanya tanda "PENUH" saat tas penuh. Lalu label jumlah di atas
 pegawai juga disembunyikan (pegawai tanpa tanda PENUH). Label meja dan peti tidak berubah.
@@ -12,7 +30,7 @@ Lagu pilihan pemilik dari Gemini ("Sunny Market Morning", 2:57, 104 BPM, C mayor
 - Diunduh setelah sentuhan pertama dan hanya kalau suara nyala. Berhenti saat game tidak tampil di layar. Kalau file gagal dimuat, game jalan tanpa musik.
 - Tombol 🔊 masih dua keadaan (nyala / mati semua). Usul tiga keadaan (dengan "tanpa musik") BELUM dijawab pemilik.
 
-## Upgrade Pegawai: 6 bentuk (26 Des 2026) — DISETUJUI PEMILIK, model tugas 19 SUDAH ADA, dikerjakan SESUDAH Dapur Kue
+## Upgrade Pegawai: 6 bentuk (26 Des 2026) — DISETUJUI PEMILIK, model tugas 19 SUDAH ADA, BERIKUTNYA
 Ide pemilik: "awalnya pegawai biasa terus diganti drone terus jadi portal", lalu minta urutannya lebih dari 3. Rancangan Claude disetujui ("Setuju, catat dan
 buatkan prompt modelnya"). Prompt: `prompt_chatgpt/19_upgrade_pegawai.md`. Kode game belum diubah.
 - **Model sudah diterima dan lolos periksa** (26 Des 2026): `assets/models/tugas19/` (GLB + `.json` base64, ikon, `Ukuran.json`, `CATATAN.md` berisi cara
@@ -45,12 +63,12 @@ Gambar: `preview/39_toko_olahan_terpasang.jpg`. Kode: `SHOP`, `SHOP_GOODS`, `loa
 - Popup sekali (`state.seenShop`), daftar dari `SHOP_GOODS`. Tidak ada `LAYOUT_VERSION` baru; pemain yang tersimpan di dalam toko didorong keluar.
 - Uji headless tanpa error: save baru, beli Penggilingan, beli Pabrik Keju, simpanan lama, taruh barang, naik tingkat, muat ulang, tembus
   pandang, truk, dan tiruan versi online (`.glb` diblokir). BELUM: HP sungguhan.
-- **BERIKUTNYA: Dapur Kue** (model tugas 17 sudah ada; `.json` base64 belum dibuat). Di toko: lengkapi baris Kue di `SHOP_GOODS` (`item`, `rack`,
+- Dapur Kue sudah dipasang (lihat atas). Rencananya: di toko lengkapi baris Kue di `SHOP_GOODS` (`item`, `rack`,
   `open`); di truk: satu baris di `TRUCK_GOODS`. Meja Kue terpisah TIDAK jadi. Angka di "Sedang berjalan" dihitung untuk Meja Kue: ukur lagi.
 
-## Dapur Kue (26 Des 2026) — BELUM DIPASANG (Toko Olahan dan Papan Upgrade sudah)
-- **Model Dapur Kue (tugas 17) sudah ada dan lolos periksa**: `assets/models/tugas17/` (belum dipakai kode, `.json` base64 belum
-  dibuat). Ukuran, segitiga, penanda, dan ikon sesuai prompt. `Spin`: Y di tingkat 1 dan 3, Z di 2, 4, 5.
+## Dapur Kue (26 Des 2026) — rancangan awal, SUDAH DIPASANG
+- **Model Dapur Kue (tugas 17) sudah ada dan lolos periksa**: `assets/models/tugas17/` (sudah dipakai, `.json` base64
+  sudah dibuat). Ukuran, segitiga, penanda, dan ikon sesuai prompt. `Spin`: Y di tingkat 1 dan 3, Z di 2, 4, 5.
 - **Permintaan pemilik (26 Des)**: "meja olahan dijadikan satu toko saja"; tempatnya di area papan upgrade barat laut (dekat gerbang
   MASUK); papan upgrade di area itu "dijadikan papan upgrade saja"; lalu "jangan stand seperti itu, kita buat khusus bangunan toko
   olahan". Prompt modelnya: `prompt_chatgpt/18_toko_olahan.md` + `18_skema_toko.png` (`shop_1..5`, `upgrade_board`, ikon `shop`,
@@ -156,7 +174,7 @@ uji, commit, dan push setelah tiap nomor, supaya tidak ada yang hilang kalau ses
    ini usul Claude, pemilik setuju "papan upgrade pintar"). Papan sementara dari kode sampai model `upgrade_board` (tugas 18) datang. Id dan
    level upgrade di save tidak berubah.
 3. **Pesan "yang menghambat" + label rapi** (mis. jumlah ayam menutupi produksi telur).
-4. **Toko Olahan SELESAI. BERIKUTNYA: Dapur Kue.** Rencana lama: sekaligus (saran Claude: kue dijual di toko), lalu tambahkan kue ke pesanan truk.
+4. **Toko Olahan dan Dapur Kue SELESAI. BERIKUTNYA: Upgrade Pegawai.** Rencana lama: sekaligus (saran Claude: kue dijual di toko), lalu tambahkan kue ke pesanan truk.
    **Isi toko DIPUTUSKAN pemilik (26 Des 2026): hanya hasil olahan (beras, keju, kue). Telur dan susu mentah tidak masuk**; Meja Telur dan
    Meja Susu tetap ada, Meja Beras hilang setelah toko dibuka.
 Tidak dipakai: penghasilan offline, prestise (keputusan lama pemilik).
