@@ -1,5 +1,29 @@
 # Catatan untuk sesi berikutnya
 
+## Upgrade Pegawai TERPASANG + keseimbangan baru (26 Des 2026, permintaan pemilik)
+Gambar: `preview/43_upgrade_pegawai_terpasang.jpg`. Kode: `WORKER_LEVELS`, `WORKER_FORMS`, `WUP` (harga), `workerUpgrade`, `Worker.wear`, `Link` / `Gate` (portal),
+`syncWorkers` di `js/main.js`.
+- Satu upgrade `wup_<pegawai>` (Lv 1–16) menggantikan `wspd_` dan `wbag_`. Muatan per unit: 6, 6, 8, 12, 12, 15, 18, 18, 23, 18, 18, 23, 20, 20, 26 (Keju dan
+  Kue ×3). Sengaja tidak sebesar tas lama (150): sejak Lv 9 terukur semua barang sudah terangkut, jadi level di atasnya tidak terasa kalau muatannya besar.
+- Jumlah unit: robot = yang direkrut + 1, drone + 2. Portal: tidak ada pegawai, kecuali Sawah (drone memanen, portal di pinggir sawah). Pegawai Kandang
+  bernomor genap ke meja, ganjil ke ADON; kalau jumlahnya ganjil, yang terakhir bergantian (`odd`).
+- Robot, drone, dan portal menyisakan sampai 30 barang di peti untuk pesanan truk (`keptForTruck`); tanpa itu truk tidak kebagian.
+- Simpanan lama: level = jumlah level lama, dinaikkan sampai antarannya tidak lebih lambat; bayaran separuh jalan dikembalikan. Terukur: Farm Lv6 7,3 rb/dtk
+  (dulu 7,1–7,7), Lv7 18,4 rb (dulu 17,4), Lv9 3,2–3,4 jt (dulu 3,1–3,9), Farm Lv5 awal 125 (dulu 116).
+- Model dimuat saat dibutuhkan (bentuk berikutnya lebih dulu); gagal dimuat → pegawai tetap jalan kaki.
+- **Keseimbangan** ("agar pemain tidak upgrade terlalu cepat tapi gak terlalu lama"): `preview/sim_tempo.js` membeli di kode game yang asli dan menghitung uang
+  dari barang yang benar-benar terantar. Yang terbuka di Farm Lv5–7 lebih mahal, pertumbuhan harga yang dibeli berjam-jam lebih landai.
+
+  | | Sebelum | Sesudah |
+  |---|---|---|
+  | Pembelian terbanyak dalam 10 menit (tanpa hewan) | 114 | 54 |
+  | Jeda terpanjang, 3 jam pertama | 7,8 menit | 4,7 menit |
+  | Farm Lv9 | menit 55 | menit 160 |
+  | 1 jt/dtk, 10 jt/dtk | menit 63, 137 | menit 102, 174 |
+- Bentuk pertama gerobak ±menit 23 (Sawah), robot ±55–141, portal pertama ±menit 162, Keju dan Kue setelah 5 jam. Setelah 3 jam jeda 5–8 menit.
+- Uji headless tanpa error: beli lewat petak sampai Lv16, semua bentuk, portal sebelum dan sesudah penggilingan / pabrik keju / dapur kue dibuka, truk dengan robot dan
+  portal, simpanan lama, muat ulang, `.glb` diblokir, semua model gagal, pegawai tidak menembus bangunan. BELUM: HP sungguhan; tempo permainan baru dari simulasi.
+
 ## Dapur Kue TERPASANG (26 Des 2026, permintaan pemilik)
 Gambar: `preview/42_dapur_kue_terpasang.jpg`. Kode: `BAKERY…`, `PRODUCERS.kue`, `PLANTS.bakery`, `WORKER_JOBS.bakery` di `js/main.js`.
 - Terbuka di Farm Lv7 (100 rb, perlu Pegawai Kandang), selatan sawah. Telur → petak ADON → 2 telur jadi 1 kue → palet → Rak Kue di Toko Olahan. Telur
@@ -11,7 +35,6 @@ Gambar: `preview/42_dapur_kue_terpasang.jpg`. Kode: `BAKERY…`, `PRODUCERS.kue`
 - Simulasi 6 jam: kue 6,7 jt/dtk, keju 5,9 jt; 1 jt/dtk di menit 106 (tanpa kue 105), 10 jt/dtk di menit 178 (tanpa kue 205). Harga dari purwarupa tidak diubah.
 - Uji headless tanpa error: beli lewat petak, telur dan kue dengan tangan, 5 tingkat, pesanan truk, muat ulang, simpanan awal, `.glb` diblokir,
   pegawai tidak menembus bangunan. BELUM: HP sungguhan.
-- **BERIKUTNYA: Upgrade Pegawai** (bagian di bawah), sekarang termasuk Pegawai Kue dan Pegawai Kandang ke-2.
 
 ## Giliran pembeli (26 Des 2026)
 Pertanyaan pemilik: pembeli di baris belakang sudah punya label padahal belum gilirannya. Sebelumnya semua baris boleh mengambil barang. Sekarang hanya
@@ -30,7 +53,7 @@ Lagu pilihan pemilik dari Gemini ("Sunny Market Morning", 2:57, 104 BPM, C mayor
 - Diunduh setelah sentuhan pertama dan hanya kalau suara nyala. Berhenti saat game tidak tampil di layar. Kalau file gagal dimuat, game jalan tanpa musik.
 - Tombol 🔊 masih dua keadaan (nyala / mati semua). Usul tiga keadaan (dengan "tanpa musik") BELUM dijawab pemilik.
 
-## Upgrade Pegawai: 6 bentuk (26 Des 2026) — DISETUJUI PEMILIK, model tugas 19 SUDAH ADA, BERIKUTNYA
+## Upgrade Pegawai: 6 bentuk (26 Des 2026) — rancangan awal, SUDAH DIPASANG
 Ide pemilik: "awalnya pegawai biasa terus diganti drone terus jadi portal", lalu minta urutannya lebih dari 3. Rancangan Claude disetujui ("Setuju, catat dan
 buatkan prompt modelnya"). Prompt: `prompt_chatgpt/19_upgrade_pegawai.md`. Kode game belum diubah.
 - **Model sudah diterima dan lolos periksa** (26 Des 2026): `assets/models/tugas19/` (GLB + `.json` base64, ikon, `Ukuran.json`, `CATATAN.md` berisi cara
