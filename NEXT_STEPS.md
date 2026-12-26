@@ -32,8 +32,9 @@
 - Cabang utama repo = `claude/lucid-meitner-k0c5ga` (tidak ada cabang bernama `main`).
 
 ## Usulan truk + papan upgrade + hambatan (26 Des 2026) — DISETUJUI PEMILIK, dikerjakan sesi 26 Des 2026
-Catatan pemilik saat menyetujui: **Toko Olahan nanti menghadap ke kanan (timur), dengan papan stok yang ditancap di tanah** (bukan di muka
-bangunan). Prompt tugas 18 perlu disesuaikan kalau modelnya belum dibuat; model bisa diputar lewat kode, papan stok dibuat terpisah.
+**Toko Olahan: tetap menghadap ke selatan** (keputusan terakhir pemilik, sebelumnya sempat "ke kanan"), papan stok TERPISAH yang ditancap di
+tanah (`stock_board`, `StockArea` 2,2 × 1,6) di depan toko. Prompt 18 + skema sudah disesuaikan dan diuji di kamera game (`prompt_chatgpt/18_contoh_kamera.jpg`):
+toko di (−9,4, −5,6), papan di z +1,75, TARUH di x −2,05, pembeli di kanan.
 Gambar: `preview/33_usulan_truk_papan_denah.jpg`, `preview/33_usulan_truk_papan_layar.jpg`.
 - **Truk**: mundur masuk lewat gerbang TRUK (x 9,2..11,6), parkir di (10,4, −9,05), petak ISI TRUK (8,3, −8,1), papan pesanan (8,0, −9,75).
   Pad "Pangkalan Truk" 1,5 rb setelah Peternakan Sapi (Farm Lv4). Isi: 2–3 produk yang sudah terbuka, ±2–3 kali angkut tas pemain.
@@ -49,14 +50,22 @@ Gambar: `preview/33_usulan_truk_papan_denah.jpg`, `preview/33_usulan_truk_papan_
     menunggu mobil yang sudah terlalu dekat, dan truk pertama menunggu mobil selesai dimuat (`trafficReady`). Diuji dengan bentuk badan
     kendaraan: 96 putaran, 0 tabrakan, jarak terkecil 0,09 m (lajur seberang) dan 1,48 m (lajur yang sama).
   - **SUDAH ONLINE** (nomor 1-3), versi `1798265900-8c72`, 26 Des 2026: hanya `index.html` (importmap jsDelivr), `js/main.js`, `style.css`.
-  - **BELUM DIKERJAKAN, tunggu jawaban pemilik** (26 Des 2026): "upgrade perluasan tanah perlu ditambah dari nilai awal untuk mengakomodasi
-    banyak tambahan bangunan dan fitur". Belum jelas: tanah awal lebih luas, level Perluas Farm ditambah, atau harganya dinaikkan.
   - **NOMOR 2 TERPASANG**: bagian "Papan Upgrade" di `js/main.js`; upgrade yang hanya ada di papan bertanda `board: true` di `DEFS`. Upgrade baru
     otomatis masuk daftar. `offerOf(d, n)` menghitung harga dan kenaikan. Maks tidak pernah menarik lebih dari yang tertulis di tombol.
     Papan (`buildUpgradeBoard`) sementara dari kode, menunggu model `upgrade_board` (tugas 18). Gambar: `preview/35_papan_upgrade.jpg`.
 - **Hambatan**: satu pesan di bawah layar setelah ±20 detik, dan tanda pada upgrade-nya di papan. Label jumlah + produksi digabung.
   - **NOMOR 3 TERPASANG**: bagian "Yang menghambat" (`holdChecks`, angka di `HOLD`) dan `tidyLabels` (urutan penting di `LABEL_RANK`; yang
     bertabrakan disembunyikan, gelembung pembeli naik dulu). PENUH menyatu dengan label pemain. Gambar: `preview/36_hambatan_label.jpg`.
+
+## Usulan perluasan tanah (26 Des 2026) — MENUNGGU PERSETUJUAN, kode game belum diubah
+Kata pemilik: tanah saat di-upgrade lebih luas dari nilai sekarang, untuk tambahan bangunan; "lokasi bangunan sekarang juga agak bergeser".
+Gambar: `preview/37_usulan_perluasan_tanah.jpg`. Purwarupa: `preview/purwarupa_37/tanah_luas.patch` (terhadap `js/main.js`; baris PJ di dalamnya hanya untuk uji).
+- Luas Lv1–9: 250 / 328 / 580 / 986 / 1260 / 1462 / 1656 / 1861 / 2098 m² (sekarang 250 / 279 / 482 / 850 / 1016 / 1100 / 1179 / 1269 / 1354). Harga tetap.
+- Desa di timur (peta 14, x > 29, z > −12) digeser 11,5 m ke timur, kalau tidak farm menimpanya.
+- Usul geser sekali saja saat Farm Lv6: sapi +4 m timur dan +1 m selatan (di Lv4 belum muat), ayam +1,2 m, Pabrik Keju +4 m (terbuka di Lv6, jadi langsung di
+  tempat baru). Yang lain tetap.
+- Kalau disetujui: ukur penghasilan sebelum/sesudah (jalan pegawai lebih jauh), periksa rute pegawai, jalan tanah, simpanan lama, animasi.
+- Judul PAPAN UPGRADE tertutup atap merah papannya kalau dilihat dari kamera: ikut diperbaiki.
 
 ## Urutan kerja berikutnya (dibahas 26 Des 2026)
 Kata pemilik: Cadangan simpanan nanti saja; Toko Olahan menunggu model ChatGPT; Papan Upgrade (versi pintar) dan Dapur Kue dulu; pesan "yang

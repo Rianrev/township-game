@@ -1,0 +1,114 @@
+--- /home/user/township-game/js/main.js	2026-12-26 06:17:46.714915419 +0000
++++ land/js/main.js	2026-12-26 06:23:00.363528473 +0000
+@@ -64,8 +64,8 @@
+ }
+ // Animal pens: the middle of the pen's front fence, the side the products come out on (see BARNS).
+ // The coop's pen goes south from z, its crate is north of it; the barn's pen goes east from x, crate west.
+-const COOP = { x: 1.2, z: 4.6 };
+-const PASTURE = { x: 10.0, z: 4.6 }; // 1 m further east than before 19 Dec 2026: room between the two pens
++const COOP = { x: 2.4, z: 4.6 };
++const PASTURE = { x: 14.0, z: 5.6 }; // 1 m further east than before 19 Dec 2026: room between the two pens
+ // Two gaps in the top fence (owner, 26 Dec 2026): buyers come in on the west, straight down the aisle, and leave in the
+ // middle, right behind the checkouts, so nobody walks past checkout 1 on the way in. The way out is not in the east
+ // corner because the farm is only 2 m wide there at first. Only buyers use them: the player stays inside (BOUNDS).
+@@ -93,14 +93,14 @@
+ // "Denah rapat" and "Penggilingan padi".
+ const FARM_LEVELS = [
+   { x0: -11.3, x1: 2.0, z1: 7.8 },
+-  { x0: -11.3, x1: 2.0, z1: 10.0, note: 'Sawah lebih luas' },
+-  { x0: -14.2, x1: 6.4, z1: 12.4, note: 'Lahan kandang ayam' },
+-  { x0: -14.2, x1: 18.5, z1: 15.0, note: 'Lahan peternakan sapi' },
+-  { x0: -17.8, x1: 18.5, z1: 17.0, note: 'Lahan penggilingan' },
+-  { x0: -17.8, x1: 21.5, z1: 17.0, note: 'Lahan lebih luas' },
+-  { x0: -17.8, x1: 21.5, z1: 19.0, note: 'Lahan lebih luas' },
+-  { x0: -17.8, x1: 24.5, z1: 19.0, note: 'Lahan lebih luas' },
+-  { x0: -17.8, x1: 24.5, z1: 21.0, note: 'Lahan terluas' },
++  { x0: -11.3, x1: 3.6, z1: 11.0, note: 'Sawah lebih luas' },
++  { x0: -14.2, x1: 9.0, z1: 14.0, note: 'Lahan kandang ayam' },
++  { x0: -14.2, x1: 21.0, z1: 17.0, note: 'Lahan peternakan sapi' },
++  { x0: -17.8, x1: 23.5, z1: 19.5, note: 'Lahan penggilingan' },
++  { x0: -17.8, x1: 26.5, z1: 22.0, note: 'Lahan lebih luas' },
++  { x0: -17.8, x1: 29.5, z1: 24.0, note: 'Lahan lebih luas' },
++  { x0: -17.8, x1: 32.5, z1: 26.0, note: 'Lahan lebih luas' },
++  { x0: -17.8, x1: 36.0, z1: 28.0, note: 'Lahan terluas' },
+ ];
+ const FENCE_X0_MIN = Math.min(...FARM_LEVELS.map((f) => f.x0));
+ // FENCE / BOUNDS follow the fence as it is drawn (also while it slides, see setFence)
+@@ -146,7 +146,7 @@
+ // of the vat. Milk is still sold raw (owner): cheese has a new shelf, Meja Keju (CHEESE_SHELF), and Pegawai Sapi fills the
+ // milk shelf first and brings the rest to OLAH. Same rules as the mill: 2 milk make a wheel worth 33 (milk 5.5), the
+ // building level and Kecepatan Olah raise what a wheel brings; a wheel holds 2q milk and brings q× the value.
+-const CREAMERY = { x: 14.6, z: -4.6, palletAt: 1.91, pad: { x: 17.0, z: -2.0, w: 1.4, d: 1.8 }, take: { x: 11.75, z: -4.6, w: 1.0, d: 1.6 } };
++const CREAMERY = { x: 18.6, z: -4.6, palletAt: 1.91, pad: { x: 21.0, z: -2.0, w: 1.4, d: 1.8 }, take: { x: 15.75, z: -4.6, w: 1.0, d: 1.6 } };
+ const CREAMERY_RATIO = 2, CREAMERY_PHYS_MAX = 3;
+ // Balance of 20 Dec 2026 (preview/sim_seimbang.js, 6 h): with the mill's numbers (levels ×1-1.8, Kecepatan Olah +25% a level)
+ // cheese made 55 jt/s against beras 3.3 jt (raw milk is as strong as eggs, the factory multiplied it again), so the levels
+@@ -205,15 +205,15 @@
+   { id: 'more_hen', name: 'Tambah Ayam', icon: '🐔', base: 100, growth: 1.15, inf: true, prod: 'egg', capBy: 'egg', req: ['coop'], x: COOP.x - 3.0, z: 10.9, w: 2.2, d: 1.7, toast: 'Ayam bertambah! Telur makin banyak 🐔' },
+   { id: 'hen_feed', name: 'Pakan Ayam', icon: '🌽', base: 120, growth: 1.8, inf: true, prod: 'egg', req: ['more_hen'], x: COOP.x, z: 10.9, w: 2.2, d: 1.7, toast: 'Ayam bertelur lebih cepat! 🌽' },
+   { id: 'coop_lv', name: 'Kandang Ayam', icon: '🏠', prices: [600, 6000, 1e5, 3e7], tier: 'egg', req: ['more_hen'], x: COOP.x + 3.0, z: 10.9, w: 2.2, d: 1.7 },
+-  { id: 'more_cow', name: 'Tambah Sapi', icon: '🐄', base: 350, growth: 1.15, inf: true, prod: 'milk', capBy: 'milk', req: ['cow'], x: PASTURE.x + 0.5, z: 9.6, w: 2.2, d: 1.7, toast: 'Sapi bertambah! Susu makin banyak 🐄' },
+-  { id: 'cow_feed', name: 'Pakan Sapi', icon: '🌾', base: 450, growth: 1.7, inf: true, prod: 'milk', req: ['more_cow'], x: PASTURE.x + 3.5, z: 9.6, w: 2.2, d: 1.7, toast: 'Sapi menghasilkan susu lebih cepat! 🌾' },
+-  { id: 'barn_lv', name: 'Kandang Sapi', icon: '🏠', prices: [1000, 5000, 4e4, 1.2e6], tier: 'milk', req: ['more_cow'], x: PASTURE.x + 6.5, z: 9.6, w: 2.2, d: 1.7 },
++  { id: 'more_cow', name: 'Tambah Sapi', icon: '🐄', base: 350, growth: 1.15, inf: true, prod: 'milk', capBy: 'milk', req: ['cow'], x: PASTURE.x + 0.5, z: 10.6, w: 2.2, d: 1.7, toast: 'Sapi bertambah! Susu makin banyak 🐄' },
++  { id: 'cow_feed', name: 'Pakan Sapi', icon: '🌾', base: 450, growth: 1.7, inf: true, prod: 'milk', req: ['more_cow'], x: PASTURE.x + 3.5, z: 10.6, w: 2.2, d: 1.7, toast: 'Sapi menghasilkan susu lebih cepat! 🌾' },
++  { id: 'barn_lv', name: 'Kandang Sapi', icon: '🏠', prices: [1000, 5000, 4e4, 1.2e6], tier: 'milk', req: ['more_cow'], x: PASTURE.x + 6.5, z: 10.6, w: 2.2, d: 1.7 },
+   { id: 'worker_cow', name: 'Pegawai Sapi', icon: '🧑‍🌾', price: 450, req: ['cow'], board: true, toast: 'Pegawai sapi mulai kerja! 🧑‍🌾' },
+   // worker upgrades: in a row behind their place (south of the field, of the coop's upgrade pads, of the barn's),
+   // on land that farm level 4 opens
+   ...workerUpgrades('field', 'sawah', { spd: [150, 600, 3000, 2e4, 2e5], bag: [100, 400, 1500, 6000, 3e4, 2e5, 1.5e6, 8e6] }, [-6.6, 13.6], [-9.6, 13.6], 4),
+   ...workerUpgrades('coop', 'kandang', { spd: [1500, 6000, 3e4, 2e5, 2e6], bag: [500, 2000, 1e4, 4e4, 2e5, 1e6, 4e6, 1.5e7] }, [COOP.x - 1.5, 13.5], [COOP.x + 1.5, 13.5], 4),
+-  ...workerUpgrades('cow', 'sapi', { spd: [2500, 1e4, 5e4, 4e5, 4e6], bag: [700, 3000, 1.5e4, 6e4, 3e5, 1.5e6, 6e6, 2e7] }, [PASTURE.x + 2.0, 12.1], [PASTURE.x + 5.0, 12.1], 4),
++  ...workerUpgrades('cow', 'sapi', { spd: [2500, 1e4, 5e4, 4e5, 4e6], bag: [700, 3000, 1.5e4, 6e4, 3e5, 1.5e6, 6e6, 2e7] }, [PASTURE.x + 2.0, 13.1], [PASTURE.x + 5.0, 13.1], 4),
+   // rice mill (west strip of farm level 5): the building where it will stand, then its upgrades in a row south of it
+   { id: 'mill', name: 'Penggilingan', icon: '🏭', price: 3000, req: ['worker_field'], farm: 5, x: MILL.x, z: -0.1, w: 2.6, d: 2.2, toast: 'Penggilingan dibuka! Meja padi sekarang menjual beras 🍚' },
+   // prices lowered 20 Dec 2026 (owner asked if they were too dear; Pabrik Beras at 1,5e8 took ±80 min to pay back)
+@@ -1806,15 +1806,15 @@
+   [1, -3.1, 1.6, 3.8, 2.4], // in front of the rice shelf: its TARUH pad
+   [3, 1.2, 1.6, 5.0, 2.4], // ...the egg shelf's
+   [4, 5.8, 1.6, 4.2, 2.4], // ...the milk shelf's
+-  [3, 0.4, 3.9, 3.8, 1.8], // between the egg shelf and the coop: crate and (west of it) the pick-up pad
+-  [4, 8.65, 3.6, 2.5, 4.0], // west of the barn: crate and pick-up pad
+-  [3, -3.4, 7.6, 1.8, 9.2], // between the field and the coop, down to the rows behind them
++  [3, 1.6, 3.9, 3.8, 1.8], // between the egg shelf and the coop: crate and (west of it) the pick-up pad
++  [4, 12.65, 4.6, 2.5, 4.0], [4, 9.6, 1.9, 7.4, 2.6], // west of the barn: crate and pick-up pad
++  [3, -2.9, 7.6, 2.8, 9.2], // between the field and the coop, down to the rows behind them
+   [3, COOP.x, 10.9, 9.6, 2.1], // coop upgrades
+-  [4, -3.5, 13.55, 16, 2.1], // worker upgrades behind the field and the coop
++  [4, -2.9, 13.55, 17.2, 2.1], // worker upgrades behind the field and the coop
+   [4, -12.6, 13.55, 2.6, 2.1], // ...Tambah Pegawai Sawah
+-  [4, 6.9, 7.1, 1.8, 8.2], // east of the coop, down to the barn's upgrades
+-  [4, 12.15, 9.6, 12.3, 2.1], // barn upgrades
+-  [4, PASTURE.x + 3.5, 12.1, 6.6, 2.1], // barn worker upgrades
++  [4, 8.9, 7.6, 3.4, 9.2], // east of the coop, down to the barn's upgrades
++  [4, 15.4, 10.6, 14.0, 2.1], // barn upgrades
++  [4, PASTURE.x + 3.5, 13.1, 6.6, 2.1], // barn worker upgrades
+   [1, -9.6, -4.75, 3.0, 10.2], // north-west plaza (Papan Upgrade at its south end, the rest kept for the Toko Olahan)
+   [1, -6.6, -0.95, 3.0, 2.6],
+   [1, UPGRADE_BOARD.pad.x, 1.0, 3.6, 2.7], // the pad of Papan Upgrade
+@@ -1828,7 +1828,7 @@
+   [1, gateX(GATES.out), -10.6, 2.4, 3.2], // the way out
+   [5, -15.3, 6.2, 3.6, 21.4], // rice mill yard, its pallet and the row of its upgrades
+   [5, -13.6, -0.2, 2.6, 2.6], // ...the GILING pad, joined to the plaza
+-  [6, 15.6, -5.7, 10.8, 9.4], // cheese factory: the building, its pallet, AMBIL KEJU, OLAH and its two rows of upgrades
++  [6, 17.6, -5.7, 14.8, 9.4], // cheese factory: the building, its pallet, AMBIL KEJU, OLAH and its two rows of upgrades
+   [4, 6.0, -5.6, 3.6, 6.0], // to the order truck, east of checkout 4
+   [4, 8.9, -8.6, 5.6, 4.7], // ...its pad ISI TRUK, the order board and the truck
+   [4, gateX(GATES.truck), -10.9, 2.6, 2.4], // ...the way out to the road
+@@ -1972,6 +1972,7 @@
+ // birds' flight centres and the butterflies, at fixed game-metre positions (rotasi in degrees, 0 = front to +z, 90 = +x).
+ // Without the file the older seeded layouts below are used.
+ const MAP14 = await fetch('assets/models/tugas14/Panen_Jaya_14_Peta.json').then((r) => (r.ok ? r.json() : null)).catch(() => null);
++if (MAP14) for (const L of [MAP14.desa, MAP14.burung, MAP14.kupu]) for (const it of L) if (it.x > 29 && it.z > -12) it.x += 11.5;
+ const ENV_GREEN = new Set(['tree_1', 'tree_2', 'tree_3', 'bush_1', 'bush_2', 'hay']); // task 09 models, drawn by the scatter system
+ // footprint of a model turned by `rot` (radians), game units around its origin: task 13 sizes from Ukuran.json, task 09
+ // ones from the loaded template
+@@ -5064,7 +5065,7 @@
+ loadFarmPlants().catch((e) => console.warn('farm plants not loaded', e));
+ 
+ // for automated checks only: index.html?debug exposes the game objects
+-if (new URLSearchParams(location.search).has('debug')) window.PJ = { THREE, makeItem, makeBuyer, dropPerson, animatePerson, get buyerKit() { return buyerKit; }, scene, camera, renderer, sun, payToWallet, DEFS, STALL_TYPES, BARNS, LANES, FIELD, FARM_LEVELS, GATES, plots, fieldMeshes, plotStage, plotProgress, updatePlots, get growTime() { return growTime; }, player, customers, lanes, workers, stalls, barns, get mill() { return mill; }, get creamery() { return creamery; }, get truck() { return truck; }, upg, offerOf, buyUpgrade, openUpgrades, closeUpgrades, drawUpgrades, completeUnlock, listed, fmt, get hold() { return hold; }, holdT, holdChecks, HOLD, ORDER, DOCK, CREAMERY_STEP, PLANT_TIERS, CREAMERY, CREAMERY_TIERS, applyUnlock, MILL, MILL_TIERS, PRODUCERS, itemValue, productionOf, totalProduction, state, setHero, village, traffic, walkers, props, critters, farmPlants,
++if (new URLSearchParams(location.search).has('debug')) window.PJ = { boardCanvas, boardTexture, drawIcon, fitFont, Pad, ICON_IMG, THREE, makeItem, makeBuyer, dropPerson, animatePerson, get buyerKit() { return buyerKit; }, scene, camera, renderer, sun, payToWallet, DEFS, STALL_TYPES, BARNS, LANES, FIELD, FARM_LEVELS, GATES, plots, fieldMeshes, plotStage, plotProgress, updatePlots, get growTime() { return growTime; }, player, customers, lanes, workers, stalls, barns, get mill() { return mill; }, get creamery() { return creamery; }, get truck() { return truck; }, upg, offerOf, buyUpgrade, openUpgrades, closeUpgrades, drawUpgrades, completeUnlock, listed, fmt, get hold() { return hold; }, holdT, holdChecks, HOLD, ORDER, DOCK, CREAMERY_STEP, PLANT_TIERS, CREAMERY, CREAMERY_TIERS, applyUnlock, MILL, MILL_TIERS, PRODUCERS, itemValue, productionOf, totalProduction, state, setHero, village, traffic, walkers, props, critters, farmPlants,
+   layout: { DIRT, LANE_PLACES, HALL, ROAD_Z, SIDEWALK_Z, COOP, PASTURE, FIELD, FIELD_MAX, fieldSlot, FENCE_X0_MIN, VILLAGE_FRONT, VILLAGE_SPEC, VILLAGE_PAL, isLocked, isVisible, levelOf } };
+ 
+ // ================= Main loop =================

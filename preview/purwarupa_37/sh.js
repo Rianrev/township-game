@@ -1,0 +1,5 @@
+const L=require('./lib'),{full}=require('./save');const k=process.argv[2],W=__dirname+'/w/';const I3=[['rice_sack',128,.8],['cheese',46,.4],['egg',0,0]],I5=[['rice_sack',128,.8],['cheese',46,.4],['egg',0,0],['milk',305,.9],['rice',77,.5]];
+(async()=>{const b=await L.open();const s=full(9,5,{money:3e6,pos:[-9.6,-2.6]});s.levels.truck=1;
+ if(k[0]==='s'){const t5=k[1]==='5';const p=await L.page(b,s,{width:390,height:844},{port:8766});await p.addScriptTag({path:'shop.js'});await p.evaluate(o=>shop(o),t5?{x:-9.4,z:-5.6,W:6.6,D:4.2,H:4.5,sign:3.4,board:[0,1.75,2.2,1.6,.7],items:I5}:{x:-9.4,z:-5.6,W:4.4,D:2.6,H:3.4,sign:2.6,board:[0,1.75,2.2,1.6,.7],items:I3});await p.waitForTimeout(3000);await p.screenshot({path:W+'shop_'+k+'.png'})}
+ else{const p=await L.page(b,s,{width:1300,height:1040},{port:k==='old'?8765:8766});await p.waitForTimeout(3500);await L.top(p,[9.1,8.5,29]);await p.waitForTimeout(2500);await p.screenshot({path:W+'land_'+k+'.png'});console.log(k,'errs',p.errs.length)}
+ await b.close()})();
