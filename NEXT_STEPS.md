@@ -75,7 +75,11 @@ Gambar: `preview/33_usulan_truk_papan_denah.jpg`, `preview/33_usulan_truk_papan_
 
 ## Usulan pemasangan Toko Olahan (26 Des 2026) — MENUNGGU PERSETUJUAN, kode game belum diubah
 Gambar: `preview/38_usulan_toko_olahan.jpg` (model asli di game, x −9,4, muka depan z −6, skala 0,85).
-- Terbuka setelah Pabrik Keju, 40 rb. Saat dibuka Meja Beras dan Meja Keju hilang, isinya pindah ke toko. Meja Telur dan Susu tetap.
+- **Kata pemilik (26 Des): "Toko olahan lebih baik muncul saat pertama kali ada produk olahan"** (mengganti usul lama: setelah Pabrik Keju, 40 rb).
+  Dipahami sebagai (tunggu jawaban pemilik): toko muncul sendiri dan gratis saat Penggilingan dibuka (Farm Lv5, 3 rb). Meja Padi hilang saat itu,
+  beras langsung dijual di toko (Meja Beras tidak pernah ada lagi; padi sisa masuk ke penggilingan seperti `sellBeras` sekarang). Saat Pabrik Keju
+  dibuka, keju langsung masuk toko tanpa Meja Keju. Papan stok hanya menampilkan produk yang sudah terbuka. Simpanan yang sudah punya Penggilingan:
+  toko langsung ada, stok Meja Beras dan Meja Keju pindah ke toko. Meja Telur dan Susu tetap.
 - Upgrade Meja Beras dan Meja Keju tetap dua upgrade terpisah dengan id, level, harga, dan efek yang sama; hanya namanya jadi Rak Beras / Rak Keju
   (menggantikan ide lama satu upgrade gabungan, supaya level pemilik tidak hilang dan ekonomi tidak dihitung ulang).
 - Tampilan toko (tingkat 1–5) naik sendiri mengikuti level raknya, tanpa upgrade tambahan.
