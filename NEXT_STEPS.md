@@ -10,8 +10,8 @@
 - **Dijawab pemilik (26 Des)**: Papan Upgrade = satu papan yang membuka daftar. Toko menjual "semua hasil produksi", dan modelnya
   tidak boleh bergantung pada tumpukan barang tetapi stok harus terlihat → stok = ikon + angka + garis di papan stok (`StockArea`,
   digambar game, "HABIS" merah kalau 0); barang masuk lewat `DropPoint`, keluar lewat `PickPoint`; tidak ada rak per produk.
-- **Belum dijawab**: (1) "semua" = beras + keju + kue (tafsiran Claude: Meja Beras hilang setelah toko dibuka) atau telur + susu mentah
-  juga; model cocok untuk keduanya; (2) persetujuan memasang.
+- **Isi toko dijawab pemilik (26 Des)**: hanya hasil olahan (beras, keju, kue); telur dan susu mentah tidak masuk. **Belum dijawab**:
+  persetujuan memasang Dapur Kue + Toko Olahan (menunggu model).
 - **Papan stok dicoba di layar HP** (`preview/32_uji_papan_stok.jpg`, bangunan sementara): 3 produk terbaca di tingkat 1 dan 5, 5 produk masih
   terbaca tapi kecil. Pemilik: "coba dulu papan", UI hanya kalau papan kurang. Produk > 4 → papan bergantian (usul). Toko dibuat dari
   satu daftar produk, supaya produk baru cukup ditambah satu baris.
@@ -35,7 +35,7 @@
 Kata pemilik: Cadangan simpanan nanti saja; Toko Olahan menunggu model ChatGPT; Papan Upgrade (versi pintar) dan Dapur Kue dulu; pesan "yang
 menghambat" + label rapi setuju; dari fitur baru, pesanan truk dulu (Produk Primadona sesudahnya).
 Jawaban pemilik atas saran urutan: "Pesanan truk dibuat dulu nanti bisa ditambahkan kue jika sudah ada, kita kerjakan di sesi baru", lalu
-"Sekalian saja semuanya": semua nomor dalam satu sesi baru, dengan SATU usulan (denah + tampilan HP) untuk semuanya di awal. Kerjakan berurutan;
+"Sekalian saja semuanya", lalu "untuk toko nanti saja menunggu model": nomor 1–3 dalam satu sesi baru, nomor 4 menyusul, dengan SATU usulan (denah + tampilan HP) untuk semuanya di awal. Kerjakan berurutan;
 uji, commit, dan push setelah tiap nomor, supaya tidak ada yang hilang kalau sesinya terputus:
 1. **Pesanan truk.** USULKAN DULU dengan gambar denah, tunggu persetujuan, baru ubah kode. Yang diusulkan: letak truk (model `truck` tugas 09
    sudah ada; jangan memakai lahan Toko Olahan / Papan Upgrade di plaza barat laut atau Dapur Kue di selatan sawah, lihat "Sedang berjalan"),
@@ -46,8 +46,9 @@ uji, commit, dan push setelah tiap nomor, supaya tidak ada yang hilang kalau ses
    ini usul Claude, pemilik setuju "papan upgrade pintar"). Papan sementara dari kode sampai model `upgrade_board` (tugas 18) datang. Id dan
    level upgrade di save tidak berubah.
 3. **Pesan "yang menghambat" + label rapi** (mis. jumlah ayam menutupi produksi telur).
-4. **Dapur Kue + Toko Olahan** sekaligus saat `Panen_Jaya_18.zip` tiba (saran Claude, karena kue dijual di toko; pemilik belum menjawab isi toko A/B),
-   lalu tambahkan kue ke pesanan truk.
+4. **NANTI, menunggu `Panen_Jaya_18.zip`: Dapur Kue + Toko Olahan** sekaligus (saran Claude: kue dijual di toko), lalu tambahkan kue ke pesanan truk.
+   **Isi toko DIPUTUSKAN pemilik (26 Des 2026): hanya hasil olahan (beras, keju, kue). Telur dan susu mentah tidak masuk**; Meja Telur dan
+   Meja Susu tetap ada, Meja Beras hilang setelah toko dibuka.
 Tidak dipakai: penghasilan offline, prestise (keputusan lama pemilik).
 
 ## Gelembung pembeli (26 Des 2026, permintaan pemilik; SUDAH ONLINE, versi `1798262212-0088`)
