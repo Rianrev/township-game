@@ -86,7 +86,7 @@ const { chromium } = require('playwright');
   const at = (id, l) => { const r = rows.find((x) => x[1] === id && x[2] === l); return r ? Math.round(r[0]) : '-'; };
   console.log('farm', [1, 2, 3, 4, 5, 6, 7, 8].map((l) => at('farm', l)).join(' '), '| mill', at('mill', 1), 'creamery', at('creamery', 1), 'bakery', at('bakery', 1), 'truck', at('truck', 1));
   for (const k of ['field', 'coop', 'cow', 'mill', 'truck', 'creamery', 'bakery']) {
-    if (rows.some((x) => x[1].startsWith('wup_'))) console.log(k.padEnd(9), 'hired', at('worker_' + k, 1), '| level 2-18:', Array.from({ length: 17 }, (_, i) => (i % 3 === 2 ? `[${at('wup_' + k, i + 1)}]` : at('wup_' + k, i + 1))).join(' '));
+    if (rows.some((x) => x[1].startsWith('wup_'))) console.log(k.padEnd(9), 'hired', at('worker_' + k, 1), '| level 2-19:', Array.from({ length: 18 }, (_, i) => (i % 3 === 2 ? `[${at('wup_' + k, i + 1)}]` : at('wup_' + k, i + 1))).join(' '));
     else console.log(k.padEnd(9), 'hired', at('worker_' + k, 1), '| spd', [1, 2, 3, 4, 5].map((l) => at('wspd_' + k, l)).join(' '), '| bag', [1, 2, 3, 4, 5, 6, 7, 8].map((l) => at('wbag_' + k, l)).join(' '));
   }
   if (process.env.ROWS) for (const r of rows) console.log(r[0].toFixed(1), r[1], r[2], Math.round(r[3]), Math.round(r[4]), Math.round(r[5]));

@@ -1,8 +1,29 @@
 # Catatan untuk sesi berikutnya
 
+## Hiasan SEMUA level farm + UFO Panen TERPASANG (26 Des 2026)
+Gambar: `preview/51_hiasan_semua_level.jpg` (Lv1–9), `preview/52_ufo_panen.jpg`. **Belum dicek**: HP sungguhan (fps, tampilan).
+
+**Hiasan** (`showDeco`, `plantGarden`, `decoBoxes`, `decoMaterial`, `GARDENS` di `js/main.js`; model `assets/models/tugas21/`)
+- Lv8–9: denah ChatGPT `Panen_Jaya_21_Peta.json` apa adanya (`periksa_hiasan.py`: 106 dan 148 benda, 0 pelanggaran).
+- Lv1–7: permintaan pemilik ("Saya juga mau hiasan untuk semua level farm"), denah buatan Claude `Peta_Lv1-7.json` dengan aturan yang sama; sebagian
+  benda diambil dari denah Lv8. 21, 27, 36, 55, 84, 84, 93 benda. **Menunggu pendapat pemilik.**
+- Tanaman farm lama (peta tugas 14, bagian `farm`) tidak dipakai lagi. 18 model lama diganti model tugas 21, juga di desa; file lamanya dihapus.
+- Satu mesh per taman (`area`), satu material untuk semua. Taman yang sama di level berikutnya tetap; yang lain masuk ke tanah dan tumbuh lagi.
+- Hiasan yang menutupi pemain menjadi tembus pandang (shader di `decoMaterial`). Rumput, bunga, batu, dan batu pijakan bisa diinjak; sisanya menghalangi.
+- Rute pegawai jalan kaki di Lv8–9 diubah supaya tidak menabrak taman (`COOP_TO_SHELF`, `COW_TO_SHELF`, `COOP_TO_BAKERY`, `TRUCK_GOODS`). Dua pegawai sempat
+  tersangkut selamanya. **Setiap denah atau rute berubah: jalankan `node preview/uji_rute.js <level>` untuk Lv3–9.**
+
+**UFO Panen** (Lv19, `WORKER_FORMS`, `BEAM`, `UFO_REACH`; model `assets/models/tugas20/`)
+- 13 m/dtk, muat 80, harga jual 2× (Pegawai Truk: hadiah 2×). Di sawah memanen petak dalam jarak 1,5 m sekaligus. Cahayanya mati saat terbang kosong.
+- Harga 2,5 M (Sawah) sampai 20 M (Kue). `sim_tempo.js` 7 jam: 3 jam pertama tidak berubah; UFO pertama menit 198, terakhir 310; jeda terpanjang jam ke-4 dan ke-5
+  7,8 menit (tanpa UFO 6,2).
+
+**Hasil uji** (Chromium tanpa layar): Lv1–9 tanpa error; semua pad terjangkau; beli Farm 1 sampai 9 dan UFO saat bermain dengan `.glb` diblokir, lalu muat ulang;
+antaran pegawai jalan kaki kira-kira sama dengan versi lama. Draw call tetap (Lv4 507 → 504, Lv9 589 → 601), segitiga +14% (Lv4) dan +19% (Lv9).
+
 ## Farm besar + jalur drone TERPASANG (26 Des 2026, disetujui pemilik), tanpa hiasan — SUDAH ONLINE, versi `1798283811-b315`
 Gambar: `preview/50_farm_besar_terpasang.jpg` (Lv8, Lv9, lalu tampilan HP keduanya). Usulan yang disetujui: gambar 48 (letak) dan 49 (jalur).
-**Masih menunggu**: hiasan (`Panen_Jaya_21.zip`), UFO (bagian di bawah), dan uji di HP sungguhan (fps, tampilan).
+Hiasan dan UFO sudah dipasang, lihat bagian di atas.
 
 **Letak** (`PLACES` di `js/main.js`, tahap mulai Farm Lv1, 6, 8, 9; `farmStage`, `setPlaces`, `movePens`)
 - Lv8 / Lv9: `COOP` (10,2 9) / (11,5 15,2); `PASTURE` (18,8 12) / (21,5 15,5); `CREAMERY` (17,8 1,6) / (20,3 4,6). Lv6-7 tetap.
@@ -21,7 +42,7 @@ Gambar: `preview/50_farm_besar_terpasang.jpg` (Lv8, Lv9, lalu tampilan HP keduan
 - Semua pad terjangkau di Lv3-9; save baru Lv1 sampai Lv9; membeli Lv6, 8, 9 lalu memuat ulang; upgrade di Lv9; beban prosesor per langkah 0,87 menjadi 0,98 ms (tanpa gambar).
 - Bug yang ketemu di uji akhir: pegawai yang menjadi drone sambil berdiri menunggu menghilang (tinggi `NaN`). Sudah diperbaiki; uji pergantian bentuk **saat bermain**, bukan hanya dari save.
 
-**Hiasan (berikutnya)**
+**Hiasan (SUDAH DIPASANG, lihat atas)**
 - **Tata letak hiasan di gambar 48 TIDAK disukai pemilik**, jangan dipasang. Menunggu `Panen_Jaya_21.zip` dari prompt `prompt_chatgpt/21_hiasan_farm.md`: denah hiasan
   (`Panen_Jaya_21_Peta.json`, `lv8` / `lv9`), 18 model lama yang dirombak (nama sama: tugas 09 dan 13), 15 model baru. Periksa dengan `prompt_chatgpt/21_hiasan/periksa_hiasan.py`.
 - Disetujui: hiasan muncul otomatis saat Farm Lv8 dan Lv9 dibeli. Saat memasang, periksa tabrakan pemain dengan hiasan dan fps di HP.
@@ -34,7 +55,7 @@ Gambar: `preview/45_drone_emas.jpg`. Bagian di bawah yang menyebut portal sudah 
 - Robot dan drone menyisakan sampai 20 barang (paling banyak 35% isi) di peti dan palet untuk pemain (`kept`). Drone menunggu di luar petak ambil, bukan di atasnya.
 - Simulasi: Drone Emas pertama ±menit 142 (Sawah), terakhir ±231 (Kue); jeda terpanjang 3 jam pertama 4,7 menit, jam ke-3 sampai ke-5 ±6 menit (dulu 8).
 - Model portal tetap ada di repo (`worker_portal`), tidak dipakai dan sudah dihapus dari versi online.
-- **BERIKUTNYA: UFO Panen, Lv19** setelah pemilik mengirim `Panen_Jaya_20.zip` (prompt `prompt_chatgpt/20_ufo_panen.md`). Rencana: harga jual 2×; barang terangkat lewat
+- (SUDAH DIPASANG, lihat atas) UFO Panen, Lv19 setelah pemilik mengirim `Panen_Jaya_20.zip` (prompt `prompt_chatgpt/20_ufo_panen.md`). Rencana: harga jual 2×; barang terangkat lewat
   cahaya (`BeamArea`, material dibuat game); di sawah memanen beberapa petak sekaligus; tambah satu baris di `WORKER_LEVELS`, `WORKER_FORMS`, dan harga di `WUP`, cek dengan `sim_tempo.js`.
 
 ## Upgrade Pegawai TERPASANG + keseimbangan baru (26 Des 2026, permintaan pemilik)

@@ -12,12 +12,13 @@ Game idle arcade 3D di browser: panen padi, taruh di meja, layani pembeli di kas
 - **Dapur Kue** (selatan sawah, Farm Lv7, setelah Pegawai Kandang direkrut): taruh telur di petak ADON, 2 telur menjadi 1 kue yang dijual di Rak Kue di Toko Olahan. Lima tingkat bangunan (Tungku Kue sampai Pabrik Kue), Pegawai Kue mengantar ke toko, dan Tambah Pegawai Kandang memberi pegawai khusus untuk ADON.
 - Meja bisa di-upgrade lewat Papan Upgrade: sampai Lv8 muat lebih banyak (12 sampai 250 barang), pembeli lebih ramai, datang lebih sering dan membeli lebih banyak, dan bentuk meja berubah (lapak payung, tenda garis, kios dengan papan nama, toko beratap, kios besar, kios beratap, los pasar, los pasar beratap besar); harga terus naik tanpa batas.
 - Kasir: jalur 1 ada sejak awal dan dilayani pemain (berdiri di petak KASIR) sampai **Pegawai Kasir** dibeli. **Tambah Kasir** membuka jalur 2–4 lengkap dengan pegawainya, **Kecepatan Kasir** (5 level) mempercepat semua kasir. Uang menumpuk di tiap jalur kasir.
-- **Upgrade Pegawai**: setiap pegawai (Sawah, Kandang, Sapi, Giling, Keju, Kue, Truk) punya satu upgrade, Lv 1–18. Tiap level bergantian lebih cepat atau lebih muat, dan tiap 3 level bentuknya berubah: jalan kaki, gerobak (Lv4), sepeda kargo (Lv7, Pegawai Sawah: traktor mini), robot (Lv10, satu lebih banyak), drone (Lv13, dua lebih banyak, terbang di jalurnya masing-masing), lalu Drone Emas (Lv16, barang yang diantarnya laku +50%, sampai +75% di Lv18). Robot dan drone menyisakan sampai 20 barang di peti untuk pemain. Dibeli di Papan Upgrade atau di petak dekat tempat kerjanya. Tas pemain bisa dibesarkan sampai 150 barang.
+- **Upgrade Pegawai**: setiap pegawai (Sawah, Kandang, Sapi, Giling, Keju, Kue, Truk) punya satu upgrade, Lv 1–19. Tiap level bergantian lebih cepat atau lebih muat, dan tiap 3 level bentuknya berubah: jalan kaki, gerobak (Lv4), sepeda kargo (Lv7, Pegawai Sawah: traktor mini), robot (Lv10, satu lebih banyak), drone (Lv13, dua lebih banyak, terbang di jalurnya masing-masing), lalu Drone Emas (Lv16, barang yang diantarnya laku +50%, sampai +75% di Lv18), dan UFO Panen (Lv19, yang terakhir: barang yang diantarnya laku 2×, dan di sawah cahayanya memanen beberapa petak sekaligus). Robot, drone, dan UFO menyisakan sampai 20 barang di peti untuk pemain. Dibeli di Papan Upgrade atau di petak dekat tempat kerjanya. Tas pemain bisa dibesarkan sampai 150 barang.
 - Bawaan di punggung menumpuk sampai keluar layar; kalau tas penuh, muncul tanda PENUH di atas kepala pemain (tanpa angka). Bawaan pegawai juga tanpa angka. Meja dan peti yang sangat penuh juga menampilkan angka jumlah.
 - Upgrade produksi (Perluas Sawah, Pupuk, Tambah Ayam/Sapi, Pakan Ayam/Sapi, meja) tidak punya batas level. Harga naik tiap level, produksi ×2 di level 10, 25, 50, 100, lalu tiap 100 level. Produksi per detik tampil di bawah uang dan di atas tiap bangunan; angka besar ditulis 1,2 rb / 3,4 jt / 5,6 M / 7,8 T / aa, ab, ...
 
 - Farm mulai kecil (sawah dan meja padi). **Perluas Farm** (di Papan Upgrade, 8 level) memundurkan pagar ke timur dan selatan: Lv2 membuka lahan kandang ayam, Lv3 lahan peternakan sapi, Lv4–9 lahan lebih luas. Di Lv8 dan Lv9 kandang ayam dan sapi pindah lebih jauh, Pabrik Keju ikut mendekat ke sapi, dan semua bangunan membesar; ada pesan sebelum membelinya, karena jalan kaki jadi jauh. Upgrade Kandang yang lebih besar butuh level farm tertentu.
 
+- **Hiasan farm**: taman, kolam, saung, kebun jeruk, kebun sayur, dan kincir angin muncul sendiri setiap Farm naik level (Lv1–9). Hiasan yang menutupi pemain menjadi tembus pandang.
 - Kontrol: geser layar (HP) atau WASD / tombol panah (komputer).
 - Progres tersimpan otomatis di browser.
 - Jalankan: buka `index.html` lewat server lokal, misalnya `python3 -m http.server`, lalu buka `http://localhost:8000`.
@@ -37,10 +38,12 @@ sampingnya untuk host yang tidak bisa melayani `.glb` (versi online). Kalau sebu
 - Karakter: `tugas02` (Nara, Raka, pembeli), `tugas03` (pegawai, kasir), `tugas04` (kit pembeli bongkar pasang, dirakit oleh `js/buyers.js`).
 - Barang dan hewan: `tugas05`. Sawah: `tugas06`. Meja pasar `stall_1..8`: `tugas07AB`. Meja kasir: `tugas07C`.
 - Kandang ayam `coop_1..5`: `tugas08A_v2`. Kandang sapi `barn_1..5`: `tugas08B`. Ban berjalan: `tugas08C`.
-- Lingkungan (balai desa, truk, pohon, semak, jerami, pagar, hiasan kecil, tekstur tanah): `tugas09`.
+- Lingkungan (balai desa, truk, pagar, tekstur tanah): `tugas09`. UFO Panen: `tugas20`.
+- Hiasan farm (`assets/models/tugas21/`): 33 model dengan satu palet. 18 di antaranya (pohon, semak, jerami, rumput, bunga, batu, lampu taman, bangku, sumur,
+  gerobak, sepeda, pot, bedeng sayur) menggantikan model lama di `tugas09` dan `tugas13`, juga di desa. Denah Lv8 dan Lv9 dari ChatGPT:
+  `Panen_Jaya_21_Peta.json`; denah Lv1–7: `Peta_Lv1-7.json`. `preview/uji_rute.js` memeriksa jalan pegawai terhadap hiasan.
 - Desa di luar pagar dan hiasan (`assets/models/tugas13/`, paket lengkap 13A+13B+13C, satu salinan per model): rumah `house_1..6`,
-  kendaraan `car_1..3` + `scooter`, halaman desa `lamp_post`, `bench`, `well`, `cart`, `bicycle`, `planter`, `garden_bed`,
-  `tree_4` (kelapa), `tree_5` (pisang), satwa `bird`, `butterfly` (sayap mengepak).
+  kendaraan `car_1..3` + `scooter`, satwa `bird`, `butterfly` (sayap mengepak).
 - Peta penempatan desa dan tanaman dalam farm dari ChatGPT: `assets/models/tugas14/Panen_Jaya_14_Peta.json`.
 - Petak dan papan nama (`assets/models/tugas10/`): `pad_corner/edge/dash/fill` dirakit per ukuran petak, 21 ikon PNG (`Ikon/`).
   Font Poppins 400/700 di `assets/fonts/` (lisensi SIL OFL 1.1, `OFL-Poppins.txt`).

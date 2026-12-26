@@ -1,0 +1,866 @@
+{
+  "units": "m",
+  "up": "+Y",
+  "front": "+Z",
+  "assets": {
+    "tree_1": {
+      "file": "GLB/tree_1.glb",
+      "sizeXYZ": [
+        2.43765,
+        3.63412,
+        2.40471
+      ],
+      "minXYZ": [
+        -1.218825,
+        0.0,
+        -1.202355
+      ],
+      "maxXYZ": [
+        1.218825,
+        3.63412,
+        1.202355
+      ],
+      "triangles": 412,
+      "localMarkers": {},
+      "limit": 420,
+      "bytes": 15436,
+      "trianglesPerMesh": {
+        "tree_1_mesh": 412
+      }
+    },
+    "tree_2": {
+      "file": "GLB/tree_2.glb",
+      "sizeXYZ": [
+        2.24353,
+        3.81176,
+        2.23412
+      ],
+      "minXYZ": [
+        -1.121765,
+        0.0,
+        -1.11706
+      ],
+      "maxXYZ": [
+        1.121765,
+        3.81176,
+        1.11706
+      ],
+      "triangles": 412,
+      "localMarkers": {},
+      "limit": 420,
+      "bytes": 15436,
+      "trianglesPerMesh": {
+        "tree_2_mesh": 412
+      }
+    },
+    "tree_3": {
+      "file": "GLB/tree_3.glb",
+      "sizeXYZ": [
+        2.18706,
+        3.48118,
+        2.30353
+      ],
+      "minXYZ": [
+        -1.09353,
+        0.0,
+        -1.151765
+      ],
+      "maxXYZ": [
+        1.09353,
+        3.48118,
+        1.151765
+      ],
+      "triangles": 456,
+      "localMarkers": {},
+      "limit": 460,
+      "bytes": 17040,
+      "trianglesPerMesh": {
+        "tree_3_mesh": 456
+      }
+    },
+    "bush_1": {
+      "file": "GLB/bush_1.glb",
+      "sizeXYZ": [
+        1.18588,
+        0.92824,
+        1.05882
+      ],
+      "minXYZ": [
+        -0.59294,
+        0.0,
+        -0.52941
+      ],
+      "maxXYZ": [
+        0.59294,
+        0.92824,
+        0.52941
+      ],
+      "triangles": 186,
+      "localMarkers": {},
+      "limit": 200,
+      "bytes": 6556,
+      "trianglesPerMesh": {
+        "bush_1_mesh": 186
+      }
+    },
+    "bush_2": {
+      "file": "GLB/bush_2.glb",
+      "sizeXYZ": [
+        1.18588,
+        0.92824,
+        1.05882
+      ],
+      "minXYZ": [
+        -0.59294,
+        0.0,
+        -0.52941
+      ],
+      "maxXYZ": [
+        0.59294,
+        0.92824,
+        0.52941
+      ],
+      "triangles": 184,
+      "localMarkers": {},
+      "limit": 200,
+      "bytes": 8272,
+      "trianglesPerMesh": {
+        "bush_2_mesh": 184
+      }
+    },
+    "hay": {
+      "file": "GLB/hay.glb",
+      "sizeXYZ": [
+        1.17882,
+        1.06235,
+        1.06118
+      ],
+      "minXYZ": [
+        -0.58941,
+        0.0,
+        -0.53059
+      ],
+      "maxXYZ": [
+        0.58941,
+        1.06235,
+        0.53059
+      ],
+      "triangles": 220,
+      "localMarkers": {},
+      "limit": 220,
+      "bytes": 11072,
+      "trianglesPerMesh": {
+        "hay_mesh": 220
+      }
+    },
+    "tuft": {
+      "file": "GLB/tuft.glb",
+      "sizeXYZ": [
+        0.49765,
+        0.17529,
+        0.53529
+      ],
+      "minXYZ": [
+        -0.248825,
+        0.0,
+        -0.267645
+      ],
+      "maxXYZ": [
+        0.248825,
+        0.17529,
+        0.267645
+      ],
+      "triangles": 64,
+      "localMarkers": {},
+      "limit": 70,
+      "bytes": 8600,
+      "trianglesPerMesh": {
+        "tuft_mesh": 64
+      }
+    },
+    "flowers": {
+      "file": "GLB/flowers.glb",
+      "sizeXYZ": [
+        0.36471,
+        0.31529,
+        0.38
+      ],
+      "minXYZ": [
+        -0.182355,
+        0.0,
+        -0.19
+      ],
+      "maxXYZ": [
+        0.182355,
+        0.31529,
+        0.19
+      ],
+      "triangles": 70,
+      "localMarkers": {},
+      "limit": 70,
+      "bytes": 6440,
+      "trianglesPerMesh": {
+        "flowers_mesh": 70
+      }
+    },
+    "stone": {
+      "file": "GLB/stone.glb",
+      "sizeXYZ": [
+        0.54824,
+        0.19765,
+        0.38353
+      ],
+      "minXYZ": [
+        -0.27412,
+        0.0,
+        -0.191765
+      ],
+      "maxXYZ": [
+        0.27412,
+        0.19765,
+        0.191765
+      ],
+      "triangles": 60,
+      "localMarkers": {},
+      "limit": 70,
+      "bytes": 4352,
+      "trianglesPerMesh": {
+        "stone_mesh": 60
+      }
+    },
+    "lamp_post": {
+      "file": "GLB/lamp_post.glb",
+      "sizeXYZ": [
+        0.72,
+        3.52353,
+        0.62353
+      ],
+      "minXYZ": [
+        -0.36,
+        0.0,
+        -0.311765
+      ],
+      "maxXYZ": [
+        0.36,
+        3.52353,
+        0.311765
+      ],
+      "triangles": 200,
+      "localMarkers": {
+        "LightPoint": [
+          0.0,
+          2.925,
+          0.0
+        ]
+      },
+      "limit": 220,
+      "bytes": 15260,
+      "trianglesPerMesh": {
+        "lamp_post_mesh": 200
+      }
+    },
+    "bench": {
+      "file": "GLB/bench.glb",
+      "sizeXYZ": [
+        1.6,
+        0.80588,
+        0.53765
+      ],
+      "minXYZ": [
+        -0.8,
+        0.0,
+        -0.268825
+      ],
+      "maxXYZ": [
+        0.8,
+        0.80588,
+        0.268825
+      ],
+      "triangles": 176,
+      "localMarkers": {
+        "SitPoint": [
+          0.0,
+          0.4375,
+          0.037
+        ]
+      },
+      "limit": 200,
+      "bytes": 13184,
+      "trianglesPerMesh": {
+        "bench_mesh": 176
+      }
+    },
+    "well": {
+      "file": "GLB/well.glb",
+      "sizeXYZ": [
+        1.45647,
+        2.24706,
+        1.41647
+      ],
+      "minXYZ": [
+        -0.728235,
+        0.0,
+        -0.708235
+      ],
+      "maxXYZ": [
+        0.728235,
+        2.24706,
+        0.708235
+      ],
+      "triangles": 368,
+      "localMarkers": {},
+      "limit": 380,
+      "bytes": 25792,
+      "trianglesPerMesh": {
+        "well_mesh": 368
+      }
+    },
+    "cart": {
+      "file": "GLB/cart.glb",
+      "sizeXYZ": [
+        1.60941,
+        1.34824,
+        0.90824
+      ],
+      "minXYZ": [
+        -0.804705,
+        0.0,
+        -0.45412
+      ],
+      "maxXYZ": [
+        0.804705,
+        1.34824,
+        0.45412
+      ],
+      "triangles": 372,
+      "localMarkers": {},
+      "limit": 380,
+      "bytes": 17552,
+      "trianglesPerMesh": {
+        "cart_mesh": 372
+      }
+    },
+    "bicycle": {
+      "file": "GLB/bicycle.glb",
+      "sizeXYZ": [
+        1.67059,
+        1.00706,
+        0.48824
+      ],
+      "minXYZ": [
+        -0.835295,
+        0.0,
+        -0.24412
+      ],
+      "maxXYZ": [
+        0.835295,
+        1.00706,
+        0.24412
+      ],
+      "triangles": 340,
+      "localMarkers": {},
+      "limit": 340,
+      "bytes": 16224,
+      "trianglesPerMesh": {
+        "bicycle_mesh": 340
+      }
+    },
+    "planter": {
+      "file": "GLB/planter.glb",
+      "sizeXYZ": [
+        0.67294,
+        0.96118,
+        0.63647
+      ],
+      "minXYZ": [
+        -0.33647,
+        0.0,
+        -0.318235
+      ],
+      "maxXYZ": [
+        0.33647,
+        0.96118,
+        0.318235
+      ],
+      "triangles": 180,
+      "localMarkers": {},
+      "limit": 180,
+      "bytes": 11776,
+      "trianglesPerMesh": {
+        "planter_mesh": 180
+      }
+    },
+    "garden_bed": {
+      "file": "GLB/garden_bed.glb",
+      "sizeXYZ": [
+        2.4,
+        0.42471,
+        1.2
+      ],
+      "minXYZ": [
+        -1.2,
+        0.0,
+        -0.6
+      ],
+      "maxXYZ": [
+        1.2,
+        0.42471,
+        0.6
+      ],
+      "triangles": 312,
+      "localMarkers": {},
+      "limit": 320,
+      "bytes": 20864,
+      "trianglesPerMesh": {
+        "garden_bed_mesh": 312
+      }
+    },
+    "tree_4": {
+      "file": "GLB/tree_4.glb",
+      "sizeXYZ": [
+        3.90941,
+        5.34471,
+        3.75294
+      ],
+      "minXYZ": [
+        -1.954705,
+        0.0,
+        -1.87647
+      ],
+      "maxXYZ": [
+        1.954705,
+        5.34471,
+        1.87647
+      ],
+      "triangles": 396,
+      "localMarkers": {},
+      "limit": 420,
+      "bytes": 26728,
+      "trianglesPerMesh": {
+        "tree_4_mesh": 396
+      }
+    },
+    "tree_5": {
+      "file": "GLB/tree_5.glb",
+      "sizeXYZ": [
+        2.45529,
+        2.97529,
+        2.55647
+      ],
+      "minXYZ": [
+        -1.227645,
+        0.0,
+        -1.278235
+      ],
+      "maxXYZ": [
+        1.227645,
+        2.97529,
+        1.278235
+      ],
+      "triangles": 420,
+      "localMarkers": {},
+      "limit": 420,
+      "bytes": 32384,
+      "trianglesPerMesh": {
+        "tree_5_mesh": 420
+      }
+    },
+    "fountain": {
+      "file": "GLB/fountain.glb",
+      "sizeXYZ": [
+        2.8,
+        2.4,
+        2.8
+      ],
+      "minXYZ": [
+        -1.4,
+        0.0,
+        -1.4
+      ],
+      "maxXYZ": [
+        1.4,
+        2.4,
+        1.4
+      ],
+      "triangles": 448,
+      "localMarkers": {},
+      "trianglesPerMesh": {
+        "fountain_mesh": 448
+      },
+      "limit": 450,
+      "bytes": 25128
+    },
+    "pond": {
+      "file": "GLB/pond.glb",
+      "sizeXYZ": [
+        5.0,
+        0.4,
+        3.6
+      ],
+      "minXYZ": [
+        -2.5,
+        0.0,
+        -1.8
+      ],
+      "maxXYZ": [
+        2.5,
+        0.4,
+        1.8
+      ],
+      "triangles": 389,
+      "localMarkers": {},
+      "trianglesPerMesh": {
+        "pond_mesh": 389
+      },
+      "limit": 400,
+      "bytes": 19392
+    },
+    "gazebo": {
+      "file": "GLB/gazebo.glb",
+      "sizeXYZ": [
+        3.2,
+        3.4,
+        3.0
+      ],
+      "minXYZ": [
+        -1.6,
+        0.0,
+        -1.5
+      ],
+      "maxXYZ": [
+        1.6,
+        3.4,
+        1.5
+      ],
+      "triangles": 632,
+      "localMarkers": {},
+      "trianglesPerMesh": {
+        "gazebo_mesh": 632
+      },
+      "limit": 650,
+      "bytes": 40668
+    },
+    "windmill": {
+      "file": "GLB/windmill.glb",
+      "sizeXYZ": [
+        2.0,
+        5.351,
+        2.113871
+      ],
+      "minXYZ": [
+        -1.0,
+        0.0,
+        -1.065
+      ],
+      "maxXYZ": [
+        1.0,
+        5.351,
+        1.048871
+      ],
+      "triangles": 530,
+      "localMarkers": {
+        "Spin_1": [
+          0.0,
+          4.427,
+          0.881
+        ]
+      },
+      "trianglesPerMesh": {
+        "Spin_1": 200,
+        "windmill_mesh": 330
+      },
+      "limit": 550,
+      "bytes": 37760,
+      "spinAxis": {
+        "Spin_1": "Z"
+      },
+      "rotorRadius": 1.055866,
+      "sweptWidth": 2.111733,
+      "sweptHeight": 5.482866,
+      "bladeClearanceZ": 0.031
+    },
+    "scarecrow": {
+      "file": "GLB/scarecrow.glb",
+      "sizeXYZ": [
+        1.4,
+        2.0,
+        0.5
+      ],
+      "minXYZ": [
+        -0.7,
+        0.0,
+        -0.25
+      ],
+      "maxXYZ": [
+        0.7,
+        2.0,
+        0.25
+      ],
+      "triangles": 256,
+      "localMarkers": {},
+      "trianglesPerMesh": {
+        "scarecrow_mesh": 256
+      },
+      "limit": 260,
+      "bytes": 12604
+    },
+    "flower_bed": {
+      "file": "GLB/flower_bed.glb",
+      "sizeXYZ": [
+        2.4,
+        0.5,
+        1.2
+      ],
+      "minXYZ": [
+        -1.2,
+        0.0,
+        -0.6
+      ],
+      "maxXYZ": [
+        1.2,
+        0.5,
+        0.6
+      ],
+      "triangles": 268,
+      "localMarkers": {},
+      "trianglesPerMesh": {
+        "flower_bed_mesh": 268
+      },
+      "limit": 280,
+      "bytes": 12712
+    },
+    "flower_round": {
+      "file": "GLB/flower_round.glb",
+      "sizeXYZ": [
+        2.2,
+        0.6,
+        2.2
+      ],
+      "minXYZ": [
+        -1.1,
+        0.0,
+        -1.1
+      ],
+      "maxXYZ": [
+        1.1,
+        0.6,
+        1.1
+      ],
+      "triangles": 299,
+      "localMarkers": {},
+      "trianglesPerMesh": {
+        "flower_round_mesh": 299
+      },
+      "limit": 300,
+      "bytes": 16180
+    },
+    "hedge": {
+      "file": "GLB/hedge.glb",
+      "sizeXYZ": [
+        2.4,
+        0.9,
+        0.6
+      ],
+      "minXYZ": [
+        -1.2,
+        0.0,
+        -0.3
+      ],
+      "maxXYZ": [
+        1.2,
+        0.9,
+        0.3
+      ],
+      "triangles": 108,
+      "localMarkers": {},
+      "trianglesPerMesh": {
+        "hedge_mesh": 108
+      },
+      "limit": 120,
+      "bytes": 6116,
+      "repeatAxis": "X",
+      "repeatPitch": 2.4
+    },
+    "garden_fence": {
+      "file": "GLB/garden_fence.glb",
+      "sizeXYZ": [
+        2.4,
+        0.65,
+        0.15
+      ],
+      "minXYZ": [
+        -1.2,
+        0.0,
+        -0.075
+      ],
+      "maxXYZ": [
+        1.2,
+        0.65,
+        0.075
+      ],
+      "triangles": 86,
+      "localMarkers": {},
+      "trianglesPerMesh": {
+        "garden_fence_mesh": 86
+      },
+      "limit": 90,
+      "bytes": 7800,
+      "repeatAxis": "X",
+      "repeatPitch": 2.4
+    },
+    "garden_arch": {
+      "file": "GLB/garden_arch.glb",
+      "sizeXYZ": [
+        2.4,
+        2.8,
+        0.7
+      ],
+      "minXYZ": [
+        -1.2,
+        0.0,
+        -0.35
+      ],
+      "maxXYZ": [
+        1.2,
+        2.8,
+        0.35
+      ],
+      "triangles": 312,
+      "localMarkers": {},
+      "trianglesPerMesh": {
+        "garden_arch_mesh": 312
+      },
+      "limit": 320,
+      "bytes": 15744,
+      "openingWidth": 1.616477,
+      "openingHeightTested": 2
+    },
+    "stepping_stones": {
+      "file": "GLB/stepping_stones.glb",
+      "sizeXYZ": [
+        2.4,
+        0.06,
+        0.9
+      ],
+      "minXYZ": [
+        -1.2,
+        0.0,
+        -0.45
+      ],
+      "maxXYZ": [
+        1.2,
+        0.06,
+        0.45
+      ],
+      "triangles": 80,
+      "localMarkers": {},
+      "trianglesPerMesh": {
+        "stepping_stones_mesh": 80
+      },
+      "limit": 90,
+      "bytes": 7196,
+      "repeatAxis": "X",
+      "repeatPitch": 2.4
+    },
+    "fruit_crates": {
+      "file": "GLB/fruit_crates.glb",
+      "sizeXYZ": [
+        1.4,
+        1.0,
+        1.0
+      ],
+      "minXYZ": [
+        -0.7,
+        0.0,
+        -0.5
+      ],
+      "maxXYZ": [
+        0.7,
+        1.0,
+        0.5
+      ],
+      "triangles": 260,
+      "localMarkers": {},
+      "trianglesPerMesh": {
+        "fruit_crates_mesh": 260
+      },
+      "limit": 280,
+      "bytes": 14620
+    },
+    "beehives": {
+      "file": "GLB/beehives.glb",
+      "sizeXYZ": [
+        1.7,
+        1.1,
+        0.8
+      ],
+      "minXYZ": [
+        -0.85,
+        0.0,
+        -0.4
+      ],
+      "maxXYZ": [
+        0.85,
+        1.1,
+        0.4
+      ],
+      "triangles": 212,
+      "localMarkers": {},
+      "trianglesPerMesh": {
+        "beehives_mesh": 212
+      },
+      "limit": 220,
+      "bytes": 16160
+    },
+    "banner_pole": {
+      "file": "GLB/banner_pole.glb",
+      "sizeXYZ": [
+        0.9,
+        3.4,
+        0.5
+      ],
+      "minXYZ": [
+        -0.45,
+        0.0,
+        -0.25
+      ],
+      "maxXYZ": [
+        0.45,
+        3.4,
+        0.25
+      ],
+      "triangles": 144,
+      "localMarkers": {},
+      "trianglesPerMesh": {
+        "banner_pole_mesh": 144
+      },
+      "limit": 160,
+      "bytes": 9332
+    },
+    "log_seat": {
+      "file": "GLB/log_seat.glb",
+      "sizeXYZ": [
+        2.2,
+        0.8,
+        2.2
+      ],
+      "minXYZ": [
+        -1.1,
+        0.0,
+        -1.1
+      ],
+      "maxXYZ": [
+        1.1,
+        0.8,
+        1.1
+      ],
+      "triangles": 240,
+      "localMarkers": {},
+      "trianglesPerMesh": {
+        "log_seat_mesh": 240
+      },
+      "limit": 260,
+      "bytes": 17348
+    }
+  }
+}

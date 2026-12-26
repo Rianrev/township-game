@@ -1,0 +1,82 @@
+{
+  "units": "m",
+  "up": "+Y",
+  "front": "+Z",
+  "assets": {
+    "worker_ufo": {
+      "file": "GLB/worker_ufo.glb",
+      "material": [
+        "Fixed",
+        "WorkerPaint"
+      ],
+      "sizeXYZ": [
+        1.625486,
+        1.945,
+        1.688111
+      ],
+      "minXYZ": [
+        -0.812743,
+        0.0,
+        -0.844056
+      ],
+      "maxXYZ": [
+        0.812743,
+        1.945,
+        0.844056
+      ],
+      "triangles": 1088,
+      "limit": 1100,
+      "trianglesPerMesh": {
+        "BeamArea": 32,
+        "Spin_1": 340,
+        "worker_ufo_mesh": 716
+      },
+      "localMarkers": {
+        "BeamArea": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "CargoBase": [
+          0.0,
+          0.05,
+          0.0
+        ],
+        "Spin_1": [
+          0.0,
+          1.269,
+          0.0
+        ]
+      },
+      "cargoXZ": [
+        0.8,
+        0.8
+      ],
+      "wheelRadius": {},
+      "spinAxis": {
+        "Spin_1": "Y"
+      },
+      "bytes": 58640,
+      "rotorRadius": 0.844056,
+      "sweptXZ": [
+        1.688111,
+        1.688111
+      ],
+      "clearanceAboveCargo": 0.958,
+      "cargoMaxHeight": 0.85,
+      "bodyMinY": 1.008,
+      "beamArea": {
+        "topDiameter": 0.5,
+        "bottomDiameter": 1.3,
+        "height": 1.008,
+        "sides": 16,
+        "caps": false,
+        "uv": 0,
+        "vBottom": 0,
+        "vTop": 1
+      },
+      "paletteUVFixed": 1,
+      "icon": "Ikon/worker_ufo.png"
+    }
+  }
+}

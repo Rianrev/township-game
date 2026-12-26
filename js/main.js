@@ -28,12 +28,12 @@ const ITEMS = {
 };
 const BAG_CAPS = [8, 12, 16, 22, 30, 45, 65, 90, 120, 150];
 const SPEEDS = [4.2, 5.0, 5.8, 6.6];
-// Workers (owner, 26 Dec 2026): one upgrade each, "Upgrade Pegawai" (`wup_<kind>`), level 1-18. Every third level they look and
+// Workers (owner, 26 Dec 2026): one upgrade each, "Upgrade Pegawai" (`wup_<kind>`), level 1-19. Every third level they look and
 // work differently (WORKER_FORMS); the levels between make them faster and give them more room in turn.
 // WORKER_LEVELS[level - 1] = [m/s, what one of them carries, more money for it]. Robots and drones come as several
 // (workerUnits), drones fly straight there. From about level 10 on everything made is carried already, so the golden drones
 // raise the price of what they bring (workerBonus). Portals (level 16 for a few hours) went: they emptied the crates and stood
-// in the player's way (owner). Level 19 will be the UFO (prompt_chatgpt/20_ufo_panen.md).
+// in the player's way (owner). Level 19, the last one: the UFO (task 20), everything it brings sells for twice the price.
 const WORKER_LEVELS = [
   [3.3, 6], [3.8, 6], [3.8, 8],
   [3.8, 12], [4.4, 12], [4.4, 15],
@@ -41,6 +41,7 @@ const WORKER_LEVELS = [
   [5.4, 18], [6.0, 18], [6.0, 23],
   [8.0, 20], [9.5, 20], [9.5, 26],
   [10.5, 50, 0.5], [11.5, 50, 0.6], [11.5, 65, 0.75],
+  [13.0, 80, 1.0],
 ];
 const WORKER_FORMS = [
   { name: 'Jalan Kaki', icon: 'worker_field' },
@@ -49,8 +50,11 @@ const WORKER_FORMS = [
   { name: 'Robot', model: 'worker_robot', tall: 0.95 },
   { name: 'Drone', model: 'worker_drone', tall: 0.68, fly: true },
   { name: 'Drone Emas', model: 'worker_drone', icon: 'worker_drone_gold', tall: 0.85, fly: true, gold: true, scale: 1.25 },
+  // `wide`: takes as much room as a drone that many times as big; `beam`: hovers over things and lifts them in its light
+  { name: 'UFO Panen', model: 'worker_ufo', tall: 0.7, fly: true, beam: true, wide: 1.2 },
 ];
 const TRACTOR = { name: 'Traktor Mini', model: 'worker_tractor', idle: 'Drive', go: 'Drive', tall: 0.95 }; // Pegawai Sawah's third form
+const wideOf = (spec) => spec.wide || spec.scale || 1;
 const formOf = (i) => Math.floor(i / 3); // i = level - 1
 const formSpec = (kind, f) => (kind === 'field' && f === 2 ? TRACTOR : WORKER_FORMS[f]);
 // egg tray / milk crate capacity by Tambah Ayam / Tambah Sapi level (stays at the last value); the
@@ -249,15 +253,15 @@ const DOCK = { x: 10.4, z: -9.05, pad: { x: 8.3, z: -8.1, w: 1.7, d: 1.5 }, boar
 const ORDER = { wait: 240, away: 150, bags: 1.8, perItem: 60, itemMult: 2, bonus: 60 };
 const PLANT_TIERS = { mill: MILL_TIERS, creamery: CREAMERY_TIERS, bakery: BAKERY_TIERS }; // building levels of `plantTier` pads
 
-// Prices of Upgrade Pegawai, level 2-18 (from preview/sim_tempo.js, see NEXT_STEPS.md)
+// Prices of Upgrade Pegawai, level 2-19 (from preview/sim_tempo.js, see NEXT_STEPS.md)
 const WUP = {
-  field: [60, 400, 2500, 6000, 1.2e4, 4e4, 1.5e5, 5e5, 2.5e6, 6e6, 1.2e7, 3e7, 6e7, 1.2e8, 2.5e8, 6e8, 1.2e9],
-  coop: [300, 1500, 1e4, 3e4, 8e4, 3e5, 1e6, 2.5e6, 8e6, 1.5e7, 3e7, 6e7, 1.2e8, 2e8, 4e8, 9e8, 2e9],
-  cow: [500, 4000, 3e4, 1e5, 2.5e5, 1e6, 2.5e6, 5e6, 1.2e7, 2.5e7, 4e7, 1e8, 2e8, 3e8, 5e8, 1.2e9, 2.5e9],
-  mill: [4000, 6e4, 8e5, 1.5e6, 2.5e6, 5e6, 8e6, 1.2e7, 2e7, 4e7, 8e7, 1.5e8, 2e8, 3e8, 5e8, 1.2e9, 2.5e9],
-  truck: [6000, 8e4, 1.2e6, 2.5e6, 4e6, 8e6, 1.2e7, 2e7, 4e7, 6e7, 1.2e8, 1.5e8, 2e8, 4e8, 7e8, 1.5e9, 3e9],
-  creamery: [8e4, 8e5, 6e6, 8e6, 1e7, 1.2e7, 2.5e7, 4e7, 6e7, 1.2e8, 2e8, 4e8, 6e8, 8e8, 1.2e9, 3e9, 7e9],
-  bakery: [6e5, 3e6, 1.5e7, 2e7, 2.5e7, 4e7, 6e7, 8e7, 1.5e8, 2.5e8, 4e8, 6e8, 1e9, 1.2e9, 2e9, 5e9, 1.2e10],
+  field: [60, 400, 2500, 6000, 1.2e4, 4e4, 1.5e5, 5e5, 2.5e6, 6e6, 1.2e7, 3e7, 6e7, 1.2e8, 2.5e8, 6e8, 1.2e9, 2.5e9],
+  coop: [300, 1500, 1e4, 3e4, 8e4, 3e5, 1e6, 2.5e6, 8e6, 1.5e7, 3e7, 6e7, 1.2e8, 2e8, 4e8, 9e8, 2e9, 3.5e9],
+  cow: [500, 4000, 3e4, 1e5, 2.5e5, 1e6, 2.5e6, 5e6, 1.2e7, 2.5e7, 4e7, 1e8, 2e8, 3e8, 5e8, 1.2e9, 2.5e9, 4e9],
+  mill: [4000, 6e4, 8e5, 1.5e6, 2.5e6, 5e6, 8e6, 1.2e7, 2e7, 4e7, 8e7, 1.5e8, 2e8, 3e8, 5e8, 1.2e9, 2.5e9, 5e9],
+  truck: [6000, 8e4, 1.2e6, 2.5e6, 4e6, 8e6, 1.2e7, 2e7, 4e7, 6e7, 1.2e8, 1.5e8, 2e8, 4e8, 7e8, 1.5e9, 3e9, 6e9],
+  creamery: [8e4, 8e5, 6e6, 8e6, 1e7, 1.2e7, 2.5e7, 4e7, 6e7, 1.2e8, 2e8, 4e8, 6e8, 8e8, 1.2e9, 3e9, 7e9, 1.2e10],
+  bakery: [6e5, 3e6, 1.5e7, 2e7, 2.5e7, 4e7, 6e7, 8e7, 1.5e8, 2.5e8, 4e8, 6e8, 1e9, 1.2e9, 2e9, 5e9, 1.2e10, 2e10],
 };
 
 // Unlockable things. pos = pad centre, w/d = pad size.
@@ -349,13 +353,13 @@ function workerUnits(kind, i = workerLevel(kind)) {
   const n = workerCrew(kind), f = formOf(i);
   return n && (f >= 4 ? n + 2 : f === 3 ? n + 1 : n);
 }
-// golden drones: what they bring sells for more. Padi goes to the mill, so Pegawai Sawah's counts for the beras too
+// golden drones and UFOs: what they bring sells for more. Padi goes to the mill, so Pegawai Sawah's counts for the beras too
 const workerBonus = (kind) => 1 + (levelOf('worker_' + kind) ? WORKER_LEVELS[workerLevel(kind)][2] || 0 : 0);
 const BROUGHT_BY = { rice: ['field'], beras: ['field', 'mill'], egg: ['coop'], milk: ['cow'], keju: ['creamery'], kue: ['bakery'] };
 // what changes from level a + 1 to b + 1, as [before, after] for the pads and the Papan Upgrade
 function workerChange(kind, a, b) {
   const f = formOf(b), [v0, c0] = [WORKER_LEVELS[a][0], workerCap(kind, a)], [v1, c1] = [WORKER_LEVELS[b][0], workerCap(kind, b)];
-  const more = (i) => `${kind === 'truck' ? 'hadiah' : 'harga jual'} +${100 * (WORKER_LEVELS[i][2] || 0)}%`;
+  const more = (i) => { const m = WORKER_LEVELS[i][2] || 0; return `${kind === 'truck' ? 'hadiah' : 'harga jual'} ${m === 1 ? '2×' : `+${100 * m}%`}`; };
   if (f !== formOf(a)) return ['', `jadi ${formSpec(kind, f).name} · ${WORKER_LEVELS[b][2] ? more(b) : `muat ${workerUnits(kind, b) > workerCrew(kind) ? `${workerUnits(kind, b)} × ` : ''}${c1}`}`];
   if (WORKER_LEVELS[b][2]) return [more(a), more(b)];
   if (c1 !== c0) return [`muat ${c0}`, `muat ${c1}`];
@@ -715,6 +719,7 @@ function lambertize(root) {
   root.traverse((o) => { if (o.isMesh) o.material = Array.isArray(o.material) ? o.material.map(conv) : conv(o.material); });
   return root;
 }
+const UFO_DIR = 'assets/models/tugas20/'; // ChatGPT task 20: the UFO, the last form of Upgrade Pegawai
 const ASSETS = {};
 // ChatGPT task 05 (assets/models/tugas05/Panen_Jaya_05.glb): rice, egg, milk, egg_crate, milk_crate and the
 // chicken and cow (+ _brown) with their own rigs.
@@ -744,6 +749,38 @@ async function loadPack(path) {
 }
 // task 09 (assets/models/tugas09/): every model in its own GLB, names as in its Ukuran.json
 const ENV_DIR = 'assets/models/tugas09/';
+// task 21 (assets/models/tugas21/): the farm's decoration, 33 models that share one palette. 18 of them are remakes of trees, bushes and
+// yard things of tasks 09 and 13 under the same names; the village uses those too. One material draws them all (decoMaterial)
+const DECO_DIR = 'assets/models/tugas21/';
+const DECO_SPEC = await fetch(DECO_DIR + 'Ukuran.json').then((r) => r.json()).catch(() => null);
+const REMADE = new Set(['tree_1', 'tree_2', 'tree_3', 'tree_4', 'tree_5', 'bush_1', 'bush_2', 'hay', 'tuft', 'flowers', 'stone', 'lamp_post', 'bench', 'well', 'cart', 'bicycle', 'planter', 'garden_bed']);
+// What of the decoration stands between the camera and the player is drawn as a sieve, so the player stays in sight (as the
+// buildings do with Fader, but these are merged into big meshes, so it is done per pixel)
+const decoSee = { value: new THREE.Vector3(0, -99, 0) };
+let decoMat = null;
+function decoMaterial(m) {
+  if (decoMat) return decoMat;
+  decoMat = m;
+  m.name = 'Deco';
+  m.onBeforeCompile = (sh) => {
+    sh.uniforms.uSee = decoSee;
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vSee;').replace('#include <project_vertex>', `#include <project_vertex>
+      vec4 seeP = vec4(transformed, 1.0);
+      #ifdef USE_INSTANCING
+        seeP = instanceMatrix * seeP;
+      #endif
+      vSee = (modelMatrix * seeP).xyz;`);
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vSee;\nuniform vec3 uSee;').replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
+      vec3 seeD = normalize(cameraPosition - uSee), seeQ = vSee - uSee;
+      float seeT = dot(seeQ, seeD);
+      if (seeT > 0.7 && vSee.y > 0.75) {
+        float seeK = 0.72 * (1.0 - smoothstep(0.75, 1.35, length(seeQ - seeD * seeT)));
+        if (seeK > fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))))) discard;
+      }`);
+  };
+  return decoMat;
+}
+const remade = (root) => { root.traverse((o) => { if (o.isMesh) o.material = decoMaterial(o.material); }); return root; };
 const ENV_MODELS = ['hall', 'truck', 'tree_1', 'tree_2', 'tree_3', 'bush_1', 'bush_2', 'hay', 'fence_post', 'fence_rail', 'tuft', 'flowers', 'stone'];
 // task 15 (assets/models/tugas15/GLB/): the rice mill mill_1..5, the rice sack and its pallet, one GLB per model
 const MILL_DIR = 'assets/models/tugas15/';
@@ -759,7 +796,7 @@ const SHOP_DIR = 'assets/models/tugas18/';
 const SHOP_MODELS = ['upgrade_board'];
 const packs = await Promise.all([
   ...['tugas05/Panen_Jaya_05', 'tugas06/Panen_Jaya_06', 'tugas08A_v2/Panen_Jaya_08A_v2', 'tugas08B/Panen_Jaya_08B', 'tugas08C/Panen_Jaya_08C'].map((p) => 'assets/models/' + p),
-  ...ENV_MODELS.map((n) => ENV_DIR + 'GLB/' + n),
+  ...ENV_MODELS.map((n) => (REMADE.has(n) ? DECO_DIR : ENV_DIR) + 'GLB/' + n),
   ...MILL_MODELS.map((n) => MILL_DIR + 'GLB/' + n),
   ...CREAMERY_MODELS.map((n) => CREAMERY_DIR + 'GLB/' + n),
   ...BAKERY_MODELS.map((n) => BAKERY_DIR + 'GLB/' + n),
@@ -772,6 +809,7 @@ for (const gltf of packs) {
     g.name = root.name;
     root.scale.setScalar(PACK_SCALE);
     g.add(root);
+    if (REMADE.has(root.name)) remade(root);
     root.traverse((o) => {
       if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; }
       if (o.isSkinnedMesh) g.userData.skinned = true;
@@ -1290,10 +1328,11 @@ const ICON_16 = ['cheese', 'creamery', 'creamery_speed']; // task 16B icons
 const ICON_18 = ['upgrade', 'shop']; // task 18 icons
 const ICON_17 = ['cake', 'bakery', 'bakery_speed']; // task 17 icons
 const ICON_19 = ['worker_cart', 'worker_bike', 'worker_tractor', 'worker_robot', 'worker_drone', 'worker_drone_gold']; // task 19 icons (the golden one is a recoloured copy)
+const ICON_20 = ['worker_ufo']; // task 20 icon
 const ICON_IMG = {};
-await Promise.all([...ICON_NAMES, ...ICON_15, ...ICON_16, ...ICON_17, ...ICON_18, ...ICON_19].map(async (n) => {
+await Promise.all([...ICON_NAMES, ...ICON_15, ...ICON_16, ...ICON_17, ...ICON_18, ...ICON_19, ...ICON_20].map(async (n) => {
   const img = new Image();
-  img.src = ICON_15.includes(n) ? `${MILL_DIR}Ikon/${n}.png` : ICON_16.includes(n) ? `${CREAMERY_DIR}Ikon/${n}.png` : ICON_17.includes(n) ? `${BAKERY_DIR}Ikon/${n}.png` : ICON_18.includes(n) ? `${SHOP_DIR}Ikon/${n}.png` : ICON_19.includes(n) ? `assets/models/tugas19/Ikon/${n}.png` : `assets/models/tugas10/Ikon/${n}.png`;
+  img.src = ICON_15.includes(n) ? `${MILL_DIR}Ikon/${n}.png` : ICON_16.includes(n) ? `${CREAMERY_DIR}Ikon/${n}.png` : ICON_17.includes(n) ? `${BAKERY_DIR}Ikon/${n}.png` : ICON_18.includes(n) ? `${SHOP_DIR}Ikon/${n}.png` : ICON_19.includes(n) ? `assets/models/tugas19/Ikon/${n}.png` : ICON_20.includes(n) ? `${UFO_DIR}Ikon/${n}.png` : `assets/models/tugas10/Ikon/${n}.png`;
   try { await img.decode(); ICON_IMG[n] = img; } catch (e) { console.warn('icon not loaded', n); }
 }));
 // icons ChatGPT didn't make: small SVGs in the same colours
@@ -2088,7 +2127,7 @@ let farmShown = 0; // farm level whose land is shown (lags behind during the Per
 // new land's paths grow from their middle (0.5 s, staggered), else they are there at once
 function showLand(lv, animate) {
   farmShown = lv;
-  showFarmPlants(lv, animate);
+  showDeco(lv, animate).catch((e) => console.warn('decoration not shown', e));
   DIRT.forEach(([l, , , , , until], i) => {
     const g = dirtGrow[i];
     if (until && lv >= until) { if (g.k || g.t) { g.k = g.t = 0; dirtDirty = true; } return; }
@@ -2145,6 +2184,7 @@ function buildKeepOut() {
   box(10, ROAD_Z, 200, 2 * ROAD_BAND + 0.4); // road and pavements
   for (const v of village) keepOut.push([v.x + v.b.x0, v.x + v.b.x1, v.z + v.b.z0, v.z + v.b.z1]);
   for (const p of props) keepOut.push([p.x + p.b.x0, p.x + p.b.x1, p.z + p.b.z0, p.z + p.b.z1]);
+  for (const list of Object.values(GARDENS)) if (Array.isArray(list)) for (const it of list) for (const b of decoBoxes(it)) keepOut.push([b.x0, b.x1, b.z0, b.z1]);
 }
 const isFree = (x, z, m = 0.35) => !keepOut.some(([x0, x1, z0, z1]) => x > x0 - m && x < x1 + m && z > z0 - m && z < z1 + m);
 const flowerSpots = []; // flower patches near the farm (butterflies flutter around a few of them)
@@ -2179,6 +2219,7 @@ function decorate(fixed) {
 const VILLAGE_DIR = 'assets/models/tugas13/', HOUSE_DIR = VILLAGE_DIR, CAR_DIR = VILLAGE_DIR;
 const [VILLAGE_SPEC, VILLAGE_PAL] = await Promise.all(
   [VILLAGE_DIR + 'Ukuran.json', VILLAGE_DIR + 'Palet.json'].map((u) => fetch(u).then((r) => r.json()).catch(() => null)));
+for (const n of REMADE) if (VILLAGE_SPEC?.assets[n] && DECO_SPEC?.assets[n]) VILLAGE_SPEC.assets[n] = DECO_SPEC.assets[n];
 const HOUSE_SPEC = VILLAGE_SPEC, HOUSE_PAL = VILLAGE_PAL, CAR_SPEC = VILLAGE_SPEC, CAR_PAL = VILLAGE_PAL;
 // The village and the farm's plants come from ChatGPT's map (task 14, assets/models/tugas14/Panen_Jaya_14_Peta.json, owner's
 // choice 20 Dec 2026): every house, yard thing, tree, bush and hay bale of the village, every plant inside the farm, the
@@ -2343,7 +2384,7 @@ function villageGreen() {
 async function loadVillage() {
   const names = [...new Set([...village, ...props].map((v) => v.name))];
   if (!names.length) return;
-  const packs = await Promise.all(names.map((n) => loadPack(HOUSE_DIR + 'GLB/' + n)));
+  const packs = await Promise.all(names.map((n) => loadPack((REMADE.has(n) ? DECO_DIR : HOUSE_DIR) + 'GLB/' + n)));
   const parts = {}; // model name → [{ geometry (model frame), paint }]
   let mats = null;
   names.forEach((name, i) => {
@@ -2352,39 +2393,39 @@ async function loadVillage() {
     parts[name] = [];
     root.traverse((o) => {
       if (!o.isMesh) return;
-      const paint = o.material.name === 'WallPaint';
+      const kind = REMADE.has(name) ? 'deco' : o.material.name === 'WallPaint' ? 'paint' : 'fixed';
       mats ??= {};
-      mats[paint ? 'paint' : 'fixed'] ??= o.material;
+      mats[kind] ??= kind === 'deco' ? decoMaterial(o.material) : o.material;
       const g = new THREE.BufferGeometry();
       for (const k of ['position', 'normal', 'uv']) g.setAttribute(k, o.geometry.attributes[k]);
       g.setIndex(o.geometry.index);
-      parts[name].push({ g: g.applyMatrix4(o.matrixWorld), paint });
+      parts[name].push({ g: g.applyMatrix4(o.matrixWorld), kind });
     });
   });
   mats.paint.color.set(0xffffff); mats.paint.vertexColors = true; mats.paint.needsUpdate = true; // grey texture × tint
   const areas = {}, col = new THREE.Color(), m4 = new THREE.Matrix4();
   for (const v of village) {
     const key = v.z < ROAD_Z ? 'n' + Math.floor(v.x / 30) : v.x < 0 ? 'w' : 'e';
-    const area = areas[key] ??= { fixed: [], paint: [] };
+    const area = areas[key] ??= { fixed: [], paint: [], deco: [] };
     col.set(v.tint);
-    for (const { g, paint } of parts[v.name]) {
+    for (const { g, kind } of parts[v.name]) {
       const c = g.clone().applyMatrix4(m4.makeRotationY(v.rot || 0).setPosition(v.x, 0, v.z));
-      if (paint) {
+      if (kind === 'paint') {
         const n = c.attributes.position.count, cols = new Float32Array(n * 3);
         for (let i = 0; i < n; i++) cols.set([col.r, col.g, col.b], i * 3);
         c.setAttribute('color', new THREE.BufferAttribute(cols, 3));
       }
-      area[paint ? 'paint' : 'fixed'].push(c);
+      area[kind].push(c);
     }
   }
   for (const p of props) {
     const key = p.z < ROAD_Z ? 'n' + Math.floor(p.x / 30) : p.x < 0 ? 'w' : 'e';
-    const area = areas[key] ??= { fixed: [], paint: [] };
+    const area = areas[key] ??= { fixed: [], paint: [], deco: [] };
     m4.makeRotationY(p.rot).setPosition(p.x, 0, p.z);
-    for (const { g } of parts[p.name]) area.fixed.push(g.clone().applyMatrix4(m4));
+    for (const { g, kind } of parts[p.name]) area[kind].push(g.clone().applyMatrix4(m4));
   }
   for (const [key, area] of Object.entries(areas)) {
-    for (const kind of ['fixed', 'paint']) {
+    for (const kind of ['fixed', 'paint', 'deco']) {
       if (!area[kind].length) continue;
       const mesh = new THREE.Mesh(mergeGeometries(area[kind]), mats[kind]);
       area[kind].forEach((g) => g.dispose());
@@ -2589,124 +2630,115 @@ function updateCritters(dt) {
   }
 }
 
-// plants inside the fence (owner, 19 Dec 2026: "only plants", medium, growing with the farm): 13C planters,
-// vegetable beds, banana trees and a few coconut palms on free grass (never on paths, pads, plots, pens or the
-// market), the same every session. Each belongs to the first farm level whose fence holds it and grows in when that
-// land opens. Visual only: no colliders. One InstancedMesh per model (4 draw calls).
-const farmFixed = []; // the trees, bushes and hay inside the fence (kept apart from)
-const farmPlants = []; // { name, x, z, rot, lv, k: shown 0..1, target }
-const FARM_PLANT_PARTS = {};
-let farmPlantsDirty = false;
-function layoutFarmPlants() {
-  const rnd = seeded(1316), r = (a, b) => a + rnd() * (b - a), last = FARM_LEVELS.at(-1);
-  const levelAt = (x, z, m) => 1 + FARM_LEVELS.findIndex((f) => x > f.x0 + m && x < f.x1 - m && z > FENCE.z0 + m && z < f.z1 - m);
-  const quota = FARM_LEVELS.map((f, i) => (i === 0 ? 12 : 6)), count = quota.map(() => 0);
-  // land taken at every level (as in buildKeepOut) and land kept for later, with when it gets used
-  const box = (x, z, w, d) => [x - w / 2, x + w / 2, z - d / 2, z + d / 2];
-  const pens = (i) => ['egg', 'milk'].map((type) => { const [x, z, w, d] = penLand(type, i); return box(x, z, w + 0.5, d + 0.5); });
-  const permanent = [...LANE_PLACES.map((q) => box(q.x, q.z, q.w, q.d)), ...pens(0), ...pens(1), box(1.2, 0, 15, 3.4), box(HALL.x, HALL.z + 0.2, 7.2, 3.4), box(10, ROAD_Z, 200, 2 * ROAD_BAND + 0.4)];
-  // (the Lv1 paths, the first pads and the first plots are there from the start: taken)
-  const early = (d) => !d.farm && d.req.every((q) => q === 'field2');
-  DIRT.forEach(([l, x, z, w, d]) => { if (l <= 1) permanent.push(box(x, z, w, d)); });
-  DEFS.forEach((d) => { if (!d.board && early(d)) permanent.push(box(d.x, d.z, d.w, d.d)); });
-  for (let k = 0; k < FIELD.start; k++) { const [x, z] = fieldSlot(k); permanent.push(box(x, z, FIELD.pitch, FIELD.pitch)); }
-  const reserved = [
-    ...DIRT.filter(([l]) => l > 1).map(([l, x, z, w, d]) => [box(x, z, w, d), () => farmShown >= l]),
-    ...DEFS.filter((d) => !d.board && !early(d) && !d.pen).map((d) => [box(d.x, d.z, d.w, d.d), () => isVisible(d) || levelOf(d.id) > 0]),
-    ...DEFS.filter((d) => d.pen).flatMap((d) => STAGES.map((i) => [box(...padLand(d, i)), () => (isVisible(d) || levelOf(d.id) > 0) && farmShown >= PLACES.farms[i]])),
-    ...STAGES.filter((i) => i >= BIG.from).flatMap((i) => [...pens(i), box(...creameryLand(i))].map((b) => [b, () => farmShown >= PLACES.farms[i]])),
-    ...Array.from({ length: FIELD_MAX - FIELD.start }, (_, i) => { const k = i + FIELD.start, [x, z] = fieldSlot(k); return [box(x, z, FIELD.pitch, FIELD.pitch), () => k < plots.length]; }),
-  ];
-  if (MAP14) {
-    // ChatGPT's plants: the level is the first fence that holds the whole (turned) footprint 0.5 m inside; reserved land under
-    // any part of it hides the plant once that land is used
-    const over = (b, [x0, x1, z0, z1]) => b.x0 < x1 && b.x1 > x0 && b.z0 < z1 && b.z1 > z0;
-    MAP14.farm.forEach((it) => {
-      const rot = (it.rotasi || 0) * DEG, f = footprint(it.model, rot);
-      const b = { x0: it.x + f.x0, x1: it.x + f.x1, z0: it.z + f.z0, z1: it.z + f.z1 };
-      const lv = 1 + FARM_LEVELS.findIndex((L) => b.x0 > L.x0 + 0.5 && b.x1 < L.x1 - 0.5 && b.z0 > FENCE.z0 + 0.5 && b.z1 < L.z1 - 0.5);
-      if (lv < 1) { console.warn('map plant outside the farm', it); return; }
-      if (permanent.some((q) => over(b, q))) return; // land always used since the map was made (the wider pasture)
-      farmPlants.push({ name: it.model, x: it.x, z: it.z, rot, lv, uses: reserved.filter(([r]) => over(b, r)).map(([, used]) => used), s: 1, k: 0, target: 0 });
-    });
-    return;
+// ----- Farm decoration (ChatGPT task 21, owner 26 Dec 2026) -----
+// The gardens inside the fence, one full list per farm level: Lv8 and 9 are ChatGPT's (Panen_Jaya_21_Peta.json), Lv1-7 were
+// made to the same rules (Peta_Lv1-7.json; preview/uji_rute.js checks that the workers' ways stay free).
+// They come by themselves when a level is bought. Every garden (`area`) is one mesh, all with one material; a garden that is
+// the same on the next level stays, the others sink into the ground and grow out of it.
+const GARDENS = Object.assign({}, ...await Promise.all(['Peta_Lv1-7', 'Panen_Jaya_21_Peta'].map((f) => fetch(`${DECO_DIR}${f}.json`).then((r) => r.json()).catch((e) => { console.warn('decoration map not loaded', e); return {}; }))));
+const decoParts = new Map(), decoLoads = new Map(); // model → [{ g: geometry in game metres, spin }]
+const gardens = new Map(); // `area` → { key, group, rotors, boxes, k: 0 in the ground .. 1, up, delay }
+const leaving = []; // gardens on their way into the ground
+let decoWant = 0; // the level whose gardens are asked for (they may still be loading)
+function loadDeco(name) {
+  let p = decoLoads.get(name);
+  if (!p) {
+    p = loadPack(`${DECO_DIR}GLB/${name}`).then((gltf) => {
+      const root = gltf.scene.getObjectByName(name), parts = [];
+      gltf.scene.updateMatrixWorld(true);
+      root.traverse((o) => {
+        if (!o.isMesh) return;
+        decoMaterial(o.material);
+        const spin = o.name.startsWith('Spin_') || o.parent.name.startsWith('Spin_'), g = new THREE.BufferGeometry(); // the windmill's sails
+        for (const k of ['position', 'normal', 'uv']) g.setAttribute(k, o.geometry.attributes[k].clone());
+        g.setIndex(o.geometry.index);
+        if (!spin) g.applyMatrix4(o.matrixWorld);
+        g.scale(PACK_SCALE, PACK_SCALE, PACK_SCALE);
+        parts.push({ g, spin: spin && o.getWorldPosition(new V3()).multiplyScalar(PACK_SCALE) });
+      });
+      decoParts.set(name, parts);
+    }).catch((e) => console.warn(`decoration ${name} not loaded`, e));
+    decoLoads.set(name, p);
   }
-  const KINDS = [['planter', 0.4, 0.3], ['garden_bed', 0.62, 1.1], ['tree_5', 0.9, 1.0], ['tree_4', 1, 0.8]]; // [name, roll below, margin]
-  for (let tries = 0; tries < 12000; tries++) {
-    const x = r(FENCE_X0_MIN, last.x1), z = r(FENCE.z0, last.z1), roll = rnd();
-    const [name, , m] = KINDS.find(([, p]) => roll < p);
-    const lv = levelAt(x, z, Math.max(0.6, m));
-    if (lv < 1 || count[lv - 1] >= quota[lv - 1]) continue;
-    // coconut palms are tall: only along the north and west sides, where they hide nothing from the camera
-    if (name === 'tree_4' && !(z < FENCE.z0 + 4 || x < FENCE_X0_MIN + 4)) continue;
-    // the busy walk between the plots, the plaza and the market stays clear
-    if (z > -0.4 - m && z < 3.3 + m && x > FENCE_X0_MIN && x < 9) continue;
-    const hit = ([x0, x1, z0, z1]) => x > x0 - m && x < x1 + m && z > z0 - m && z < z1 + m;
-    if (permanent.some(hit) || farmFixed.some(([fx, fz]) => Math.hypot(x - fx, z - fz) < m + 0.8)) continue;
-    if (farmPlants.some((p) => Math.hypot(x - p.x, z - p.z) < m + 0.9)) continue;
-    // land kept for something that comes later: the plant stands there until that thing does
-    const uses = reserved.filter(([b]) => hit(b)).map(([, used]) => used);
-    const rot = name === 'garden_bed' ? Math.floor(rnd() * 2) * Math.PI / 2 : r(0, Math.PI * 2);
-    farmPlants.push({ name, x, z, rot, lv, uses, s: r(0.9, 1.1), k: 0, target: 0 });
-    count[lv - 1]++;
-  }
+  return p;
 }
-async function loadFarmPlants() {
-  if (!VILLAGE_SPEC?.assets.planter) return;
-  layoutFarmPlants();
-  const names = [...new Set(farmPlants.map((p) => p.name))];
-  const packs = await Promise.all(names.map((n) => (VILLAGE_SPEC.assets[n] ? loadPack(VILLAGE_DIR + 'GLB/' + n) : null)));
-  names.forEach((name, i) => {
-    let root;
-    if (packs[i]) { root = packs[i].scene.getObjectByName(name); root.scale.setScalar(PACK_SCALE); packs[i].scene.updateMatrixWorld(true); }
-    else { root = ASSETS[name]; root.updateMatrixWorld(true); } // task 09 tree, bush (already at PACK_SCALE)
-    const list = farmPlants.filter((p) => p.name === name);
-    const meshes = [];
-    root.traverse((o) => {
-      if (!o.isMesh) return;
-      const mesh = new THREE.InstancedMesh(o.geometry.clone().applyMatrix4(o.matrixWorld), o.material, list.length);
-      mesh.name = 'farm_' + name; mesh.castShadow = name.startsWith('tree_') || name.startsWith('bush_'); mesh.receiveShadow = true;
-      scene.add(mesh); meshes.push(mesh);
-    });
-    FARM_PLANT_PARTS[name] = { list, meshes };
-  });
-  farmPlantsReady = true;
-  showFarmPlants(farmShown, false);
-  farmPlantsDirty = true; updateFarmPlants(0);
+// what stops people: nothing for what lies flat, the trunk of a tree, the two posts of the arch, else the footprint; long
+// things that stand askew are a row of small boxes
+const DECO_FLAT = new Set(['stepping_stones', 'tuft', 'flowers', 'stone']);
+const DECO_FOOT = { tree_1: 0.22, tree_2: 0.22, tree_3: 0.2, tree_4: 0.2, tree_5: 0.25, lamp_post: 0.16, banner_pole: 0.2 }; // half width
+function decoBoxes(it) {
+  const a = DECO_SPEC?.assets[it.model];
+  if (!a || DECO_FLAT.has(it.model)) return [];
+  const s = it.skala || 1, rot = (it.rotasi || 0) * DEG, c = Math.cos(rot), n = Math.sin(rot);
+  const box = (lx, lz, hw, hd) => ({ x0: it.x + lx * c + lz * n - hw, x1: it.x + lx * c + lz * n + hw, z0: it.z - lx * n + lz * c - hd, z1: it.z - lx * n + lz * c + hd });
+  const foot = DECO_FOOT[it.model];
+  if (foot) return [box(0, 0, foot * s, foot * s)];
+  const S = PACK_SCALE * s;
+  if (it.model === 'garden_arch') return [-1, 1].map((sd) => box(sd * 1.0 * S, 0, 0.19 * S, 0.19 * S));
+  const x0 = a.minXYZ[0] * S, x1 = a.maxXYZ[0] * S, z0 = a.minXYZ[2] * S, z1 = a.maxXYZ[2] * S, w = x1 - x0, d = z1 - z0, mx = (x0 + x1) / 2, mz = (z0 + z1) / 2;
+  const q = Math.abs(Math.sin(2 * rot)), across = Math.abs(n) > Math.abs(c);
+  if (q < 0.25) return [across ? box(mx, mz, d / 2, w / 2) : box(mx, mz, w / 2, d / 2)]; // (nearly) straight
+  const long = Math.max(w, d), wide = Math.min(w, d), k = Math.ceil(long / wide), h = wide / 2;
+  return Array.from({ length: k }, (_, i) => { const t = -long / 2 + h + (k > 1 ? i * (long - wide) / (k - 1) : 0); return w > d ? box(mx + t, mz, h, h) : box(mx, mz + t, h, h); });
 }
-function showFarmPlants(lv, animate) {
-  for (const p of farmPlants) {
-    if (!p.gone && p.uses.some((u) => u())) p.gone = true; // its land is used now: gone for good
-    const t = p.lv <= lv && !p.gone ? 1 : 0;
-    if (p.target === t) continue;
-    p.target = t;
-    if (!animate) p.k = t; else p.delay = t ? rand(0.1, 0.6) : 0;
-    farmPlantsDirty = true;
+function plantGarden(items) {
+  const group = new THREE.Group(), geos = [], rotors = [], m = new THREE.Matrix4();
+  for (const it of items) {
+    m.compose(new V3(it.x, 0, it.z), new THREE.Quaternion().setFromAxisAngle(_yAxis, (it.rotasi || 0) * DEG), new V3().setScalar(it.skala || 1));
+    for (const { g, spin } of decoParts.get(it.model) || []) {
+      if (!spin) { geos.push(g.clone().applyMatrix4(m)); continue; }
+      const holder = new THREE.Group(), o = new THREE.Mesh(g, decoMat);
+      holder.applyMatrix4(m); o.position.copy(spin); o.castShadow = o.receiveShadow = true;
+      holder.add(o); group.add(holder); rotors.push(o);
+    }
   }
+  if (geos.length) {
+    const mesh = new THREE.Mesh(mergeGeometries(geos), decoMat);
+    geos.forEach((g) => g.dispose());
+    mesh.name = 'garden'; mesh.castShadow = mesh.receiveShadow = true;
+    group.add(mesh);
+    group.userData.mesh = mesh;
+  }
+  scene.add(group);
+  return { group, rotors, boxes: items.flatMap(decoBoxes) };
 }
-const _fplM = new THREE.Matrix4(), _fplQ = new THREE.Quaternion(), _fplS = new V3(), _fplP = new V3();
-let farmPlantsCheckT = 0, farmPlantsReady = false;
-function updateFarmPlants(dt) {
-  // every half second: plants whose land is now used (a new pad, more plots, a dirt path) shrink away
-  if ((farmPlantsCheckT -= dt) <= 0 && farmPlantsReady) { farmPlantsCheckT = 0.5; showFarmPlants(farmShown, true); }
-  if (!farmPlantsDirty) return;
-  let moving = false;
-  for (const p of farmPlants) {
-    if (p.k === p.target) continue;
-    if (p.delay > 0) { p.delay -= dt; moving = true; continue; }
-    p.k = clamp(p.k + (p.target ? dt : -dt) / 0.45, 0, 1);
-    if (p.k !== p.target) moving = true;
+function clearGarden(g) { for (const b of g.boxes) { const i = colliders.indexOf(b); if (i >= 0) colliders.splice(i, 1); } g.boxes = []; }
+async function showDeco(lv, animate) {
+  decoWant = lv;
+  const items = GARDENS['lv' + lv] || [];
+  // the old gardens go before the new things come, whatever has loaded
+  const areas = new Map();
+  for (const it of items) { const k = it.area || ''; if (!areas.has(k)) areas.set(k, []); areas.get(k).push(it); }
+  const keys = new Map([...areas].map(([k, list]) => [k, JSON.stringify(list)]));
+  for (const [k, g] of gardens) if (g.key !== keys.get(k)) { gardens.delete(k); clearGarden(g); g.up = false; g.delay = 0; if (!animate) g.k = 0; leaving.push(g); }
+  await Promise.all([...new Set(items.map((it) => it.model))].map(loadDeco));
+  if (decoWant !== lv) return; // another level was bought meanwhile
+  let n = 0;
+  for (const [k, list] of areas) {
+    if (gardens.has(k)) continue;
+    const g = plantGarden(list);
+    Object.assign(g, { key: keys.get(k), up: true, k: animate ? 0 : 1, delay: animate ? 0.1 + 0.12 * n++ : 0 });
+    g.group.scale.y = Math.max(1e-3, g.k); g.group.visible = g.k > 0;
+    gardens.set(k, g); colliders.push(...g.boxes);
   }
-  for (const { list, meshes } of Object.values(FARM_PLANT_PARTS)) {
-    list.forEach((p, i) => {
-      const u = p.k, pop = u >= 1 ? 1 : u <= 0 ? 0 : 1 + 0.2 * Math.sin(u * Math.PI) - (1 - u) ** 2; // grows with a little overshoot
-      _fplM.compose(_fplP.set(p.x, 0, p.z), _fplQ.setFromAxisAngle(_yAxis, p.rot), _fplS.setScalar(Math.max(1e-4, pop * p.s)));
-      for (const m of meshes) m.setMatrixAt(i, _fplM);
-    });
-    const any = list.some((p) => p.k > 0); // nothing of this model shown yet (or any more): no draw call
-    for (const m of meshes) { m.visible = any; m.instanceMatrix.needsUpdate = true; m.computeBoundingSphere(); }
+  pushOut(player.pos); pushOut(player.pos); // nobody is left standing in a flower bed
+  player.pos.x = clamp(player.pos.x, BOUNDS.x0, BOUNDS.x1); player.pos.z = clamp(player.pos.z, BOUNDS.z0, BOUNDS.z1);
+  for (const it of GARDENS['lv' + (lv + 1)] || []) loadDeco(it.model); // ready when the next level is bought
+}
+function updateDeco(dt) {
+  decoSee.value.copy(player.pos).setY(0.7);
+  const move = (g) => {
+    if (g.delay > 0) { g.delay -= dt; return; }
+    g.k = clamp(g.k + (g.up ? dt / 0.5 : -dt / 0.25), 0, 1);
+    const u = g.k, y = u >= 1 ? 1 : g.up ? 1 + 0.2 * Math.sin(u * Math.PI) - (1 - u) ** 2 : u; // grows with a little overshoot
+    g.group.scale.y = Math.max(1e-3, y); g.group.visible = u > 0;
+  };
+  for (const g of gardens.values()) { if (g.k < 1) move(g); for (const o of g.rotors) o.rotation.z = (o.rotation.z + dt * 0.2 * Math.PI) % (2 * Math.PI); }
+  for (let i = leaving.length - 1; i >= 0; i--) {
+    const g = leaving[i];
+    move(g);
+    if (g.k <= 0) { g.group.removeFromParent(); g.group.userData.mesh?.geometry.dispose(); leaving.splice(i, 1); }
   }
-  farmPlantsDirty = moving;
 }
 
 function buildWorld() {
@@ -2746,7 +2778,7 @@ function buildWorld() {
   // inside the fence, where the land stays free at every level: trees in the corners, bushes and pairs of hay bales
   buildKeepOut();
   const fixed = [];
-  const inside = (kind, x, z, ...a) => { if (!isFree(x, z, 0.1)) return; fixed.push([x, z]); farmFixed.push([x, z]); kind(x, z, ...a); };
+  const inside = (kind, x, z, ...a) => { if (!isFree(x, z, 0.1)) return; fixed.push([x, z]); kind(x, z, ...a); };
   // a little orchard north-east of the market (free until something is built there), a few more in the corners
   // (only without ChatGPT's map, which has its own plants inside the fence)
   if (!MAP14) { const rnd = seeded(515); // fruit trees in loose rows
@@ -4030,8 +4062,8 @@ const plantList = () => [mill, creamery, bakery].filter(Boolean);
 // once the pens stand further away (PLACES), so as many items arrive as before (Pegawai Sapi: 119 a minute before, 103 without it, 121 with it).
 const WORKER_JOBS = {
   field: { type: 'rice', who: 'Pegawai_Sawah', color: 0xf28c28, start: new V3(-3.6, 0, 3.0), via: [] },
-  coop: { type: 'egg', who: 'Pegawai_Ayam', color: 0x7cb342, start: new V3(2.6, 0, 3.0), via: [] },
-  cow: { type: 'milk', who: 'Pegawai_Sapi', color: 0x8e6bd6, start: new V3(8.4, 0, 2.4), via: [], pace: 1.35 },
+  coop: { type: 'egg', who: 'Pegawai_Ayam', color: 0x7cb342, start: new V3(2.6, 0, 3.0), get via() { return COOP_TO_SHELF[farmStage]; } },
+  cow: { type: 'milk', who: 'Pegawai_Sapi', color: 0x8e6bd6, start: new V3(8.4, 0, 2.4), get via() { return COW_TO_SHELF[farmStage]; }, pace: 1.35 },
   // the mill's worker carries sacks from the pallet to the Toko Olahan (Pegawai Sawah's model for now, owner 20 Dec 2026)
   // Pegawai Giling: the same model in blue (look `job`, 20 Dec 2026), so it is not taken for a Pegawai Sawah
   mill: { type: 'beras', stall: 'rice', who: 'Pegawai_Sawah', look: { job: '#3f8ed8' }, color: 0x3f8ed8, start: new V3(-14.2, 0, 4.6), via: [new V3(-13.6, 0, 3.6), new V3(-12.4, 0, -1.6)] },
@@ -4044,10 +4076,13 @@ const WORKER_JOBS = {
   bakery: { type: 'kue', stall: 'kue', who: 'Pegawai_Sawah', look: { job: '#f08fb0' }, color: 0xf08fb0, start: new V3(-12.6, 0, 15.6), via: [new V3(-14.05, 0, 14.6), new V3(-14.05, 0, 4.2), new V3(-12.4, 0, -1.6)], pace: 1.35, load: 3 },
 };
 // On foot, per stage of PLACES: Pegawai Sapi on the way to OLAH, round the north-west corner of the pasture, and Pegawai
-// Kandang on the way to ADON, round the coop and the bakery
+// Kandang on the way to ADON, round the coop and the bakery (all routes keep clear of the gardens, see preview/uji_rute.js)
 const v3s = (pts) => pts.map(([x, z]) => new V3(x, 0, z));
+// ...and to their shelves, round the gardens of Farm Lv8 and Lv9
+const COOP_TO_SHELF = [[], [], [[3.7, 3.2]], [[5.0, 12.0], [4.6, 3.2]]].map(v3s);
+const COW_TO_SHELF = [[], [], [], [[12.1, 8.6], [11.8, 3.4]]].map(v3s);
 const COW_TO_CREAMERY = [[[13.0, 0.6]], [[13.0, 0.6]], [[18.2, 6.0]], [[20.9, 9.5]]].map(v3s);
-const COOP_TO_BAKERY = [[[-2.9, 4.4], [-2.9, 19.4]], [[-2.9, 4.4], [-2.9, 19.4]], [[4.4, 8.4], [-2.6, 14.9], [-2.6, 19.8]], [[5.6, 14.4], [-2.6, 14.9], [-2.6, 19.8]]].map(v3s);
+const COOP_TO_BAKERY = [[[-2.9, 4.4], [-2.9, 19.4]], [[-2.9, 4.4], [-2.9, 19.4]], [[4.9, 8.6], [4.6, 11.6], [-2.6, 14.9], [-2.6, 19.8]], [[5.6, 14.4], [-2.6, 14.9], [-2.6, 19.8]]].map(v3s);
 
 // ================= Drone lanes =================
 // Owner, 26 Dec 2026 (preview/46 and 49): drones flew straight, all at one height and to the same spots, so with every worker
@@ -4091,12 +4126,13 @@ function flightLine(from, mids, to, side) {
 }
 // where lanes still cross (cake and padi above the field, eggs and the truck's) they make room for each other: who comes too
 // close to another one at the same height goes round it a little; one that hovers at its place stays there
+const UFO_REACH = 1.5; // m around the plot it is over (the plots are 1 m apart: up to 8 more)
 const APART = { room: 1.5, tall: 1.45, ahead: 0.35 };
 function spreadDrones(dt) {
   const list = workers.filter((w) => w.fly);
   for (const w of list) { const k = Math.exp(-dt * 2.5); w.nudge.multiplyScalar(k); w.lift *= Math.exp(-dt * 3); w.brake = 1; }
   for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) {
-    const a = list[i], b = list[j], big = Math.max(a.spec.scale || 1, b.spec.scale || 1), room = APART.room * big;
+    const a = list[i], b = list[j], big = Math.max(wideOf(a.spec), wideOf(b.spec)), room = APART.room * big;
     if (Math.abs(a.root.position.y - b.root.position.y) > APART.tall * big) continue;
     // now and a moment ahead, whichever is closer
     let dx = b.pos.x - a.pos.x, dz = b.pos.z - a.pos.z, d = Math.hypot(dx, dz);
@@ -4124,7 +4160,7 @@ function spreadDrones(dt) {
 // ChatGPT task 19 (assets/models/tugas19/): the forms of Upgrade Pegawai, loaded when somebody needs one, kept like the stalls.
 // The clips for pushing and riding are in their own file and fit all three workers (same rig). null = could not be loaded.
 const WORKER_DIR = 'assets/models/tugas19/';
-const WORKER_CARGO = { worker_cart: [0.8, 0.8], worker_bike: [0.8, 0.7], worker_tractor: [0.9, 0.8], worker_robot: [0.76, 0.5], worker_drone: [0.8, 0.7] }; // cargoXZ
+const WORKER_CARGO = { worker_cart: [0.8, 0.8], worker_bike: [0.8, 0.7], worker_tractor: [0.9, 0.8], worker_robot: [0.76, 0.5], worker_drone: [0.8, 0.7], worker_ufo: [0.62, 0.62] }; // cargoXZ (of the UFO: what stays inside its light)
 const workerTpl = new Map(), workerLoads = new Map();
 let workerClips = null;
 function loadWorkerModel(name) {
@@ -4134,10 +4170,12 @@ function loadWorkerModel(name) {
     if (rides) workerClips ??= loadPack(WORKER_DIR + 'GLB/Klip_Pegawai').then((g) => {
       for (const who of ['Pegawai_Sawah', 'Pegawai_Ayam', 'Pegawai_Sapi']) for (const c of g.animations) CHARS[who].clips[c.name] = c;
     });
-    p = Promise.all([loadPack(`${WORKER_DIR}GLB/${name}`), rides ? workerClips : null]).then(([gltf]) => {
+    p = Promise.all([loadPack(`${name === 'worker_ufo' ? UFO_DIR : WORKER_DIR}GLB/${name}`), rides ? workerClips : null]).then(([gltf]) => {
       const root = gltf.scene.getObjectByName(name);
       if (!root) throw new Error(name + '.glb: root missing');
       root.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+      const beam = root.getObjectByName('BeamArea');
+      if (beam) { beam.material = BEAM; beam.castShadow = beam.receiveShadow = false; beam.renderOrder = 3; }
       root.scale.setScalar(PACK_SCALE); root.position.set(0, 0, 0);
       root.userData.cargo = WORKER_CARGO[name]?.map((v) => v * PACK_SCALE);
       return root;
@@ -4162,6 +4200,15 @@ function goldGlint(k) { // three small stars that twinkle around it
   for (const [x, y, z] of [[-0.5, 1.15, 0.35], [0.45, 1.3, -0.1], [0.1, 1.0, 0.55]]) { const o = new THREE.Sprite(GLINT); o.position.set(x, y, z).multiplyScalar(k); o.scale.setScalar(0.001); g.add(o); }
   return g;
 }
+// the UFO's light: pale yellow, brightest under the UFO, rings running up it (V of the cone: 0 at the ground, 1 at the UFO)
+const BEAM = (() => {
+  const c = document.createElement('canvas'); c.width = 4; c.height = 128;
+  const g = c.getContext('2d'), img = g.createImageData(4, 128);
+  for (let y = 0; y < 128; y++) for (let x = 0; x < 4; x++) img.data.set([255, 240, 150, 255 * (0.42 + 0.3 * Math.max(0, Math.sin(y / 128 * Math.PI * 4)) ** 6)], (y * 4 + x) * 4);
+  g.putImageData(img, 0, 0);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapT = THREE.RepeatWrapping;
+  return new THREE.MeshBasicMaterial({ name: 'Beam', map: t, transparent: true, depthWrite: false, side: THREE.DoubleSide, toneMapped: false });
+})();
 const workerPaints = new Map();
 function workerModel(name, color, gold) {
   const tpl = workerTpl.get(name);
@@ -4214,7 +4261,7 @@ class Worker {
     this.setState('collect');
     popIn(this.root, 0.5);
   }
-  get off() { return [0, -1, 1, -2, 2][this.idx % 5] * (this.fly ? 1.25 * (this.spec.scale || 1) : this.form ? 1.0 : 0.55); }
+  get off() { return [0, -1, 1, -2, 2][this.idx % 5] * (this.fly ? 1.25 * wideOf(this.spec) : this.form ? 1.0 : 0.55); }
   get speed() { return WORKER_LEVELS[workerLevel(this.kind)][0] * (!this.fly && farmStage ? this.job.pace || 1 : 1); }
   // put on form f: the person walking, pushing or riding, or the machine alone. What was being carried comes along
   wear(f, animate) {
@@ -4228,7 +4275,7 @@ class Worker {
     this.form = shown; this.fly = !!(tpl && spec.fly); this.spec = tpl ? spec : WORKER_FORMS[0];
     this.root = new THREE.Group(); scene.add(this.root); this.root.rotation.y = turn;
     this.body = new THREE.Group(); this.root.add(this.body);
-    this.wheels = []; this.rotors = []; this.pedal = null; this.person = null; this.glint = null;
+    this.wheels = []; this.rotors = []; this.pedal = null; this.person = null; this.glint = null; this.beam = null;
     if (!tpl || spec.go) {
       this.person = makePerson(this.job.who, this.job.look);
       this.body.add(this.person.root);
@@ -4240,6 +4287,7 @@ class Worker {
       const m = workerModel(spec.model, this.job.color, spec.gold), k = PACK_SCALE * (spec.scale || 1); m.scale.setScalar(k); this.body.add(m);
       if (spec.gold) this.body.add(this.glint = goldGlint(k));
       m.traverse((o) => { if (o.name.startsWith('Wheel_')) this.wheels.push([o, o.position.y * PACK_SCALE]); else if (o.name.startsWith('Spin_')) this.rotors.push(o); else if (o.name === 'Pedal') this.pedal = o; });
+      if (spec.beam) { this.beam = m.getObjectByName('BeamArea'); this.beamK = 0; }
       const seat = m.getObjectByName('SeatPoint');
       if (seat && this.person) this.person.root.position.copy(seat.position).multiplyScalar(PACK_SCALE);
       this.person?.model.traverse((o) => { if (o.name.startsWith('Harness')) o.visible = false; });
@@ -4282,6 +4330,14 @@ class Worker {
       this.body.position.y = Math.sin(this.bob) * 0.05;
       this.body.rotation.x += ((go ? 0.14 : 0) - this.body.rotation.x) * Math.min(1, dt * 6);
       this.glint?.children.forEach((o, i) => { const t = Math.sin(this.bob * 0.9 + i * 2.1); o.scale.setScalar(Math.max(0.001, t) * 0.34); o.material.rotation = this.bob * 0.4; });
+      if (this.beam) { // the light is on while it lifts, carries or sets down; the ring of lamps turns slowly
+        const on = load || !go;
+        this.beamK = clamp(this.beamK + (on ? dt : -dt) / 0.2, 0, 1);
+        this.beam.visible = this.beamK > 0;
+        this.beam.scale.set(Math.max(0.01, this.beamK), 1, Math.max(0.01, this.beamK));
+        for (const o of this.rotors) o.rotation.y = (o.rotation.y + dt * 2.6) % (Math.PI * 2);
+        return;
+      }
       this.rotors.forEach((o, i) => { o.rotation.y += dt * 26 * (i % 3 ? -1 : 1); });
       return;
     }
@@ -4392,7 +4448,12 @@ class Worker {
             this.leg = null; this.high = Math.min(FLY.mid, 0.95 + 0.7 * Math.max(0, d - 1.5));
             this.pos.addScaledVector(this.nudge, Math.min(1, dt * 6)); this.vel.set(r.dx, 0, r.dz).setLength(r.speed);
           }
-          if (Math.hypot(this.target.x - this.pos.x, this.target.z - this.pos.z) < 0.45) { harvest(this.target, this.stack); this.target = null; }
+          if (Math.hypot(this.target.x - this.pos.x, this.target.z - this.pos.z) < 0.45) {
+            const at = this.target;
+            harvest(at, this.stack); this.target = null;
+            // the UFO's light reaches the plots around it too
+            if (this.beam) for (const p of plots) if (this.stack.space > 0 && p.ripe && !p.reserved && Math.hypot(p.x - at.x, p.z - at.z) < UFO_REACH) harvest(p, this.stack);
+          }
         } else if (this.stack.count > 0) this.setState('deliver');
         else this.vel.set(0, 0, 0);
       } else {
@@ -4470,8 +4531,8 @@ const TRUCK_HUB = new V3(6.4, 0, -5.4);
 const TRUCK_GOODS = {
   rice: { open: () => !milled(), src: () => stalls.rice.table, spot: () => stalls.rice.dropSpot(0.5), via: [[-1.1, 1.8], [-1.1, -1.9], [6.4, -3.6]], rate: () => PRODUCERS.rice().phys },
   beras: { open: () => !!mill, src: () => mill.stack, spot: () => mill.takeSpot, via: [[-13.7, 4.2], [-5.8, 1.7], [-5.8, -1.9], [6.4, -3.6]], rate: () => Math.min(MILL_PHYS_MAX, PRODUCERS.rice().phys / PRODUCERS.beras().use) },
-  egg: { open: () => !!tray, src: () => tray, spot: () => barns.egg.padSpot, get via() { return farmStage < 2 ? [[0.2, 2.7], [3.5, 2.4], [3.5, -1.9]] : farmStage < 3 ? [[8.0, 6.0], [8.6, -0.8]] : [[8.6, 8.0], [8.6, -0.8]]; }, rate: () => PRODUCERS.egg().phys },
-  milk: { open: () => !!crate, src: () => crate, spot: () => barns.milk.padSpot, get via() { return farmStage < 2 ? [[8.3, 1.2], [8.0, 0], [6.8, -2.4]] : [[17.4, farmStage < 3 ? 9.0 : 12.0], [8.8, 0], [6.8, -2.4]]; }, rate: () => PRODUCERS.milk().phys },
+  egg: { open: () => !!tray, src: () => tray, spot: () => barns.egg.padSpot, get via() { return farmStage < 2 ? [[0.2, 2.7], [3.5, 2.4], [3.5, -1.9]] : farmStage < 3 ? [[8.0, 6.0], [8.6, -0.8]] : [[5.2, 9.4], [5.2, 3.0], [9.6, 2.4], [8.6, -0.8]]; }, rate: () => PRODUCERS.egg().phys },
+  milk: { open: () => !!crate, src: () => crate, spot: () => barns.milk.padSpot, get via() { return farmStage < 2 ? [[8.3, 1.2], [8.0, 0], [6.8, -2.4]] : [...(farmStage < 3 ? [[17.4, 9.0]] : [[17.4, 12.0], [12.2, 3.2]]), [8.8, 0], [6.8, -2.4]]; }, rate: () => PRODUCERS.milk().phys },
   keju: { open: () => !!creamery, src: () => creamery.stack, spot: () => creamery.takeSpot, get via() { return farmStage < 2 ? [[11.7, -6.5], [8.4, -6.5]] : [[9.2, -2.2], [8.2, -6.0]]; }, direct: true, rate: () => Math.min(CREAMERY_PHYS_MAX, PRODUCERS.milk().phys * CHEESE_SHARE / PRODUCERS.keju().use) },
   kue: { open: () => !!bakery, src: () => bakery.stack, spot: () => bakery.takeSpot, via: [[-12.0, 14.8], [-2.8, 14.8], [-3.0, 3.0], [-1.1, 1.8], [-1.1, -1.9], [6.4, -3.6]], rate: () => Math.min(BAKERY_PHYS_MAX, PRODUCERS.egg().phys * CAKE_SHARE / PRODUCERS.kue().use) },
 };
@@ -5833,10 +5894,9 @@ if (!shop) loadShopModel(1); // ready when the mill opens
 loadVillage().catch((e) => console.warn('village houses not loaded', e));
 loadTraffic().catch((e) => console.warn('traffic not loaded', e)).finally(() => { trafficReady = true; });
 loadCritters(flowerSpots).catch((e) => console.warn('birds and butterflies not loaded', e));
-loadFarmPlants().catch((e) => console.warn('farm plants not loaded', e));
 
 // for automated checks only: index.html?debug exposes the game objects
-if (new URLSearchParams(location.search).has('debug')) window.PJ = { THREE, MUSIC, get actx() { return actx; }, get music() { return music; }, get song() { return song; }, makeItem, makeBuyer, dropPerson, animatePerson, get buyerKit() { return buyerKit; }, scene, camera, renderer, sun, payToWallet, DEFS, STALL_TYPES, BARNS, LANES, FIELD, FARM_LEVELS, GATES, plots, fieldMeshes, plotStage, plotProgress, updatePlots, get growTime() { return growTime; }, player, customers, lanes, workers, stalls, barns, get mill() { return mill; }, get creamery() { return creamery; }, get bakery() { return bakery; }, WORKER_LEVELS, WUP, syncWorkers, workerUnits, workerCap, WORKER_JOBS, BAKERY, BAKERY_STEP, BAKERY_TIERS, get truck() { return truck; }, get shop() { return shop; }, SHOP, colliders, upg, offerOf, buyUpgrade, openUpgrades, closeUpgrades, drawUpgrades, completeUnlock, listed, fmt, get hold() { return hold; }, holdT, holdChecks, HOLD, ORDER, DOCK, CREAMERY_STEP, PLANT_TIERS, CREAMERY, CREAMERY_TIERS, applyUnlock, MILL, MILL_TIERS, PRODUCERS, itemValue, productionOf, totalProduction, state, setHero, village, traffic, walkers, props, critters, farmPlants,
+if (new URLSearchParams(location.search).has('debug')) window.PJ = { gardens, TRUCK_GOODS, goodVia, THREE, MUSIC, get actx() { return actx; }, get music() { return music; }, get song() { return song; }, makeItem, makeBuyer, dropPerson, animatePerson, get buyerKit() { return buyerKit; }, scene, camera, renderer, sun, payToWallet, DEFS, STALL_TYPES, BARNS, LANES, FIELD, FARM_LEVELS, GATES, plots, fieldMeshes, plotStage, plotProgress, updatePlots, get growTime() { return growTime; }, player, customers, lanes, workers, stalls, barns, get mill() { return mill; }, get creamery() { return creamery; }, get bakery() { return bakery; }, WORKER_LEVELS, WUP, colliders, get decoLeaving() { return leaving; }, syncWorkers, workerUnits, workerCap, WORKER_JOBS, BAKERY, BAKERY_STEP, BAKERY_TIERS, get truck() { return truck; }, get shop() { return shop; }, SHOP, upg, offerOf, buyUpgrade, openUpgrades, closeUpgrades, drawUpgrades, completeUnlock, listed, fmt, get hold() { return hold; }, holdT, holdChecks, HOLD, ORDER, DOCK, CREAMERY_STEP, PLANT_TIERS, CREAMERY, CREAMERY_TIERS, applyUnlock, MILL, MILL_TIERS, PRODUCERS, itemValue, productionOf, totalProduction, state, setHero, village, traffic, walkers, props, critters, gardens,
   PLACES, get farmStage() { return farmStage; }, layout: { DIRT, LANE_PLACES, HALL, ROAD_Z, SIDEWALK_Z, COOP, PASTURE, FIELD, FIELD_MAX, fieldSlot, FENCE_X0_MIN, VILLAGE_FRONT, VILLAGE_SPEC, VILLAGE_PAL, isLocked, isVisible, levelOf } };
 
 // ================= Main loop =================
@@ -5851,6 +5911,7 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 function step(dt) {
+  BEAM.map.offset.y = (BEAM.map.offset.y - dt * 0.35) % 1;
   updatePlots(dt);
   updateFarmAnim(dt);
   updatePens(dt);
@@ -5865,7 +5926,7 @@ function step(dt) {
   updateTraffic(dt);
   updateWalkers(dt);
   updateCritters(dt);
-  updateFarmPlants(dt);
+  updateDeco(dt);
   updateFlyers(dt);
   updateTweens(dt);
   updateDirt(dt);
