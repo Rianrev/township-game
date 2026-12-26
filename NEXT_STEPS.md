@@ -34,13 +34,18 @@
 ## Urutan kerja berikutnya (dibahas 26 Des 2026)
 Kata pemilik: Cadangan simpanan nanti saja; Toko Olahan menunggu model ChatGPT; Papan Upgrade (versi pintar) dan Dapur Kue dulu; pesan "yang
 menghambat" + label rapi setuju; dari fitur baru, pesanan truk dulu (Produk Primadona sesudahnya).
-Saran Claude, MENUNGGU JAWABAN PEMILIK (jangan ubah kode sebelum dijawab):
-1. Papan Upgrade pintar: satu papan yang membuka daftar; efek sebelum → sesudah, tanda "paling cepat balik modal", beli ×1/×10/maks. Papan
-   sementara dari kode sampai model `upgrade_board` (tugas 18) datang. Id dan level upgrade di save tidak berubah.
-2. Pesan "yang menghambat" + label yang bertumpuk (mis. jumlah ayam di atas produksi telur).
-3. Dapur Kue + Toko Olahan sekaligus saat model tiba, karena kue dijual di toko. Kalau model lama: Dapur Kue dulu, kue dijual di meja lama
-   (`stall_N`) di lokasi toko, lalu tampilannya diganti.
-4. Pesanan truk: usulkan dulu letak truk, isi pesanan, dan hadiahnya.
+Jawaban pemilik atas saran urutan: "Pesanan truk dibuat dulu nanti bisa ditambahkan kue jika sudah ada, kita kerjakan di sesi baru". Satu sesi per nomor:
+1. **Pesanan truk.** USULKAN DULU dengan gambar denah, tunggu persetujuan, baru ubah kode. Yang diusulkan: letak truk (model `truck` tugas 09
+   sudah ada; jangan memakai lahan Toko Olahan / Papan Upgrade di plaza barat laut atau Dapur Kue di selatan sawah, lihat "Sedang berjalan"),
+   isi dan jumlah pesanan menurut produk yang sudah terbuka, siapa yang mengantar (pemain / pegawai), batas waktu atau tidak, hadiah
+   (seimbangkan dengan simulasi, sepadan dengan penghasilan saat itu), kapan terbuka, dan tampilannya di layar HP tanpa menambah
+   label yang bertumpuk. Produk pesanan dari satu daftar, supaya kue nanti cukup ditambah satu baris.
+2. **Papan Upgrade pintar**: satu papan yang membuka daftar; efek sebelum → sesudah, tanda "paling cepat balik modal", beli ×1/×10/maks (tiga hal
+   ini usul Claude, pemilik setuju "papan upgrade pintar"). Papan sementara dari kode sampai model `upgrade_board` (tugas 18) datang. Id dan
+   level upgrade di save tidak berubah.
+3. **Pesan "yang menghambat" + label rapi** (mis. jumlah ayam menutupi produksi telur).
+4. **Dapur Kue + Toko Olahan** sekaligus saat `Panen_Jaya_18.zip` tiba (saran Claude, karena kue dijual di toko; pemilik belum menjawab isi toko A/B),
+   lalu tambahkan kue ke pesanan truk.
 Tidak dipakai: penghasilan offline, prestise (keputusan lama pemilik).
 
 ## Gelembung pembeli (26 Des 2026, permintaan pemilik; SUDAH ONLINE, versi `1798262212-0088`)
