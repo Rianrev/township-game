@@ -1,0 +1,417 @@
+{
+  "units": "m",
+  "up": "+Y",
+  "front": "+Z",
+  "assets": {
+    "bakery_1": {
+      "file": "GLB/bakery_1.glb",
+      "material": [
+        "Fixed"
+      ],
+      "sizeXYZ": [
+        2.5475,
+        2.0105,
+        1.958
+      ],
+      "minXYZ": [
+        -0.1325,
+        0.0,
+        -0.961
+      ],
+      "maxXYZ": [
+        2.415,
+        2.0105,
+        0.997
+      ],
+      "triangles": 1190,
+      "limit": 1200,
+      "trianglesPerMesh": {
+        "bakery_1_mesh": 1082,
+        "Spin": 108
+      },
+      "localMarkers": {
+        "InputPoint": [
+          1.839,
+          0.76,
+          0.89788
+        ],
+        "ProductExit": [
+          0.05,
+          0.38,
+          0.0
+        ],
+        "Spin": [
+          1.839,
+          0.775,
+          0.727
+        ]
+      },
+      "spinAxis": "Y",
+      "spinRadius": 0.141845,
+      "sweptMinXYZ": [
+        -0.1325,
+        0.0,
+        -0.961
+      ],
+      "sweptMaxXYZ": [
+        2.415,
+        2.0105,
+        0.997
+      ],
+      "clearWidth": 0.913,
+      "clearHeight": 1.053,
+      "clearWidthAt82": 0.7487,
+      "clearHeightAt82": 0.8635
+    },
+    "bakery_2": {
+      "file": "GLB/bakery_2.glb",
+      "material": [
+        "Fixed"
+      ],
+      "sizeXYZ": [
+        3.171,
+        2.562,
+        2.353517
+      ],
+      "minXYZ": [
+        -0.1325,
+        0.0,
+        -1.1945
+      ],
+      "maxXYZ": [
+        3.0385,
+        2.562,
+        1.159017
+      ],
+      "triangles": 1171,
+      "limit": 1200,
+      "trianglesPerMesh": {
+        "bakery_2_mesh": 992,
+        "Spin": 179
+      },
+      "localMarkers": {
+        "InputPoint": [
+          2.351,
+          0.807,
+          0.829
+        ],
+        "ProductExit": [
+          0.05,
+          0.38,
+          0.0
+        ],
+        "Spin": [
+          0.82,
+          1.039,
+          0.752
+        ]
+      },
+      "spinAxis": "Z",
+      "spinRadius": 0.39702,
+      "sweptMinXYZ": [
+        -0.1325,
+        0.0,
+        -1.1945
+      ],
+      "sweptMaxXYZ": [
+        3.0385,
+        2.562,
+        1.159017
+      ],
+      "clearWidth": 1.001,
+      "clearHeight": 1.128,
+      "clearWidthAt82": 0.8208,
+      "clearHeightAt82": 0.925
+    },
+    "bakery_3": {
+      "file": "GLB/bakery_3.glb",
+      "material": [
+        "Fixed"
+      ],
+      "sizeXYZ": [
+        3.918713,
+        3.126,
+        2.818
+      ],
+      "minXYZ": [
+        -0.143357,
+        0.0,
+        -1.409
+      ],
+      "maxXYZ": [
+        3.775357,
+        3.126,
+        1.409
+      ],
+      "triangles": 1654,
+      "limit": 1800,
+      "trianglesPerMesh": {
+        "bakery_3_mesh": 1546,
+        "Spin": 108
+      },
+      "localMarkers": {
+        "InputPoint": [
+          3.033,
+          1.061,
+          1.26212
+        ],
+        "ProductExit": [
+          0.05,
+          0.38,
+          0.0
+        ],
+        "Spin": [
+          3.033,
+          1.076,
+          1.001
+        ]
+      },
+      "spinAxis": "Y",
+      "spinRadius": 0.216752,
+      "sweptMinXYZ": [
+        -0.143357,
+        0.0,
+        -1.409
+      ],
+      "sweptMaxXYZ": [
+        3.775357,
+        3.126,
+        1.409
+      ],
+      "clearWidth": 1.07,
+      "clearHeight": 1.18,
+      "clearWidthAt82": 0.8774,
+      "clearHeightAt82": 0.9676
+    },
+    "bakery_4": {
+      "file": "GLB/bakery_4.glb",
+      "material": [
+        "Fixed"
+      ],
+      "sizeXYZ": [
+        4.424765,
+        3.715,
+        2.955265
+      ],
+      "minXYZ": [
+        -0.1325,
+        0.0,
+        -1.460265
+      ],
+      "maxXYZ": [
+        4.292265,
+        3.715,
+        1.495
+      ],
+      "triangles": 2017,
+      "limit": 2500,
+      "trianglesPerMesh": {
+        "bakery_4_mesh": 1894,
+        "Spin": 123
+      },
+      "localMarkers": {
+        "InputPoint": [
+          3.678,
+          1.27,
+          0.96
+        ],
+        "ProductExit": [
+          0.05,
+          0.38,
+          0.0
+        ],
+        "Spin": [
+          1.158,
+          2.735,
+          1.199
+        ]
+      },
+      "spinAxis": "Z",
+      "spinRadius": 0.364938,
+      "sweptMinXYZ": [
+        -0.1325,
+        0.0,
+        -1.460265
+      ],
+      "sweptMaxXYZ": [
+        4.292265,
+        3.715,
+        1.495
+      ],
+      "clearWidth": 1.108,
+      "clearHeight": 1.248,
+      "clearWidthAt82": 0.9086,
+      "clearHeightAt82": 1.0234
+    },
+    "bakery_5": {
+      "file": "GLB/bakery_5.glb",
+      "material": [
+        "Fixed"
+      ],
+      "sizeXYZ": [
+        5.1525,
+        4.237,
+        3.23221
+      ],
+      "minXYZ": [
+        -0.1325,
+        0.0,
+        -1.62221
+      ],
+      "maxXYZ": [
+        5.02,
+        4.237,
+        1.61
+      ],
+      "triangles": 2436,
+      "limit": 2500,
+      "trianglesPerMesh": {
+        "bakery_5_mesh": 2311,
+        "SignArea": 2,
+        "Spin": 123
+      },
+      "localMarkers": {
+        "InputPoint": [
+          4.197,
+          1.208,
+          1.136
+        ],
+        "ProductExit": [
+          0.05,
+          0.38,
+          0.0
+        ],
+        "SignArea": [
+          1.555,
+          1.757,
+          1.109
+        ],
+        "Spin": [
+          1.568,
+          2.564,
+          1.336
+        ]
+      },
+      "spinAxis": "Z",
+      "spinRadius": 0.368578,
+      "sweptMinXYZ": [
+        -0.1325,
+        0.0,
+        -1.62221
+      ],
+      "sweptMaxXYZ": [
+        5.02,
+        4.237,
+        1.61
+      ],
+      "clearWidth": 1.191,
+      "clearHeight": 1.276,
+      "clearWidthAt82": 0.9766,
+      "clearHeightAt82": 1.0463,
+      "signAreaWH": [
+        1.85,
+        0.418
+      ]
+    },
+    "cake": {
+      "file": "GLB/cake.glb",
+      "material": [
+        "Fixed"
+      ],
+      "sizeXYZ": [
+        0.336,
+        0.22,
+        0.336
+      ],
+      "minXYZ": [
+        -0.168,
+        0.0,
+        -0.168
+      ],
+      "maxXYZ": [
+        0.168,
+        0.22,
+        0.168
+      ],
+      "triangles": 220,
+      "limit": 220,
+      "trianglesPerMesh": {
+        "cake_mesh": 220
+      },
+      "localMarkers": {}
+    },
+    "cake_pallet": {
+      "file": "GLB/cake_pallet.glb",
+      "material": [
+        "Fixed"
+      ],
+      "sizeXYZ": [
+        1.95,
+        0.29,
+        0.9
+      ],
+      "minXYZ": [
+        -0.975,
+        0.0,
+        -0.45
+      ],
+      "maxXYZ": [
+        0.975,
+        0.29,
+        0.45
+      ],
+      "triangles": 280,
+      "limit": 300,
+      "trianglesPerMesh": {
+        "cake_pallet_mesh": 280
+      },
+      "localMarkers": {
+        "StackBase": [
+          0.0,
+          0.2,
+          0.0
+        ]
+      },
+      "gridXYZ": [
+        4,
+        8,
+        2
+      ],
+      "pitchXYZ": [
+        0.46,
+        0.22,
+        0.4
+      ],
+      "capacity": 64,
+      "topAtCapacity": 1.96,
+      "entry": "-Z",
+      "entryWidth": 0.706
+    }
+  },
+  "icons": {
+    "cake": {
+      "file": "Ikon/cake.png",
+      "size": [
+        256,
+        256
+      ],
+      "alpha": true
+    },
+    "bakery": {
+      "file": "Ikon/bakery.png",
+      "size": [
+        256,
+        256
+      ],
+      "alpha": true
+    },
+    "bakery_speed": {
+      "file": "Ikon/bakery_speed.png",
+      "size": [
+        256,
+        256
+      ],
+      "alpha": true
+    }
+  }
+}

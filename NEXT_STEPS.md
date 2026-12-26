@@ -1,15 +1,29 @@
 # Catatan untuk sesi berikutnya
 
-## Tugas berikutnya: Dapur Kue (ditulis 26 Des 2026)
-- Pemilik minta Dapur Kue. Prompt model: `prompt_chatgpt/17_dapur_kue.md` (`bakery_1..5`, `cake` tinggi 0,22, `cake_pallet`, ikon
-  `cake` / `bakery` / `bakery_speed`; bentuk dan penanda sama dengan `creamery_*`). MENUNGGU ZIP `Panen_Jaya_17A` / `17B`.
-- Pola kode: tambah `PLANTS.bakery` di kelas `Plant` (seperti `creamery`), `PRODUCERS.kue`, `ITEMS.kue`, `STALL_TYPES.kue`,
-  `plantTier: 'bakery'`, Pegawai Kue; cari semua tempat yang menyebut `creamery` / `keju`. File ke `assets/models/tugas17/`.
-- Anggapan di prompt (ikut pola keju): 2 telur → 1 kue, telur TETAP dijual mentah, Meja Kue = meja baru.
-- **Tanyakan dengan denah SEBELUM kode**: letak dapur (usulan lama di `preview/25_usulan_olahan_denah.jpg`: selatan kandang ayam,
-  z 17–19, Farm Lv7; jauh dari pasar, ±17 m), letak Meja Kue (barisan meja z 0 sudah penuh sampai padang sapi), pembagian telur
-  (usul: Pegawai Kandang bergantian, seperti susu), harga (cek `preview/sim_seimbang.js`).
-- Cabang utama repo = `claude/lucid-meitner-k0c5ga` (tidak ada cabang bernama `main`); berisi semua pekerjaan sampai 26 Des 2026.
+## Sedang berjalan: Dapur Kue + Toko Olahan + Papan Upgrade (26 Des 2026) — KODE GAME BELUM DIUBAH, belum disetujui
+- **Model Dapur Kue (tugas 17) sudah ada dan lolos periksa**: `assets/models/tugas17/` (belum dipakai kode, `.json` base64 belum
+  dibuat). Ukuran, segitiga, penanda, dan ikon sesuai prompt. `Spin`: Y di tingkat 1 dan 3, Z di 2, 4, 5.
+- **Permintaan pemilik (26 Des)**: "meja olahan dijadikan satu toko saja"; tempatnya di area papan upgrade barat laut (dekat gerbang
+  MASUK); papan upgrade di area itu "dijadikan papan upgrade saja"; lalu "jangan stand seperti itu, kita buat khusus bangunan toko
+  olahan". Prompt modelnya: `prompt_chatgpt/18_toko_olahan.md` + `18_skema_toko.png` (`shop_1..5`, `upgrade_board`, ikon `shop`,
+  `upgrade`). MENUNGGU `Panen_Jaya_18.zip`.
+- **Belum dijawab pemilik**: (1) Papan Upgrade = satu papan yang membuka daftar (tafsiran Claude) atau petak biasa yang dipindahkan;
+  (2) beras ikut masuk toko atau tidak (prompt memakai keju + kue saja); (3) persetujuan memasang.
+- **Usulan denah** (`preview/31_usulan2_toko_olahan_*.jpg`; versi pertama dengan Meja Kue terpisah: `31_usulan_dapur_kue_denah.jpg`):
+  - Dapur di selatan sawah: pintu hasil (−9,0, 17,2), ADON (−6,4, 19,6), AMBIL KUE (−11,85, 17,2), 6 pad upgrade x −1,0 / 1,9 / 4,8,
+    z 16,2 / 18,4. Farm Lv7 z1 19 → 21, Lv8 x1 24,5 → 23 (Lv9 tetap).
+  - Toko di x −9,4: muka depan z ±−6, pembeli di depan kanan, TARUH di kiri depan. Papan Upgrade di (−8,1, −0,3).
+  - Pegawai Kue lewat x −14,1; Pegawai Keju ±21 m ke toko (dulu 3 m): UKUR, mungkin harga tas/kecepatannya perlu turun.
+- **Telur: dua Pegawai Kandang, bukan bergantian** (`crew_coop`, 50 rb). Uji 3 menit, upgrade sedang: tanpa dapur 226 rb, satu
+  bergantian 263 rb (telur ke meja 627 → 202), dua pegawai 294 rb. Perlu aturan bagi rata (pegawai meja menunggu kalau sudah
+  unggul satu tas), kalau tidak pegawai meja mengambil hampir semua telur.
+- **Harga hasil simulasi** (6 jam: kue 6,7 jt/dtk, keju 5,9 jt/dtk; 1 jt/dtk menit 96,5, dulu 95,3; 10 jt/dtk menit 169, dulu 196):
+  kue 18; Dapur 100 rb; tingkat 300 rb / 3 jt / 30 jt / 300 jt (×1 / 1,1 / 1,2 / 1,3 / 1,4); Kecepatan Panggang 30 rb lalu
+  200 rb × 3,3^L (+10%/level); Meja Kue 15 rb × 2,35^L; Pegawai Kue 100 rb. Satu upgrade "Toko Olahan" untuk keju + kue: HITUNG ULANG.
+- Purwarupa: `preview/purwarupa_17/patch.py` mengubah SALINAN `js/main.js` (denah pertama, dengan Meja Kue terpisah), `patch2.py` +
+  `mock.js` untuk gambar usulan kedua, `flow.js` mengukur aliran telur/kue, `sim.js` simulasi. Alamat port dan path di dalamnya
+  milik sesi itu.
+- Cabang utama repo = `claude/lucid-meitner-k0c5ga` (tidak ada cabang bernama `main`).
 
 ## Gerbang MASUK dan KELUAR (26 Des 2026, usulan disetujui pemilik; versi online `1798246088-790b`)
 - `GATES` (dulu `GATE`): masuk x −5,4..−3,4 (lurus dengan `AISLE_X` −4,4), keluar x −0,6..1,4 di belakang barisan kasir; di
