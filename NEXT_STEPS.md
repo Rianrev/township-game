@@ -80,6 +80,10 @@ Gambar: `preview/38_usulan_toko_olahan.jpg` (model asli di game, x −9,4, muka 
   beras langsung dijual di toko (Meja Beras tidak pernah ada lagi; padi sisa masuk ke penggilingan seperti `sellBeras` sekarang). Saat Pabrik Keju
   dibuka, keju langsung masuk toko tanpa Meja Keju. Papan stok hanya menampilkan produk yang sudah terbuka. Simpanan yang sudah punya Penggilingan:
   toko langsung ada, stok Meja Beras dan Meja Keju pindah ke toko. Meja Telur dan Susu tetap.
+- **Popup tutorial (permintaan pemilik, 26 Des)**: "popup tutorial memberitau kalau produk olahan di jualnya di toko olahan dengan gambar toko olahan
+  dengan produk olahannya ada apa aja nanti". Usul: sekali saja, setelah toko selesai muncul (simpanan lama yang sudah punya Penggilingan juga melihatnya
+  sekali; tandai di save). Isi: gambar toko (`tugas18/Ikon/shop.png`), judul "Toko Olahan dibuka!", satu kalimat, lalu daftar dari daftar produk toko:
+  Beras (sudah dijual), Keju (buka Pabrik Keju), Kue (segera hadir, sampai Dapur Kue ada). Tombol "Mengerti". Produk baru berikutnya cukup pesan singkat.
 - Upgrade Meja Beras dan Meja Keju tetap dua upgrade terpisah dengan id, level, harga, dan efek yang sama; hanya namanya jadi Rak Beras / Rak Keju
   (menggantikan ide lama satu upgrade gabungan, supaya level pemilik tidak hilang dan ekonomi tidak dihitung ulang).
 - Tampilan toko (tingkat 1–5) naik sendiri mengikuti level raknya, tanpa upgrade tambahan.
