@@ -1,6 +1,7 @@
 # Catatan untuk sesi berikutnya
 
 ## Hiasan SEMUA level farm + UFO Panen TERPASANG (26 Des 2026)
+Versi online: `1798289962-1e62` (artifact Panen Jaya, `js/main.js` sama dengan commit `06030f6`; 18 model lama juga dihapus dari sana).
 Gambar: `preview/51_hiasan_semua_level.jpg` (Lv1–9), `preview/52_ufo_panen.jpg`. **Belum dicek**: HP sungguhan (fps, tampilan).
 
 **Hiasan** (`showDeco`, `plantGarden`, `decoBoxes`, `decoMaterial`, `GARDENS` di `js/main.js`; model `assets/models/tugas21/`)
