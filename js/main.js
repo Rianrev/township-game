@@ -1073,8 +1073,8 @@ function tidyLabels() {
     kept.push({ x: el._x, y, hw: el._w / 2, h: el._h });
   }
 }
-// "🌾 ×87": on the workers' heads (`head` = the person) whenever they carry something (mixed loads list each
-// product; the player only gets "PENUH"), above stalls and crates only when some items are hidden (see Stack.maxShown)
+// "🌾 ×87" above stalls and crates, only when some items are hidden (see Stack.maxShown). A label with a `head` belongs to
+// a person: it keeps their load inside the screen (updateCarryLimits), and only the player's is ever shown ("PENUH")
 const stackLabels = [];
 const ICONS = { rice: '🌾', beras: '🍚', egg: '🥚', milk: '🥛', keju: '🧀' };
 function stackLabel(stack, icon = null, onlyHidden = false, head = null) {
@@ -1111,17 +1111,10 @@ function updateStackLabels() {
   updateCarryLimits();
   for (const l of stackLabels) {
     const st = l.stack;
-    const me = st === player.stack; // the player's own load: no numbers, only a sign when it is full (owner, 26 Dec 2026)
-    if (!st.count || (l.onlyHidden && !st.hidden) || (me && st.space > 0)) { l.el.style.display = 'none'; continue; }
-    let t;
-    if (me) t = 'PENUH';
-    else if (l.icon) t = `${l.icon} ×${fmt(st.count)}`;
-    else {
-      const n = {};
-      for (const o of st.items) n[o.userData.type] = (n[o.userData.type] || 0) + 1;
-      t = Object.keys(ICONS).filter((k) => n[k]).map((k) => `${ICONS[k]} ×${fmt(n[k])}`).join('  ');
-    }
-    setLabelText(l.el, t);
+    // people carry without numbers; only the player gets a sign, when the bag is full (owner, 26 Dec 2026)
+    const show = l.head ? st === player.stack && st.space <= 0 : !l.onlyHidden || st.hidden;
+    if (!st.count || !show) { l.el.style.display = 'none'; continue; }
+    setLabelText(l.el, l.head ? 'PENUH' : `${l.icon} ×${fmt(st.count)}`);
     if (l.head) placeLabel(l.el, _tmp.copy(l.head.position).setY(CARRY_LABEL_Y));
     else placeLabel(l.el, l.at || st.anchor.localToWorld(_tmp.set(0, st.topY + 0.3, 0)));
   }

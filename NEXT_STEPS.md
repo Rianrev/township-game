@@ -1,7 +1,8 @@
 # Catatan untuk sesi berikutnya
 
 ## Label bawaan pemain (26 Des 2026)
-Permintaan pemilik: jumlah barang yang dibawa pemain tidak ditampilkan, hanya tanda "PENUH" saat tas penuh. Label pegawai, meja, dan peti tidak berubah.
+Permintaan pemilik: jumlah barang yang dibawa pemain tidak ditampilkan, hanya tanda "PENUH" saat tas penuh. Lalu label jumlah di atas
+pegawai juga disembunyikan (pegawai tanpa tanda PENUH). Label meja dan peti tidak berubah.
 Pemilik juga bilang volume lagu latar sudah pas.
 
 ## Lagu latar TERPASANG (26 Des 2026)
