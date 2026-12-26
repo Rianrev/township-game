@@ -66,7 +66,11 @@ function fieldSlot(k) {
 // The coop's pen goes south from z, its crate is north of it; the barn's pen goes east from x, crate west.
 const COOP = { x: 1.2, z: 4.6 };
 const PASTURE = { x: 10.0, z: 4.6 }; // 1 m further east than before 19 Dec 2026: room between the two pens
-const GATE = { x0: -3, x1: 1 }; // gap in the top fence
+// Two gaps in the top fence (owner, 26 Dec 2026): buyers come in on the west, straight down the aisle, and leave in the
+// middle, right behind the checkouts, so nobody walks past checkout 1 on the way in. The way out is not in the east
+// corner because the farm is only 2 m wide there at first. Only buyers use them: the player stays inside (BOUNDS).
+const GATES = { in: { x0: -5.4, x1: -3.4 }, out: { x0: -0.6, x1: 1.4 } };
+const gateX = (g) => (g.x0 + g.x1) / 2;
 const FENCE_WOOD = 0xc58247, FENCE_WHITE = 0xfff9e9; // fence colours (task 09 Palet.json): outer fence and coop, pasture
 // Market (pasar swalayan): the stalls are shelves; buyers take what is on their shopping list from the
 // back of the shelves (-z), then pay at a checkout lane north of the stalls, near the gate. Up to 4 lanes,
@@ -76,7 +80,7 @@ const FENCE_WOOD = 0xc58247, FENCE_WHITE = 0xfff9e9; // fence colours (task 09 P
 // The lanes are 2.24 package units apart (task 07C, lanePitchX × 0.85 = 1.904 m). Moved 0.7 m west on
 // 25 Dec 2026 (owner: the fourth cashier stood on the grass); the dirt in DIRT is wide enough for the aisle and lane 4.
 const LANES = { x: [0, 1, 2, 3].map((i) => -2.6 + i * 2.24 * 0.85), z: -7.4, gap: 0.8 };
-const AISLE_X = -4.4; // buyers walk in along the west side of the lanes, then along z = SHOP_Z behind the shelves
+const AISLE_X = gateX(GATES.in); // buyers walk in along the west side of the lanes, then along z = SHOP_Z behind the shelves
 const SHOP_Z = -1.95;
 const KASIR_SPEEDS = [1, 1.4, 1.9, 2.5, 3.2, 4]; // Kecepatan Kasir: scan speed of every cashier
 const SCAN_TIME = 0.25; // seconds per item at speed 1 (the player too)
@@ -1650,6 +1654,19 @@ function fenceSide(maxLen, start, dir) {
   const rails = RAIL_Y.map((y) => { const r = paintFence(asset('fence_rail')); r.position.y = y; r.rotation.y = -Math.atan2(dir[1], dir[0]); g.add(r); return r; });
   fenceSides.push({ posts, endPost, rails, start, dir });
 }
+// a gate's two tall posts and the board between them, leaning back a little towards the camera
+function gateBoard(gate, text, bg, outline) {
+  const w = gate.x1 - gate.x0, h = 0.46, y = 1.98;
+  for (const x of [gate.x0, gate.x1]) { const p = paintFence(asset('fence_post')); p.scale.set(1.3, 2.55, 1.3); p.position.set(x, 0, FENCE.z0); scene.add(p); }
+  const g = new THREE.Group(); g.position.set(gateX(gate), y, FENCE.z0 + 0.1); g.rotation.x = -0.35; g.name = 'Gate_' + text;
+  const back = new THREE.Mesh(new THREE.BoxGeometry(w * 0.98, h, 0.07), new THREE.MeshLambertMaterial({ color: FENCE_WOOD }));
+  back.castShadow = back.receiveShadow = true;
+  const { c, g: ctx, W, H } = boardCanvas(w / h, bg, '#FFF0CA');
+  fitFont(ctx, text, H * 0.62, W * 0.9);
+  outlined(ctx, text, W / 2, H * 0.53, '#FFF8E0', outline, H * 0.016);
+  const face = new THREE.Mesh(new THREE.PlaneGeometry(w, h * 1.02), boardMat(boardTexture(c))); face.position.z = 0.04;
+  g.add(back, face); scene.add(g);
+}
 const lightGrass = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), surfaceMats.grass_inner);
 lightGrass.rotation.x = -Math.PI / 2; lightGrass.position.y = 0.002; lightGrass.receiveShadow = true; lightGrass.renderOrder = GROUND_ORDER.grass_inner;
 // trees, bushes and hay outside the fence: side, position along it (0..1), distance from it, and the things at that
@@ -1721,8 +1738,8 @@ function setFence(x0, x1, z1) {
   }
   for (const fd of fenceDeco) {
     const sd = fenceSides[fd.side], [sx, sz, len] = sd.start(F), [dx, dz] = sd.dir;
-    // the farm side is +z of the north sides (0 and 4) and -z of the south side, -x of the east and +x of the west side
-    const nx = fd.side === 1 ? -1 : fd.side === 3 ? 1 : 0, nz = fd.side === 0 || fd.side === 4 ? 1 : fd.side === 2 ? -1 : 0;
+    // the farm side is +z of the north sides (0, 4 and 5) and -z of the south side, -x of the east and +x of the west side
+    const nx = fd.side === 1 ? -1 : fd.side === 3 ? 1 : 0, nz = fd.side === 0 || fd.side >= 4 ? 1 : fd.side === 2 ? -1 : 0;
     const x = sx + dx * fd.a + nx * fd.off, z = sz + dz * fd.a + nz * fd.off;
     const show = fd.a < len - 0.3 && (fd.off < 0 || isFree(x, z, 0.15));
     fd.o.position.set(x, 0, z); fd.o.scale.setScalar(show ? fd.s : 0);
@@ -1754,7 +1771,8 @@ const DIRT = [
   [1, -2.2, -5.7, 5.6, 10.6], // market: behind the rice shelf, checkout lane 1, up to the gate
   [3, 2.65, -5.7, 5.1, 10.6], // ...lanes 2-4, behind the egg shelf
   [4, 5.6, -1.9, 2.8, 3.0], // ...behind the milk shelf
-  [1, (GATE.x0 + GATE.x1) / 2, -11.4, GATE.x1 - GATE.x0, 1.6],
+  [1, gateX(GATES.in), -10.9, 2.4, 2.6], // the way in
+  [1, gateX(GATES.out), -10.6, 2.4, 3.2], // the way out
   [5, -15.3, 6.2, 3.6, 21.4], // rice mill yard, its pallet and the row of its upgrades
   [5, -13.6, -0.2, 2.6, 2.6], // ...the GILING pad, joined to plaza column C
   [6, 15.6, -5.7, 10.8, 9.4], // cheese factory: the building, its pallet, AMBIL KEJU, OLAH and its two rows of upgrades
@@ -2415,11 +2433,14 @@ function buildWorld() {
 
   // outer fence: every side follows the farm level (the north side stays on its line, its ends move)
   const last = FARM_LEVELS[FARM_LEVELS.length - 1], X0 = FENCE_X0_MIN;
-  fenceSide(last.x1 - GATE.x1, (f) => [GATE.x1, f.z0, f.x1 - GATE.x1], [1, 0]); // north, east of the gate
+  fenceSide(last.x1 - GATES.out.x1, (f) => [GATES.out.x1, f.z0, f.x1 - GATES.out.x1], [1, 0]); // north, east of the way out
   fenceSide(last.z1 - F.z0, (f) => [f.x1, f.z0, f.z1 - f.z0], [0, 1]); // east
   fenceSide(last.x1 - X0, (f) => [f.x0, f.z1, f.x1 - f.x0], [1, 0]); // south
   fenceSide(last.z1 - F.z0, (f) => [f.x0, f.z0, f.z1 - f.z0], [0, 1]); // west
-  fenceSide(GATE.x0 - X0, (f) => [f.x0, f.z0, GATE.x0 - f.x0], [1, 0]); // north, west of the gate
+  fenceSide(GATES.in.x0 - X0, (f) => [f.x0, f.z0, GATES.in.x0 - f.x0], [1, 0]); // north, west of the way in
+  fenceSide(GATES.out.x0 - GATES.in.x1, (f) => [GATES.in.x1, f.z0, GATES.out.x0 - GATES.in.x1], [1, 0]); // north, between the gates
+  gateBoard(GATES.in, 'MASUK', '#2F9E57', '#1C5A33');
+  gateBoard(GATES.out, 'KELUAR', '#D84A3C', '#7A2219');
 
   // trees and bushes around the fence (they move out with it)
   for (let i = 0; i < 14; i++) { borderTree('west', (i + rand(-0.2, 0.2)) / 13, 2 + rand(0, 4)); borderTree('east', (i + rand(-0.2, 0.2)) / 13, 2 + rand(0, 4)); }
@@ -2445,7 +2466,7 @@ function buildWorld() {
   for (const [x, z] of fixed) for (let i = 0; i < 2; i++) { const a = rand(0, 6.28), d = rand(0.7, 1.2); if (isFree(x + Math.cos(a) * d, z + Math.sin(a) * d, 0.1)) deco(x + Math.cos(a) * d, z + Math.sin(a) * d); }
   const lastLv = FARM_LEVELS.at(-1);
   // the north side's outer side is the pavement: decorations on its farm side only
-  fenceSides.forEach((sd, i) => fenceDecos(i, [lastLv.x1 - GATE.x1, lastLv.z1 - F.z0, lastLv.x1 - X0, lastLv.z1 - F.z0, GATE.x0 - X0][i], i === 0 || i === 4 ? [1] : [1, -1]));
+  fenceSides.forEach((sd, i) => fenceDecos(i, [lastLv.x1 - GATES.out.x1, lastLv.z1 - F.z0, lastLv.x1 - X0, lastLv.z1 - F.z0, GATES.in.x0 - X0, GATES.out.x0 - GATES.in.x1][i], i === 0 || i >= 4 ? [1] : [1, -1]));
   decorate(fixed);
   buildScatter();
 
@@ -3651,9 +3672,9 @@ function payToWallet(value, from) {
 }
 
 // ================= Customers =================
-// A customer comes in through the gate, walks down the west side of the checkout, takes what is on their
+// A customer comes in through the west gate (MASUK), walks down the west side of the checkout, takes what is on their
 // shopping list (1-3 products, more often the ones with a full shelf) from the back of the shelves, queues
-// at the checkout lane with the shortest queue, pays there and leaves through the gate.
+// at the checkout lane with the shortest queue, pays there and leaves through the gate behind the checkouts (KELUAR).
 const customers = [];
 function unlockedCount() { return DEFS.reduce((s, d) => s + (state.levels[d.id] || 0), 0); }
 function shoppingList(u) {
@@ -3676,8 +3697,8 @@ class Customer {
     this.want = this.list.reduce((s, e) => s + e.want, 0);
     this.li = 0; this.visited = new Set();
     this.pos = new V3(-22, 0, SIDEWALK_Z - 0.25); // along the pavement (cars use the road)
-    const gx = GATE.x0 + 0.5;
-    this.path = [new V3(gx, 0, SIDEWALK_Z - 0.25), new V3(gx, 0, FENCE.z0 + 0.7), new V3(AISLE_X, 0, FENCE.z0 + 1.5), new V3(AISLE_X, 0, SHOP_Z)];
+    this.off = rand(-0.35, 0.35); // not all in one line through the gates
+    this.path = [new V3(AISLE_X + this.off, 0, SIDEWALK_Z - 0.25), new V3(AISLE_X + this.off, 0, SHOP_Z)];
     this.state = 'enter';
     this.value = 0; this.waitT = 0; this.takeT = 0; this.scan = 0; this.lane = null;
     this.stack = basketStack(this.person, this.want);
@@ -3798,9 +3819,9 @@ class Customer {
     faceTowards(this.person.root, 1, 0, dt);
     this.payT -= dt;
     if (this.payT <= 0) {
-      const l = this.lane, gx = GATE.x1 - 0.6;
+      const l = this.lane, gx = gateX(GATES.out) + this.off, z = SIDEWALK_Z - 0.25;
       this.state = 'leave';
-      this.path = [new V3(l.x, 0, l.z - 2.3), new V3(gx, 0, FENCE.z0 + 0.6), new V3(gx, 0, SIDEWALK_Z + 0.25), new V3(-22, 0, SIDEWALK_Z + 0.25)];
+      this.path = [new V3(l.x, 0, l.z - 2.3), new V3(gx, 0, FENCE.z0 + 0.6), new V3(gx, 0, z), new V3(Math.max(20, FENCE.x1 + 6), 0, z)]; // home to the east, buyers arrive from the west
     }
     return { speed: 0, dx: 0, dz: 0 };
   }
@@ -4422,7 +4443,7 @@ loadCritters(flowerSpots).catch((e) => console.warn('birds and butterflies not l
 loadFarmPlants().catch((e) => console.warn('farm plants not loaded', e));
 
 // for automated checks only: index.html?debug exposes the game objects
-if (new URLSearchParams(location.search).has('debug')) window.PJ = { THREE, makeBuyer, dropPerson, animatePerson, get buyerKit() { return buyerKit; }, scene, camera, renderer, sun, payToWallet, DEFS, STALL_TYPES, BARNS, LANES, FIELD, FARM_LEVELS, GATE, plots, fieldMeshes, plotStage, plotProgress, updatePlots, get growTime() { return growTime; }, player, customers, lanes, workers, stalls, barns, get mill() { return mill; }, get creamery() { return creamery; }, CREAMERY_STEP, PLANT_TIERS, CREAMERY, CREAMERY_TIERS, applyUnlock, MILL, MILL_TIERS, PRODUCERS, itemValue, productionOf, totalProduction, state, setHero, village, traffic, walkers, props, critters, farmPlants,
+if (new URLSearchParams(location.search).has('debug')) window.PJ = { THREE, makeBuyer, dropPerson, animatePerson, get buyerKit() { return buyerKit; }, scene, camera, renderer, sun, payToWallet, DEFS, STALL_TYPES, BARNS, LANES, FIELD, FARM_LEVELS, GATES, plots, fieldMeshes, plotStage, plotProgress, updatePlots, get growTime() { return growTime; }, player, customers, lanes, workers, stalls, barns, get mill() { return mill; }, get creamery() { return creamery; }, CREAMERY_STEP, PLANT_TIERS, CREAMERY, CREAMERY_TIERS, applyUnlock, MILL, MILL_TIERS, PRODUCERS, itemValue, productionOf, totalProduction, state, setHero, village, traffic, walkers, props, critters, farmPlants,
   layout: { DIRT, LANE_PLACES, HALL, ROAD_Z, SIDEWALK_Z, COOP, PASTURE, FIELD, FIELD_MAX, fieldSlot, FENCE_X0_MIN, VILLAGE_FRONT, VILLAGE_SPEC, VILLAGE_PAL, isLocked, isVisible, levelOf } };
 
 // ================= Main loop =================

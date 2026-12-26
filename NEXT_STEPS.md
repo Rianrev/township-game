@@ -1,5 +1,14 @@
 # Catatan untuk sesi berikutnya
 
+## Gerbang MASUK dan KELUAR (26 Des 2026, usulan disetujui pemilik; versi online `1798246088-790b`)
+- `GATES` (dulu `GATE`): masuk x −5,4..−3,4 (lurus dengan `AISLE_X` −4,4), keluar x −0,6..1,4 di belakang barisan kasir; di
+  antaranya pagar (`fenceSides` ke-6). Keluar tidak di ujung timur karena Farm Lv1–2 hanya sampai x 2. Papan: `gateBoard`.
+- Pembeli datang dari barat, pulang ke timur (hilang di x maks(20, pagar timur + 6)); tiap pembeli bergeser ±0,35 m (`off`).
+  Pemain tetap tidak bisa keluar pagar (`BOUNDS`), gerbang hanya untuk pembeli.
+- Uji headless, juga versi online tiruan: semua masuk di x −4,8..−4,1 dan keluar di 0,1..0,7, tidak ada yang lewat depan kasir 1;
+  Farm Lv1, Lv3, penuh, Perluas Farm 2→3 + muat ulang tanpa error. Gambar: `preview/29_usulan_gerbang.png`,
+  `preview/30_gerbang_masuk_keluar.jpg`. BELUM: HP sungguhan.
+
 ## Sesi 25 Des 2026: Pabrik Keju online, kit pembeli, perbaikan kecil (bagian terbaru, menggantikan status lama di bawah)
 - **Versi online `1798242212-7613`** = kode ini. Pabrik Keju online sejak `1798241846-b154`; pemilik menyetujui letak Meja Keju dan
   pembagian susu bergantian.
