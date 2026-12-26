@@ -12,6 +12,9 @@
   digambar game, "HABIS" merah kalau 0); barang masuk lewat `DropPoint`, keluar lewat `PickPoint`; tidak ada rak per produk.
 - **Belum dijawab**: (1) "semua" = beras + keju + kue (tafsiran Claude: Meja Beras hilang setelah toko dibuka) atau telur + susu mentah
   juga; model cocok untuk keduanya; (2) persetujuan memasang.
+- **Papan stok dicoba di layar HP** (`preview/32_uji_papan_stok.jpg`, bangunan sementara): 3 produk terbaca di tingkat 1 dan 5, 5 produk masih
+  terbaca tapi kecil. Pemilik: "coba dulu papan", UI hanya kalau papan kurang. Produk > 4 → papan bergantian (usul). Toko dibuat dari
+  satu daftar produk, supaya produk baru cukup ditambah satu baris.
 - **Usulan denah** (`preview/31_usulan2_toko_olahan_*.jpg`; versi pertama dengan Meja Kue terpisah: `31_usulan_dapur_kue_denah.jpg`):
   - Dapur di selatan sawah: pintu hasil (−9,0, 17,2), ADON (−6,4, 19,6), AMBIL KUE (−11,85, 17,2), 6 pad upgrade x −1,0 / 1,9 / 4,8,
     z 16,2 / 18,4. Farm Lv7 z1 19 → 21, Lv8 x1 24,5 → 23 (Lv9 tetap).
@@ -27,6 +30,10 @@
   `mock.js` untuk gambar usulan kedua, `flow.js` mengukur aliran telur/kue, `sim.js` simulasi. Alamat port dan path di dalamnya
   milik sesi itu.
 - Cabang utama repo = `claude/lucid-meitner-k0c5ga` (tidak ada cabang bernama `main`).
+
+## Gelembung pembeli (26 Des 2026, permintaan pemilik; KODE SUDAH DIUBAH, belum di versi online)
+- Daftar belanja di atas kepala pembeli hanya muncul saat mereka berdiri di mejanya, dan hanya barang meja itu (`Customer.updateBadge`).
+  "💵 …" di kasir tetap. Uji headless sampai 30 pembeli pulang: tanpa error. `preview/32_gelembung_pembeli.jpg`.
 
 ## Gerbang MASUK dan KELUAR (26 Des 2026, usulan disetujui pemilik; versi online `1798246088-790b`)
 - `GATES` (dulu `GATE`): masuk x −5,4..−3,4 (lurus dengan `AISLE_X` −4,4), keluar x −0,6..1,4 di belakang barisan kasir; di

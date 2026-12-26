@@ -3828,7 +3828,10 @@ class Customer {
   // the shopping list while shopping ("🌾 3/5  🥚 0/2"), what they pay while being served
   updateBadge() {
     let t = '';
-    if (this.state === 'shop' || this.state === 'enter') t = this.list.map((e) => `${e.stall.icon} ${e.got}/${e.want}`).join('  ');
+    // what they want: only while standing at a shelf, and only that shelf's product (owner, 26 Dec 2026: the whole list
+    // above every buyer, also on the way in, cluttered the screen)
+    const e = this.state === 'shop' && this.list[this.li], st = e && e.stall, k = st ? st.shoppers.indexOf(this) : -1;
+    if (k >= 0 && this.pos.distanceTo(st.spot(k)) < 0.6) t = `${st.icon} ${e.got}/${e.want}`;
     else if (this.state === 'queue' && this.lane.queue[0] === this && this.pos.distanceTo(this.lane.slot(0)) < 0.2) t = '💵 ' + fmt(this.value);
     if (!t) { this.badge.style.display = 'none'; return; }
     setLabelText(this.badge, t);

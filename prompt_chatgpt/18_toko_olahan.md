@@ -34,6 +34,8 @@ Kamera selalu melihat dari depan (+Z), dari atas dengan sudut 53°. Satuan, sumb
 - **Papan stok:** bidang kosong `StockArea` di atas kedua loket. Ini bagian terpenting toko.
   - Bidang datar persegi panjang, menghadap +Z, **condong ke atas 25°** supaya terbaca dari kamera. Ukurannya ada di tabel.
   - Beri bingkai kayu yang tebal. Bidangnya sendiri polos, tanpa tulisan, garis, atau ikon.
+  - **Tepi depan atap harus berada di belakang dan di atas tepi atas papan stok** (papan menempel di depan atap, bukan di bawah teritis).
+    Di uji coba game, teritis yang maju memotong angka stok kalau dilihat dari kamera.
 - **Papan nama:** bidang kosong `SignArea` di atas papan stok (boleh di muka atap), menghadap +Z, condong ke atas 10–25°, rasio lebar :
   tinggi 4 : 1. Game yang menulis namanya.
 - `StockArea` dan `SignArea` adalah mesh terpisah (masing-masing satu bidang, 2 segitiga) dengan normal ke luar.
