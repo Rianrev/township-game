@@ -1,14 +1,18 @@
 # Catatan untuk sesi berikutnya
 
-## Kandang makin jauh di Farm Lv8 dan Lv9 (26 Des 2026) — DENAH DIBUAT, menunggu persetujuan pemilik
-Ide pemilik: jalur drone terlalu pendek; bangunan yang bergeser jauh saat farm diperluas memaksa pemain meng-upgrade pegawai sampai drone. Pemilik memastikan:
-**hanya kandang ayam dan kandang sapi**. Gambar: `preview/47_usulan_kandang_jauh.jpg` (dirender dari game dengan letak baru, kode game belum diubah).
-- Letak (`COOP` / `PASTURE`, x z): Lv6–7 tetap (2,4 4,6) / (14 5,6); **Lv8 (10,2 8,6) / (20 9)**; **Lv9 (10,5 17) / (23,5 15)**. `PENS` perlu tiga tahap, bukan satu.
-- Jarak lurus petak ambil ke tujuan, sekarang → Lv8 → Lv9: telur ke meja 2 → 10 → 17 m; telur ke ADON 17 → 19 → 15; susu ke meja 8 → 15 → 21; susu ke OLAH 10 → 10 → 16.
-- Pad upgrade ikut kandang; pad pegawai sawah tetap; jalan tanah (`DIRT`) digambar ulang per tahap.
+## Farm besar di Lv8 dan Lv9: kandang jauh, Pabrik Keju dekat sapi, bangunan besar, hiasan (26 Des 2026) — DENAH DIBUAT, menunggu persetujuan pemilik
+Permintaan pemilik: (1) kandang ayam dan sapi saja yang makin jauh, supaya pemain butuh drone; (2) bangunan bisa diperbesar dan ruang kosong dihias; (3) Pabrik Keju
+dipindah lebih dekat ke kandang sapi (dilingkari di gambar). Gambar: `preview/48_usulan_farm_besar.jpg`, dengan jalur drone `preview/49_usulan_jalur_farm_besar.jpg`.
+Dirender dari game yang ditambal saat dimuat; kode game belum diubah. Semua tambalan (letak, `DIRT`, skala) ada di `preview/denah_usulan/gambar.js`, hiasan di `deco.js`
+(skrip acuan, memakai `saves.js` yang tidak disimpan di repo).
+- Letak x z, Lv8 / Lv9: `COOP` (10,2 9) / (11,5 15,2); `PASTURE` (18,8 12) / (21,5 15,5); `CREAMERY` (17,8 1,6) / (20,3 4,6), pad OLAH (+2,8 +3,2), upgrade ikut. Lv6-7 tetap.
+- Skala: kandang 1,5× (pagar ±1,4×), Pabrik Keju dan Dapur Kue 1,35×, Penggilingan dan Toko Olahan 1,15×. Saran: membesar saat Farm Lv8, bukan sejak awal.
+- Pad upgrade Pegawai Sawah pindah ke (-1,2 13,6), karena Dapur Kue yang besar menutupinya; periksa juga pad `crew_field` (-9,6 13,6) kalau belum mentok.
+- Jarak lurus, sekarang / Lv8 / Lv9: telur ke meja 2 / 10 / 16; telur ke ADON 17 / 19 / 17; susu ke meja 8 / 16 / 20; susu ke OLAH 10 / 6 / 7; keju ke toko 27 / 26 / 30.
+- Belum dijawab pemilik: semua bangunan atau kandang saja yang diperbesar; hiasan otomatis (saran) atau dibeli.
 - Syarat: pegawai yang belum di-upgrade masih mengantar kira-kira separuh, robot/drone sudah terjangkau saat itu (cek `sim_tempo.js`), ada pesan sebelum membeli Lv8 dan Lv9.
-- Periksa juga: jalan pemain ke kandang, jalan Pegawai Truk (`via`), simpanan lama Lv8–9 langsung di tempat baru, `LAYOUT_VERSION` naik.
-- Kerjakan bersama jalur drone di bawah; jalur telur dan susu mengikuti denah ini.
+- Saat memasang: `PENS` tiga tahap dan ikut memindahkan Pabrik Keju; `via` pegawai dan truk; tabrakan pemain dengan hiasan; fps di HP; simpanan lama Lv8-9; `LAYOUT_VERSION` naik.
+- Kerjakan bersama jalur drone di bawah; jalur telur, susu, dan keju mengikuti gambar 49.
 
 ## Jalur drone (26 Des 2026) — USULAN, menunggu persetujuan pemilik
 Gambar: `preview/46_usulan_jalur_drone.jpg`. Terukur: dengan semua pegawai drone, ada drone yang bertumpuk selama 51 (drone) sampai 57 (Drone Emas) dari 60 detik.
