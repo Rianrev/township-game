@@ -44,6 +44,10 @@ Gambar: `preview/33_usulan_truk_papan_denah.jpg`, `preview/33_usulan_truk_papan_
     Mobil lajur selatan dan pejalan kaki menunggu saat truk keluar masuk. Gambar: `preview/34_truk_pesanan.jpg`.
 - **Papan Upgrade** di (−8,1, −0,3), petak (−8,1, 1,2): semua upgrade ada di daftar; 13 petak plaza dihapus dari tanah; petak di dekat
   bangunan dan petak pembuka bangunan tetap. Id, level, dan `paid` di save tidak berubah.
+  - **Truk dan mobil lain**: uji pertama ("tanpa tabrakan") hanya membandingkan titik tengah, ternyata truk yang mundur bisa menembus mobil di
+    belakangnya. Diperbaiki: mobil ke barat berhenti di garis `BRAKE.line` (x 15,4) sejak truk datang sampai masuk gerbang dan saat keluar, truk
+    menunggu mobil yang sudah terlalu dekat, dan truk pertama menunggu mobil selesai dimuat (`trafficReady`). Diuji dengan bentuk badan
+    kendaraan: 96 putaran, 0 tabrakan, jarak terkecil 0,09 m (lajur seberang) dan 1,48 m (lajur yang sama).
   - **NOMOR 2 TERPASANG**: bagian "Papan Upgrade" di `js/main.js`; upgrade yang hanya ada di papan bertanda `board: true` di `DEFS`. Upgrade baru
     otomatis masuk daftar. `offerOf(d, n)` menghitung harga dan kenaikan. Maks tidak pernah menarik lebih dari yang tertulis di tombol.
     Papan (`buildUpgradeBoard`) sementara dari kode, menunggu model `upgrade_board` (tugas 18). Gambar: `preview/35_papan_upgrade.jpg`.

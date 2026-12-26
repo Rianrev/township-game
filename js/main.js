@@ -2199,6 +2199,12 @@ const WARUNG = ['WARUNG JAYA', 'WARUNG KOPI', 'WARUNG SAYUR'];
 // traffic: 3 vehicles a lane, eastbound in the north lane, westbound in the south lane, wrapping around far off screen
 const TRAFFIC = { x0: -55, x1: 70, gap: 7, kinds: ['car_1', 'car_3', 'scooter', 'car_2', 'car_1', 'car_3'] };
 const traffic = [];
+let trafficReady = false; // loaded (or given up on): the order truck waits for it, or cars would appear around it on the road
+// a vehicle never comes closer than `near` (centre to centre) to the one ahead, and brakes for it in time. Westbound cars
+// also stop at x = `line`, before the truck gate, from the moment the order truck comes until it has backed in, and while it
+// drives out: it needs that piece of road to turn (backing in it moves towards the cars behind it).
+const BRAKE = { acc: 7, near: 4.8, line: 15.4 };
+const brakeSpeed = (room, dt) => Math.min(Math.sqrt(2 * BRAKE.acc * Math.max(0, room)), Math.max(0, room) / dt);
 async function loadTraffic() {
   if (!CAR_SPEC || !CAR_PAL) return;
   const kinds = [...new Set(TRAFFIC.kinds)];
@@ -2240,11 +2246,20 @@ function updateTraffic(dt) {
       const d = (((o.x - v.x) * v.dir) % L + L) % L;
       if (d < ahead) { ahead = d; aheadSpeed = o.speed; }
     }
-    // the order truck turning in or out of its gate
-    const tr = v.dir < 0 && truck?.onRoad ? v.x - truck.group.position.x : -1;
-    if (tr > 0 && tr < TRAFFIC.gap + 1.5) { ahead = tr; aheadSpeed = truck.phase === 'drive' ? truck.v : 0; }
-    const want = ahead < TRAFFIC.gap + (tr > 0 ? 1.5 : 0) ? Math.min(v.base, aheadSpeed * 0.9) : v.base;
+    let room = ahead - BRAKE.near; // how far it may still go
+    if (v.dir < 0 && truck?.group.visible) {
+      const tr = v.x - truck.group.position.x, line = v.x - BRAKE.line;
+      if (truck.onRoad && tr > 0) {
+        if (tr < ahead) { ahead = tr; aheadSpeed = truck.v; }
+        room = Math.min(room, tr - BRAKE.near - 0.4);
+      }
+      // too close to stop at the line: it drives on, and the truck waits for it (carIn). Cars ahead of the truck drive on too
+      if (truck.closesRoad && (tr > 0 || truck.phase !== 'drive') && line > -0.01 && (v.held || line > v.speed ** 2 / (2 * BRAKE.acc))) { v.held = true; room = Math.min(room, line); }
+      else v.held = false;
+    } else v.held = false;
+    const want = ahead < TRAFFIC.gap ? Math.min(v.base, aheadSpeed * 0.9) : v.base;
     v.speed += (want - v.speed) * Math.min(1, dt * 2);
+    v.speed = Math.min(v.speed, brakeSpeed(room, dt));
     const step = v.speed * dt;
     v.x += step * v.dir;
     if (v.x > TRAFFIC.x1) v.x -= L; else if (v.x < TRAFFIC.x0) v.x += L;
@@ -3864,8 +3879,10 @@ class OrderTruck {
     this.group.position.set(p.x, 0, p.y); this.group.rotation.y = p.z;
   }
   roll(d) { for (const w of this.wheels) w.rotation.z = (w.rotation.z - d / (0.395 * PACK_SCALE)) % (Math.PI * 2); }
-  // on the road or crossing the pavement: the cars behind it wait, and people stop before its driveway
-  get onRoad() { return this.phase === 'drive' || ((this.phase === 'back' || this.phase === 'out') && this.group.position.z < -10.95); }
+  // driving along the road (a car behind follows it)...
+  get onRoad() { return this.phase === 'drive' || (this.phase === 'out' && this.s >= TURN.b); }
+  // ...or on its way in or out of the gate: westbound cars wait at BRAKE.line, people stop before its driveway
+  get closesRoad() { return this.phase === 'drive' || (this.phase === 'back' && this.group.position.z < -10.6) || (this.phase === 'out' && this.hold <= 0 && this.s < TURN.b + 1); }
   stops(x, dir) {
     if (this.phase !== 'back' && !(this.phase === 'out' && this.s < TURN.b)) return false;
     return dir > 0 ? x > 7.2 && x < 8.4 : x > 12.4 && x < 13.6;
@@ -3874,7 +3891,15 @@ class OrderTruck {
     const inWay = (x, z) => x >= 8.4 && x <= 12.4 && z < FENCE.z0 && z > ROAD_Z + ROAD_HALF - 0.3;
     return !customers.some((c) => inWay(c.pos.x, c.pos.z)) && !walkers.some((w) => inWay(w.x, w.z));
   }
-  carIn(x0, x1) { return traffic.some((v) => v.dir < 0 && v.x > x0 && v.x < x1); }
+  // how far it may go before it is too close to the car ahead
+  roomAhead() {
+    const x = this.group.position.x;
+    let room = Infinity;
+    for (const v of traffic) if (v.dir < 0 && v.x < x) room = Math.min(room, x - v.x - BRAKE.near);
+    return room;
+  }
+  // a westbound car there (`moving`: except those already waiting at the line)
+  carIn(x0, x1, moving) { return !trafficReady || traffic.some((v) => v.dir < 0 && v.x > x0 && v.x < x1 && !(moving && v.held)); }
   finish(full) {
     this.phase = 'out'; this.v = 0; this.hold = full ? 1.3 : 0.6;
     const from = new V3(DOCK.x, 1.6, DOCK.z + 0.8);
@@ -3906,9 +3931,10 @@ class OrderTruck {
       let want = clamp((p.x - stop) * 1.2, 0.5, 6.5);
       for (const v of traffic) if (v.dir < 0 && v.x < p.x && p.x - v.x < TRAFFIC.gap) want = Math.min(want, v.speed * 0.9);
       this.v += (want - this.v) * Math.min(1, dt * 4);
+      this.v = Math.min(this.v, brakeSpeed(this.roomAhead(), dt));
       const d = Math.min(this.v * dt, p.x - stop);
       p.x -= d; this.roll(d);
-      if (p.x - stop < 0.02) { this.phase = 'back'; this.s = TURN_STOP; this.v = 0; this.hold = 0.4; }
+      if (p.x - stop < 0.02 && !this.carIn(p.x, BRAKE.line - 0.1)) { this.phase = 'back'; this.s = TURN_STOP; this.v = 0; this.hold = 0.4; }
     } else if (this.phase === 'back') {
       this.hold -= dt;
       const go = this.hold <= 0 && (this.s < TURN.b || this.clearWay());
@@ -3922,12 +3948,11 @@ class OrderTruck {
       else if (this.t <= 0 && !this.lines.some((l) => l.stack.incoming)) this.finish(false);
     } else if (this.phase === 'out') {
       this.hold -= dt;
-      const go = this.hold <= 0 && (this.s > 0.3 || (this.clearWay() && !this.carIn(3, 14)));
+      const go = this.hold <= 0 && (this.s > 0.3 || (this.clearWay() && !this.carIn(1, BRAKE.line + 4.6, true)));
       if (go) Object.assign(this.collider, { x0: 1e6, x1: 1e6, z0: 1e6, z1: 1e6 });
       this.v += ((go ? (this.s < TURN.b ? 2.6 : 7) : 0) - this.v) * Math.min(1, dt * (this.s < TURN.b ? 3 : 1.2));
-      let d = this.v * dt;
-      const p = this.group.position;
-      if (this.s > TURN.b && traffic.some((v) => v.dir < 0 && v.x < p.x && p.x - v.x < 5)) d *= 0.5;
+      if (this.s > TURN.b) this.v = Math.min(this.v, brakeSpeed(this.roomAhead(), dt));
+      const d = this.v * dt, p = this.group.position;
       this.s += d; this.roll(d); this.pose();
       if (p.x < Math.min(-46, camTarget.x - 36)) { this.phase = 'away'; this.t = ORDER.away; this.group.visible = false; this.clear(); }
     }
@@ -4764,6 +4789,7 @@ let payT = 0, payDelay = 0, pickT = 0, stillT = 0;
 const PICK_STILL = 0.3; // seconds standing still on a pick-up pad before it gives
 const PAY_STILL = 0.4; // ...and on an unlock pad before money goes in (walking over one costs nothing)
 let hintShown = true;
+if (Object.values(state.levels).some((n) => n > 0)) { hintShown = false; $('hint').classList.add('gone'); } // only for someone new, it lay over the pads
 function swayStack(stack, target, dt) {
   stack.sway = (stack.sway || 0) + (target - (stack.sway || 0)) * Math.min(1, dt * 6);
   stack.bend();
@@ -5033,7 +5059,7 @@ if (!HEROES.includes(state.hero)) openPicker(); else intro();
 // the village comes in the background: villagers with the buyer kit, houses and traffic when their GLBs are there
 kitLoad.then(spawnWalkers);
 loadVillage().catch((e) => console.warn('village houses not loaded', e));
-loadTraffic().catch((e) => console.warn('traffic not loaded', e));
+loadTraffic().catch((e) => console.warn('traffic not loaded', e)).finally(() => { trafficReady = true; });
 loadCritters(flowerSpots).catch((e) => console.warn('birds and butterflies not loaded', e));
 loadFarmPlants().catch((e) => console.warn('farm plants not loaded', e));
 
