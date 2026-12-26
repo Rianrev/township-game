@@ -100,6 +100,7 @@ html, body {
 
 #hint {
   position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 40px);
+  width: max-content; max-width: 92vw; text-align: center;
   transform: translateX(-50%); color: #fff; font-weight: 900; font-size: 20px;
   text-shadow: 0 2px 0 rgba(0,0,0,.5); pointer-events: none; transition: opacity .5s;
   animation: pulse 1.2s infinite;
@@ -112,7 +113,7 @@ html, body {
   background: linear-gradient(#ffe066, #ffb42b); color: #5a3300; font-weight: 900;
   font-size: 22px; padding: 10px 22px; border-radius: 16px; border: 3px solid #fff;
   box-shadow: 0 4px 0 rgba(0,0,0,.25); opacity: 0; pointer-events: none;
-  transition: opacity .25s, transform .25s; text-align: center; max-width: 90vw;
+  transition: opacity .25s, transform .25s; text-align: center; width: max-content; max-width: 88vw; line-height: 1.25;
 }
 #toast.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
 
@@ -176,3 +177,41 @@ html, body {
 #truckCard .ok { color: #9be86f; }
 #truckCard .pay { color: #ffe26e; }
 #truckCard .late { color: #ffb08a; }
+/* Papan Upgrade: the list of upgrades (drawUpgrades) */
+#upgrades { position: fixed; inset: 0; z-index: 8; pointer-events: none; display: flex; justify-content: center; align-items: flex-start; font-family: "Poppins", "Trebuchet MS", sans-serif; }
+#upgrades.hidden { display: none; }
+#upgrades .sheet {
+  pointer-events: auto; display: flex; flex-direction: column; color: #4a2f1c; background: #fff9e9;
+  width: min(440px, calc(100vw - 20px)); margin-top: calc(env(safe-area-inset-top) + 76px);
+  max-height: calc(100dvh - 76px - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  border: 3px solid #fff; border-radius: 20px; box-shadow: 0 8px 30px rgba(0,0,0,.4); overflow: hidden;
+}
+#upgrades button { font: 700 15px "Poppins", "Trebuchet MS", sans-serif; border: 0; cursor: pointer; touch-action: manipulation; }
+#upgrades .head { display: flex; justify-content: space-between; align-items: center; padding: 6px 6px 0 16px; }
+#upgrades h2 { margin: 0; font-size: 20px; }
+#upgradeClose { width: 44px; height: 44px; background: none; font-size: 20px !important; color: #4a2f1c; }
+#upgradeMult { display: flex; margin: 2px 12px 8px; padding: 3px; background: #f3e3bf; border-radius: 13px; }
+#upgradeMult button { flex: 1; min-height: 40px; border-radius: 10px; background: none; color: #7a5a3a; }
+#upgradeMult .on { background: #2f8f4a; color: #fff; }
+#upgradeTabs { display: flex; gap: 5px; margin: 0 12px 8px; }
+#upgradeTabs button { flex: 1; min-height: 40px; padding: 0 4px; border-radius: 10px; background: #fdf1d3; color: #4a2f1c; font-size: 14px; }
+#upgradeTabs img { width: 26px; height: 26px; vertical-align: middle; }
+#upgradeTabs .on { background: #ecd49b; }
+#upgradeList { overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; padding: 0 12px 10px; -webkit-overflow-scrolling: touch; }
+.up { display: flex; align-items: center; gap: 9px; padding: 8px 0; border-top: 1px solid #ead9b8; }
+.up > img { width: 38px; height: 38px; object-fit: contain; }
+.up .tx { flex: 1; min-width: 0; font-size: 12.5px; line-height: 1.35; }
+.up .nm { font-weight: 700; font-size: 15px; line-height: 1.3; }
+.up .nm small { font-weight: 400; font-size: 12px; opacity: .8; white-space: nowrap; }
+.up .pb { font-size: 11.5px; opacity: .75; }
+.up .tag span { display: inline-block; border-radius: 8px; padding: 1px 7px; margin: 0 4px 2px 0; font-weight: 700; font-size: 11px; }
+.up .best { background: #ffc93c; }
+.up .fix { background: #ffd2b8; }
+.up button { min-width: 88px; min-height: 46px; padding: 4px 8px; border-radius: 12px; color: #fff; background: #2f8f4a; line-height: 1.2; }
+.up button:disabled { background: #a9a294; cursor: default; }
+.up button:active:not(:disabled) { transform: translateY(2px); }
+.up button small { display: block; font-weight: 400; font-size: 11px; }
+.up button img { width: 24px; height: 24px; vertical-align: middle; }
+.up.bought { animation: bought .6s; }
+@keyframes bought { 20% { background: #d3f0c4; } }
+.shopping #hint, .shopping #truckCard { display: none; }

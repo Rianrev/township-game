@@ -114,10 +114,9 @@ const ROAD_HALF = 2, WALK_W = 1.2, ROAD_BAND = ROAD_HALF + WALK_W; // asphalt ha
 const SIDEWALK_Z = ROAD_Z + ROAD_HALF + WALK_W / 2; // the pavement on the farm side, where buyers walk (cars drive on the road)
 const NORTH_Z = ROAD_Z - ROAD_BAND; // north edge of the north pavement (-15.2 before the road grew)
 const LAYOUT_VERSION = 8;
-// Upgrade plaza (north-west, a dead end no busy path crosses): columns A..C (east to west) × rows 1..4 (north to
-// south), 0.8 m between the pads across and 0.85 m down. Column C lies on land opened by farm level 3.
-const PLAZA_X = [-6.6, -9.6, -12.6], PLAZA_Z = [-8.6, -6.05, -3.5, -0.95];
-const plaza = (col, row) => ({ x: PLAZA_X[col], z: PLAZA_Z[row - 1], w: 2.2, d: 1.7 });
+// Papan Upgrade (owner, 26 Dec 2026): one board with the list of all upgrades, see "Papan Upgrade". Until then 13 pads stood
+// on the plaza north of it (x -14..-5, z -10..-2.6): that land is kept free for the Toko Olahan (NEXT_STEPS.md).
+const UPGRADE_BOARD = { x: -8.1, z: -0.3, pad: { x: -8.1, z: 1.2, w: 2.0, d: 1.3 } };
 // Rice mill (penggilingan, ChatGPT task 15, owner's choice 20 Dec 2026): in the west strip of farm level 5, turned so
 // its product door faces the camera (south) and its hopper the field (east). x, z = the product door; the conveyor
 // runs south to the pallet, the pick-up pad (AMBIL BERAS) is south of the pallet, the drop pad (GILING) east of the
@@ -182,27 +181,26 @@ const DEFS = [
 // Unlimited upgrades (`inf`) cost base × growth^level (`first` = price of level 1 if set): ×1.15 for the ones
 // that add animals, steeper for the multipliers (feed, fertiliser, stalls). `prod` is the product they raise, `off` = 1 when the thing already exists at level 0 (the field, the stalls).
 // `max` = last level (Perluas Sawah stops when the field is as big as the biggest farm holds); `field`: needs room on the farm.
-  { id: 'farm', name: 'Perluas Farm', icon: '🚜', prices: [15, 30, 250, 1500, 5000, 3e4, 4e5, 2e7], farmUp: true, req: ['field2'], ...plaza(1, 1) },
-  { id: 'field2', name: 'Perluas Sawah', icon: '🌾', first: 20, base: 45, growth: 1.45, inf: true, max: Math.ceil((FIELD_MAX - FIELD.start) / FIELD.add), field: true, prod: 'rice', off: 1, req: [], ...plaza(1, 4), toast: 'Sawah makin luas! 🌾' },
-  { id: 'up_rice', name: 'Meja Padi', icon: '🏪', base: 50, growth: 1.85, inf: true, prod: 'rice', off: 1, req: ['field2'], ...plaza(0, 4), stall: 'rice' },
+  { id: 'farm', name: 'Perluas Farm', icon: '🚜', prices: [15, 30, 250, 1500, 5000, 3e4, 4e5, 2e7], farmUp: true, req: ['field2'], board: true },
+  { id: 'field2', name: 'Perluas Sawah', icon: '🌾', first: 20, base: 45, growth: 1.45, inf: true, max: Math.ceil((FIELD_MAX - FIELD.start) / FIELD.add), field: true, prod: 'rice', off: 1, req: [], board: true, toast: 'Sawah makin luas! 🌾' },
+  { id: 'up_rice', name: 'Meja Padi', icon: '🏪', base: 50, growth: 1.85, inf: true, prod: 'rice', off: 1, req: ['field2'], board: true, stall: 'rice' },
   { id: 'coop', name: 'Kandang Ayam', icon: '🐔', price: 45, req: ['farm'], farm: 3, x: COOP.x, z: COOP.z + 1.7, w: 3.8, d: 3.3, toast: 'Kandang ayam dibuka! Telur punya meja sendiri 🥚' },
-  { id: 'up_egg', name: 'Meja Telur', icon: '🏪', base: 140, growth: 1.85, inf: true, prod: 'egg', off: 1, req: ['coop'], ...plaza(0, 3), stall: 'egg' },
-  { id: 'bag', name: 'Tas Besar', icon: '🎒', prices: [35, 90, 200, 400, 1500, 8000, 4e4, 4e5, 3e6], info: (i) => `muat ${BAG_CAPS[i]}`, req: ['field2'], ...plaza(1, 2), toast: () => `Tas muat ${BAG_CAPS[levelOf('bag')]} barang! 🎒` },
-  // checkout: Pegawai Kasir serves lane 1 (plaza A1, the pad nearest the lanes; Kecepatan Kasir takes that spot
-  // afterwards); Tambah Kasir stands where the next lane will be (see padPlace)
-  { id: 'kasir', name: 'Pegawai Kasir', icon: '💁', price: 80, req: ['coop'], ...plaza(0, 1), toast: 'Kasir siap melayani! 💁' },
-  { id: 'kasir_spd', name: 'Kecepatan Kasir', icon: '⚡', prices: [300, 1500, 8000, 6e4, 5e5], info: (i) => `${oneDecimal(KASIR_SPEEDS[i])}× cepat`, req: ['kasir'], ...plaza(0, 1), toast: 'Kasir makin cepat! ⚡' },
+  { id: 'up_egg', name: 'Meja Telur', icon: '🏪', base: 140, growth: 1.85, inf: true, prod: 'egg', off: 1, req: ['coop'], board: true, stall: 'egg' },
+  { id: 'bag', name: 'Tas Besar', icon: '🎒', prices: [35, 90, 200, 400, 1500, 8000, 4e4, 4e5, 3e6], info: (i) => `muat ${BAG_CAPS[i]}`, req: ['field2'], board: true, toast: () => `Tas muat ${BAG_CAPS[levelOf('bag')]} barang! 🎒` },
+  // checkout: Pegawai Kasir serves lane 1; Tambah Kasir stands where the next lane will be (see padPlace)
+  { id: 'kasir', name: 'Pegawai Kasir', icon: '💁', price: 80, req: ['coop'], board: true, toast: 'Kasir siap melayani! 💁' },
+  { id: 'kasir_spd', name: 'Kecepatan Kasir', icon: '⚡', prices: [300, 1500, 8000, 6e4, 5e5], info: (i) => `${oneDecimal(KASIR_SPEEDS[i])}× cepat`, req: ['kasir'], board: true, toast: 'Kasir makin cepat! ⚡' },
   { id: 'lanes', name: 'Tambah Kasir', icon: '🛒', prices: [250, 2000, 2e4], lane: true, req: ['kasir'], x: LANES.x[1] + 0.45, z: LANES.z, w: 1.7, d: 1.7, toast: () => `Jalur kasir ${1 + levelOf('lanes')} dibuka! 🛒` },
-  { id: 'worker_field', name: 'Pegawai Sawah', icon: '👨‍🌾', price: 120, req: ['kasir'], ...plaza(2, 4), toast: 'Pegawai sawah mulai kerja! Upgrade-nya di selatan sawah 👨‍🌾' },
+  { id: 'worker_field', name: 'Pegawai Sawah', icon: '👨‍🌾', price: 120, req: ['kasir'], board: true, toast: 'Pegawai sawah mulai kerja! 👨‍🌾' },
   // up to FIELD_CREW Pegawai Sawah (owner, 20 Dec 2026: the padi came too slowly for the mill); they share the plots and
   // the speed / bag upgrades; the pad stands in the row of those upgrades, south-west of the field
   { id: 'crew_field', name: 'Tambah Pegawai Sawah', icon: '👨‍🌾', prices: [1500, 8000], crew: true, req: ['worker_field'], farm: 4, x: -12.6, z: 13.6, w: 2.2, d: 1.7,
     toast: () => `Pegawai sawah ke-${1 + levelOf('crew_field')} mulai kerja! 👨‍🌾` },
-  { id: 'shoes', name: 'Sepatu Cepat', icon: '👟', prices: [60, 150, 320], req: ['kasir'], ...plaza(2, 3), toast: 'Jalan makin cepat! 👟' },
-  { id: 'fert', name: 'Pupuk', icon: '🧪', base: 70, growth: 1.8, inf: true, prod: 'rice', req: ['worker_field'], ...plaza(1, 3), toast: 'Padi tumbuh lebih cepat! 🧪' },
-  { id: 'worker_coop', name: 'Pegawai Kandang', icon: '👷', price: 200, req: ['worker_field'], ...plaza(2, 2), toast: 'Pegawai kandang mulai kerja! 👷' },
+  { id: 'shoes', name: 'Sepatu Cepat', icon: '👟', prices: [60, 150, 320], req: ['kasir'], board: true, toast: 'Jalan makin cepat! 👟' },
+  { id: 'fert', name: 'Pupuk', icon: '🧪', base: 70, growth: 1.8, inf: true, prod: 'rice', req: ['worker_field'], board: true, toast: 'Padi tumbuh lebih cepat! 🧪' },
+  { id: 'worker_coop', name: 'Pegawai Kandang', icon: '👷', price: 200, req: ['worker_field'], board: true, toast: 'Pegawai kandang mulai kerja! 👷' },
   { id: 'cow', name: 'Peternakan Sapi', icon: '🐄', price: 300, req: ['worker_coop'], farm: 4, x: PASTURE.x + 2.2, z: PASTURE.z, w: 4.4, d: 3.6, toast: 'Peternakan sapi dibuka! Susu punya meja sendiri 🥛' },
-  { id: 'up_milk', name: 'Meja Susu', icon: '🏪', base: 350, growth: 1.75, inf: true, prod: 'milk', off: 1, req: ['cow'], ...plaza(0, 2), stall: 'milk' },
+  { id: 'up_milk', name: 'Meja Susu', icon: '🏪', base: 350, growth: 1.75, inf: true, prod: 'milk', off: 1, req: ['cow'], board: true, stall: 'milk' },
   // `capBy`: adds animals only up to what the building of that product holds (BARNS); `tier`: the building upgrade
   { id: 'more_hen', name: 'Tambah Ayam', icon: '🐔', base: 100, growth: 1.15, inf: true, prod: 'egg', capBy: 'egg', req: ['coop'], x: COOP.x - 3.0, z: 10.9, w: 2.2, d: 1.7, toast: 'Ayam bertambah! Telur makin banyak 🐔' },
   { id: 'hen_feed', name: 'Pakan Ayam', icon: '🌽', base: 120, growth: 1.8, inf: true, prod: 'egg', req: ['more_hen'], x: COOP.x, z: 10.9, w: 2.2, d: 1.7, toast: 'Ayam bertelur lebih cepat! 🌽' },
@@ -210,7 +208,7 @@ const DEFS = [
   { id: 'more_cow', name: 'Tambah Sapi', icon: '🐄', base: 350, growth: 1.15, inf: true, prod: 'milk', capBy: 'milk', req: ['cow'], x: PASTURE.x + 0.5, z: 9.6, w: 2.2, d: 1.7, toast: 'Sapi bertambah! Susu makin banyak 🐄' },
   { id: 'cow_feed', name: 'Pakan Sapi', icon: '🌾', base: 450, growth: 1.7, inf: true, prod: 'milk', req: ['more_cow'], x: PASTURE.x + 3.5, z: 9.6, w: 2.2, d: 1.7, toast: 'Sapi menghasilkan susu lebih cepat! 🌾' },
   { id: 'barn_lv', name: 'Kandang Sapi', icon: '🏠', prices: [1000, 5000, 4e4, 1.2e6], tier: 'milk', req: ['more_cow'], x: PASTURE.x + 6.5, z: 9.6, w: 2.2, d: 1.7 },
-  { id: 'worker_cow', name: 'Pegawai Sapi', icon: '🧑‍🌾', price: 450, req: ['cow'], ...plaza(2, 1), toast: 'Pegawai sapi mulai kerja! 🧑‍🌾' },
+  { id: 'worker_cow', name: 'Pegawai Sapi', icon: '🧑‍🌾', price: 450, req: ['cow'], board: true, toast: 'Pegawai sapi mulai kerja! 🧑‍🌾' },
   // worker upgrades: in a row behind their place (south of the field, of the coop's upgrade pads, of the barn's),
   // on land that farm level 4 opens
   ...workerUpgrades('field', 'sawah', { spd: [150, 600, 3000, 2e4, 2e5], bag: [100, 400, 1500, 6000, 3e4, 2e5, 1.5e6, 8e6] }, [-6.6, 13.6], [-9.6, 13.6], 4),
@@ -340,7 +338,6 @@ function nextMilestone(lv) {
   for (const m of MILESTONES) if (lv < m) return m;
   return (Math.floor(lv / 100) + 1) * 100;
 }
-const isMilestone = (lv) => milestoneCount(lv) > milestoneCount(lv - 1);
 // level as shown to the player (the field and the stalls start at level 1)
 const shownLevel = (d) => levelOf(d.id) + (d.off || 0);
 const msMult = (id) => 2 ** milestoneCount(shownLevel(DEF_BY_ID[id]));
@@ -1043,6 +1040,7 @@ function updatePopups(dt) {
 }
 let toastTimer = 0;
 function toast(text, time = 2.2) {
+  if (upg.open) return; // the list shows what was bought itself
   const el = $('toast'); el.textContent = text; el.classList.add('show'); toastTimer = time;
 }
 
@@ -1078,6 +1076,7 @@ await Promise.all([...ICON_NAMES, ...ICON_15, ...ICON_16].map(async (n) => {
 }));
 // icons ChatGPT didn't make: small SVGs in the same colours
 const SVG_ICONS = {
+  upgrade: '<rect x="5" y="5" width="54" height="54" rx="14" fill="#4cae67"/><path d="M32 13 51 33H40v17H24V33H13z" fill="#fff8e0"/>',
   truck: '<path d="M6 40h34V16H6z" fill="#e88c2e"/><path d="M6 24h34M6 32h34" stroke="#b8651a" stroke-width="2.5"/><path d="M40 40h19V28l-7-10H40z" fill="#2aa58c"/><path d="M44 22h6.5l5 7H44z" fill="#dff3f7"/><path d="M4 40h56v6H4z" fill="#1d7a68"/><circle cx="18" cy="47" r="7" fill="#33323a"/><circle cx="18" cy="47" r="3" fill="#d8d2c4"/><circle cx="48" cy="47" r="7" fill="#33323a"/><circle cx="48" cy="47" r="3" fill="#d8d2c4"/>',
 };
 await Promise.all(Object.entries(SVG_ICONS).map(async ([n, body]) => {
@@ -1293,8 +1292,8 @@ class Pad {
       const wide = W / H > 1.2;
       if (this.icon && !this.text) drawIcon(g, this.icon, W / 2, H * (timer >= 0 ? 0.4 : 0.5), S * 0.55);
       else if (wide) {
-        drawIcon(g, this.icon, W * 0.215, H * 0.4, H * 0.52);
-        line(this.text, this.icon ? W * 0.665 : W / 2, H * 0.43, H * 0.25, W * (this.icon ? 0.61 : 0.83), TXT);
+        drawIcon(g, this.icon, W * 0.2, H * 0.4, H * 0.46);
+        line(this.text, this.icon ? W * 0.67 : W / 2, H * 0.43, H * 0.25, W * (this.icon ? 0.55 : 0.83), TXT);
       } else {
         drawIcon(g, this.icon, W / 2, H * 0.27, S * 0.46);
         line(this.text, W / 2, this.icon ? H * 0.56 : H / 2, S * 0.22, W * 0.83, TXT);
@@ -1787,18 +1786,19 @@ const DIRT = [
   [4, 6.9, 7.1, 1.8, 8.2], // east of the coop, down to the barn's upgrades
   [4, 12.15, 9.6, 12.3, 2.1], // barn upgrades
   [4, PASTURE.x + 3.5, 12.1, 6.6, 2.1], // barn worker upgrades
-  [1, -9.6, -4.75, 3.0, 10.2], // upgrade plaza: column B (Perluas Farm, Tas Besar, Pupuk, Perluas Sawah)
-  [1, -6.6, -0.95, 3.0, 2.6], // ...Meja Padi
+  [1, -9.6, -4.75, 3.0, 10.2], // north-west plaza (Papan Upgrade at its south end, the rest kept for the Toko Olahan)
+  [1, -6.6, -0.95, 3.0, 2.6],
+  [1, UPGRADE_BOARD.pad.x, 1.0, 3.6, 2.7], // the pad of Papan Upgrade
   [1, -8.1, -0.95, 3.0, 2.6], // ...between them (to the rice shelf)
-  [3, -6.6, -5.6, 3.0, 8.4], // ...the rest of column A (Pegawai Kasir, Meja Susu, Meja Telur)
-  [3, -12.6, -4.75, 2.8, 10.2], // ...column C
+  [3, -6.6, -5.6, 3.0, 8.4], // ...its east part
+  [3, -12.6, -4.75, 2.8, 10.2], // ...its west part
   [1, -2.2, -5.7, 5.6, 10.6], // market: behind the rice shelf, checkout lane 1, up to the gate
   [3, 2.65, -5.7, 5.1, 10.6], // ...lanes 2-4, behind the egg shelf
   [4, 5.6, -1.9, 2.8, 3.0], // ...behind the milk shelf
   [1, gateX(GATES.in), -10.9, 2.4, 2.6], // the way in
   [1, gateX(GATES.out), -10.6, 2.4, 3.2], // the way out
   [5, -15.3, 6.2, 3.6, 21.4], // rice mill yard, its pallet and the row of its upgrades
-  [5, -13.6, -0.2, 2.6, 2.6], // ...the GILING pad, joined to plaza column C
+  [5, -13.6, -0.2, 2.6, 2.6], // ...the GILING pad, joined to the plaza
   [6, 15.6, -5.7, 10.8, 9.4], // cheese factory: the building, its pallet, AMBIL KEJU, OLAH and its two rows of upgrades
   [4, 6.0, -5.6, 3.6, 6.0], // to the order truck, east of checkout 4
   [4, 8.9, -8.6, 5.6, 4.7], // ...its pad ISI TRUK, the order board and the truck
@@ -4317,12 +4317,13 @@ function applyUnlock(id, animate) {
 }
 const PRODUCT_NAMES = { rice: 'padi', beras: 'beras', egg: 'telur', milk: 'susu', keju: 'keju' };
 const PRODUCT_SPOTS = { rice: () => fieldCenter.clone().setY(0.5), beras: () => mill.labelPos(-1.5).clone(), keju: () => creamery.labelPos(-1.5).clone(), egg: () => barns.egg.labelPos(-1.5).clone(), milk: () => barns.milk.labelPos(-1.5).clone() };
-function completeUnlock(d) {
+// `n` levels at once (from the Papan Upgrade; the pads buy one)
+function completeUnlock(d, n = 1) {
   const firstTime = levelOf(d.id) === 0;
   // Meja Keju opens at the level Meja Susu has then: half the milk moves to it, and at level 1 it would sell that half
   // for less than the milk shelf did (cheese ×3, a milk shelf at Lv 10 ×7)
   if (d.id === 'creamery' && firstTime) state.levels.up_keju = Math.max(levelOf('up_keju'), levelOf('up_milk'));
-  state.levels[d.id] = levelOf(d.id) + 1;
+  state.levels[d.id] = levelOf(d.id) + n;
   state.paid[d.id] = 0;
   const pad = buyPads.get(d.id);
   if (pad && isVisible(d) && pad.place === padPlace(d)) {
@@ -4332,7 +4333,7 @@ function completeUnlock(d) {
   if (firstTime || d.prices || d.inf) applyUnlock(d.id, true);
   refreshPads(true);
   for (const p of buyPads.values()) redrawPad(p); // e.g. "Kandang penuh" after Tambah Ayam or a building upgrade
-  const at = padPlace(d), lv = shownLevel(d);
+  const at = d.x === undefined ? { x: player.pos.x, z: player.pos.z } : padPlace(d), lv = shownLevel(d);
   if (d.inf && !firstTime) { sfx('level'); popup(`Lv ${lv}!`, new V3(at.x, 1, at.z)); }
   else { sfx('unlock'); burst(new V3(at.x, 0.5, at.z)); }
   if (d.farmUp) { /* toast when the new land shows (updateFarmAnim) */ }
@@ -4344,10 +4345,10 @@ function completeUnlock(d) {
     toast(`${t.name}! ${d.plantTier === 'mill' ? 'Giling' : 'Olah'} ${oneDecimal(t.speed)}× lebih cepat ${ICONS[c.item]}🎉`, 3.2);
   } else if (d.capBy && isFull(d) && levelOf(d.id) < maxLevel(d)) {
     toast(`Kandang penuh! Upgrade kandang supaya muat lebih banyak ${BARNS[d.capBy].unit} 🏠`, 3.2);
-  } else if (d.inf && isMilestone(lv)) {
+  } else if (d.inf && milestoneCount(lv) > milestoneCount(lv - n)) {
     sfx('unlock');
     burst(PRODUCT_SPOTS[d.prod]());
-    toast(`${d.name} Lv ${lv}! Produksi ${PRODUCT_NAMES[d.prod]} ×2 🎉`, 3);
+    toast(`${d.name} Lv ${lv}! Produksi ${PRODUCT_NAMES[d.prod]} ×${2 ** (milestoneCount(lv) - milestoneCount(lv - n))} 🎉`, 3);
   } else if (d.stall && lv <= STALL_LEVELS.length) {
     const t = stallTier(lv);
     toast(`${d.name} Lv ${lv}! ${t.name ? t.name + ' · ' : ''}Muat ${t.cap}, pembeli makin ramai ⭐`, 3);
@@ -4356,6 +4357,161 @@ function completeUnlock(d) {
   } else if ((firstTime || !d.inf) && d.toast) toast(typeof d.toast === 'function' ? d.toast() : d.toast);
   if (!d.inf && DEFS.every((x) => x.inf || levelOf(x.id) >= maxLevel(x))) setTimeout(() => toast('Semua sudah terbuka! Terus tingkatkan produksimu! 🎉', 4), 2500);
   save();
+}
+
+let hold = null; // what holds the farm up now (see Yang menghambat)
+// ================= Papan Upgrade =================
+// One board north of the field with every upgrade in a list (owner, 26 Dec 2026; it replaced the 13 pads of the old plaza,
+// `board` in DEFS). Standing on its pad opens the list; the pads next to the buildings still work, both change the same
+// levels. Each row shows the income before → after and how soon the price is earned back. The board itself is made here
+// until the `upgrade_board` model (task 18) comes. New buildings are bought on their own land, not here.
+const upg = { open: false, armed: true, mult: 1, tab: 'all', rows: new Map(), order: [], sortT: 0, drawT: 0, seen: new Set(), pad: null, el: $('upgrades'), list: $('upgradeList') };
+const BUILDINGS = new Set(['coop', 'cow', 'mill', 'creamery', 'truck']);
+const listed = (d) => !BUILDINGS.has(d.id) && levelOf(d.id) < maxLevel(d) && d.req.every((r) => levelOf(r) > 0) && (!d.farm || farmLevel() >= d.farm);
+const WORKER_GROUP = { field: 'rice', mill: 'rice', coop: 'egg', cow: 'milk', creamery: 'keju' };
+const TIER_GROUP = { egg: 'egg', milk: 'milk', mill: 'rice', creamery: 'keju' };
+function upgradeGroup(d) {
+  if (d.prod) return d.prod === 'beras' ? 'rice' : d.prod;
+  if (d.tier || d.plantTier) return TIER_GROUP[d.tier || d.plantTier];
+  return WORKER_GROUP[d.worker || d.id.split('_')[1]] || 'other';
+}
+const TABS = [['all', null], ['rice', () => (milled() ? 'rice_sack' : 'rice')], ['egg', () => 'egg'], ['milk', () => 'milk'], ['keju', () => 'cheese'], ['other', () => 'bag']];
+const WHO = { field: 'Sawah', coop: 'Kandang', cow: 'Sapi' };
+const upgradeName = (d) => (d.worker && WHO[d.worker] ? `${d.name} ${WHO[d.worker]}` : d.name);
+// what n levels of an upgrade cost and bring: n = as many as asked for (Maks: as many as the money pays for, at least one),
+// stopped by the last level or by something that has to come first (`isLocked`)
+function offerOf(d, mult) {
+  const L0 = levelOf(d.id), had = d.id in state.levels, before = totalProduction();
+  const most = d.farmUp ? 1 : mult === 'max' ? 1000 : mult; // Perluas Farm one at a time: each has its own scene
+  let n = 0, cost = 0;
+  while (n < most && levelOf(d.id) < maxLevel(d) && !isLocked(d)) {
+    const p = priceOf(d) - (n ? 0 : state.paid[d.id] || 0);
+    if (mult === 'max' && n && cost + p > state.money) break;
+    cost += p; n++;
+    state.levels[d.id] = L0 + n;
+  }
+  const gain = n ? totalProduction() - before : 0;
+  if (had) state.levels[d.id] = L0; else delete state.levels[d.id];
+  return { n, cost: Math.max(0, cost), before, gain: gain > before * 1e-12 ? gain : 0, L0, L1: L0 + n };
+}
+function effectOf(d, o) {
+  const { L0, L1 } = o;
+  if (d.info) return [d.info(L0), d.info(L1)];
+  if (d.farmUp) return ['', FARM_LEVELS[L1].note];
+  if (d.id === 'shoes') return [`${oneDecimal(SPEEDS[L0] / SPEEDS[0])}× cepat`, `${oneDecimal(SPEEDS[L1] / SPEEDS[0])}× cepat`];
+  if (d.lane) return [`${1 + L0} kasir`, `${1 + L1} kasir`];
+  if (d.crew) return [`${1 + L0} pegawai`, `${1 + L1} pegawai`];
+  if (d.tier) { const b = BARNS[d.tier]; return [`muat ${b.tiers[L0].cap}`, `muat ${b.tiers[L1].cap} ${b.unit}`]; }
+  if (d.plantTier) { const t = PLANT_TIERS[d.plantTier]; return [t[L0].name, t[L1].name]; }
+  if (d.id === 'kasir') return ['', 'Kasir 1 dilayani pegawai'];
+  if (d.id === 'worker_truck') return ['', 'Membantu mengisi truk'];
+  if (d.id.startsWith('worker_')) return ['', 'Barang diantar otomatis'];
+  return null;
+}
+const lasts = (s) => (s < 1 ? '1 dtk' : s < 60 ? `${Math.round(s)} dtk` : s < 3600 ? `${Math.round(s / 60)} mnt` : s < 86400 ? `${oneDecimal(s / 3600)} jam` : `${fmt(s / 86400)} hari`);
+const iconImg = (n) => `<img src="${ICON_IMG[n]?.src || ''}" alt="">`;
+function setHtml(el, html) { if (el._h !== html) { el._h = html; el.innerHTML = html; } }
+function upgradeRow(d) {
+  let r = upg.rows.get(d.id);
+  if (r) return r;
+  const el = document.createElement('div'); el.className = 'up';
+  el.innerHTML = `${iconImg(padIcon(d))}<div class="tx"><div class="tag"></div><div class="nm"></div><div class="ef"></div><div class="pb"></div></div><button type="button"></button>`;
+  const [tx, btn] = [el.children[1], el.children[2]];
+  r = { d, el, tag: tx.children[0], name: tx.children[1], ef: tx.children[2], pb: tx.children[3], btn };
+  btn.addEventListener('click', () => buyUpgrade(d));
+  upg.rows.set(d.id, r);
+  return r;
+}
+// draw the list; `sort`: put the best first again (not while someone is tapping, so no button moves under the finger)
+function drawUpgrades(sort) {
+  const defs = DEFS.filter((d) => listed(d) && (upg.tab === 'all' || upgradeGroup(d) === upg.tab));
+  const offers = new Map(DEFS.filter(listed).map((d) => [d.id, offerOf(d, upg.mult)]));
+  const back = (o) => (o.gain > 0 ? o.cost / o.gain : Infinity);
+  // the quickest to pay back, of everything (also of the tabs not shown); one the money is enough for if there is any
+  let best = null;
+  for (const can of [true, false]) for (const [id, o] of offers) if (!best || (!best.can === !can && back(o) < back(best.o))) if (o.gain > 0 && (o.cost <= state.money) === can) best = { id, o, can };
+  const fixes = new Set(hold?.fix || []);
+  if (sort) {
+    const rank = (d) => { const o = offers.get(d.id); return !o.n ? 1e300 : fixes.has(d.id) ? -1 : d.id === best?.id ? -2 : o.gain > 0 ? back(o) : o.cost / Math.max(1, o.before) + 60; };
+    upg.order = defs.map((d) => [d.id, rank(d)]).sort((a, b) => a[1] - b[1]).map(([id]) => id);
+  }
+  const ids = defs.map((d) => d.id), order = [...upg.order.filter((id) => ids.includes(id)), ...ids.filter((id) => !upg.order.includes(id))];
+  const els = order.map((id) => upgradeRow(DEF_BY_ID[id]).el);
+  if (els.length !== upg.list.children.length || els.some((e, i) => upg.list.children[i] !== e)) upg.list.replaceChildren(...els);
+  for (const id of order) {
+    const d = DEF_BY_ID[id], r = upg.rows.get(id), o = offers.get(id), off = d.off || (d.info || d.tier || d.plantTier || d.farmUp || d.crew || d.lane ? 1 : 0);
+    setHtml(r.tag, (id === best?.id ? '<span class="best">paling cepat balik modal</span>' : '') + (fixes.has(id) ? `<span class="fix">${hold.tag}</span>` : ''));
+    setHtml(r.name, `${upgradeName(d)} <small>${o.L0 + off ? `Lv ${o.L0 + off}` : 'Baru'}${o.n && o.L0 + off ? ` → ${o.L1 + off}` : ''}</small>`);
+    const e = o.n ? effectOf(d, o) : null, parts = [];
+    if (!o.n) parts.push(padSub(d));
+    if (e) parts.push(e[0] ? `${e[0]} → <b>${e[1]}</b>` : `<b>${e[1]}</b>`);
+    if (o.gain > 0) {
+      const a = fmt(o.before), z = fmt(o.before + o.gain); // too small to see in the total: only what it adds
+      parts.push(a === z ? `<b>naik +${fmt(o.gain)}</b>/dtk` : `+${a} → <b>+${z}</b>/dtk`);
+    }
+    setHtml(r.ef, parts.join('<br>'));
+    setHtml(r.pb, o.gain > 0 ? `balik modal ${lasts(o.cost / o.gain)}` : '');
+    const ok = o.n > 0 && state.money >= o.cost;
+    r.btn.disabled = !ok; r.offer = o;
+    setHtml(r.btn, o.n ? `${fmt(Math.ceil(o.cost))}${upg.mult !== 1 ? `<small>${o.n} level</small>` : ''}` : iconImg('lock'));
+  }
+  for (const b of $('upgradeMult').children) b.classList.toggle('on', b.dataset.m === String(upg.mult));
+  const tabs = TABS.filter(([k]) => k === 'all' || DEFS.some((d) => listed(d) && upgradeGroup(d) === k));
+  setHtml($('upgradeTabs'), tabs.map(([k, ic]) => `<button type="button" data-t="${k}" class="${k === upg.tab ? 'on' : ''}">${ic ? iconImg(ic()) : 'Semua'}</button>`).join(''));
+  for (const d of DEFS) if (listed(d)) upg.seen.add(d.id + levelOf(d.id));
+}
+function buyUpgrade(d) {
+  if (!listed(d) || farmAnim) return;
+  // counted again, the level may have changed since the row was drawn; Maks: never more levels than the button said
+  const shown = upg.rows.get(d.id)?.offer, o = offerOf(d, upg.mult === 'max' && shown?.n ? shown.n : upg.mult);
+  if (!o.n || state.money < o.cost) { drawUpgrades(false); return; }
+  state.money -= o.cost;
+  completeUnlock(d, o.n);
+  sfx('cash');
+  upg.sortT = 2.5;
+  const el = upg.rows.get(d.id).el; el.classList.remove('bought'); void el.offsetWidth; el.classList.add('bought');
+  if (d.farmUp) closeUpgrades(); // show the new land
+  else drawUpgrades(false);
+}
+function openUpgrades() {
+  if (upg.open || farmAnim) return;
+  upg.open = true; upg.sortT = 0; upg.drawT = 0.4;
+  upg.el.classList.remove('hidden'); document.body.classList.add('shopping');
+  upg.list.scrollTop = 0;
+  drawUpgrades(true);
+  sfx('pop');
+}
+function closeUpgrades() {
+  if (!upg.open) return;
+  upg.open = false; upg.el.classList.add('hidden'); document.body.classList.remove('shopping');
+}
+$('upgradeClose').addEventListener('click', closeUpgrades);
+$('upgradeMult').addEventListener('click', (e) => { const m = e.target.closest('button')?.dataset.m; if (!m) return; upg.mult = m === 'max' ? m : +m; upg.list.scrollTop = 0; drawUpgrades(true); });
+$('upgradeTabs').addEventListener('click', (e) => { const t = e.target.closest('button')?.dataset.t; if (!t) return; upg.tab = t; upg.list.scrollTop = 0; drawUpgrades(true); });
+upg.list.addEventListener('pointerdown', () => { upg.sortT = Math.max(upg.sortT, 2.5); });
+function updateUpgrades(dt) {
+  const on = upg.pad.contains(player.pos);
+  upg.pad.setActive(on);
+  upg.pad.setTimer(on && !upg.open && upg.armed ? clamp(stillT / PICK_STILL, 0, 1) : null);
+  if (!on) { upg.armed = true; closeUpgrades(); } // walked away
+  else if (upg.armed && stillT >= PICK_STILL && !farmAnim) { upg.armed = false; openUpgrades(); }
+  if (!upg.open) return;
+  upg.sortT -= dt; upg.drawT -= dt;
+  if (upg.drawT <= 0) { upg.drawT = 0.4; drawUpgrades(upg.sortT <= 0 && upg.list.scrollTop < 8); }
+}
+// something new on the board that the money is enough for and that was not there when it was last open: for the arrow
+const newOnBoard = () => DEFS.some((d) => d.board && listed(d) && !(d.inf && levelOf(d.id) > 0) && !isLocked(d) && !upg.seen.has(d.id + levelOf(d.id)) && state.money >= priceOf(d) - (state.paid[d.id] || 0));
+function buildUpgradeBoard() {
+  const g = new THREE.Group(); g.position.set(UPGRADE_BOARD.x, 0, UPGRADE_BOARD.z); scene.add(g);
+  for (const x of [-1.35, 1.35]) g.add(at(boxM(0.16, 2.1, 0.16, 0x8a4f28), x, 1.05, 0));
+  g.add(at(boxM(2.7, 1.5, 0.1, FENCE_WOOD), 0, 1.3, 0));
+  const roof = at(boxM(3.1, 0.14, 0.62, 0xd84a3c), 0, 2.24, 0.04); roof.rotation.x = 0.3; g.add(roof);
+  const { c, g: x, W, H } = boardCanvas(2.5 / 1.35, '#0f4a38', '#FFF0CA');
+  fitFont(x, 'PAPAN UPGRADE', H * 0.2, W * 0.86); outlined(x, 'PAPAN UPGRADE', W / 2, H * 0.19, '#FFF9E7', '#0a2f24', H * 0.01);
+  ['farm', 'fertilizer', 'bag', 'stall', 'shoes', 'cashier'].forEach((n, i) => drawIcon(x, n, W * (0.22 + 0.28 * (i % 3)), H * (0.45 + 0.3 * Math.floor(i / 3)), H * 0.29));
+  const face = new THREE.Mesh(new THREE.PlaneGeometry(2.5, 1.35), boardMat(boardTexture(c))); face.position.set(0, 1.3, 0.06); g.add(face);
+  colliders.push({ x0: UPGRADE_BOARD.x - 1.45, x1: UPGRADE_BOARD.x + 1.45, z0: UPGRADE_BOARD.z - 0.12, z1: UPGRADE_BOARD.z + 0.12 });
+  upg.pad = new Pad({ ...UPGRADE_BOARD.pad, icon: 'upgrade', text: 'UPGRADE' });
 }
 
 // confetti burst
@@ -4408,6 +4564,10 @@ function guideTarget() {
     }
   }
   if (best) return { pos: new V3(best.x, 0, best.z), pad: best };
+  if (newOnBoard()) {
+    if (!state.seenBoard) { state.seenBoard = true; toast('Uangmu cukup! Buka Papan Upgrade untuk membeli ⬆️', 3.2); }
+    return { pos: new V3(upg.pad.x, 0, upg.pad.z), pad: upg.pad };
+  }
   const st = player.stack;
   const nearest = (pads) => {
     let b = null, d0 = 1e9;
@@ -4468,7 +4628,7 @@ const joyEl = $('joy'), knobEl = $('joyKnob');
 const joy = { active: false, id: null, ox: 0, oy: 0, dx: 0, dy: 0 };
 const JOY_R = 50;
 addEventListener('pointerdown', (e) => {
-  if (e.target.closest('#buttons, #menu, #pick')) return;
+  if (e.target.closest('#buttons, #menu, #pick, #upgrades .sheet')) return;
   unlockAudio();
   Object.assign(joy, { active: true, id: e.pointerId, ox: e.clientX, oy: e.clientY, dx: 0, dy: 0 });
   joyEl.style.display = 'block'; joyEl.style.left = e.clientX + 'px'; joyEl.style.top = e.clientY + 'px';
@@ -4745,6 +4905,7 @@ $('btnReset').addEventListener('click', (e) => {
 buildWorld();
 { const f = FARM_LEVELS[farmLevel() - 1]; setFence(f.x0, f.x1, f.z1); showLand(farmLevel(), false); }
 syncField(false);
+buildUpgradeBoard();
 stalls.rice = new Stall('rice', false);
 await checkoutLoad;
 for (let i = 0; i < laneCount(); i++) lanes.push(new Lane(i, false));
@@ -4780,7 +4941,7 @@ loadCritters(flowerSpots).catch((e) => console.warn('birds and butterflies not l
 loadFarmPlants().catch((e) => console.warn('farm plants not loaded', e));
 
 // for automated checks only: index.html?debug exposes the game objects
-if (new URLSearchParams(location.search).has('debug')) window.PJ = { THREE, makeItem, makeBuyer, dropPerson, animatePerson, get buyerKit() { return buyerKit; }, scene, camera, renderer, sun, payToWallet, DEFS, STALL_TYPES, BARNS, LANES, FIELD, FARM_LEVELS, GATES, plots, fieldMeshes, plotStage, plotProgress, updatePlots, get growTime() { return growTime; }, player, customers, lanes, workers, stalls, barns, get mill() { return mill; }, get creamery() { return creamery; }, get truck() { return truck; }, ORDER, DOCK, CREAMERY_STEP, PLANT_TIERS, CREAMERY, CREAMERY_TIERS, applyUnlock, MILL, MILL_TIERS, PRODUCERS, itemValue, productionOf, totalProduction, state, setHero, village, traffic, walkers, props, critters, farmPlants,
+if (new URLSearchParams(location.search).has('debug')) window.PJ = { THREE, makeItem, makeBuyer, dropPerson, animatePerson, get buyerKit() { return buyerKit; }, scene, camera, renderer, sun, payToWallet, DEFS, STALL_TYPES, BARNS, LANES, FIELD, FARM_LEVELS, GATES, plots, fieldMeshes, plotStage, plotProgress, updatePlots, get growTime() { return growTime; }, player, customers, lanes, workers, stalls, barns, get mill() { return mill; }, get creamery() { return creamery; }, get truck() { return truck; }, upg, offerOf, buyUpgrade, openUpgrades, closeUpgrades, drawUpgrades, completeUnlock, listed, fmt, ORDER, DOCK, CREAMERY_STEP, PLANT_TIERS, CREAMERY, CREAMERY_TIERS, applyUnlock, MILL, MILL_TIERS, PRODUCERS, itemValue, productionOf, totalProduction, state, setHero, village, traffic, walkers, props, critters, farmPlants,
   layout: { DIRT, LANE_PLACES, HALL, ROAD_Z, SIDEWALK_Z, COOP, PASTURE, FIELD, FIELD_MAX, fieldSlot, FENCE_X0_MIN, VILLAGE_FRONT, VILLAGE_SPEC, VILLAGE_PAL, isLocked, isVisible, levelOf } };
 
 // ================= Main loop =================
@@ -4812,6 +4973,7 @@ function step(dt) {
   updateDirt(dt);
   updateConfetti(dt);
   updatePads(dt);
+  updateUpgrades(dt);
   updateGuide(dt);
   updateCamera(dt);
   updatePopups(dt);
