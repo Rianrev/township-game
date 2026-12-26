@@ -361,12 +361,14 @@ function workerUnits(kind, i = workerLevel(kind)) {
   return n && (f >= 4 ? n + 2 : f === 3 ? n + 1 : n);
 }
 // golden drones and UFOs: what they bring sells for more. Padi goes to the mill, so Pegawai Sawah's counts for the beras too
-const workerBonus = (kind) => 1 + (levelOf('worker_' + kind) ? WORKER_LEVELS[workerLevel(kind)][2] || 0 : 0);
+// The truck's reward gets 70% of it (owner, 26 Dec 2026): at Farm Lv9 the orders brought up to half of all money.
+const moreMoney = (kind, i) => (WORKER_LEVELS[i][2] || 0) * (kind === 'truck' ? 0.7 : 1);
+const workerBonus = (kind) => 1 + (levelOf('worker_' + kind) ? moreMoney(kind, workerLevel(kind)) : 0);
 const BROUGHT_BY = { rice: ['field'], beras: ['field', 'mill'], egg: ['coop'], milk: ['cow'], keju: ['creamery'], kue: ['bakery'] };
 // what changes from level a + 1 to b + 1, as [before, after] for the pads and the Papan Upgrade
 function workerChange(kind, a, b) {
   const f = formOf(b), [v0, c0] = [WORKER_LEVELS[a][0], workerCap(kind, a)], [v1, c1] = [WORKER_LEVELS[b][0], workerCap(kind, b)];
-  const more = (i) => { const m = WORKER_LEVELS[i][2] || 0; return `${kind === 'truck' ? 'hadiah' : 'harga jual'} ${m === 1 ? '2×' : `+${100 * m}%`}`; };
+  const more = (i) => { const m = moreMoney(kind, i); return `${kind === 'truck' ? 'hadiah' : 'harga jual'} ${m === 1 ? '2×' : `+${Math.round(100 * m)}%`}`; };
   if (f !== formOf(a)) return ['', `jadi ${formSpec(kind, f).name} · ${WORKER_LEVELS[b][2] ? more(b) : `muat ${workerUnits(kind, b) > workerCrew(kind) ? `${workerUnits(kind, b)} × ` : ''}${c1}`}`];
   if (WORKER_LEVELS[b][2]) return [more(a), more(b)];
   if (c1 !== c0) return [`muat ${c0}`, `muat ${c1}`];
@@ -4858,17 +4860,23 @@ const customers = [];
 function unlockedCount() { return DEFS.reduce((s, d) => s + (state.levels[d.id] || 0), 0); }
 // Every product is as likely as any other, and so is the shelf they go to first (owner, 26 Dec 2026: they always came to the padi
 // or beras first, and more often the fuller its shelf was, so the player only carried that). The racks of the Toko Olahan
-// are one stop. They may queue at an empty shelf as long as it takes (owner): filling it is the player's work.
+// are one stop. They may queue at an empty shelf as long as it takes (owner): filling it is the player's work. A shelf that is
+// empty with EMPTY_QUEUE of them in front of it gets no more; null: that goes for every shelf.
+const EMPTY_QUEUE = 6, CROWD = 1.5;
+const hasStock = (o) => o.stall.table.count > 0;
+const goingTo = (st) => customers.filter((c) => (c.state === 'enter' || c.state === 'shop') && c.list[c.li].stall === st).length;
 function shoppingList(u) {
   const mix = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = randInt(0, i); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-  const pool = mix(stallList()), picked = pool.slice(0, randInt(1, Math.min(3, pool.length)));
+  const pool = mix(stallList().filter((s) => s.table.count > 0 || goingTo(s) < EMPTY_QUEUE));
+  if (!pool.length) return null;
+  const picked = pool.slice(0, randInt(1, Math.min(3, pool.length)));
   const stops = mix([picked.filter((s) => s.rack), ...picked.filter((s) => !s.rack).map((s) => [s])]);
   return stops.flat().map((stall) => ({ stall, want: stall.maxWant(u), got: 0 }));
 }
 class Customer {
-  constructor(u) {
+  constructor(u, list) {
     this.person = makeBuyer();
-    this.list = shoppingList(u);
+    this.list = list;
     this.want = this.list.reduce((s, e) => s + e.want, 0);
     this.li = 0; this.visited = new Set();
     this.pos = new V3(-22, 0, SIDEWALK_Z - 0.25); // along the pavement (cars use the road)
@@ -4882,6 +4890,7 @@ class Customer {
     scene.add(this.person.root);
   }
   get basket() { return this.stack.count + this.stack.incoming; }
+  get stuck() { return this.state === 'shop' && !this.list.some((o) => o.got < o.want && hasStock(o)); } // everything they still want is out
   update(dt) {
     let r = { speed: 0, dx: 0, dz: 0 };
     if (this.path.length && this.state === 'leave' && this.pos.z < FENCE.z0 && truck?.stops(this.pos.x, 1)) { /* wait for the order truck */ }
@@ -5021,17 +5030,21 @@ class Customer {
     customers.splice(customers.indexOf(this), 1);
   }
 }
-// more buyers with more checkout lanes and bigger stalls (each stall level lets a few more in)
+// more buyers with more checkout lanes and bigger stalls (each stall level lets a few more in). Those who wait for something that
+// is out do not count, or one empty shelf would keep everybody away from the full ones; but never more than CROWD times the
+// limit, so nobody can fill the farm with buyers by leaving them alone (owner, 26 Dec 2026).
 let spawnT = 1;
 function updateCustomers(dt) {
   const u = unlockedCount(), all = stallList();
   const cap = Math.min(2 + 5 * lanes.length, 1 + all.reduce((s, st) => s + st.stats.queue, 0));
   spawnT -= dt;
-  if (spawnT <= 0 && customers.filter((c) => c.state !== 'leave').length < cap) {
+  const here = spawnT <= 0 ? customers.filter((c) => c.state !== 'leave') : [];
+  const list = spawnT <= 0 && here.length < Math.round(cap * CROWD) && here.filter((c) => !c.stuck).length < cap && shoppingList(u);
+  if (list) {
     // as often as every stall used to bring its own buyers, but each buyer now visits (m + 1) / 2 shelves
     const perSec = all.reduce((s, st) => s + 1 / (Math.max(1.1, 3.4 - u * 0.12) * st.stats.rate), 0);
     spawnT = (Math.min(3, all.length) + 1) / 2 / perSec * rand(0.8, 1.2);
-    customers.push(new Customer(u));
+    customers.push(new Customer(u, list));
   }
   for (const l of lanes) l.update(dt);
   for (let i = customers.length - 1; i >= 0; i--) customers[i].update(dt);
