@@ -48,6 +48,8 @@ Gambar: `preview/33_usulan_truk_papan_denah.jpg`, `preview/33_usulan_truk_papan_
     otomatis masuk daftar. `offerOf(d, n)` menghitung harga dan kenaikan. Maks tidak pernah menarik lebih dari yang tertulis di tombol.
     Papan (`buildUpgradeBoard`) sementara dari kode, menunggu model `upgrade_board` (tugas 18). Gambar: `preview/35_papan_upgrade.jpg`.
 - **Hambatan**: satu pesan di bawah layar setelah ±20 detik, dan tanda pada upgrade-nya di papan. Label jumlah + produksi digabung.
+  - **NOMOR 3 TERPASANG**: bagian "Yang menghambat" (`holdChecks`, angka di `HOLD`) dan `tidyLabels` (urutan penting di `LABEL_RANK`; yang
+    bertabrakan disembunyikan, gelembung pembeli naik dulu). PENUH menyatu dengan label pemain. Gambar: `preview/36_hambatan_label.jpg`.
 
 ## Urutan kerja berikutnya (dibahas 26 Des 2026)
 Kata pemilik: Cadangan simpanan nanti saja; Toko Olahan menunggu model ChatGPT; Papan Upgrade (versi pintar) dan Dapur Kue dulu; pesan "yang

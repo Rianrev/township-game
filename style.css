@@ -68,21 +68,19 @@ html, body {
   text-shadow: 0 2px 0 rgba(0,0,0,.5), 0 0 4px rgba(0,0,0,.4);
 }
 .lbl img.ic { height: 1.35em; width: 1.35em; vertical-align: -0.35em; }
-.lbl.max { color: #FFE26E; font-size: 22px; -webkit-text-stroke: 1px #25414A; }
+.lbl.under { opacity: 0 !important; }
+.lbl:not(.pop) { transition: opacity .15s; }
 .lbl.pop { animation: rise 1s ease-out forwards; color: #b6ff7a; }
 @keyframes rise { to { transform: translate(-50%, -220%); opacity: 0; } }
 .lbl.rate {
   background: #234C45; color: #D1EBC4; border-radius: 999px; padding: 2px 10px; font-size: 15px;
   text-shadow: 0 1px 0 rgba(0,0,0,.5);
 }
-.lbl.count {
-  background: rgba(255,255,255,.92); color: #6b3a12; border-radius: 12px; padding: 2px 12px; font-size: 20px;
-  text-shadow: none; box-shadow: 0 3px 0 rgba(0,0,0,.25); border: 2px solid #f2c230;
-}
 .lbl.carry {
   background: #234C45; color: #FFF8E4; border-radius: 999px; padding: 1px 10px; font-size: 15px;
   text-shadow: none;
 }
+.lbl.carry.full { background: #b5471f; color: #fff3c4; }
 .lbl.badge {
   background: #fff; color: #333; border-radius: 10px; padding: 2px 8px; font-size: 15px;
   text-shadow: none; box-shadow: 0 2px 0 rgba(0,0,0,.25);
@@ -215,3 +213,14 @@ html, body {
 .up.bought { animation: bought .6s; }
 @keyframes bought { 20% { background: #d3f0c4; } }
 .shopping #hint, .shopping #truckCard { display: none; }
+/* what holds the farm up (setHold) */
+#holdUp {
+  position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(env(safe-area-inset-bottom) + 14px); z-index: 5; pointer-events: none;
+  width: min(400px, calc(100vw - 20px)); display: flex; align-items: center; background: #fff4d6; color: #5a3300;
+  border: 3px solid #f0a030; border-radius: 14px; font: 400 14px/1.35 "Poppins", "Trebuchet MS", sans-serif; box-shadow: 0 3px 0 rgba(0,0,0,.2);
+}
+#holdUp.hidden, .shopping #holdUp { display: none; }
+#holdText { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; padding: 6px 0 6px 12px; }
+#holdText img { width: 34px; height: 34px; object-fit: contain; }
+#holdText .why { font-weight: 700; font-size: 15px; }
+#holdClose { pointer-events: auto; width: 44px; height: 44px; border: 0; background: none; color: #8a5a20; font-size: 17px; cursor: pointer; }

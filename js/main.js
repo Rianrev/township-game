@@ -960,6 +960,7 @@ function setLabelText(el, t) {
   el._t = t;
   const safe = t.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
   el.innerHTML = safe.replace(EMOJI_RE, (e) => (ICON_IMG[EMOJI_ICON[e]] ? `<img class="ic" src="${ICON_IMG[EMOJI_ICON[e]].src}" alt="">` : e));
+  el._w = 0; // measured again in tidyLabels
 }
 function makeLabel(cls, text) {
   const el = document.createElement('div');
@@ -972,8 +973,34 @@ function placeLabel(el, pos) {
   _proj.copy(pos).project(camera);
   if (_proj.z > 1) { el.style.display = 'none'; return; }
   el.style.display = '';
-  el.style.left = ((_proj.x * 0.5 + 0.5) * innerWidth).toFixed(1) + 'px';
-  el.style.top = ((-_proj.y * 0.5 + 0.5) * innerHeight).toFixed(1) + 'px';
+  el._x = (_proj.x * 0.5 + 0.5) * innerWidth; el._y = (-_proj.y * 0.5 + 0.5) * innerHeight;
+  el.style.left = el._x.toFixed(1) + 'px';
+  el.style.top = el._y.toFixed(1) + 'px';
+}
+// Labels never lie on top of each other (owner, 26 Dec 2026): in order of importance each one keeps its place if it is free;
+// a buyer's badge may move up above another one, the others are hidden until there is room again.
+const LABEL_RANK = { me: 0, badge: 1, rate: 2, stock: 3, carry: 4 };
+const labelRank = (el) => LABEL_RANK[el.classList.contains('me') ? 'me' : el.classList.contains('badge') ? 'badge' : el.classList.contains('rate') ? 'rate' : el.classList.contains('stock') ? 'stock' : 'carry'];
+function tidyLabels() {
+  const all = [];
+  for (const el of labelsEl.children) {
+    if (el.style.display === 'none' || el.classList.contains('pop') || el._x === undefined) continue;
+    if (el._x < -120 || el._x > innerWidth + 120 || el._y < -20 || el._y > innerHeight + 60) continue;
+    if (!el._w) { el._w = el.offsetWidth; el._h = el.offsetHeight; el._rank = labelRank(el); }
+    all.push(el);
+  }
+  all.sort((a, b) => a._rank - b._rank || (a._under ? 1 : 0) - (b._under ? 1 : 0));
+  const kept = [];
+  for (const el of all) {
+    const pad = el._under ? 6 : 1, hw = el._w / 2 + pad, hits = (y) => kept.some((k) => Math.abs(k.x - el._x) < k.hw + hw && y > k.y - k.h && y - el._h < k.y);
+    let y = el._y;
+    if (el._rank === 1) for (let i = 0; i < 3 && hits(y); i++) y -= el._h + 2;
+    const under = hits(y);
+    if (under !== !!el._under) { el._under = under; el.classList.toggle('under', under); }
+    if (under) continue;
+    if (y !== el._y) el.style.top = y.toFixed(1) + 'px';
+    kept.push({ x: el._x, y, hw: el._w / 2, h: el._h });
+  }
 }
 // "🌾 ×87": on people's heads (`head` = the person) whenever they carry something (mixed loads list each
 // product), above stalls and crates only when some items are hidden (see Stack.maxShown)
@@ -1015,15 +1042,17 @@ function updateStackLabels() {
     const st = l.stack;
     if (!st.count || (l.onlyHidden && !st.hidden)) { l.el.style.display = 'none'; continue; }
     let t;
+    const me = st === player.stack;
     if (l.icon) t = `${l.icon} ×${fmt(st.count)}`;
     else {
       const n = {};
       for (const o of st.items) n[o.userData.type] = (n[o.userData.type] || 0) + 1;
       t = Object.keys(ICONS).filter((k) => n[k]).map((k) => `${ICONS[k]} ×${fmt(n[k])}`).join('  ');
     }
+    if (me) { const full = st.space <= 0; if (full) t += ' · PENUH'; if (l.full !== full) { l.full = full; l.el.classList.toggle('full', full); } }
     setLabelText(l.el, t);
     if (l.head) placeLabel(l.el, _tmp.copy(l.head.position).setY(CARRY_LABEL_Y));
-    else placeLabel(l.el, st.anchor.localToWorld(_tmp.set(0, st.topY + 0.3, 0)));
+    else placeLabel(l.el, l.at || st.anchor.localToWorld(_tmp.set(0, st.topY + 0.3, 0)));
   }
 }
 const popups = [];
@@ -2747,6 +2776,8 @@ class Stall {
     this.table = new Stack(scene, new V3(def.x, 0.9, this.z), 12); // y = StackBase of the model (0.9 game)
     this.item = type === 'rice' && milled() ? 'beras' : type; // what the shelf takes and sells
     this.table.label = stackLabel(this.table, this.icon, true);
+    this.table.label.el.classList.add('stock');
+    this.table.label.at = new V3(def.x, 0.1, this.z + 0.85); // in front of the counter, so the name board stays readable
     this.sellPad = new Pad({ x: def.x, z: this.z + 1.6 * this.dir, w: 1.6, d: 1.2, icon: itemIcon(this.item), text: 'TARUH' });
     this.collider = {}; colliders.push(this.collider);
     this.setLevel(1 + levelOf('up_' + type), false);
@@ -3022,7 +3053,7 @@ function updateMoneyHud() {
   if (r !== shownRate) { shownRate = r; rateEl.textContent = r; }
 }
 // "+X/detik" above the field, the coop and the pasture
-// (the coop and the pasture show it under their animal count, above the building)
+// (one label per building since 26 Dec 2026: "🐔 200 · +X/detik", "🌾 40 → 🍚 +X/detik"; two labels covered each other)
 const rateLabels = {
   rice: { el: makeLabel('rate', ''), pos: () => (mill ? mill.labelPos(0) : _tmp.set(fieldCenter.x, 1.0, FIELD.z + 0.2)) }, // above the mill once it's open
   egg: { el: makeLabel('rate', ''), pos: () => barns.egg.labelPos(0) },
@@ -3032,12 +3063,13 @@ const rateLabels = {
 function updateRateLabels() {
   for (const [type, l] of Object.entries(rateLabels)) {
     if (!producing(type) || (type === 'keju' ? !creamery : type !== 'rice' && !barns[type])) { l.el.style.display = 'none'; continue; }
-    const t = `${type === 'rice' && mill ? '🍚' : STALL_TYPES[type].icon} +${fmt(productionOf(type))}/detik`;
+    const inc = `+${fmt(productionOf(type))}/detik`, plant = type === 'rice' ? mill : type === 'keju' ? creamery : null;
+    let t = `${type === 'rice' && mill ? '🍚' : STALL_TYPES[type].icon} ${inc}`;
+    if (barns[type]) t = `${BARNS[type].icon} ${fmt(animalCount(type))} · ${inc}`;
+    else if (plant) { const h = plant.hopper.count + plant.hopper.incoming; if (h) t = `${ICONS[plant.cfg.input]} ${fmt(h)} → ${t}`; }
     setLabelText(l.el, t);
     placeLabel(l.el, l.pos());
   }
-  for (const b of Object.values(barns)) b.updateLabel();
-  for (const p of plantList()) p.updateLabel();
 }
 function bumpMoney() { moneyBox.classList.remove('bump'); void moneyBox.offsetWidth; moneyBox.classList.add('bump'); }
 
@@ -3063,6 +3095,7 @@ function setHero(name) {
   if (!player.stack) {
     player.stack = backStack(p, BAG_CAPS[0]);
     player.stack.label = stackLabel(player.stack, null, false, p.root);
+    player.stack.label.el.classList.add('me');
   } else {
     p.bone('StackSocket').add(player.stack.anchor);
     p.stackAnchor = player.stack.anchor;
@@ -3070,7 +3103,6 @@ function setHero(name) {
   }
 }
 setHero(HEROES.includes(state.hero) ? state.hero : HEROES[0]);
-const maxLabel = makeLabel('max', 'PENUH');
 
 // ================= Coop / pasture (animal buildings) =================
 // One Barn per animal product, in its own frame (`group`, at the middle of the pen's front fence and turned by
@@ -3200,7 +3232,7 @@ class Fader {
 class Barn {
   constructor(type, animate) {
     const cfg = BARNS[type], cr = CRATES[type];
-    Object.assign(this, { type, cfg, cr, tier: -1, model: null, fader: new Fader(() => this.countEl, () => rateLabels[type].el), animals: [], belt: [], emitT: 1, scaleNow: 0, swellT: 9, shown: -1 });
+    Object.assign(this, { type, cfg, cr, tier: -1, model: null, fader: new Fader(() => rateLabels[type].el), animals: [], belt: [], emitT: 1, scaleNow: 0, swellT: 9, shown: -1 });
     this.group = new THREE.Group(); this.group.position.set(cfg.at.x, 0, cfg.at.z); this.group.rotation.y = cfg.rot;
     scene.add(this.group); this.group.updateMatrixWorld(true);
     this.pen = null;
@@ -3218,7 +3250,6 @@ class Barn {
     this.beltEnd = cr.z - cr.hd;
     this.conveyor = new Conveyor(this.group);
     this.collider = {}; colliders.push(this.collider);
-    this.countEl = makeLabel('count', '');
     this.setTier(tierIndex(type), false);
     this.scaleNow = this.targetScale();
     this.sync(false);
@@ -3330,11 +3361,6 @@ class Barn {
     const s = this.scaleNow, b = this.bounds;
     return this.group.localToWorld(_tmp.set((b.min.x + b.max.x) / 2 * s, b.max.y * s + 0.5 + dy * 0.5, -this.cfg.yard + (b.min.z + b.max.z) / 2 * s));
   }
-  updateLabel() {
-    const t = `${this.cfg.icon} ×${fmt(animalCount(this.type))}`;
-    setLabelText(this.countEl, t);
-    placeLabel(this.countEl, this.labelPos(0.75));
-  }
   update(dt) {
     const cfg = this.cfg;
     // size: ease towards the target, plus a springy swell after more animals arrive
@@ -3430,7 +3456,7 @@ const PLANTS = {
 class Plant {
   constructor(kind, animate) {
     const cfg = PLANTS[kind], A = cfg.at;
-    Object.assign(this, { kind, cfg, tier: -1, model: null, fader: new Fader(() => this.countEl, () => rateLabels[kind === 'mill' ? 'rice' : 'keju'].el), spins: [], belt: [], work: 0, spinV: 0, scaleNow: 0, swellT: 9, dropT: 0 });
+    Object.assign(this, { kind, cfg, tier: -1, model: null, fader: new Fader(() => rateLabels[kind === 'mill' ? 'rice' : 'keju'].el), spins: [], belt: [], work: 0, spinV: 0, scaleNow: 0, swellT: 9, dropT: 0 });
     this.group = new THREE.Group(); this.group.position.set(A.x, 0, A.z); this.group.rotation.y = cfg.rot; scene.add(this.group);
     this.home = new THREE.Group(); this.group.add(this.home);
     const pz = cfg.palletAt;
@@ -3451,7 +3477,6 @@ class Plant {
     this.takeSpot = new V3(A.take.x, 0, A.take.z); // where the worker stands to pick up
     this.collider = {}; colliders.push(this.collider);
     colliders.push(this.worldBox(-0.83, 0.83, 0.2, pz + 0.39)); // conveyor and pallet
-    this.countEl = makeLabel('count', '');
     this.setTier(cfg.tierOf(), false);
     this.scaleNow = this.targetScale();
     if (animate) { popIn(this.group, 0.6); popIn(this.dropPad.group, 0.5, 0.3); popIn(this.takePad.group, 0.5, 0.4); }
@@ -3515,12 +3540,6 @@ class Plant {
   labelPos(dy) {
     const s = this.scaleNow, b = this.bounds;
     return this.group.localToWorld(_tmp.set((b.min.x + b.max.x) / 2 * s, b.max.y * s + 0.5 + dy * 0.5, (b.min.z + b.max.z) / 2 * s));
-  }
-  updateLabel() {
-    const h = this.hopper.count + this.hopper.incoming;
-    if (!h) { this.countEl.style.display = 'none'; return; }
-    setLabelText(this.countEl, `${ICONS[this.cfg.input]} ×${fmt(h)}`);
-    placeLabel(this.countEl, this.labelPos(0.75));
   }
   update(dt) {
     this.scaleNow += (this.targetScale() - this.scaleNow) * Math.min(1, dt * 5);
@@ -4324,6 +4343,7 @@ function completeUnlock(d, n = 1) {
   // for less than the milk shelf did (cheese ×3, a milk shelf at Lv 10 ×7)
   if (d.id === 'creamery' && firstTime) state.levels.up_keju = Math.max(levelOf('up_keju'), levelOf('up_milk'));
   state.levels[d.id] = levelOf(d.id) + n;
+  if (hold?.fix.includes(d.id)) { holdT[hold.key] = 0; setHold(null); } // wait and see whether it helped
   state.paid[d.id] = 0;
   const pad = buyPads.get(d.id);
   if (pad && isVisible(d) && pad.place === padPlace(d)) {
@@ -4514,6 +4534,86 @@ function buildUpgradeBoard() {
   upg.pad = new Pad({ ...UPGRADE_BOARD.pad, icon: 'upgrade', text: 'UPGRADE' });
 }
 
+// ================= Yang menghambat =================
+// One line at the bottom of the screen that says what holds the farm up now and which upgrade helps (owner, 26 Dec 2026).
+// Every second each check looks at the farm; one that stays true for HOLD.on s counts, the one with the most money behind
+// it is shown until it is solved. The same upgrade gets a tag on the Papan Upgrade. Fixes that cost more than `dear` s of
+// income are not mentioned, the ✕ hides a message for `snooze` s.
+const HOLD = { on: 20, max: 24, off: 10, dear: 900, snooze: 300 };
+const holdT = {}, holdSnooze = {};
+const FLOW = [ // product, its worker, its shelf's upgrade, where it piles up
+  { type: 'egg', kind: 'coop', stall: 'egg', src: () => tray, at: 'peti' },
+  { type: 'milk', kind: 'cow', stall: 'milk', src: () => crate, at: 'peti' },
+  { type: 'beras', kind: 'mill', stall: 'rice', src: () => mill?.stack, at: 'palet' },
+  { type: 'keju', kind: 'creamery', stall: 'keju', src: () => creamery?.stack, at: 'palet' },
+];
+const cap1 = (t) => t[0].toUpperCase() + t.slice(1);
+// the cheapest of these upgrades that can be bought now; when they all wait for a bigger farm, Perluas Farm
+function cheapestFix(ids) {
+  const defs = ids.map((id) => DEF_BY_ID[id]).filter(listed), free = defs.filter((d) => !isLocked(d));
+  if (!free.length && defs.some((d) => farmNeed(d)) && listed(DEF_BY_ID.farm)) free.push(DEF_BY_ID.farm);
+  return free.sort((a, b) => priceOf(a) - priceOf(b))[0] || null;
+}
+function holdChecks() {
+  const out = [], queues = lanes.length > 0 && lanes.every((l) => l.queue.length >= 4);
+  const carry = (kind) => (levelOf('worker_' + kind) ? ['wbag_' + kind, 'wspd_' + kind, ...(kind === 'field' ? ['crew_field'] : [])] : ['worker_' + kind]);
+  const full = (st, k = 0.95) => st.count + st.incoming >= st.cap * k;
+  if (queues) out.push({ key: 'queue', icon: 'checkout', text: 'Antrean kasir panjang', tag: 'mengatasi antrean kasir', ids: levelOf('kasir') ? ['kasir_spd', 'lanes'] : ['kasir'], w: totalProduction() });
+  for (const f of FLOW) {
+    const src = f.src(), st = stalls[f.stall], name = PRODUCT_NAMES[f.type], icon = itemIcon(f.type), w = productionOf(f.type === 'beras' ? 'rice' : f.type);
+    if (!src || !st || !full(src, 0.9)) continue;
+    if (!full(st.table)) out.push({ key: 'pile_' + f.type, icon, text: `${cap1(name)} menumpuk di ${f.at}`, tag: `mengatasi ${name} menumpuk`, ids: carry(f.kind), w });
+    else if (!queues) out.push({ key: 'shelf_' + f.type, icon, text: `Meja ${name} penuh, pembeli kurang`, tag: `menambah pembeli ${name}`, ids: ['up_' + f.stall], w });
+  }
+  for (const m of plantList()) if (full(m.hopper) && !full(m.stack, 0.9)) {
+    const rice = m.kind === 'mill';
+    out.push({ key: 'plant_' + m.kind, icon: rice ? 'mill' : 'creamery', text: rice ? 'Penggilingan kewalahan' : 'Pabrik Keju kewalahan', tag: rice ? 'menggiling lebih banyak' : 'mengolah lebih banyak', ids: [m.kind + '_lv'], w: productionOf(rice ? 'rice' : 'keju') });
+  }
+  const ripe = plots.filter((p) => p.ripe).length;
+  if (levelOf('worker_field') && plots.length && ripe >= plots.length * 0.7) {
+    if (mill ? !full(mill.hopper) : !full(stalls.rice.table)) out.push({ key: 'field', icon: 'rice', text: 'Padi matang tidak terpanen', tag: 'memanen lebih cepat', ids: carry('field'), w: productionOf('rice') });
+    else if (!mill && !queues) out.push({ key: 'shelf_rice', icon: 'rice', text: 'Meja padi penuh, pembeli kurang', tag: 'menambah pembeli padi', ids: ['up_rice'], w: productionOf('rice') });
+  }
+  for (const [type, id, unit] of [['egg', 'more_hen', 'ayam'], ['milk', 'more_cow', 'sapi']]) {
+    const d = DEF_BY_ID[id];
+    if (listed(d) && isFull(d)) out.push({ key: 'room_' + type, icon: BARNS[type].kind, text: `Kandang ${unit} penuh`, tag: `menambah tempat ${unit}`, ids: [BARNS[type].tierId], w: productionOf(type) * 0.2, dear: 180 });
+  }
+  return out;
+}
+function setHold(h) {
+  if (hold?.key === h?.key && hold?.fix[0] === h?.fix[0]) return;
+  hold = h;
+  const el = $('holdUp');
+  el.classList.toggle('hidden', !h);
+  if (!h) return;
+  const d = DEF_BY_ID[h.fix[0]], name = upgradeName(d);
+  const act = /^(worker_|kasir$)/.test(d.id) ? `Rekrut <b>${name}</b>` : /^(Tambah|Perluas)/.test(name) ? `<b>${name}</b>` : `Naikkan <b>${name}</b>`;
+  $('holdText').innerHTML = `${iconImg(h.icon)}<div><div class="why">${h.text}</div><div>${act} di Papan Upgrade</div></div>`;
+}
+let holdClock = 0;
+function updateHold(dt) {
+  if ((holdClock -= dt) > 0 || farmAnim) return;
+  holdClock = 1;
+  const now = new Map(), money = state.money + totalProduction() * HOLD.dear;
+  for (const c of holdChecks()) {
+    const d = cheapestFix(c.ids);
+    if (d && priceOf(d) - (state.paid[d.id] || 0) <= (c.dear ? state.money + totalProduction() * c.dear : money)) now.set(c.key, { ...c, fix: [d.id] });
+  }
+  for (const k of new Set([...Object.keys(holdT), ...now.keys()])) {
+    holdT[k] = now.has(k) ? Math.min(HOLD.max, (holdT[k] || 0) + 1) : Math.max(0, (holdT[k] || 0) - 2);
+    if (holdSnooze[k] > 0) holdSnooze[k]--;
+  }
+  let best = null;
+  for (const c of now.values()) if (holdT[c.key] >= HOLD.on && !(holdSnooze[c.key] > 0) && (!best || c.w > best.w)) best = c;
+  // the one shown stays while it lasts, unless something much bigger holds the farm up
+  if (hold && holdT[hold.key] > HOLD.off && !(holdSnooze[hold.key] > 0) && !(best && best.w > hold.w * 1.5)) {
+    if (now.has(hold.key)) setHold(now.get(hold.key));
+    return;
+  }
+  setHold(best);
+}
+$('holdClose').addEventListener('click', () => { if (hold) { holdSnooze[hold.key] = HOLD.snooze; setHold(null); } });
+
 // confetti burst
 const confetti = [];
 function burst(pos) {
@@ -4628,7 +4728,7 @@ const joyEl = $('joy'), knobEl = $('joyKnob');
 const joy = { active: false, id: null, ox: 0, oy: 0, dx: 0, dy: 0 };
 const JOY_R = 50;
 addEventListener('pointerdown', (e) => {
-  if (e.target.closest('#buttons, #menu, #pick, #upgrades .sheet')) return;
+  if (e.target.closest('#buttons, #menu, #pick, #upgrades .sheet, #holdClose')) return;
   unlockAudio();
   Object.assign(joy, { active: true, id: e.pointerId, ox: e.clientX, oy: e.clientY, dx: 0, dy: 0 });
   joyEl.style.display = 'block'; joyEl.style.left = e.clientX + 'px'; joyEl.style.top = e.clientY + 'px';
@@ -4743,9 +4843,6 @@ function updatePlayer(dt) {
       if (paid >= price * (1 - 1e-9)) { completeUnlock(d); payDelay = -0.15; }
     }
   } else payDelay = 0;
-
-  maxLabel.style.display = st.space <= 0 && st.count > 0 ? '' : 'none';
-  if (st.space <= 0 && st.count > 0) placeLabel(maxLabel, _tmp.copy(p).setY(CARRY_LABEL_Y + 0.5));
 }
 
 // pulse affordable pads
@@ -4941,7 +5038,7 @@ loadCritters(flowerSpots).catch((e) => console.warn('birds and butterflies not l
 loadFarmPlants().catch((e) => console.warn('farm plants not loaded', e));
 
 // for automated checks only: index.html?debug exposes the game objects
-if (new URLSearchParams(location.search).has('debug')) window.PJ = { THREE, makeItem, makeBuyer, dropPerson, animatePerson, get buyerKit() { return buyerKit; }, scene, camera, renderer, sun, payToWallet, DEFS, STALL_TYPES, BARNS, LANES, FIELD, FARM_LEVELS, GATES, plots, fieldMeshes, plotStage, plotProgress, updatePlots, get growTime() { return growTime; }, player, customers, lanes, workers, stalls, barns, get mill() { return mill; }, get creamery() { return creamery; }, get truck() { return truck; }, upg, offerOf, buyUpgrade, openUpgrades, closeUpgrades, drawUpgrades, completeUnlock, listed, fmt, ORDER, DOCK, CREAMERY_STEP, PLANT_TIERS, CREAMERY, CREAMERY_TIERS, applyUnlock, MILL, MILL_TIERS, PRODUCERS, itemValue, productionOf, totalProduction, state, setHero, village, traffic, walkers, props, critters, farmPlants,
+if (new URLSearchParams(location.search).has('debug')) window.PJ = { THREE, makeItem, makeBuyer, dropPerson, animatePerson, get buyerKit() { return buyerKit; }, scene, camera, renderer, sun, payToWallet, DEFS, STALL_TYPES, BARNS, LANES, FIELD, FARM_LEVELS, GATES, plots, fieldMeshes, plotStage, plotProgress, updatePlots, get growTime() { return growTime; }, player, customers, lanes, workers, stalls, barns, get mill() { return mill; }, get creamery() { return creamery; }, get truck() { return truck; }, upg, offerOf, buyUpgrade, openUpgrades, closeUpgrades, drawUpgrades, completeUnlock, listed, fmt, get hold() { return hold; }, holdT, holdChecks, HOLD, ORDER, DOCK, CREAMERY_STEP, PLANT_TIERS, CREAMERY, CREAMERY_TIERS, applyUnlock, MILL, MILL_TIERS, PRODUCERS, itemValue, productionOf, totalProduction, state, setHero, village, traffic, walkers, props, critters, farmPlants,
   layout: { DIRT, LANE_PLACES, HALL, ROAD_Z, SIDEWALK_Z, COOP, PASTURE, FIELD, FIELD_MAX, fieldSlot, FENCE_X0_MIN, VILLAGE_FRONT, VILLAGE_SPEC, VILLAGE_PAL, isLocked, isVisible, levelOf } };
 
 // ================= Main loop =================
@@ -4974,12 +5071,14 @@ function step(dt) {
   updateConfetti(dt);
   updatePads(dt);
   updateUpgrades(dt);
+  updateHold(dt);
   updateGuide(dt);
   updateCamera(dt);
   updatePopups(dt);
   updateMoneyHud();
   updateRateLabels();
   updateStackLabels();
+  tidyLabels();
   if (toastTimer > 0) { toastTimer -= dt; if (toastTimer <= 0) $('toast').classList.remove('show'); }
 }
 requestAnimationFrame(frame);
