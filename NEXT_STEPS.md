@@ -73,10 +73,13 @@ Gambar: `preview/33_usulan_truk_papan_denah.jpg`, `preview/33_usulan_truk_papan_
 - **Sudah dipakai:** `upgrade_board` (menggantikan papan sementara, judulnya sekarang terbaca) dan ikon `upgrade`. `shop_1..5` dan ikon `shop` BELUM.
 - `SignArea` / `StockArea`: ganti geometrinya dengan `PlaneGeometry` sesuai ukuran, tempat dan kemiringan node dipertahankan (lihat `buildUpgradeBoard`).
 
-## Usulan pemasangan Toko Olahan (26 Des 2026) — MENUNGGU PERSETUJUAN, kode game belum diubah
+## Usulan pemasangan Toko Olahan (26 Des 2026) — DISETUJUI PEMILIK, KERJAKAN DI SESI BERIKUTNYA (kode game belum diubah)
+Kata pemilik: "Saya setuju, dan akan dikerjakan di sesi berikutnya". Semua butir di bawah disetujui, termasuk popup; tidak perlu usulan baru kecuali ada yang
+berubah. Mulai dari cabang `claude/festive-pascal-l2qy7p`. Sesudah lolos uji: commit, push, perbarui versi online (sekarang `1798267449-81f7`; unggah juga
+`shop_1..5.json` dan `Ikon/shop.png` dari `assets/models/tugas18/`).
 Gambar: `preview/38_usulan_toko_olahan.jpg` (model asli di game, x −9,4, muka depan z −6, skala 0,85).
 - **Kata pemilik (26 Des): "Toko olahan lebih baik muncul saat pertama kali ada produk olahan"** (mengganti usul lama: setelah Pabrik Keju, 40 rb).
-  Dipahami sebagai (tunggu jawaban pemilik): toko muncul sendiri dan gratis saat Penggilingan dibuka (Farm Lv5, 3 rb). Meja Padi hilang saat itu,
+  Artinya (disetujui pemilik): toko muncul sendiri dan gratis saat Penggilingan dibuka (Farm Lv5, 3 rb). Meja Padi hilang saat itu,
   beras langsung dijual di toko (Meja Beras tidak pernah ada lagi; padi sisa masuk ke penggilingan seperti `sellBeras` sekarang). Saat Pabrik Keju
   dibuka, keju langsung masuk toko tanpa Meja Keju. Papan stok hanya menampilkan produk yang sudah terbuka. Simpanan yang sudah punya Penggilingan:
   toko langsung ada, stok Meja Beras dan Meja Keju pindah ke toko. Meja Telur dan Susu tetap.
@@ -105,7 +108,7 @@ uji, commit, dan push setelah tiap nomor, supaya tidak ada yang hilang kalau ses
    ini usul Claude, pemilik setuju "papan upgrade pintar"). Papan sementara dari kode sampai model `upgrade_board` (tugas 18) datang. Id dan
    level upgrade di save tidak berubah.
 3. **Pesan "yang menghambat" + label rapi** (mis. jumlah ayam menutupi produksi telur).
-4. **NANTI, menunggu `Panen_Jaya_18.zip`: Dapur Kue + Toko Olahan** sekaligus (saran Claude: kue dijual di toko), lalu tambahkan kue ke pesanan truk.
+4. **BERIKUTNYA: Toko Olahan (model sudah ada, lihat "Usulan pemasangan Toko Olahan"), lalu Dapur Kue.** Rencana lama: sekaligus (saran Claude: kue dijual di toko), lalu tambahkan kue ke pesanan truk.
    **Isi toko DIPUTUSKAN pemilik (26 Des 2026): hanya hasil olahan (beras, keju, kue). Telur dan susu mentah tidak masuk**; Meja Telur dan
    Meja Susu tetap ada, Meja Beras hilang setelah toko dibuka.
 Tidak dipakai: penghasilan offline, prestise (keputusan lama pemilik).
