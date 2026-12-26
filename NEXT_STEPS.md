@@ -31,6 +31,16 @@
   milik sesi itu.
 - Cabang utama repo = `claude/lucid-meitner-k0c5ga` (tidak ada cabang bernama `main`).
 
+## Usulan truk + papan upgrade + hambatan (26 Des 2026) — MENUNGGU PERSETUJUAN, kode game belum diubah
+Gambar: `preview/33_usulan_truk_papan_denah.jpg`, `preview/33_usulan_truk_papan_layar.jpg`.
+- **Truk**: mundur masuk lewat gerbang TRUK (x 9,2..11,6), parkir di (10,4, −9,05), petak ISI TRUK (8,3, −8,1), papan pesanan (8,0, −9,75).
+  Pad "Pangkalan Truk" 1,5 rb setelah Peternakan Sapi (Farm Lv4). Isi: 2–3 produk yang sudah terbuka, ±2–3 kali angkut tas pemain.
+  Diantar pemain; Pegawai Truk 15 rb (di papan). Batas 4 menit; terlambat: yang sudah dimuat dibayar harga biasa. Truk berikutnya ±2,5 menit.
+  Hadiah = 2 × harga jual + 60 detik penghasilan. Simulasi (rata-rata +22%): 1 jt/dtk menit 87 (tanpa truk 95), 10 jt/dtk menit 151 (196).
+- **Papan Upgrade** di (−8,1, −0,3), petak (−8,1, 1,2): semua upgrade ada di daftar; 13 petak plaza dihapus dari tanah; petak di dekat
+  bangunan dan petak pembuka bangunan tetap. Id, level, dan `paid` di save tidak berubah.
+- **Hambatan**: satu pesan di bawah layar setelah ±20 detik, dan tanda pada upgrade-nya di papan. Label jumlah + produksi digabung.
+
 ## Urutan kerja berikutnya (dibahas 26 Des 2026)
 Kata pemilik: Cadangan simpanan nanti saja; Toko Olahan menunggu model ChatGPT; Papan Upgrade (versi pintar) dan Dapur Kue dulu; pesan "yang
 menghambat" + label rapi setuju; dari fitur baru, pesanan truk dulu (Produk Primadona sesudahnya).
