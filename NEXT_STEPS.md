@@ -1,5 +1,18 @@
 # Catatan untuk sesi berikutnya
 
+## Pembeli acak, upgrade hanya di papan, truk (26 Des 2026) — versi online `1798296309-0c15` (commit `b7f09e5`)
+- **MENUNGGU: hasil tugas 22 dari ChatGPT** (`Panen_Jaya_22.zip`; prompt `prompt_chatgpt/22_hiasan_lv1-7.md`): denah hiasan Lv1–7, ditambah `calon_toko_kecil` / `calon_toko_besar`
+  (sampai Penggilingan dibeli), `bekas_meja_padi` (sesudahnya), dan `sawah` (per blok 4 petak yang belum dibeli). Pemilik memilih tempat itu **dibiarkan kosong dulu**.
+  Saat datang: periksa dengan `prompt_chatgpt/22_hiasan/periksa_hiasan_22.py`; ganti `Peta_Lv1-7.json`; di `showDeco` tambahkan daftar sesuai `milled()` dan `fieldPlots(lv)`, dan panggil
+  lagi setelah `field2` dan `mill` dibeli; tiga baris DIRT plaza barat laut hanya tampil kalau `milled()`; benda di sawah tanpa collider. Lalu `uji_rute.js` Lv3–9.
+- **Pembeli** (`shoppingList`): barang dan rak pertama acak dengan peluang sama (rak-rak toko = satu tujuan). Dulu selalu dari barat (padi / beras) dan lebih sering ke rak yang penuh.
+  Setelah `BORED` (10 dtk) di rak kosong tanpa pilihan lain, pembeli memilih barang lain yang ada. Uji: Lv4 penjualan sama; Lv7 rata-rata tiga kali uji −4% (di dalam variasi antar uji);
+  tunggu terlama di rak kosong 58–129 dtk → 10 dtk.
+- **Petak upgrade di tanah disembunyikan, DICOBA DULU** (`GROUND_PADS = false`; `true` mengembalikan petak dan tanahnya). Petak bangunan baru tetap di tanah. Tanya pemilik mana yang lebih enak.
+- **Truk**: hadiah 1,5 × harga + 20 dtk penghasilan (dulu 2 × + 60). Nilai satu pesanan dalam detik penghasilan: Lv4 65 → 23, Lv8 112 → 59, UFO 218 → 113. `sim_tempo.js` sekarang menghitung
+  hadiah sebenarnya: Farm Lv9 menit 148 (hadiah lama 129, tanpa truk 191).
+- Uji: semua upgrade terbeli lewat papan di Lv2–9 dengan `.glb` diblokir, tanpa error; semua rute bebas. **Belum dicek**: HP sungguhan.
+
 ## Hiasan SEMUA level farm + UFO Panen TERPASANG (26 Des 2026)
 Versi online: `1798289962-1e62` (artifact Panen Jaya, `js/main.js` sama dengan commit `06030f6`; 18 model lama juga dihapus dari sana).
 Gambar: `preview/51_hiasan_semua_level.jpg` (Lv1–9), `preview/52_ufo_panen.jpg`. **Belum dicek**: HP sungguhan (fps, tampilan).
@@ -7,7 +20,7 @@ Gambar: `preview/51_hiasan_semua_level.jpg` (Lv1–9), `preview/52_ufo_panen.jpg
 **Hiasan** (`showDeco`, `plantGarden`, `decoBoxes`, `decoMaterial`, `GARDENS` di `js/main.js`; model `assets/models/tugas21/`)
 - Lv8–9: denah ChatGPT `Panen_Jaya_21_Peta.json` apa adanya (`periksa_hiasan.py`: 106 dan 148 benda, 0 pelanggaran).
 - Lv1–7: permintaan pemilik ("Saya juga mau hiasan untuk semua level farm"), denah buatan Claude `Peta_Lv1-7.json` dengan aturan yang sama; sebagian
-  benda diambil dari denah Lv8. 21, 27, 36, 55, 84, 84, 93 benda. **Menunggu pendapat pemilik.**
+  benda diambil dari denah Lv8. 21, 27, 36, 55, 84, 84, 93 benda. Akan diganti hasil tugas 22.
 - Tanaman farm lama (peta tugas 14, bagian `farm`) tidak dipakai lagi. 18 model lama diganti model tugas 21, juga di desa; file lamanya dihapus.
 - Satu mesh per taman (`area`), satu material untuk semua. Taman yang sama di level berikutnya tetap; yang lain masuk ke tanah dan tumbuh lagi.
 - Hiasan yang menutupi pemain menjadi tembus pandang (shader di `decoMaterial`). Rumput, bunga, batu, dan batu pijakan bisa diinjak; sisanya menghalangi.
