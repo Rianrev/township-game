@@ -1,27 +1,30 @@
 # Catatan untuk sesi berikutnya
 
-## Farm besar di Lv8 dan Lv9: kandang jauh, Pabrik Keju dekat sapi, bangunan besar (26 Des 2026) — LETAK DISETUJUI pemilik ("Sudah cocok"), belum dipasang; hiasannya dirancang ulang ChatGPT (tugas 21)
-Permintaan pemilik: (1) kandang ayam dan sapi saja yang makin jauh, supaya pemain butuh drone; (2) bangunan bisa diperbesar dan ruang kosong dihias; (3) Pabrik Keju
-dipindah lebih dekat ke kandang sapi (dilingkari di gambar). Gambar: `preview/48_usulan_farm_besar.jpg`, dengan jalur drone `preview/49_usulan_jalur_farm_besar.jpg`.
-Dirender dari game yang ditambal saat dimuat; kode game belum diubah. Semua tambalan (letak, `DIRT`, skala) ada di `preview/denah_usulan/gambar.js`, hiasan di `deco.js`
-(skrip acuan, memakai `saves.js` yang tidak disimpan di repo).
-- Letak x z, Lv8 / Lv9: `COOP` (10,2 9) / (11,5 15,2); `PASTURE` (18,8 12) / (21,5 15,5); `CREAMERY` (17,8 1,6) / (20,3 4,6), pad OLAH (+2,8 +3,2), upgrade ikut. Lv6-7 tetap.
-- Skala: kandang 1,5× (pagar ±1,4×), Pabrik Keju dan Dapur Kue 1,35×, Penggilingan dan Toko Olahan 1,15×. Saran: membesar saat Farm Lv8, bukan sejak awal.
-- Pad upgrade Pegawai Sawah pindah ke (-1,2 13,6), karena Dapur Kue yang besar menutupinya; periksa juga pad `crew_field` (-9,6 13,6) kalau belum mentok.
-- Jarak lurus, sekarang / Lv8 / Lv9: telur ke meja 2 / 10 / 16; telur ke ADON 17 / 19 / 17; susu ke meja 8 / 16 / 20; susu ke OLAH 10 / 6 / 7; keju ke toko 27 / 26 / 30.
-- Disetujui: semua bangunan membesar seperti di gambar, hiasan **muncul otomatis** saat Farm Lv8 dan Lv9 dibeli.
-- **Tata letak hiasan di gambar 48 TIDAK disukai pemilik**, jangan dipasang. Menunggu `Panen_Jaya_21.zip` dari prompt `prompt_chatgpt/21_hiasan_farm.md`: denah hiasan
-  (`Panen_Jaya_21_Peta.json`, `lv8` / `lv9`), 18 model lama yang dirombak (nama sama: tugas 09 dan 13), 15 model baru. Periksa dengan
-  `prompt_chatgpt/21_hiasan/periksa_hiasan.py`. **Letak bangunan jangan digeser lagi** setelah ini, karena denah hiasan memakai angka di `21_hiasan/zona_21.json`.
-- Kandang, bangunan besar, Pabrik Keju, dan jalur drone bisa dipasang lebih dulu tanpa hiasan.
-- Syarat: pegawai yang belum di-upgrade masih mengantar kira-kira separuh, robot/drone sudah terjangkau saat itu (cek `sim_tempo.js`), ada pesan sebelum membeli Lv8 dan Lv9.
-- Saat memasang: `PENS` tiga tahap dan ikut memindahkan Pabrik Keju; `via` pegawai dan truk; tabrakan pemain dengan hiasan; fps di HP; simpanan lama Lv8-9; `LAYOUT_VERSION` naik.
-- Kerjakan bersama jalur drone di bawah; jalur telur, susu, dan keju mengikuti gambar 49.
+## Farm besar + jalur drone TERPASANG (26 Des 2026, disetujui pemilik), tanpa hiasan
+Gambar: `preview/50_farm_besar_terpasang.jpg` (Lv8, Lv9, lalu tampilan HP keduanya). Usulan yang disetujui: gambar 48 (letak) dan 49 (jalur).
+**Masih menunggu**: hiasan (`Panen_Jaya_21.zip`), UFO (bagian di bawah), dan uji di HP sungguhan (fps, tampilan).
 
-## Jalur drone (26 Des 2026) — DISETUJUI pemilik, belum dipasang
-Gambar: `preview/46_usulan_jalur_drone.jpg`. Terukur: dengan semua pegawai drone, ada drone yang bertumpuk selama 51 (drone) sampai 57 (Drone Emas) dari 60 detik.
-Disetujui bersama gambar 49 (letak farm besar). Isi: tempat tunggu sendiri-sendiri (truk terpisah), jalur kanan, tiga ketinggian (bawah membawa barang, tengah kosong, atas truk), titik taruh terpisah di toko,
-jalur telur memutari Dapur Kue, dan saling menghindar di persilangan yang tersisa (kue dan padi). Target di bawah 5 detik per menit, antaran tetap.
+**Letak** (`PLACES` di `js/main.js`, tahap mulai Farm Lv1, 6, 8, 9; `farmStage`, `setPlaces`, `movePens`)
+- Lv8 / Lv9: `COOP` (10,2 9) / (11,5 15,2); `PASTURE` (18,8 12) / (21,5 15,5); `CREAMERY` (17,8 1,6) / (20,3 4,6). Lv6-7 tetap.
+- Skala `BIG` mulai Lv8: kandang 1,5 (pagar 1,4 dan 1,35), Pabrik Keju dan Dapur Kue 1,35, Penggilingan dan Toko Olahan 1,15.
+- Pad yang bergeser supaya tidak tertutup bangunan besar: `wup_field` ke (-1,2 13,6), `crew_field` 0,8 ke barat, dan **`creamery_lv` serta `worker_creamery` ke barat pabrik** (`d.late`, tidak ada di usulan).
+- `askFarm`: pesan sebelum membeli Lv8 dan Lv9 (`#farmAsk`), "Nanti dulu" tidak membeli. Pemain di dalam kandang yang bergeser didorong keluar. `LAYOUT_VERSION` 10.
+- **Letak bangunan jangan digeser lagi**: denah hiasan memakai angka di `prompt_chatgpt/21_hiasan/zona_21.json`.
+
+**Jalur drone** (`FLY`, `DRONES`, `flightLine`, `spreadDrones`, `Worker.flyTo`)
+- Tempat tunggu sendiri-sendiri, jalur kanan, tiga ketinggian (2,0 membawa barang, 3,7 kosong, 5,4 truk), titik taruh terpisah, saling menghindar (geser, naik, atau mengerem).
+- Drone bertumpuk, detik per menit (target < 5): dulu 46-54, sekarang Lv7 2,1; Lv8 1,1; Lv9 1,0; Lv9 Drone Emas sekitar 4. Jumlah antaran kira-kira tetap.
+
+**Hasil uji** (Chromium tanpa layar)
+- Pegawai jalan kaki (telur ke meja + ADON): 52% di Lv8, 42% di Lv9; robot 75-80%. Tidak ada yang tersangkut.
+- `sim_tempo.js`: Lv8 di menit 82 (tetap), Lv9 153 menjadi 156; robot Kandang menit 69 dan Sapi 62, jadi sebelum Lv8.
+- Semua pad terjangkau di Lv3-9; save baru Lv1 sampai Lv9; membeli Lv6, 8, 9 lalu memuat ulang; upgrade di Lv9; beban prosesor per langkah 0,87 menjadi 0,98 ms (tanpa gambar).
+- Bug yang ketemu di uji akhir: pegawai yang menjadi drone sambil berdiri menunggu menghilang (tinggi `NaN`). Sudah diperbaiki; uji pergantian bentuk **saat bermain**, bukan hanya dari save.
+
+**Hiasan (berikutnya)**
+- **Tata letak hiasan di gambar 48 TIDAK disukai pemilik**, jangan dipasang. Menunggu `Panen_Jaya_21.zip` dari prompt `prompt_chatgpt/21_hiasan_farm.md`: denah hiasan
+  (`Panen_Jaya_21_Peta.json`, `lv8` / `lv9`), 18 model lama yang dirombak (nama sama: tugas 09 dan 13), 15 model baru. Periksa dengan `prompt_chatgpt/21_hiasan/periksa_hiasan.py`.
+- Disetujui: hiasan muncul otomatis saat Farm Lv8 dan Lv9 dibeli. Saat memasang, periksa tabrakan pemain dengan hiasan dan fps di HP.
 
 ## Portal DIHAPUS, Drone Emas TERPASANG, UFO MENUNGGU MODEL (26 Des 2026, permintaan pemilik)
 Pemilik: penempatan portal aneh dan "malah mempersulit untuk membawa item oleh player". Disetujui ("boleh tuh"): Drone Emas, lalu UFO sebagai level maksimal.

@@ -19,7 +19,7 @@ const { chromium } = require('playwright');
     for (const k of Object.keys(L)) delete L[k];
     const lv = (id) => L[id] || 0, old = !!D.wspd_field;
     const SPD = [3.3, 3.8, 4.4, 5.0, 5.8, 6.6], CAP = [6, 10, 15, 25, 40, 60, 90, 120, 150], BAG = [8, 12, 16, 22, 30, 45, 65, 90, 120, 150], WALK = [4.2, 5, 5.8, 6.6];
-    const WAY = { field: 16, coop: 12, cow: 16, mill: 20, creamery: 50, bakery: 45 }, FAR = { cow: 1, creamery: 1, bakery: 1 };
+    const WAY = { field: 16, coop: 12, cow: 16, mill: 20, creamery: 50, bakery: 45 }, WAY8 = [{ coop: 24, cow: 20 }, { coop: 28, cow: 22, creamery: 58 }], FAR = { cow: 1, creamery: 1, bakery: 1 };
     // items a second all workers of a kind can bring
     const carry = (kind) => {
       const crew = lv('worker_' + kind) ? 1 + lv('crew_' + kind) : 0;
@@ -31,7 +31,8 @@ const { chromium } = require('playwright');
         [v, c] = PJ.WORKER_LEVELS[i]; c *= load; n = PJ.workerUnits(kind, i); fly = i >= 12;
       }
       if (FAR[kind] && !fly && lv('farm') >= 5) v *= 1.35;
-      return n * c / (WAY[kind] * (fly ? 0.8 : 1) / v + (kind === 'field' ? c * (1.3 / v + 0.1) : 0.22 * c / Math.ceil(c / 25)) + 0.8);
+      const way = WAY8[lv('farm') - 7]?.[kind] || WAY[kind]; // the pens far away at Farm Lv8 / Lv9 (measured on foot, 26 Dec 2026)
+      return n * c / (way * (fly ? 0.8 : 1) / v + (kind === 'field' ? c * (1.3 / v + 0.1) : 0.22 * c / Math.ceil(c / 25)) + 0.8);
     };
     const income = (player = true) => {
       let hand = player ? (lv('worker_field') ? 0.5 : 0.85) * BAG[lv('bag')] / (16 / WALK[lv('shoes')] + 3) : 0, sum = 0; // the player carries what is worth most first
