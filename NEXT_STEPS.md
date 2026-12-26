@@ -1,7 +1,7 @@
 # Catatan untuk sesi berikutnya
 
 ## Upgrade Pegawai TERPASANG + keseimbangan baru (26 Des 2026, permintaan pemilik)
-Gambar: `preview/43_upgrade_pegawai_terpasang.jpg`. Kode: `WORKER_LEVELS`, `WORKER_FORMS`, `WUP` (harga), `workerUpgrade`, `Worker.wear`, `Link` / `Gate` (portal),
+Sudah online, versi `1798278385-d81d`. Gambar: `preview/43_upgrade_pegawai_terpasang.jpg`. Kode: `WORKER_LEVELS`, `WORKER_FORMS`, `WUP` (harga), `workerUpgrade`, `Worker.wear`, `Link` / `Gate` (portal),
 `syncWorkers` di `js/main.js`.
 - Satu upgrade `wup_<pegawai>` (Lv 1–16) menggantikan `wspd_` dan `wbag_`. Muatan per unit: 6, 6, 8, 12, 12, 15, 18, 18, 23, 18, 18, 23, 20, 20, 26 (Keju dan
   Kue ×3). Sengaja tidak sebesar tas lama (150): sejak Lv 9 terukur semua barang sudah terangkut, jadi level di atasnya tidak terasa kalau muatannya besar.
