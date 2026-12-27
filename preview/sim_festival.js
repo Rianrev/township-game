@@ -76,7 +76,7 @@ const { chromium } = require('playwright');
       const on = lv('farm') >= 8 && done.length < F.length, J = on ? I * (1 - sh) : I;
       const pr = price(best), wait = Math.max(3, (pr - money) / J);
       t += wait; money += wait * J - pr;
-      if (on) { pot += wait * I * sh; if (pot >= F[done.length]) { pot = 0; fm *= Array.isArray(gift) ? gift[done.length] : gift; done.push(Math.round(t / 60)); } }
+      if (on) { pot += wait * I * sh; while (pot >= F[done.length]) { pot -= F[done.length]; fm *= Array.isArray(gift) ? gift[done.length] : gift; done.push(Math.round((t - pot / (I * sh)) / 60)); } } // what is left goes into the next one
       if (t / 60 > 20 * (snap.length + 1)) { income(); snap.push([Math.round(t / 60), (I / 1e6).toFixed(2) + ' jt/s', Object.entries(made).map(([k, v]) => k + ' ' + v.toFixed(1)).join(' ')].join(' ')); }
       start(best.id); L[best.id] = lv(best.id) + 1;
       rows.push([t / 60, best.id, lv(best.id), pr, pr / I, wait]);
