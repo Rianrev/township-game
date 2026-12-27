@@ -1,6 +1,6 @@
 # Catatan untuk sesi berikutnya
 
-## Hiasan versi papan TERPASANG (27 Des 2026) — versi online `VERSI`
+## Hiasan versi papan TERPASANG (27 Des 2026) — versi online `1798333240-b49e`
 Gambar: `preview/53_hiasan_papan_lv1-9.jpg` (Lv1–9), `preview/54_hiasan_papan_hp.jpg` (Lv1, taman calon toko Lv4, bekas meja padi Lv5, lahan produk baru Lv9). **Belum dicek**: HP sungguhan.
 - **Tampil**: `Panen_Jaya_23_Peta.json` (Lv1–9). **Disimpan** untuk petak di tanah (`GROUND_PADS = true`): `Panen_Jaya_22_Peta.json` (Lv1–7) + `Panen_Jaya_21_Peta.json` (Lv8–9). Semuanya di
   `assets/models/tugas21/`; peta sementara buatan Claude dihapus. Kedua ZIP lolos pemeriksa (0 pelanggaran).
@@ -10,6 +10,14 @@ Gambar: `preview/53_hiasan_papan_lv1-9.jpg` (Lv1–9), `preview/54_hiasan_papan_
 - **Uji** (Chromium tanpa layar), kedua versi: `uji_rute.js` (sekarang juga Lv1–2, pilihan `tanpagiling`, dan apakah pemain sampai ke semua petak, sawah, dan taman); `uji_hiasan.js` (baru: beli Farm Lv1
   sampai 9 saat bermain dengan `.glb` diblokir, lalu muat ulang) tanpa error, tidak ada penghalang tertinggal, tidak ada orang menembus taman. Penjualan versi papan sama dengan sebelumnya
   (kasir per detik Lv4 1849 → 1840, Lv7 16.322 → 17.025). Draw call di layar HP: Lv4 349 → 360 (382 saat sawah baru 20 petak), Lv9 354 → 354.
+
+## Usulan gameplay produk baru (27 Des 2026) — MENUNGGU PILIHAN PEMILIK, kode belum diubah
+Semua: Farm Lv8 (sekarang Lv8 hanya menambah lahan), bangunan di `lahan_produk_baru` (x 25,2..32, z −10,4..−2,4). Harga belum dihitung (pakai `sim_tempo.js`).
+- **A. Madu (disarankan Claude)**: petak AJAK LEBAH → kawanan lebah mengikuti pemain → lewat dekat bunga hiasan yang bersinar mengisi nektar tanpa berhenti → kembali ke Rumah Lebah,
+  nektar menjadi botol madu. Bunga mekar lagi setelah beberapa detik; bunga beruntun memberi bonus; kadang ada bunga emas. Pemain tetap bisa membawa barang lain. Tanpa hukuman.
+  Lebah mencari sendiri dengan pelan; Pegawai Madu hanya mengantar. Dijual di Toko Olahan (produk ke-4, papan stok masih muat).
+- **B. Ikan**: kolam dengan bayangan ikan yang berenang; berdiri di dermaga, lempar jaring saat kawanan lewat. Meja Ikan di bekas meja padi (Sapa Panen hilang).
+- **C. Jagung → berondong**: isi mesin sampai penuh, lalu berondong meledak dan pemain berlari memungutnya selama 10 detik. Dijual di Toko Olahan.
 
 ## Keputusan pemilik + prompt 23 (27 Des 2026)
 - **Upgrade tetap di papan.** Kode petak di tanah JANGAN dihapus (`GROUND_PADS`, `withPads`/`noPads`): pemilik mungkin berubah pikiran.
