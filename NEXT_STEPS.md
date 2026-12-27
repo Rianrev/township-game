@@ -33,7 +33,7 @@ Belum dijawab: uang farm kedua terpisah atau sama (usul Claude: terpisah, mulai 
     `Panen_Jaya_23_Peta.json` (lv9). `LAYOUT_VERSION` 11.
   - Uji: `uji_rute.js` 8 dan 9 bebas; `uji_hiasan.js` tanpa error; `uji_pembeli.js 9` 162 → 171 rb/detik; tabrakan drone 0,7 → 0,8% waktu; berjalan kaki 5,66 → 5,67 jt per 180 detik game.
   - Versi petak di tanah (`GROUND_PADS`, peta 22) di Lv9 BELUM disesuaikan dengan letak ini; kerjakan kalau versi itu dipakai lagi.
-- **RUMAH PETANI TERPASANG** (`js/house.js`, model `assets/models/tugas25/`, gambar `preview/61_rumah_terpasang.jpg`). **Belum dicek**: HP sungguhan. Versi online: VERSI_ONLINE.
+- **RUMAH PETANI TERPASANG** (`js/house.js`, model `assets/models/tugas25/`, gambar `preview/61_rumah_terpasang.jpg`). **Belum dicek**: HP sungguhan. Versi online: `1798359055-19f0`.
   - Sesudah acara festival, papannya menjadi Papan Rumah (petak RUMAH). `festival.js` memegang papan, petak, dan daftarnya; `house.js` mengisi isinya. Simpanan: `state.house` (tingkat, sudah dibuka, sudah diberi tahu).
   - Panggung tetap berdiri dan festival bisa diulang ("Festival Lagi") sampai pemain memilih "Bangun Rumah". Lalu panggung dan stan dibongkar, kolam dan saung kembali, Kebun Jeruk dan Piknik Jeruk tidak (`HOUSE_GARDENS`).
   - Harga dibayar sekaligus: `HOUSE_LEVELS`, 25 / 40 / 60 / 90 / 140 M, harga jual +15 / 20 / 25 / 30 / 50% (dikalikan, semuanya ×3,36) lewat `houseMult` di `stallMult`.
