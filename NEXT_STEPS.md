@@ -33,7 +33,17 @@ Belum dijawab: uang farm kedua terpisah atau sama (usul Claude: terpisah, mulai 
     `Panen_Jaya_23_Peta.json` (lv9). `LAYOUT_VERSION` 11.
   - Uji: `uji_rute.js` 8 dan 9 bebas; `uji_hiasan.js` tanpa error; `uji_pembeli.js 9` 162 → 171 rb/detik; tabrakan drone 0,7 → 0,8% waktu; berjalan kaki 5,66 → 5,67 jt per 180 detik game.
   - Versi petak di tanah (`GROUND_PADS`, peta 22) di Lv9 BELUM disesuaikan dengan letak ini; kerjakan kalau versi itu dipakai lagi.
-- **RUMAH PETANI TERPASANG** (`js/house.js`, model `assets/models/tugas25/`, gambar `preview/61_rumah_terpasang.jpg`). **Belum dicek**: HP sungguhan. Versi online: `1798362200-9cc4`.
+- **EFEK GRAFIS + MENU GRAFIS TERPASANG (27 Des 2026)** (`js/gfx.js`, gambar `preview/62_grafis_sebelum_sesudah.jpg`). Permintaan pemilik: bagus tapi tidak terlalu realistis, dengan tombol nyala/mati. Menu ☰ → Grafis:
+  Bayangan matahari (sudah ada dari dulu), Bayangan sudut (AO), Warna hangat (color grade), Belang rumput (noise), Partikel (debu lari, daun jatuh, kilau panen), Tampilkan FPS. Semua efek menyala dari awal, FPS mati. Pilihan disimpan di
+  `panen-jaya-v1-gfx` (tidak ikut terhapus oleh Mulai Ulang). **Belum dicek**: kelancaran di HP sungguhan.
+  - Tanpa post-processing: warna ada di dalam tone mapping (`CustomToneMapping`), AO dari gambar kecil 512 px yang diambil dari bawah tanah (hanya saat kamera pindah 5 m atau tiap 3 detik), belang dari satu tekstur noise.
+  - Semua `MeshLambertMaterial` mendapat efek lewat prototipe. Material dengan `onBeforeCompile` sendiri harus memanggil `patch(m, sh)` dan punya `name`. Benda yang bergerak diberi `userData.noAo = true`.
+  - Sengaja tidak dipasang: normal / roughness map, HDRi, motion blur, planar reflection. Uji: `preview/uji_grafis.js`.
+- **CUTSCENE PEMBANGUNAN TIAP TAHAP FESTIVAL TERPASANG (27 Des 2026)** (`js/festbuild.js`, gambar `preview/63_cutscene_bangun.jpg`): ±8 detik, 6 Pegawai dengan palu, potongan baru panggung jatuh satu per satu, bisa dilewati. Potongannya dicari
+  dengan membandingkan model tahap ini dan tahap sebelumnya, jadi tidak perlu model baru. Tahap disimpan sebelum cutscene mulai. Rumah belum punya cutscene seperti ini (belum diminta).
+- **ACARA FESTIVAL**: kamera mendekat ke gong dan tumpeng (`CLOSE`), warga menari pada ketukan 120 BPM (`BEAT`). **MENUNGGU PEMILIK: lagu festival dari Gemini** (prompt sudah diberikan: instrumental, 120 BPM, C mayor, ±60 detik). Setelah filenya ada:
+  lagu farm mengecil saat acara, lagu festival masuk, sesuaikan `T` dan `BEAT` dengan lagunya, lalu lagu farm kembali.
+- **RUMAH PETANI TERPASANG** (`js/house.js`, model `assets/models/tugas25/`, gambar `preview/61_rumah_terpasang.jpg`). **Belum dicek**: HP sungguhan. Versi online: `1798363600-98a9`.
   - Sesudah acara festival, papannya menjadi Papan Rumah (petak RUMAH). `festival.js` memegang papan, petak, dan daftarnya; `house.js` mengisi isinya. Simpanan: `state.house` (tingkat, sedang dibangun, uang dan barang yang sudah masuk, bantuan, sudah dibuka, sudah diberi tahu).
   - Rumah dibangun seperti tahap festival (pemilik, 27 Des 2026: "tambah barang festival dan rumah"): pilih mulai, cicil uang, antar barang ke petak TARUH di jalan masuk halaman (`DROP_HOUSE`, bebas di semua tingkat), bisa dibantu Pegawai Truk. Jumlah barang ada di `HOUSE_LEVELS`.
   - Panggung tetap berdiri dan festival bisa diulang ("Festival Lagi") sampai pemain memilih "Bangun Rumah". Saat Rumah Kecil selesai, panggung dan stan dibongkar, kolam dan saung kembali, Kebun Jeruk dan Piknik Jeruk tidak (`HOUSE_GARDENS`).

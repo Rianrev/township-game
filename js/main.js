@@ -6,6 +6,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { loadBuyerKit } from './buyers.js';
 import { createFestival, GIFT } from './festival.js';
 import { houseMult } from './house.js';
+import { createGfx, patch as gfxPatch } from './gfx.js';
 
 const V3 = THREE.Vector3;
 const $ = (id) => document.getElementById(id);
@@ -702,6 +703,7 @@ sun.shadow.bias = -0.0005;
 sun.shadow.normalBias = 0.03;
 sun.shadow.radius = 4; // softer shadow edges
 scene.add(sun, sun.target);
+const gfx = createGfx({ scene, renderer, sun, rand, $ }); // the effects of the menu Grafis
 
 // ================= Mesh helpers =================
 const matCache = new Map();
@@ -787,6 +789,7 @@ function decoMaterial(m) {
   decoMat = m;
   m.name = 'Deco';
   m.onBeforeCompile = (sh) => {
+    gfxPatch(m, sh);
     sh.uniforms.uSee = decoSee;
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vSee;').replace('#include <project_vertex>', `#include <project_vertex>
       vec4 seeP = vec4(transformed, 1.0);
@@ -1874,6 +1877,7 @@ const GROUND_LAYER = { grass_outer: 0, grass_inner: 1, asphalt: 1, sidewalk: 2, 
   for (const [name, color] of Object.entries(SURFACES)) {
     const k = GROUND_LAYER[name];
     const m = surfaceMats[name] = new THREE.MeshLambertMaterial({ color, polygonOffset: k > 0, polygonOffsetFactor: -k, polygonOffsetUnits: -4 * k });
+    if (/grass|pasture/.test(name)) m.userData.ground = 'grass'; else if (/dirt|yard/.test(name)) m.userData.ground = 'dirt';
     loader.load(`${ENV_DIR}Tekstur/${name}.png`, (t) => {
       t.colorSpace = THREE.SRGBColorSpace;
       t.wrapS = t.wrapT = THREE.RepeatWrapping;
@@ -2525,7 +2529,7 @@ async function loadTraffic() {
     const v = { g, dir, wheels, base, speed: base, x: TRAFFIC.x0 + ((k + (dir < 0 ? 0.5 : 0)) / 3) * L + rand(-5, 5) };
     g.position.set(v.x, 0, ROAD_Z - dir * 1.0); // the middle of each 2 m lane
     g.rotation.y = dir > 0 ? 0 : Math.PI;
-    scene.add(g);
+    scene.add(g); g.userData.noAo = true;
     traffic.push(v);
   });
 }
@@ -3046,6 +3050,7 @@ function harvest(p, stack) {
   scene.add(item);
   stack.catch(item, { dur: 0.3, arc: 0.9 });
   sfx('pop');
+  gfx.sparkle(item.position);
 }
 
 // ================= Market stalls =================
@@ -4337,7 +4342,7 @@ class Worker {
     const old = this.stack, turn = this.root?.rotation.y || 0;
     this.strip();
     this.form = shown; this.fly = !!(tpl && spec.fly); this.spec = tpl ? spec : WORKER_FORMS[0];
-    this.root = new THREE.Group(); scene.add(this.root); this.root.rotation.y = turn;
+    this.root = new THREE.Group(); scene.add(this.root); this.root.rotation.y = turn; this.root.userData.noAo = true; // moves: see js/gfx.js
     this.body = new THREE.Group(); this.root.add(this.body);
     this.wheels = []; this.rotors = []; this.pedal = null; this.person = null; this.glint = null; this.beam = null;
     if (!tpl || spec.go) {
@@ -4631,7 +4636,7 @@ class OrderTruck {
   constructor(animate) {
     gateBoard(GATES.truck, 'TRUK', '#2F6FB8', '#173C66', animate);
     setFence(FENCE.x0, FENCE.x1, FENCE.z1); // the fence opens at the gate
-    this.group = new THREE.Group(); scene.add(this.group);
+    this.group = new THREE.Group(); scene.add(this.group); this.group.userData.noAo = true;
     const model = asset('truck'); this.group.add(model);
     this.wheels = []; model.traverse((o) => { if (o.name.startsWith('Wheel_')) this.wheels.push(o); });
     this.pad = new Pad({ ...DOCK.pad, icon: 'truck', text: 'ISI TRUK' });
@@ -5567,7 +5572,7 @@ const guide3d = new THREE.Group();
   const cone = new THREE.Mesh(new THREE.ConeGeometry(0.38, 0.6, 16), arrowMat); cone.rotation.x = Math.PI; cone.position.y = 0.3; guide3d.add(cone);
   const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.6, 12), arrowMat); shaft.position.y = 0.85; guide3d.add(shaft);
 }
-scene.add(guide3d);
+scene.add(guide3d); guide3d.userData.noAo = true;
 const groundArrow = new THREE.Group();
 {
   const s = new THREE.Shape();
@@ -5655,7 +5660,7 @@ const joyEl = $('joy'), knobEl = $('joyKnob');
 const joy = { active: false, id: null, ox: 0, oy: 0, dx: 0, dy: 0 };
 const JOY_R = 50;
 addEventListener('pointerdown', (e) => {
-  if (e.target.closest('#buttons, #menu, #pick, #upgrades .sheet, #holdClose, #shopInfo, #farmAsk, #festival .sheet, #festEnd, #festSkip')) return;
+  if (e.target.closest('#buttons, #menu, #gfx .sheet, #pick, #upgrades .sheet, #holdClose, #shopInfo, #farmAsk, #festival .sheet, #festEnd, #festSkip')) return;
   unlockAudio();
   Object.assign(joy, { active: true, id: e.pointerId, ox: e.clientX, oy: e.clientY, dx: 0, dy: 0 });
   joyEl.style.display = 'block'; joyEl.style.left = e.clientX + 'px'; joyEl.style.top = e.clientY + 'px';
@@ -5934,7 +5939,7 @@ $('btnReset').addEventListener('click', (e) => {
 // ================= Festival Panen Raya =================
 const festival = createFestival({
   scene, state, $, fmt, colliders, clamp, rand, levelOf, loadPack, boardCanvas, boardTexture, boardMat, boardOn, fitFont, outlined, drawIcon, iconImg, popIn, fly, burst, shake, sfx, toast,
-  player, Pad, transferType, batch, pushOut, moveTowards, faceTowards, makePerson, makeBuyer, dropPerson, animatePerson, makeLabel, placeLabel, setLabelText, ICONS, save, setNight, clearLawn,
+  player, Pad, transferType, batch, pushOut, moveTowards, faceTowards, makePerson, makeBuyer, dropPerson, animatePerson, makeLabel, placeLabel, setLabelText, ICONS, save, setNight, clearLawn, gfx,
   showDeco: (animate) => showDeco(farmShown, animate).catch((e) => console.warn('decoration not shown', e)),
   farmShown: () => farmShown, moving: () => !!farmAnim, still: () => stillT, audio: () => (muted ? null : actx),
 });
@@ -5987,7 +5992,7 @@ loadTraffic().catch((e) => console.warn('traffic not loaded', e)).finally(() => 
 loadCritters(flowerSpots).catch((e) => console.warn('birds and butterflies not loaded', e));
 
 // for automated checks only: index.html?debug exposes the game objects
-if (new URLSearchParams(location.search).has('debug')) window.PJ = { festival, gardens, TRUCK_GOODS, goodVia, THREE, MUSIC, get actx() { return actx; }, get music() { return music; }, get song() { return song; }, makeItem, makeBuyer, dropPerson, animatePerson, get buyerKit() { return buyerKit; }, scene, camera, renderer, sun, payToWallet, DEFS, STALL_TYPES, BARNS, LANES, FIELD, FARM_LEVELS, GATES, plots, fieldMeshes, plotStage, plotProgress, updatePlots, get growTime() { return growTime; }, player, customers, lanes, workers, stalls, barns, get mill() { return mill; }, get creamery() { return creamery; }, get bakery() { return bakery; }, WORKER_LEVELS, WUP, colliders, get decoLeaving() { return leaving; }, BOUNDS, buyPads, syncWorkers, workerUnits, workerCap, WORKER_JOBS, BAKERY, BAKERY_STEP, BAKERY_TIERS, get truck() { return truck; }, get shop() { return shop; }, SHOP, upg, offerOf, buyUpgrade, openUpgrades, closeUpgrades, drawUpgrades, completeUnlock, listed, fmt, get hold() { return hold; }, holdT, holdChecks, HOLD, ORDER, DOCK, CREAMERY_STEP, PLANT_TIERS, CREAMERY, CREAMERY_TIERS, applyUnlock, MILL, MILL_TIERS, PRODUCERS, itemValue, productionOf, totalProduction, state, setHero, village, traffic, walkers, props, critters, gardens,
+if (new URLSearchParams(location.search).has('debug')) window.PJ = { festival, gfx, gardens, TRUCK_GOODS, goodVia, THREE, MUSIC, get actx() { return actx; }, get music() { return music; }, get song() { return song; }, makeItem, makeBuyer, dropPerson, animatePerson, get buyerKit() { return buyerKit; }, scene, camera, renderer, sun, payToWallet, DEFS, STALL_TYPES, BARNS, LANES, FIELD, FARM_LEVELS, GATES, plots, fieldMeshes, plotStage, plotProgress, updatePlots, get growTime() { return growTime; }, player, customers, lanes, workers, stalls, barns, get mill() { return mill; }, get creamery() { return creamery; }, get bakery() { return bakery; }, WORKER_LEVELS, WUP, colliders, get decoLeaving() { return leaving; }, BOUNDS, buyPads, syncWorkers, workerUnits, workerCap, WORKER_JOBS, BAKERY, BAKERY_STEP, BAKERY_TIERS, get truck() { return truck; }, get shop() { return shop; }, SHOP, upg, offerOf, buyUpgrade, openUpgrades, closeUpgrades, drawUpgrades, completeUnlock, listed, fmt, get hold() { return hold; }, holdT, holdChecks, HOLD, ORDER, DOCK, CREAMERY_STEP, PLANT_TIERS, CREAMERY, CREAMERY_TIERS, applyUnlock, MILL, MILL_TIERS, PRODUCERS, itemValue, productionOf, totalProduction, state, setHero, village, traffic, walkers, props, critters, gardens,
   PLACES, get farmStage() { return farmStage; }, layout: { DIRT, LANE_PLACES, HALL, ROAD_Z, SIDEWALK_Z, COOP, PASTURE, FIELD, FIELD_MAX, fieldSlot, FENCE_X0_MIN, VILLAGE_FRONT, VILLAGE_SPEC, VILLAGE_PAL, isLocked, isVisible, levelOf } };
 
 // ================= Main loop =================
@@ -5997,6 +6002,7 @@ function frame(now) {
   const dt = Math.min(0.05, (now - last) / 1000);
   last = now;
   for (let i = 0; i < (window.PJ?.steps || 1); i++) step(dt);
+  gfx.beforeRender(_look);
   renderer.render(scene, camera);
   if (firstFrame) { firstFrame = false; $('loading').classList.add('gone'); }
   requestAnimationFrame(frame);
@@ -6029,6 +6035,7 @@ function step(dt) {
   updateShopPopup(dt);
   updateGuide(dt);
   updateCamera(dt);
+  gfx.update(dt, player, _look, camera, !festival.busy);
   updatePopups(dt);
   updateMoneyHud();
   updateRateLabels();

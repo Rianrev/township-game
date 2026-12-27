@@ -294,15 +294,15 @@ html, body {
 .fbar i { display: block; height: 9px; border-radius: 5px; background: #ecdfc0; overflow: hidden; }
 .fbar u { display: block; height: 100%; border-radius: 5px; background: #f0a030; }
 .fbar.full u { background: #2f8f4a; }
-#festBody .switch { display: flex; width: 100%; min-height: 50px; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 12px; border-radius: 13px; background: #fdf1d3; color: #4a2f1c; text-align: left; font-size: 14px; }
-#festBody .switch small { display: block; font-weight: 400; font-size: 12px; }
-#festBody .switch i { flex: none; width: 46px; height: 26px; border-radius: 13px; background: #b9b09c; position: relative; }
-#festBody .switch i::after { content: ""; position: absolute; left: 3px; top: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: left .15s; }
-#festBody .switch.on i { background: #2f8f4a; }
-#festBody .switch.on i::after { left: 23px; }
-.houseview #truckCard, .houseview #holdUp { visibility: hidden; }
+.switch { border: 0; font-family: inherit; font-weight: 700; cursor: pointer; touch-action: manipulation; display: flex; width: 100%; min-height: 50px; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 12px; border-radius: 13px; background: #fdf1d3; color: #4a2f1c; text-align: left; font-size: 14px; }
+.switch small { display: block; font-weight: 400; font-size: 12px; }
+.switch i { flex: none; width: 46px; height: 26px; border-radius: 13px; background: #b9b09c; position: relative; }
+.switch i::after { content: ""; position: absolute; left: 3px; top: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: left .15s; }
+.switch.on i { background: #2f8f4a; }
+.switch.on i::after { left: 23px; }
+.houseview #truckCard, .houseview #holdUp, .festbuild #truckCard, .festbuild #holdUp, .festbuild #labels, .festbuild #hint { visibility: hidden; }
 #festSkip { display: none; position: fixed; z-index: 7; right: 14px; bottom: calc(18px + env(safe-area-inset-bottom)); min-width: 88px; min-height: 44px; border-radius: 22px; color: #fff; background: rgba(20,24,50,.6); }
-.festnight:not(.festended) #festSkip { display: block; }
+.festnight:not(.festended) #festSkip, .festbuild #festSkip { display: block; }
 .festnight #hint, .festnight #truckCard, .festnight #holdUp, .festnight #labels, .festnight #buttons, .festnight #joy { visibility: hidden; }
 #festEnd { position: fixed; inset: 0; z-index: 10; display: flex; align-items: flex-end; justify-content: center; padding: 16px 16px calc(24px + env(safe-area-inset-bottom)); font-family: "Poppins", "Trebuchet MS", sans-serif; }
 #festEnd small { font-weight: 700; letter-spacing: 3px; color: #c4372f; }
@@ -312,3 +312,19 @@ html, body {
 #festStats li { display: flex; align-items: center; gap: 9px; padding: 4px 12px 4px 8px; border-radius: 12px; background: #f6ead0; font-size: 14px; color: #3a3a3a; }
 #festStats img { width: 30px; height: 30px; object-fit: contain; }
 #festStats b { margin-left: auto; }
+
+/* the menu Grafis (js/gfx.js) */
+.big.gfx { background: #2f8fce; box-shadow: 0 4px 0 #1f6694; }
+#gfx { position: fixed; inset: 0; z-index: 9; pointer-events: none; display: flex; justify-content: center; align-items: flex-end; font-family: "Poppins", "Trebuchet MS", sans-serif; }
+#gfx.hidden { display: none; }
+#gfx .sheet {
+  pointer-events: auto; color: #4a2f1c; background: #fff9e9; width: min(440px, 100vw); max-height: 62dvh; display: flex; flex-direction: column;
+  border: 3px solid #fff; border-bottom: 0; border-radius: 20px 20px 0 0; box-shadow: 0 -6px 26px rgba(0,0,0,.35); padding-bottom: env(safe-area-inset-bottom);
+}
+#gfx .head { display: flex; justify-content: space-between; align-items: center; padding: 4px 4px 0 16px; }
+#gfx h2 { margin: 0; font-size: 19px; }
+#gfxClose { width: 44px; height: 44px; border: 0; background: none; font-size: 20px; color: #4a2f1c; cursor: pointer; }
+#gfxList { overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; padding: 0 12px; display: grid; gap: 6px; }
+#gfxAll { margin: 8px 12px 12px; min-height: 44px; border: 0; border-radius: 13px; background: #ecdfc3; color: #4a2f1c; font: 700 15px "Poppins", "Trebuchet MS", sans-serif; cursor: pointer; }
+#fps { display: none; position: fixed; left: calc(env(safe-area-inset-left) + 10px); bottom: calc(env(safe-area-inset-bottom) + 10px); z-index: 10; pointer-events: none; padding: 2px 9px; border-radius: 9px; background: rgba(0,0,0,.6); color: #fff; font: 700 13px "Poppins", "Trebuchet MS", sans-serif; }
+#fps.show { display: block; }

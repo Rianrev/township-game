@@ -8,6 +8,7 @@
 //   state.stats = { time, rice, egg, milk, money, part: counted only since 27 Dec 2026 }
 import * as THREE from 'three';
 import { createHouse } from './house.js';
+import { createFestBuild } from './festbuild.js';
 
 export const GIFT = 1.1;
 export const FEST_FARM = 9;
@@ -74,10 +75,11 @@ export function createFestival(G) {
   const solid = (x0, x1, z0, z1) => { const b = { x0, x1, z0, z1 }; boxes.push(b); colliders.push(b); };
   const stallGroup = new THREE.Group(); scene.add(stallGroup);
   // the stage as far as it is, the stalls and what stops people
-  async function build(animate) {
+  async function build(animate, scene = false) { // scene: the cutscene (festbuild.js) puts the new pieces together
     const n = there() ? stage() : 0, my = ++turn;
     if (n === shownStage) return;
     const got = n ? await load('stage_' + n).catch((e) => { console.warn('festival stage not loaded', e); return null; }) : null;
+    const prev = scene && n > 1 ? await load('stage_' + (n - 1)).catch(() => null) : null; // what already stands
     const want = there() ? STALLS.slice(0, STALLS_AT[n]) : [], tpl = await Promise.all([1, 2, 3].map((k) => (want.length ? load('stall_' + k).catch(() => null) : null)));
     if (my !== turn) return;
     shownStage = n;
@@ -102,11 +104,12 @@ export function createFestival(G) {
       if (i < stallsShown || !tpl[k - 1]) return;
       const holder = new THREE.Group(), m = tpl[k - 1].clone();
       holder.position.set(x, 0, z); holder.rotation.y = deg * Math.PI / 180; m.scale.setScalar(S); holder.add(m); stallGroup.add(holder);
-      if (animate) { const w = new THREE.Group(); holder.remove(m); w.add(m); holder.add(w); G.popIn(w, 0.6, 0.5 + 0.12 * i); }
+      if (animate) { const w = new THREE.Group(); holder.remove(m); w.add(m); holder.add(w); G.popIn(w, 0.6, (scene ? 3.4 : 0.5) + 0.2 * (i - stallsShown)); }
     });
     stallsShown = want.length;
-    if (animate) { grow = 0; G.pushOut(G.player.pos); G.pushOut(G.player.pos); }
+    if (animate) { grow = scene ? 1 : 0; G.pushOut(G.player.pos); G.pushOut(G.player.pos); }
     if (n && n < 5) load('stage_' + (n + 1)).catch(() => {});
+    return { model: got, prev };
   }
 
   // ----- the board, its pad and the TARUH pad -----
@@ -176,10 +179,13 @@ export function createFestival(G) {
     if (atHouse()) { show(false); house.finish(() => build(false)); after(); return; }
     const f = F(), s = now();
     Object.assign(f, { stage: f.stage + 1, open: false, cash: 0, got: {} });
-    G.sfx('unlock'); G.shake(0.3);
-    for (const dx of [-3, 0, 3]) G.burst(new V3(AT.x + dx, 2.5, AT.z - 1));
-    G.toast(`${s.name} selesai! Semua harga jual +10% 🎉`, 3.6);
-    build(true); G.showDeco(true); G.save(); after();
+    show(false);
+    works.start(build(true, true), () => {
+      G.sfx('unlock'); G.shake(0.3);
+      for (const dx of [-3, 0, 3]) G.burst(new V3(AT.x + dx, 2.5, AT.z - 1));
+      G.toast(`${s.name} selesai! Semua harga jual +10% 🎉`, 3.6);
+    });
+    G.showDeco(true); G.save(); after();
   }
 
   // ----- the list at the board -----
@@ -248,12 +254,13 @@ export function createFestival(G) {
   // seconds: dusk, the three strokes of the gong, the curtain, the fireworks, the end
   const T = { dusk: 3, dark: 8, gong: [9, 10.7, 12.4], curtain: 14, fire: 15, feast: 24, finale: 32, end: 38 };
   let ev = null, night = 0;
+  const BEAT = 0.5; // seconds: 120 beats a minute, as the festival's song will have
   const floorAt = (x, z) => (Math.abs(x - AT.x) < 5 && z <= AT.z ? FLOOR : Math.abs(x - AT.x) < 1.4 && z < AT.z + 0.68 ? FLOOR * (1 - (z - AT.z) / 0.68) : 0);
   const place = (n, z = 0) => { const o = parts(n); return o ? new V3(AT.x + o.position.x * S, 0, AT.z + o.position.z * S + z) : new V3(AT.x, 0, AT.z - 0.6); };
   const STAIRS = [[AT.x, AT.z + 1.4], [AT.x, AT.z - 0.7]];
   function actor(person, from, path, face, speed = 2.6) {
     person.root.position.set(from[0], floorAt(...from), from[1]); scene.add(person.root);
-    return { person, pos: new V3(from[0], 0, from[1]), path: path.map(([x, z]) => new V3(x, 0, z)), face, speed, hop: 0, phase: rand(0, 6) };
+    return { person, pos: new V3(from[0], 0, from[1]), path: path.map(([x, z]) => new V3(x, 0, z)), face, speed, hop: 0, phase: rand(-0.35, 0.35), dance: rand(-1, 1) };
   }
   function moveActor(a, dt, cheer) {
     let sp = 0;
@@ -262,12 +269,15 @@ export function createFestival(G) {
       if (r.arrived) a.path.shift(); else { sp = a.speed; G.faceTowards(a.person.root, r.dx, r.dz, dt, 10); }
     } else G.faceTowards(a.person.root, a.face[0], a.face[1], dt, 6);
     a.hop += ((cheer && !a.path.length ? 1 : 0) - a.hop) * Math.min(1, dt * 5);
-    a.phase += dt * 7;
-    a.person.root.position.set(a.pos.x, floorAt(a.pos.x, a.pos.z) + a.hop * 0.22 * Math.abs(Math.sin(a.phase)), a.pos.z);
+    a.phase += dt * Math.PI / BEAT; // one hop a beat
+    const sway = Math.sin(a.phase / 2 + (a.dance > 0 ? Math.PI : 0)); // a step to the left, a step to the right, all on the beat
+    a.person.root.position.set(a.pos.x + a.hop * 0.13 * sway, floorAt(a.pos.x, a.pos.z) + a.hop * 0.22 * Math.abs(Math.sin(a.phase)), a.pos.z);
+    a.person.root.rotation.z = -0.09 * a.hop * sway;
     G.animatePerson(a.person, sp, dt);
   }
+  const works = createFestBuild(G, { AT, S, actor, moveActor });
   function startEvent() {
-    if (ev || !there() || stage() < 5 || !model || shownStage !== 5) return;
+    if (ev || works.job || !there() || stage() < 5 || !model || shownStage !== 5) return;
     show(false);
     document.body.classList.add('festnight');
     const p = G.player, gong = place('GongPoint'), actors = [];
@@ -383,6 +393,7 @@ export function createFestival(G) {
     $('festEnd').classList.remove('hidden');
   }
   function skip() {
+    if (works.job) { works.finish(); return; }
     if (!ev || ev.ended) return;
     ev.t = Math.max(ev.t, T.end); ev.struck = 3; night = 1;
     for (const a of ev.actors) if (a.path.length) { a.pos.copy(a.path.at(-1)); a.path.length = 0; }
@@ -465,6 +476,7 @@ export function createFestival(G) {
     if (night > 0 && ev?.struck) lampMat.emissiveIntensity += (0.12 + 1.5 * night - lampMat.emissiveIntensity) * Math.min(1, dt * 6);
     updateFire(dt);
     if (model && grow < 1) { grow = Math.min(1, grow + dt / 0.7); const q = grow, k = stage() === 1 ? q * q * (3 - 2 * q) : 1; root.scale.set(S, S * Math.max(0.01, k * (1 + 0.12 * Math.sin(q * Math.PI))), S); }
+    if (works.job) { works.update(dt); return; }
     if (ev) { updateEvent(dt); return; }
     // the board
     const p = G.player.pos, on = pad.contains(p), still = G.still();
@@ -486,9 +498,11 @@ export function createFestival(G) {
   }
   const _at = new V3(), eye = new V3(), look = new V3();
   let camK = 0, low = 0;
+  const CLOSE = [['Gong', T.gong[0] - 1.2, T.gong[2] + 1.4, 1.0, 8.5, -0.5], ['Tumpeng', T.feast - 0.7, T.feast + 4.2, 1.0, 9, -0.2]]; // [part, from, to, height, distance, sideways]
   return {
     update, sink, need, giveFrom,
-    get busy() { return !!ev; },
+    get busy() { return !!ev || !!works.job; },
+    works, // js/festbuild.js
     get open() { return open; },
     get helping() { return running() && book().help; },
     get dropPad() { return dropAt(); },
@@ -502,12 +516,18 @@ export function createFestival(G) {
     camera(dt, cam) {
       const want = ev && !ev.out ? 1 : 0;
       camK += clamp(want - camK, -dt / 2, dt / 2.4);
-      if (camK <= 0) return house.camera(dt, cam);
+      if (camK <= 0) return works.camera(dt, cam) || house.camera(dt, cam);
       const d = clamp(6.0 / (Math.tan(cam.fov * Math.PI / 360) * cam.aspect), 21, 42); // so far that the stage fits across
       // 34° down at first; when the fireworks start it sinks and looks up, so half the picture is night sky
       if (ev) low = clamp((ev.t - T.curtain) / 4, 0, 1);
       const u = low * low * (3 - 2 * low), a = 0.6 - 0.49 * u;
       look.set(AT.x, 3.0 + 3.6 * u, AT.z + 0.6); eye.set(look.x, look.y + d * Math.sin(a), look.z + d * Math.cos(a));
+      // close to the gong while it is struck, and to the tumpeng when the feast begins
+      if (ev && !ev.ended) for (const [name, t0, t1, up, far, from] of CLOSE) {
+        const k = clamp((ev.t - t0) / 1.1, 0, 1) * clamp((t1 - ev.t) / 1.2, 0, 1), o = parts(name); if (k <= 0 || !o) continue;
+        const q = k * k * (3 - 2 * k), dd = far * clamp(0.62 / cam.aspect, 0.75, 1.35);
+        _at.set(AT.x + o.position.x * S, FLOOR + up, AT.z + o.position.z * S); look.lerp(_at, q); _at.x += from * dd; _at.y += dd * 0.22; _at.z += dd * 0.92; eye.lerp(_at, q);
+      }
       return { k: camK * camK * (3 - 2 * camK), eye, look };
     },
     start: startEvent, skip, hold, openStage, pay, get event() { return ev; }, T,

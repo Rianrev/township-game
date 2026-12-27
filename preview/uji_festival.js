@@ -1,5 +1,5 @@
 // Festival Panen Raya from the first look at the board to the end screen, with `.glb` blocked as in the online version: nothing is taken
-// before the player chooses, stages wait for the player, goods and money are counted right, prices rise 10% a stage, the gardens go and
+// before the player chooses, stages wait for the player, goods and money are counted right, the building of each stage is shown (and can be skipped) and leaves the model as it was made, prices rise 10% a stage, the gardens go and
 // come, Pegawai Truk helps only when allowed, the event ends and gives everything back, a reload keeps it all.
 // bantu: Pegawai Truk for the festival, rumah0-4: the same for house 1-5
 // usage: node preview/uji_festival.js <part: bangun | bantu | rumah0-rumah4 | acara> [port] [folder for screenshots]   needs `python3 -m http.server 8765` in the repo root and Playwright.
@@ -20,6 +20,7 @@ const { chromium } = require('playwright');
   const g = (f, a) => p.evaluate(f, a);
   const stand = async (x, z) => { await g(([x, z]) => { PJ.player.pos.set(x, 0, z); }, [x, z]); await p.waitForTimeout(500); };
   const areas = () => g(() => [...PJ.gardens.keys()]);
+  const click2 = (id) => g((id) => document.getElementById(id).click(), id);
   const click = (act) => p.locator(`#festBody [data-act="${act}"]`).click({ timeout: 5000 });
   await open(); await fast(); await p.waitForTimeout(1500);
   const price0 = await g(() => PJ.itemValue('kue'));
@@ -45,7 +46,12 @@ const { chromium } = require('playwright');
       if (s === 1 && item === 'milk' && !k) await shot('taruh');
       if (!(await g((i) => PJ.festival.need(i), item))) await g(() => { const st = PJ.player.stack; while (st.count) PJ.scene.remove(st.takeTop()); });
     }
-    await p.waitForTimeout(1500);
+    await p.waitForFunction(() => PJ.festival.works.job?.model, null, { timeout: 20000 });
+    const mid = await g(() => { const j = PJ.festival.works.job; return { baru: j.list.length, busy: PJ.festival.busy, orang: j.actors.length }; });
+    if (s === 1) await click2('festSkip'); else if (dir) { await g(() => { PJ.steps = 1; PJ.renderer.render = PJ._r; }); await p.waitForFunction(() => PJ.festival.works.job?.t > 4 || !PJ.festival.works.job, null, { timeout: 60000 }); await shot('bangun' + (s + 1)); }
+    await p.waitForFunction(() => !PJ.festival.works.job, null, { timeout: 60000 }); await p.waitForTimeout(1200);
+    const left = await g(() => ({ busy: PJ.festival.busy, kelas: document.body.className, palu: PJ.scene.children.filter((o) => o.isGroup && o.children.length === 2 && o.children[0].geometry?.type === 'CylinderGeometry' && o.children[1].geometry?.type === 'BoxGeometry' && o.children[1].geometry.parameters.depth === 0.28).length, asli: PJ.scene.getObjectByName('stage_' + PJ.state.fest.stage + '_mesh').geometry.attributes.position.usage === 35044 }));
+    ok(`tahap ${s + 1}: cutscene pembangunan${s === 1 ? ', dilewati' : ''}`, mid.busy && mid.orang === 6 && mid.baru === [162, 135, 55, 111, 86][s] && !left.busy && !left.kelas && !left.palu && left.asli, JSON.stringify([mid, left]));
     const r = await g(() => ({ stage: PJ.state.fest.stage, open: PJ.state.fest.open, drop: PJ.itemValue('kue') }));
     ok(`tahap ${s + 1} selesai, harga ×${(r.drop / price0).toFixed(3)}`, r.stage === s + 1 && !r.open && Math.abs(r.drop / price0 - 1.1 ** (s + 1)) < 1e-6);
     await stand(29.5, -1.5); await shot('selesai' + (s + 1));
