@@ -41,8 +41,14 @@ Belum dijawab: uang farm kedua terpisah atau sama (usul Claude: terpisah, mulai 
   - Sengaja tidak dipasang: normal / roughness map, HDRi, motion blur, planar reflection. Uji: `preview/uji_grafis.js`.
 - **CUTSCENE PEMBANGUNAN TIAP TAHAP FESTIVAL TERPASANG (27 Des 2026)** (`js/festbuild.js`, gambar `preview/63_cutscene_bangun.jpg`): ±8 detik, 6 Pegawai dengan palu, potongan baru panggung jatuh satu per satu, bisa dilewati. Potongannya dicari
   dengan membandingkan model tahap ini dan tahap sebelumnya, jadi tidak perlu model baru. Tahap disimpan sebelum cutscene mulai. Rumah belum punya cutscene seperti ini (belum diminta).
-- **ACARA FESTIVAL**: kamera mendekat ke gong dan tumpeng (`CLOSE`), warga menari pada ketukan 120 BPM (`BEAT`). **MENUNGGU PEMILIK: lagu festival dari Gemini** (prompt sudah diberikan: instrumental, 120 BPM, C mayor, ±60 detik). Setelah filenya ada:
-  lagu farm mengecil saat acara, lagu festival masuk, sesuaikan `T` dan `BEAT` dengan lagunya, lalu lagu farm kembali.
+- **LAGU FESTIVAL TERPASANG (27 Des 2026)**, versi online `1798367229-cbd2` (gambar `preview/64_acara_dengan_lagu.jpg`). Lagu pemilik dari Gemini ("Festival Under The Canopy", 120 BPM, G mayor, ketukan di x,04 dan x,54 detik).
+  File di repo: 58,7 detik, dikecilkan 5,9 dB, 32 kHz 96 kbps (0,7 MB). Volume `FEST.vol` 0,3 di `js/main.js` (lagu farm 0,2). **Belum dicek**: HP sungguhan (volume dan kelancaran).
+  - Acara sekarang ±59 detik (dulu 38). `T`, `SKY` (kembang api) dan `POPS` (tumpeng) di `js/festival.js` memakai detik lagu: gong 10 / 14 / 18 (gong ketiga bersama gendang), tirai 20, kembang api 22 (tema penuh),
+    tumpeng 38 (gendang berhenti, langit kosong), puncak 42, ledakan terakhir 57,5 (pukulan terakhir lagu), layar tamat 59,2. Tarian dan setiap ledakan jatuh pada ketukan.
+  - Acara mengikuti jam lagu (`festMusic`), jadi tetap cocok di HP yang tersendat. Lagu farm mengecil sampai diam, lalu kembali saat layar tamat atau saat dilewati. Suara mati: acara jalan dengan jamnya sendiri. Lagu gagal dimuat: lagu farm tetap main.
+  - Uji: `preview/uji_festival.js lagu | lagumacet | bisu | gagal`. Bisa juga dijalankan pada salinan versi online.
+- **BELAKANG DESA KOSONG (pemilik, 27 Des 2026): "Untuk dibelakan desa lebih baik jangan halaman kosong seperti itu kita harus tutupi menggunakan apa gitu".** BELUM dikerjakan, menunggu pilihan pemilik.
+  Tempatnya: utara baris rumah kedua (z di bawah ±−35), rumput polos sampai tepi tanah, terlihat saat kamera acara festival merendah. Usulan Claude: hutan pohon berlapis, lalu bukit hijau di belakangnya.
 - **RUMAH PETANI TERPASANG** (`js/house.js`, model `assets/models/tugas25/`, gambar `preview/61_rumah_terpasang.jpg`). **Belum dicek**: HP sungguhan. Versi online: `1798365377-2a12`.
   - Sesudah acara festival, papannya menjadi Papan Rumah (petak RUMAH). `festival.js` memegang papan, petak, dan daftarnya; `house.js` mengisi isinya. Simpanan: `state.house` (tingkat, sedang dibangun, uang dan barang yang sudah masuk, bantuan, sudah dibuka, sudah diberi tahu).
   - Rumah dibangun seperti tahap festival (pemilik, 27 Des 2026: "tambah barang festival dan rumah"): pilih mulai, cicil uang, antar barang ke petak TARUH di jalan masuk halaman (`DROP_HOUSE`, bebas di semua tingkat), bisa dibantu Pegawai Truk. Jumlah barang ada di `HOUSE_LEVELS`.
