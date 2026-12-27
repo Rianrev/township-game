@@ -36,7 +36,7 @@ Belum dijawab: uang farm kedua terpisah atau sama (usul Claude: terpisah, mulai 
   - Versi petak di tanah (`GROUND_PADS`, peta 22) di Lv9 BELUM disesuaikan dengan letak ini; kerjakan kalau versi itu dipakai lagi.
 - **MODEL RUMAH SUDAH DITERIMA, BELUM DIPASANG**: `assets/models/tugas25/` (GLB, `.json` base64 untuk online, Ikon, `Ukuran.json`, `CATATAN.md`, .blend), gambar `preview/60_model_rumah.jpg`. ZIP tidak perlu dikirim lagi.
   Sudah diperiksa: ukuran, segitiga, node (`Door` −76° di sumbu Y, `DoorPoint`, `SmokePoint` tingkat 2 ke atas, `Windows`/`Window`, `Water` dan `Lamps` di halaman 4 dan 5), `halangan` tidak menutup kedua jalan.
-  Sebelum memasang, pakai harga yang disarankan di bawah, dan tanya pemilik kapan farm pantai terbuka. Belum ada kode rumah, belum ada di versi online.
+  Saat memasang, pakai harga yang disetujui di bawah. Belum ada kode rumah, belum ada di versi online.
   Permintaannya (`prompt_chatgpt/25_rumah_petani.md`): `farmhouse_1..5`, `yard_1..5`, `house_board`, ikon `farmhouse` dan `mansion`.
   Titik asal rumah dan halaman di game: (30,2 −5,0); petak RUMAH (23,9 −1,2) tepat di jalan masuk barat (z paket 3,3..5,7). Kotak penghalang halaman ada di `Ukuran.json` (`halangan`).
 - **Harga Rumah Petani. Kata pemilik (27 Des 2026): "harus di tes dulu jangan terlalu mahal".** Panggung tetap berdiri sampai pemain memilih "Bangun Rumah" di papan (yang menjadi Papan Rumah).
@@ -46,9 +46,9 @@ Belum dijawab: uang farm kedua terpisah atau sama (usul Claude: terpisah, mulai 
   | 60 / 120 / 200 / 350 / 600 (lama, terlalu mahal) | 330 375 416 459 505 | 204 menit |
   | 40 / 70 / 110 / 170 / 280 | 321 349 378 406 433 | 132 menit |
   | 30 / 50 / 80 / 130 / 200 | 316 337 361 385 410 | 109 menit |
-  | **25 / 40 / 60 / 90 / 140 (disarankan)** | 314 330 349 369 387 | 86 menit |
+  | **25 / 40 / 60 / 90 / 140 (DISETUJUI PEMILIK)** | 314 330 349 369 387 | 86 menit |
   Yang disarankan dengan 20% / 70% penghasilan: 97 / 86 menit. Pakai harga ini saat memasang, lalu uji lagi di game sungguhan (penghasilan nyata bisa lebih rendah dari simulasi).
-  Farm pantai diusulkan terbuka sesudah festival, tidak menunggu rumah mewah (belum dijawab).
+  Farm pantai terbuka sesudah festival, tidak menunggu rumah mewah (DISETUJUI).
 
 **Rancangan Festival Panen Raya (disetujui, sudah dibuat)**
 - Tempat: kebun L (lihat di atas), mulai Farm Lv9.
