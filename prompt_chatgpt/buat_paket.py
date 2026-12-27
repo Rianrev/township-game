@@ -1,8 +1,8 @@
-"""Satu ZIP untuk ChatGPT: prompt (BACA_DULU.md) dan semua lampiran. Pakai: python3 prompt_chatgpt/buat_paket.py <22 | 23> <keluaran.zip>
-Untuk tugas baru, tambahkan ke TUGAS; ganti PENGANTAR dan LAMPIRAN kalau bukan soal hiasan."""
+"""Satu ZIP untuk ChatGPT: prompt (BACA_DULU.md) dan semua lampiran. Pakai: python3 prompt_chatgpt/buat_paket.py <22 | 23 | 24> <keluaran.zip>
+Untuk tugas baru, tambahkan ke TUGAS, dan ke MODEL kalau tugasnya membuat model (lampirannya lain daripada tugas hiasan)."""
 import glob, os, sys, zipfile
 R = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
-TUGAS = {'22': ('22_hiasan_lv1-7.md', '22_hiasan'), '23': ('23_hiasan_papan.md', '23_hiasan_papan')} # prompt, folder lampiran
+TUGAS = {'22': ('22_hiasan_lv1-7.md', '22_hiasan'), '23': ('23_hiasan_papan.md', '23_hiasan_papan'), '24': ('24_panggung_festival.md', '24_panggung')} # prompt, folder lampiran
 NO = sys.argv[1]; PROMPT = 'prompt_chatgpt/' + TUGAS[NO][0]
 LAMPIRAN = {'': [f'prompt_chatgpt/{TUGAS[NO][1]}/*', 'assets/models/tugas21/Palet_21.png', 'assets/models/tugas21/Panen_Jaya_21_Peta.json'], 'GLB/': ['assets/models/tugas21/GLB/*.glb']}
 NAMA_LAIN = {'preview/51_hiasan_semua_level.jpg': 'hiasan_sekarang.jpg'}
@@ -17,6 +17,26 @@ Gayanya kartun 3D hangat dan membulat, dengan warna bersih dan rumput hijau. Kam
 ---
 
 ''' % NO
+MODEL = { # tugas model: lampiran per folder ZIP, berkas yang namanya diganti
+    '24': ({'': ['prompt_chatgpt/24_panggung/*'],
+            'GLB/': ['assets/models/tugas18/GLB/shop_5.glb', 'assets/models/tugas17/GLB/bakery_5.glb', 'assets/models/tugas18/GLB/upgrade_board.glb', 'assets/characters/tugas02/Nara_Mobile.glb']
+                    + [f'assets/models/tugas21/GLB/{n}.glb' for n in ('gazebo', 'banner_pole', 'lamp_post', 'fruit_crates')],
+            'Ikon_contoh/': ['assets/models/tugas18/Ikon/*.png', 'assets/models/tugas17/Ikon/bakery.png']},
+           {'assets/models/tugas18/Ukuran.json': 'Ukuran_contoh.json'}),
+}
+if NO in MODEL:
+    LAMPIRAN, NAMA_LAIN = MODEL[NO]
+    PENGANTAR = '''# Baca dulu: tugas model 3D untuk game "Panen Jaya"
+
+Berkas ini adalah permintaan saya, dan semua lampirannya ada di ZIP yang sama. Baca sampai habis, buka gambar dan GLB contohnya, lalu mulai dari **Tahap 1**.
+Jawab dalam bahasa Indonesia.
+
+"Panen Jaya" adalah game arcade idle pertanian 3D (three.js) yang dimainkan di HP tegak. Bertindaklah sebagai pembuat model 3D low-poly-nya (Blender, ekspor GLB).
+Kamera: perspektif dari selatan, condong 53°, jarak ±24 m, FOV 36°.
+
+---
+
+'''
 with zipfile.ZipFile(sys.argv[2], 'w', zipfile.ZIP_DEFLATED) as z:
     z.writestr('BACA_DULU.md', PENGANTAR + open(f'{R}/{PROMPT}', encoding='utf8').read())
     for d, pola in LAMPIRAN.items():

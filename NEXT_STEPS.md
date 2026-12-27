@@ -11,19 +11,26 @@ Gambar: `preview/53_hiasan_papan_lv1-9.jpg` (Lv1–9), `preview/54_hiasan_papan_
   sampai 9 saat bermain dengan `.glb` diblokir, lalu muat ulang) tanpa error, tidak ada penghalang tertinggal, tidak ada orang menembus taman. Penjualan versi papan sama dengan sebelumnya
   (kasir per detik Lv4 1849 → 1840, Lv7 16.322 → 17.025). Draw call di layar HP: Lv4 349 → 360 (382 saat sawah baru 20 petak), Lv9 354 → 354.
 
-## Endgame (27 Des 2026): festival dulu, lalu farm pantai dan gunung. Rincian festival MENUNGGU PERSETUJUAN, kode belum diubah
-**Kata pemilik**: suka A (tamat) dan B (farm kedua). Ikan di farm **pantai**, lebah di farm **gunung**; sekarang kerjakan **festival** dulu. Tanpa prestise dan tanpa penghasilan offline.
+## Endgame (27 Des 2026): festival → rumah petani → farm pantai dan gunung. Festival DISETUJUI, MENUNGGU model tugas 24; kode belum diubah
+**Kata pemilik**: suka A (tamat) dan B (farm kedua). Ikan di farm **pantai**, lebah di farm **gunung**; kerjakan **festival** dulu. Sesudah festival, lahan yang sama menjadi **rumah petani**, dari rumah kecil
+sampai rumah mewah, tiap upgrade memberi bonus ke farm ("bagian dari endgame di desa"); modelnya dibuat nanti. Tanpa prestise dan tanpa penghasilan offline.
 Belum dijawab: uang farm kedua terpisah atau sama (usul Claude: terpisah, mulai dari kecil; farm lama tetap menghasilkan).
+- **MENUNGGU `Panen_Jaya_24.zip`** (prompt `prompt_chatgpt/24_panggung_festival.md`, ZIP: `buat_paket.py 24`): `stage_1..5`, `festival_board`, ikon `festival` dan `gong`. Gambar letak: `preview/55_usulan_festival_rumah.jpg`.
+- Letak di game: panggung berpusat x 28,6, tepi depan z −6,2; papan (25,4 −2,5), petak FESTIVAL (25,4 −1,15), petak TARUH (29,8 −3,2) yang hilang selama acara.
+- **Usulan Rumah Petani (MENUNGGU PERSETUJUAN)**: panggung tetap berdiri sampai pemain memilih "Bangun Rumah" di papan (yang menjadi Papan Rumah). 5 tingkat, 60 / 120 / 200 / 350 / 600 M; bonus penghasilan
+  +15 / 20 / 25 / 30 / 50%. Simulasi dengan 40% penghasilan (`sim_festival.js 14`, `gift` boleh daftar): selesai menit ±338 / 387 / 428 / 469 / 515, jadi rumah mewah sekitar jam 8,5. Farm pantai diusulkan
+  terbuka sesudah festival, tidak menunggu rumah mewah.
+
 **Usulan Festival Panen Raya**
 - Tempat: `lahan_produk_baru` (x 25,2..32, z −10,4..−2,4), mulai Farm Lv9; taman piknik di situ hilang saat tahap 1 mulai dibayar. Denah hiasan lain tidak berubah.
 - 5 tahap, uang 5 / 10 / 20 / 30 / 50 M (miliar) + beras, telur, susu, keju, kue: 150/200/150/30/40 di tahap 1 sampai 600/800/600/120/160 di tahap 5 (±1 sampai 4 menit produksi).
   Dibayar sedikit-sedikit. Pemain mengantar barang, Pegawai Truk membantu saat tidak ada truk (robot dan drone hanya menyisakan ±20 barang di peti, jadi pemain sendirian terlalu lama).
-- **Permintaan pemilik**: festival tidak boleh mulai sendiri. Pemain memilih lewat area seperti Papan Upgrade. Usul Claude (MENUNGGU PERSETUJUAN): Papan Festival + petak FESTIVAL di depan lahan itu sejak
+- **Permintaan pemilik**: festival tidak boleh mulai sendiri. Pemain memilih lewat area seperti Papan Upgrade. Disetujui ("Oke setuju"): Papan Festival + petak FESTIVAL di depan lahan itu sejak
   Farm Lv9, membuka daftar tahap dengan tombol "Adakan Festival" / "Nanti dulu"; sebelum dipilih taman piknik tetap ada dan tidak ada yang diambil. Tiap tahap dan acara puncak juga dimulai pemain,
   bantuan Pegawai Truk bisa dinyalakan atau dimatikan di papan itu.
 - Hadiah tiap tahap: semua harga jual +10% untuk seterusnya.
 - Simulasi (`sim_festival.js`): Farm Lv9 menit 148; tahap selesai menit ±177 / 204 / 239 / 271 / 307 kalau 40% penghasilan untuk festival (60%: tamat menit 297; 30%: 325).
-- Tahap 5 selesai: tombol mulai festival → malam, lampu, warga datang, kembang api (±60 dtk) → layar tamat (statistik) → lanjut bermain, festival bisa diputar lagi. Waktu main dan total panen
+- Tahap 5 selesai: tombol mulai festival → malam, lampu, warga datang, kembang api (±60 dtk) → layar tamat (statistik) → lanjut bermain; festival bisa diputar lagi selama panggungnya masih ada. Waktu main dan total panen
   belum dicatat di simpanan, jadi harus mulai dihitung lebih dulu.
 
 ## Usulan gameplay produk baru (27 Des 2026) — kata pemilik: ikan untuk farm PANTAI, lebah untuk farm GUNUNG (lihat Endgame), bukan di farm ini
