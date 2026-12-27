@@ -5,6 +5,7 @@ import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { loadBuyerKit } from './buyers.js';
 import { createFestival, GIFT } from './festival.js';
+import { houseMult } from './house.js';
 
 const V3 = THREE.Vector3;
 const $ = (id) => document.getElementById(id);
@@ -529,7 +530,7 @@ const RAW = { beras: 'rice', keju: 'milk', kue: 'egg' }; // what a processed pro
 const PRODUCED_BY = { rice: () => true, egg: () => levelOf('coop') > 0, milk: () => levelOf('cow') > 0, keju: creameryOpen, kue: bakeryOpen };
 const producing = (type) => PRODUCED_BY[type]();
 const STALL_KEY = { beras: 'rice' }; // Rak Beras keeps the levels of Meja Padi
-function stallMult(type) { const k = 'up_' + (STALL_KEY[type] || type); return (1 + 0.25 * levelOf(k)) * msMult(k) * GIFT ** (state.fest?.stage || 0) * BROUGHT_BY[type].reduce((n, w) => n * workerBonus(w), 1); }
+function stallMult(type) { const k = 'up_' + (STALL_KEY[type] || type); return (1 + 0.25 * levelOf(k)) * msMult(k) * GIFT ** (state.fest?.stage || 0) * houseMult(state) * BROUGHT_BY[type].reduce((n, w) => n * workerBonus(w), 1); }
 // money per second a product makes if everything is sold; with the mill open the rice column sells sacks: as many
 // as the field's padi make, up to what the mill turns out
 function productionOf(type) {
@@ -1353,10 +1354,11 @@ const ICON_17 = ['cake', 'bakery', 'bakery_speed']; // task 17 icons
 const ICON_19 = ['worker_cart', 'worker_bike', 'worker_tractor', 'worker_robot', 'worker_drone', 'worker_drone_gold']; // task 19 icons (the golden one is a recoloured copy)
 const ICON_20 = ['worker_ufo']; // task 20 icon
 const ICON_24 = ['festival', 'gong']; // task 24 icons
+const ICON_25 = ['farmhouse', 'mansion']; // task 25 icons
 const ICON_IMG = {};
-await Promise.all([...ICON_NAMES, ...ICON_15, ...ICON_16, ...ICON_17, ...ICON_18, ...ICON_19, ...ICON_20, ...ICON_24].map(async (n) => {
+await Promise.all([...ICON_NAMES, ...ICON_15, ...ICON_16, ...ICON_17, ...ICON_18, ...ICON_19, ...ICON_20, ...ICON_24, ...ICON_25].map(async (n) => {
   const img = new Image();
-  img.src = ICON_15.includes(n) ? `${MILL_DIR}Ikon/${n}.png` : ICON_16.includes(n) ? `${CREAMERY_DIR}Ikon/${n}.png` : ICON_17.includes(n) ? `${BAKERY_DIR}Ikon/${n}.png` : ICON_18.includes(n) ? `${SHOP_DIR}Ikon/${n}.png` : ICON_19.includes(n) ? `assets/models/tugas19/Ikon/${n}.png` : ICON_20.includes(n) ? `${UFO_DIR}Ikon/${n}.png` : ICON_24.includes(n) ? `assets/models/tugas24/Ikon/${n}.png` : `assets/models/tugas10/Ikon/${n}.png`;
+  img.src = ICON_15.includes(n) ? `${MILL_DIR}Ikon/${n}.png` : ICON_16.includes(n) ? `${CREAMERY_DIR}Ikon/${n}.png` : ICON_17.includes(n) ? `${BAKERY_DIR}Ikon/${n}.png` : ICON_18.includes(n) ? `${SHOP_DIR}Ikon/${n}.png` : ICON_19.includes(n) ? `assets/models/tugas19/Ikon/${n}.png` : ICON_20.includes(n) ? `${UFO_DIR}Ikon/${n}.png` : ICON_24.includes(n) ? `assets/models/tugas24/Ikon/${n}.png` : ICON_25.includes(n) ? `assets/models/tugas25/Ikon/${n}.png` : `assets/models/tugas10/Ikon/${n}.png`;
   try { await img.decode(); ICON_IMG[n] = img; } catch (e) { console.warn('icon not loaded', n); }
 }));
 // icons ChatGPT didn't make: small SVGs in the same colours
@@ -1949,6 +1951,15 @@ function syncScatter() {
     items.forEach((o, i) => { o.updateMatrix(); mesh.setMatrixAt(i, scatterM.multiplyMatrices(o.matrix, base)); });
     mesh.instanceMatrix.needsUpdate = true;
   }
+}
+// the loose tufts, flowers and stones inside these rectangles [x0, x1, z0, z1] go (the yard of Rumah Petani); those of the last call come back
+function clearLawn(rects) {
+  for (const name of NO_SHADOW) for (const o of scatterItems[name] || []) {
+    const { x, z } = o.position, inside = rects.some(([x0, x1, z0, z1]) => x > x0 - 0.25 && x < x1 + 0.25 && z > z0 - 0.25 && z < z1 + 0.25);
+    if (inside === (o.userData.cleared != null)) continue;
+    if (inside) { o.userData.cleared = o.scale.x; o.scale.setScalar(0); } else { o.scale.setScalar(o.userData.cleared); delete o.userData.cleared; }
+  }
+  syncScatter();
 }
 const tree = (x, z, s = 1) => place('tree_' + randInt(1, 3), x, z, s);
 const bush = (x, z, s = 1) => place('bush_' + randInt(1, 2), x, z, s);
@@ -2664,16 +2675,17 @@ function updateCritters(dt) {
 // the same on the next level stays, the others sink into the ground and grow out of it.
 const GARDENS = Object.assign({}, ...await Promise.all((GROUND_PADS ? ['Panen_Jaya_21_Peta', 'Panen_Jaya_22_Peta'] : ['Panen_Jaya_23_Peta']).map((f) => fetch(`${DECO_DIR}${f}.json`).then((r) => r.json()).catch((e) => { console.warn('decoration map not loaded', e); return {}; }))));
 const newPlant = () => false; // is the building of the next product bought? (not in the game yet; it will stand on `lahan_produk_baru`)
-const FEST_GARDENS = new Set(['Saung Teratai', 'Kebun Jeruk']);
+const FEST_GARDENS = new Set(['Saung Teratai', 'Kebun Jeruk']), HOUSE_GARDENS = new Set(['Kebun Jeruk']);
 // the lists to show at farm level `lv`, by name
 function decoLists(lv) {
-  const fest = lv >= FARM_LEVELS.length && festival.land(); // the festival stands where these gardens are
-  const lists = { ['lv' + lv]: fest ? (GARDENS['lv' + lv] || []).filter((it) => !FEST_GARDENS.has(it.area)) : GARDENS['lv' + lv] };
+  const last = lv >= FARM_LEVELS.length, fest = last && festival.land(), house = last && festival.house.lv() > 0; // the festival stands where these gardens are, later the house
+  const gone = fest ? FEST_GARDENS : house ? HOUSE_GARDENS : null;
+  const lists = { ['lv' + lv]: gone ? (GARDENS['lv' + lv] || []).filter((it) => !gone.has(it.area)) : GARDENS['lv' + lv] };
   if (fest) lists.festival = festival.deco();
   const add = (k) => { lists[k] = GARDENS[k]; };
   if (milled()) add('bekas_meja_padi'); // where Meja Padi stood
   else add(lv < 3 ? 'calon_toko_kecil' : 'calon_toko_besar'); // where the Toko Olahan will stand
-  if (lv >= 8 && !newPlant() && !fest) add('lahan_produk_baru');
+  if (lv >= 8 && !newPlant() && !fest && !house) add('lahan_produk_baru');
   // the plots that are not bought yet: block n = the plots of the n-th Perluas Sawah. Of a block that only partly fits on
   // the land (Lv3), only the things on the plots that fit
   const has = fieldPlots(lv), slots = Array.from({ length: FIELD_CAPS[lv - 1] }, (_, k) => fieldSlot(k));
@@ -5924,7 +5936,7 @@ $('btnReset').addEventListener('click', (e) => {
 // ================= Festival Panen Raya =================
 const festival = createFestival({
   scene, state, $, fmt, colliders, clamp, rand, levelOf, loadPack, boardCanvas, boardTexture, boardMat, boardOn, fitFont, outlined, drawIcon, iconImg, popIn, fly, burst, shake, sfx, toast,
-  player, Pad, transferType, batch, pushOut, moveTowards, faceTowards, makePerson, makeBuyer, dropPerson, animatePerson, makeLabel, placeLabel, setLabelText, ICONS, save, setNight,
+  player, Pad, transferType, batch, pushOut, moveTowards, faceTowards, makePerson, makeBuyer, dropPerson, animatePerson, makeLabel, placeLabel, setLabelText, ICONS, save, setNight, clearLawn,
   showDeco: (animate) => showDeco(farmShown, animate).catch((e) => console.warn('decoration not shown', e)),
   farmShown: () => farmShown, moving: () => !!farmAnim, still: () => stillT, audio: () => (muted ? null : actx),
 });

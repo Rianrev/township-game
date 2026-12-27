@@ -79,7 +79,7 @@ const { chromium } = require('playwright');
   await p.click('#festEndOk'); await p.waitForFunction(() => !PJ.festival.event, null, { timeout: 30000 }); await p.waitForTimeout(1500);
   const e = await g(() => ({ y: PJ.player.person.root.position.y, col: PJ.colliders.length, bg: PJ.scene.background.getHexString(), done: PJ.state.fest.done, night: document.body.classList.contains('festnight') }));
   ok('kembali siang, pemain bebas', !e.night && e.done && e.col === col0 && e.bg === '9ad8ff' && Math.abs(e.y) < 0.01, JSON.stringify(e));
-  await stand(22, 0.6); await stand(23.76, -1.35); ok('Adakan Lagi', /Adakan Lagi/.test(await p.innerText('#festBody'))); await click('event'); await p.waitForTimeout(600);
+  await stand(22, 0.6); await stand(23.76, -1.35); ok('Festival Lagi (dari Papan Rumah)', /Festival Lagi/.test(await p.innerText('#festBody'))); await click('event'); await p.waitForTimeout(600);
   await g(() => document.getElementById('festSkip').click()); await p.waitForTimeout(500); ok('Lewati langsung ke tamat', await p.isVisible('#festEnd')); await p.click('#festEndOk'); await p.waitForFunction(() => !PJ.festival.event, null, { timeout: 30000 });
   await g(() => PJ.save?.()); await p.waitForTimeout(4500);
   const v = await g(() => JSON.stringify([PJ.state.fest.stage, PJ.state.fest.done, PJ.itemValue('kue')]));

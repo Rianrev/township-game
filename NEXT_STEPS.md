@@ -11,7 +11,7 @@ Gambar: `preview/53_hiasan_papan_lv1-9.jpg` (Lv1–9), `preview/54_hiasan_papan_
   sampai 9 saat bermain dengan `.glb` diblokir, lalu muat ulang) tanpa error, tidak ada penghalang tertinggal, tidak ada orang menembus taman. Penjualan versi papan sama dengan sebelumnya
   (kasir per detik Lv4 1849 → 1840, Lv7 16.322 → 17.025). Draw call di layar HP: Lv4 349 → 360 (382 saat sawah baru 20 petak), Lv9 354 → 354.
 
-## Endgame (27 Des 2026): festival → rumah petani → farm pantai dan gunung. festival TERPASANG (27 Des 2026); BERIKUTNYA: pasang rumah petani (model tugas 25 sudah ada)
+## Endgame (27 Des 2026): festival → rumah petani → farm pantai dan gunung. festival dan rumah petani TERPASANG (27 Des 2026); BERIKUTNYA: angka festival (menunggu jawaban pemilik), lalu farm pantai
 **Kata pemilik**: suka A (tamat) dan B (farm kedua). Ikan di farm **pantai**, lebah di farm **gunung**; kerjakan **festival** dulu. Sesudah festival, lahan yang sama menjadi **rumah petani**, dari rumah kecil
 sampai rumah mewah, tiap upgrade memberi bonus ke farm ("bagian dari endgame di desa"); modelnya dibuat nanti. Tanpa prestise dan tanpa penghasilan offline.
 Belum dijawab: uang farm kedua terpisah atau sama (usul Claude: terpisah, mulai dari kecil; farm lama tetap menghasilkan).
@@ -27,18 +27,27 @@ Belum dijawab: uang farm kedua terpisah atau sama (usul Claude: terpisah, mulai 
     tetapi truk hampir selalu menunggu, jadi bantuannya tidak pernah terjadi.
   - Acara ±40 detik (`T`), malam lewat `setNight` (lampu yang sama, tanpa lampu tambahan), kamera sendiri (`festival.camera`), tombol Lewati, layar tamat, lalu "Adakan Lagi".
   - Uji: `preview/uji_festival.js bangun | bantu | acara` (`.glb` diblokir seperti online). Belum dicoba di HP sungguhan.
-  - Saat rumah dipasang: papan menjadi Papan Rumah, `festival.land()` tetap true sampai rumah dibangun, panggung dan stan harus bisa dilepas (`build`).
 - **TERPASANG di Farm Lv9 (27 Des 2026, permintaan pemilik)**, Lv1-8 tetap:
   - Pabrik Keju 3,5 m ke barat, `CREAMERY` (16,8 4,6), skala 1,35 → 1,7 (`BIG.last`), OLAH (20,8 8,2).
   - Kandang sapi 2 m ke selatan supaya tidak dekat dengan pabrik, `PASTURE` (21,5 17,5). Taman Pakan Sapi pindah ke utara kandang, kincir 0,66 m dan satu petak bunga 0,3 m ke selatan: disunting langsung di
     `Panen_Jaya_23_Peta.json` (lv9). `LAYOUT_VERSION` 11.
   - Uji: `uji_rute.js` 8 dan 9 bebas; `uji_hiasan.js` tanpa error; `uji_pembeli.js 9` 162 → 171 rb/detik; tabrakan drone 0,7 → 0,8% waktu; berjalan kaki 5,66 → 5,67 jt per 180 detik game.
   - Versi petak di tanah (`GROUND_PADS`, peta 22) di Lv9 BELUM disesuaikan dengan letak ini; kerjakan kalau versi itu dipakai lagi.
-- **MODEL RUMAH SUDAH DITERIMA, BELUM DIPASANG**: `assets/models/tugas25/` (GLB, `.json` base64 untuk online, Ikon, `Ukuran.json`, `CATATAN.md`, .blend), gambar `preview/60_model_rumah.jpg`. ZIP tidak perlu dikirim lagi.
-  Sudah diperiksa: ukuran, segitiga, node (`Door` −76° di sumbu Y, `DoorPoint`, `SmokePoint` tingkat 2 ke atas, `Windows`/`Window`, `Water` dan `Lamps` di halaman 4 dan 5), `halangan` tidak menutup kedua jalan.
-  Saat memasang, pakai harga yang disetujui di bawah. Belum ada kode rumah, belum ada di versi online.
-  Permintaannya (`prompt_chatgpt/25_rumah_petani.md`): `farmhouse_1..5`, `yard_1..5`, `house_board`, ikon `farmhouse` dan `mansion`.
-  Titik asal rumah dan halaman di game: (30,2 −5,0); petak RUMAH (23,9 −1,2) tepat di jalan masuk barat (z paket 3,3..5,7). Kotak penghalang halaman ada di `Ukuran.json` (`halangan`).
+- **RUMAH PETANI TERPASANG** (`js/house.js`, model `assets/models/tugas25/`, gambar `preview/61_rumah_terpasang.jpg`). **Belum dicek**: HP sungguhan. Versi online: VERSI_ONLINE.
+  - Sesudah acara festival, papannya menjadi Papan Rumah (petak RUMAH). `festival.js` memegang papan, petak, dan daftarnya; `house.js` mengisi isinya. Simpanan: `state.house` (tingkat, sudah dibuka, sudah diberi tahu).
+  - Panggung tetap berdiri dan festival bisa diulang ("Festival Lagi") sampai pemain memilih "Bangun Rumah". Lalu panggung dan stan dibongkar, kolam dan saung kembali, Kebun Jeruk dan Piknik Jeruk tidak (`HOUSE_GARDENS`).
+  - Harga dibayar sekaligus: `HOUSE_LEVELS`, 25 / 40 / 60 / 90 / 140 M, harga jual +15 / 20 / 25 / 30 / 50% (dikalikan, semuanya ×3,36) lewat `houseMult` di `stallMult`.
+  - Titik asal (30,2 −5,0). Penghalang halaman dari `Ukuran.json` (`halangan`), jadi berkas itu ikut diunggah. `clearLawn` di `main.js` menyembunyikan bunga dan batu lepas di jalan dan kolam.
+  - Pintu terbuka saat pemain mendekat, asap dari cerobong (tingkat 2 ke atas), kamera menyorot rumah ±4 detik sesudah dibeli (batal kalau pemain berjalan). Jendela malam (`Windows`, `Lamps`) belum dipakai: sesudah rumah dibangun tidak ada malam.
+  - Uji: `preview/uji_rumah.js` (`.glb` diblokir seperti online).
+- **HARGA DIUJI DI DALAM GAME (27 Des 2026)** dengan `preview/uji_harga.js` dan tingkat upgrade dari simulasi (`preview/tingkat_festival_rumah.json`), pemain diam, 1200 detik game per titik:
+  - Penghasilan (jt/detik) saat tahap 1-5 dibangun: 5,1 / 9,2 / 15,7 / 28,8 / 45,4; saat menabung rumah 1-5: 65 / 86 / 108 / 154 / 304; sesudah rumah 5: 484. Simulasi: 6,1 / 10,4 / 17,3 / 29,1 / 50,8 / 67 / 84 / 105 / 138 / 244 / 346.
+  - **Rumah: harga yang disetujui pas.** Dengan 40% penghasilan: 15 / 19 / 22 / 19 / 19 menit, jumlah ±94 (simulasi 86).
+  - **Festival: barang terlalu sedikit, uang terlalu banyak (pertanyaan pemilik).** Per tahap: uang 31 / 36 / 40 / 36 / 40 menit (40% penghasilan), barang hanya 2,5 / 3,4 / 4 / 5,2 / 7,5 menit (pemain + Pegawai Truk).
+  - **USULAN, BELUM DIPASANG, MENUNGGU JAWABAN PEMILIK**: uang 2,5 / 5 / 10 / 15 / 25 M; beras, telur, susu, keju, kue 450/600/450/90/120, 750/1000/750/150/200, 900/1250/900/180/250, 1100/1600/1100/220/320, 1300/1800/1300/260/360.
+    Diuji di game: barang 6 / 8 / 11 / 14 / 18 menit (pemain + Pegawai Truk), 9 / 11 / 11 / 16 / 16 (Pegawai Truk saja). Selama mengumpulkan, penghasilan turun ±45-65% karena barangnya tidak dijual.
+    Simulasi (40%, tanpa penurunan itu): festival tamat menit 252 (sekarang 301), rumah 5 menit 353 (sekarang 387).
+    Kalau disetujui: ganti `FEST_STAGES` di `js/festival.js`, dan `5e8` / `5e9` di `preview/uji_festival.js`.
 - **Harga Rumah Petani. Kata pemilik (27 Des 2026): "harus di tes dulu jangan terlalu mahal".** Panggung tetap berdiri sampai pemain memilih "Bangun Rumah" di papan (yang menjadi Papan Rumah).
   Diuji dengan `sim_festival.js 11` (bonus penghasilan +15 / 20 / 25 / 30 / 50%). Menit selesai kalau 40% penghasilan dipakai untuk festival dan rumah; festival tamat menit 301:
   | Harga (M) | Rumah 1-5 selesai | Sesudah festival |

@@ -1,6 +1,7 @@
 // sim_tempo.js with the Festival Panen Raya on top (27 Dec 2026, not in the game yet): from Farm Lv9 on the player puts a share of
 // the income into the stages, and every stage multiplies all income.
 // usage: SNAP=1 node preview/sim_festival.js 9 '{"fest":[5e9,1e10,2e10,3e10,5e10],"share":0.4,"gift":1.1}'   (SNAP: income and goods a second every 20 min)
+// LEVELS=file.json: writes [minute, income a second, levels] at Farm Lv9 and after every stage, for preview/uji_harga.js.
 // Needs `python3 -m http.server 8765` in the repo root and Playwright.
 const { chromium } = require('playwright');
 (async () => {
@@ -53,7 +54,7 @@ const { chromium } = require('playwright');
     if (check) { // the fit: Farm Lv7, workers all at one level
       Object.assign(L, check); return [0, 2, 3, 5, 6, 8, 9, 11, 12, 14].map((i) => { for (const k of Object.keys(WAY)) L['wup_' + k] = i; return [i + 1, Math.round(income(false))]; });
     }
-    const F = ov.fest || [], sh = ov.share || 0, gift = ov.gift || 1, done = [], snap = []; let pot = 0;
+    const F = ov.fest || [], sh = ov.share || 0, gift = ov.gift || 1, done = [], snap = [], levels = []; let pot = 0;
  const maxL = (d) => d.max || (d.capBy ? BARNS[d.capBy].tiers.at(-1).cap - BARNS[d.capBy].start : d.inf ? Infinity : d.prices ? d.prices.length : 1);
     const price = (d) => { const l = lv(d.id); return d.inf ? (l === 0 && d.first ? d.first : d.base * d.growth ** l) : d.prices ? d.prices[l] : d.price; };
     const avail = (d) => lv(d.id) < maxL(d) && d.req.every((r) => lv(r) > 0) && (!d.farm || 1 + lv('farm') >= d.farm) && !PJ.layout.isLocked(d);
@@ -73,20 +74,21 @@ const { chromium } = require('playwright');
         if (s > bs && s > 0) { bs = s; best = d; }
       }
       if (!best) { const d = DEFS.filter(avail).sort((a, b) => price(a) - price(b))[0]; if (!d) break; best = d; }
+      if (lv('farm') >= 8 && !levels.length) levels.push([Math.round(t / 60), Math.round(I), { ...L }]);
       const on = lv('farm') >= 8 && done.length < F.length, J = on ? I * (1 - sh) : I;
       const pr = price(best), wait = Math.max(3, (pr - money) / J);
       t += wait; money += wait * J - pr;
-      if (on) { pot += wait * I * sh; while (pot >= F[done.length]) { pot -= F[done.length]; fm *= Array.isArray(gift) ? gift[done.length] : gift; done.push(Math.round((t - pot / (I * sh)) / 60)); } } // what is left goes into the next one
+      if (on) { pot += wait * I * sh; while (pot >= F[done.length]) { pot -= F[done.length]; fm *= Array.isArray(gift) ? gift[done.length] : gift; done.push(Math.round((t - pot / (I * sh)) / 60)); levels.push([done.at(-1), Math.round(I), { ...L }]); } } // what is left goes into the next one
       if (t / 60 > 20 * (snap.length + 1)) { income(); snap.push([Math.round(t / 60), (I / 1e6).toFixed(2) + ' jt/s', Object.entries(made).map(([k, v]) => k + ' ' + v.toFixed(1)).join(' ')].join(' ')); }
       start(best.id); L[best.id] = lv(best.id) + 1;
       rows.push([t / 60, best.id, lv(best.id), pr, pr / I, wait]);
       for (const m of [1e2, 1e3, 1e4, 1e5, 1e6, 1e7]) if (!hit[m] && income() >= m) hit[m] = +(t / 60).toFixed(0);
     }
-    return { rows, hit, done, snap };
+    return { rows, hit, done, snap, levels };
   }, [+hours, JSON.parse(json), check ? JSON.parse(check) : null]);
   await b.close();
   if (check) return console.log(out.map((x) => x.join(': ')).join('  '));
-  const { rows, hit, done, snap } = out; console.log('festival', done.join(' ')); if (process.env.SNAP) console.log(snap.join('\n'));
+  const { rows, hit, done, snap, levels } = out; if (process.env.LEVELS) require('fs').writeFileSync(process.env.LEVELS, JSON.stringify(levels)); console.log('festival', done.join(' ')); if (process.env.SNAP) console.log(snap.join('\n'));
   console.log('income reached at minute', JSON.stringify(hit));
   console.log('per 10 min (purchases without animals / longest wait s):', Array.from({ length: Math.min(30, hours * 6) }, (_, i) => { const r = rows.filter((x) => x[0] >= i * 10 && x[0] < i * 10 + 10 && !/^more_/.test(x[1])); return `${r.length}/${Math.round(Math.max(0, ...r.map((x) => x[5])))}`; }).join(' '));
   const at = (id, l) => { const r = rows.find((x) => x[1] === id && x[2] === l); return r ? Math.round(r[0]) : '-'; };

@@ -2,10 +2,12 @@
 // Nothing starts by itself: the player opens the list at the Papan Festival, holds the festival, starts each of the five stages and,
 // after the last one, the event. A stage takes money (paid in the list) and goods (put on the TARUH pad); each one raises all
 // prices by 10% for good (GIFT, applied in stallMult of main.js). The land is the L of gardens round the cheese factory: they are gone
-// while the festival is there (decoLists in main.js asks `land()`).
+// while the festival is there (decoLists in main.js asks `land()`). After the event the board becomes the Papan Rumah (house.js);
+// the stage stays, and the event can be held again, until the player builds the house.
 //   state.fest = { on: held, stage: stages done 0-5, open: the next one has been started, cash, got: { item: n }, help, done: event seen }
 //   state.stats = { time, rice, egg, milk, money, part: counted only since 27 Dec 2026 }
 import * as THREE from 'three';
+import { createHouse } from './house.js';
 
 export const GIFT = 1.1;
 export const FEST_FARM = 9;
@@ -30,11 +32,14 @@ const EDGE = deco([['flower_bed', 27.0, 8.7], ['flower_bed', 29.6, 8.7], ['flowe
 
 export function createFestival(G) {
   const { scene, state, $, fmt, colliders, clamp, rand } = G;
-  document.body.insertAdjacentHTML('beforeend', `<div id="festival" class="hidden"><div class="sheet"><div class="head"><h2>Festival Panen Raya</h2><button type="button" id="festClose" aria-label="Tutup">✕</button></div><div id="festBody"></div></div></div>
+  document.body.insertAdjacentHTML('beforeend', `<div id="festival" class="hidden"><div class="sheet"><div class="head"><h2 id="festTitle">Festival Panen Raya</h2><button type="button" id="festClose" aria-label="Tutup">✕</button></div><div id="festBody"></div></div></div>
     <button type="button" id="festSkip">Lewati</button>
     <div id="festEnd" class="hidden"><div class="panel"><small>TAMAT</small><h2 id="festEndTitle"></h2><p>Dari sepetak sawah sampai pesta seluruh desa. Terima kasih sudah merawat farm ini!</p><ul id="festStats"></ul><p id="festPart" class="small">Dihitung sejak pembaruan festival.</p><button type="button" id="festEndOk" class="big">Lanjut Bermain</button></div></div>`);
+  const house = createHouse(G);
   const F = () => (state.fest ??= { on: false, stage: 0, open: false, cash: 0, got: {}, help: true, done: false, told: false });
   const stage = () => state.fest?.stage || 0;
+  const atHouse = () => !!state.fest?.done; // the board is about the house now
+  const there = () => !!state.fest?.on && !house.lv(); // the festival is on the land
   const now = () => FEST_STAGES[stage()];
   const ready = () => ['mill', 'creamery', 'bakery', 'coop', 'cow'].filter((id) => !G.levelOf(id));
   const running = () => !!state.fest?.on && state.fest.open && stage() < FEST_STAGES.length;
@@ -66,14 +71,16 @@ export function createFestival(G) {
   const stallGroup = new THREE.Group(); scene.add(stallGroup);
   // the stage as far as it is, the stalls and what stops people
   async function build(animate) {
-    const f = F(), n = f.on ? stage() : 0, my = ++turn;
+    const n = there() ? stage() : 0, my = ++turn;
     if (n === shownStage) return;
     const got = n ? await load('stage_' + n).catch((e) => { console.warn('festival stage not loaded', e); return null; }) : null;
-    const want = f.on ? STALLS.slice(0, STALLS_AT[n]) : [], tpl = await Promise.all([1, 2, 3].map((k) => (want.length ? load('stall_' + k).catch(() => null) : null)));
+    const want = there() ? STALLS.slice(0, STALLS_AT[n]) : [], tpl = await Promise.all([1, 2, 3].map((k) => (want.length ? load('stall_' + k).catch(() => null) : null)));
     if (my !== turn) return;
     shownStage = n;
     if (model) root.remove(model);
     model = got;
+    if (!want.length) { stallGroup.clear(); stallsShown = 0; }
+    if (house.lv()) for (const [k, p] of loads) if (k !== 'festival_board') { loads.delete(k); p.then((m) => m.traverse((o) => { if (o.isMesh) { o.geometry.dispose(); o.material.map?.dispose(); } })).catch(() => {}); } // it never comes back
     for (const b of boxes.splice(0)) { const i = colliders.indexOf(b); if (i >= 0) colliders.splice(i, 1); }
     if (model) {
       root.add(model);
@@ -99,24 +106,37 @@ export function createFestival(G) {
   }
 
   // ----- the board, its pad and the TARUH pad -----
-  let board = null, pad = null, drop = null, dropT = 0, face = null, faceKey = '', left = null;
+  let board = null, pad = null, drop = null, dropT = 0, face = null, faceKey = '', left = null, boardFor = '';
   function buildBoard(animate) {
-    board = new THREE.Group(); board.position.set(BOARD.x, 0, BOARD.z); scene.add(board);
-    load('festival_board').then((m) => {
-      m.scale.setScalar(S); board.add(m); if (animate) G.popIn(board, 0.6);
+    if (!board) { board = new THREE.Group(); board.position.set(BOARD.x, 0, BOARD.z); scene.add(board); colliders.push({ x0: BOARD.x - 1.34, x1: BOARD.x + 1.34, z0: BOARD.z - 0.3, z1: BOARD.z + 0.3 }); }
+    const home = atHouse(), kind = boardFor = home ? 'house' : 'festival';
+    (home ? house.load('house_board') : load('festival_board')).then((m) => {
+      if (boardFor !== kind) return;
+      board.clear(); m.scale.setScalar(S); board.add(m); if (animate) G.popIn(board, 0.6);
       face = m.getObjectByName('SignArea'); face.geometry = new THREE.PlaneGeometry(2.5, 1.3); face.castShadow = false; faceKey = ''; drawBoard();
-    }).catch((e) => console.warn('festival board not loaded', e));
-    colliders.push({ x0: BOARD.x - 1.34, x1: BOARD.x + 1.34, z0: BOARD.z - 0.3, z1: BOARD.z + 0.3 });
-    pad = new G.Pad({ ...BOARD.pad, icon: 'festival', text: 'FESTIVAL' });
+    }).catch((e) => console.warn(kind + ' board not loaded', e));
+    pad?.dispose();
+    pad = new G.Pad({ ...BOARD.pad, icon: home ? 'farmhouse' : 'festival', text: home ? 'RUMAH' : 'FESTIVAL' });
     if (animate) G.popIn(pad.group, 0.5, 0.3);
     G.pushOut(G.player.pos);
-    if (F().on || G.levelOf('farm') >= FEST_FARM - 1) load('stage_' + Math.max(1, Math.min(5, stage() + 1))).catch(() => {});
+    $('festTitle').textContent = home ? 'Rumah Petani' : 'Festival Panen Raya';
+    if (home) house.preload();
+    else if (F().on || G.levelOf('farm') >= FEST_FARM - 1) load('stage_' + Math.max(1, Math.min(5, stage() + 1))).catch(() => {});
   }
   function drawBoard() {
     if (!face) return;
-    const f = F(), pct = Math.floor(share() * 100), key = [f.on, f.stage, f.open, f.done, pct].join();
+    const f = F(), home = boardFor === 'house', pct = Math.floor(share() * 100), key = [f.on, f.stage, f.open, f.done, pct, house.lv()].join();
     if (key === faceKey) return;
     faceKey = key;
+    if (home) {
+      const { c, g, W, H } = G.boardCanvas(2.5 / 1.3, '#17695f', '#FFE3A0'), [a, b] = house.boardText();
+      G.fitFont(g, 'RUMAH PETANI', H * 0.23, W * 0.86); G.outlined(g, 'RUMAH PETANI', W / 2, H * 0.22, '#FFF3C4', '#0b3a34', H * 0.012);
+      G.drawIcon(g, house.icon(), W * 0.24, H * 0.64, H * 0.54);
+      G.fitFont(g, a, H * 0.18, W * 0.5); g.fillStyle = '#FFF9E7'; g.fillText(a, W * 0.66, H * 0.52);
+      G.fitFont(g, b, H * 0.25, W * 0.5); g.fillStyle = '#FFD75E'; g.fillText(b, W * 0.66, H * 0.76);
+      face.material.map?.dispose(); face.material.dispose(); face.material = G.boardMat(G.boardTexture(c));
+      return;
+    }
     const { c, g, W, H } = G.boardCanvas(2.5 / 1.3, '#7a1f1c', '#FFE3A0');
     G.fitFont(g, 'PANEN RAYA', H * 0.23, W * 0.86); G.outlined(g, 'PANEN RAYA', W / 2, H * 0.22, '#FFF3C4', '#4a100e', H * 0.012);
     G.drawIcon(g, f.stage >= 4 ? 'gong' : 'festival', W * 0.24, H * 0.64, H * 0.52);
@@ -158,7 +178,7 @@ export function createFestival(G) {
 
   // ----- the list at the board -----
   const el = $('festival'), body = $('festBody');
-  let open = false, armed = false, drawT = 0, html = '';
+  let open = false, armed = false, drawT = 0, html = '', touched = false;
   const icon = (n) => G.iconImg(n), itemIcon = { beras: 'rice_sack', egg: 'egg', milk: 'milk', keju: 'cheese', kue: 'cake' };
   const NAMES = { beras: 'Beras', egg: 'Telur', milk: 'Susu', keju: 'Keju', kue: 'Kue' };
   const BUILDING = { mill: 'Penggilingan', creamery: 'Pabrik Keju', bakery: 'Dapur Kue', coop: 'Kandang Ayam', cow: 'Kandang Sapi' };
@@ -167,7 +187,8 @@ export function createFestival(G) {
   const button = (act, text, off = false, cls = '') => `<button type="button" data-act="${act}" class="${cls}"${off ? ' disabled' : ''}>${text}</button>`;
   const stepOf = (s) => { const d = 10 ** Math.floor(Math.log10(s.price)); return s.price / d < 2 ? d / 10 : s.price / 10; };
   function draw() {
-    if (!open) return;
+    if (!open || touched) return; // a button that is being pressed stays
+    if (boardFor === 'house') { const h = house.html({ bar, button }, there()); if (h !== html) { html = h; body.innerHTML = h; } return; }
     const f = F(), miss = ready(), st = now();
     const list = FEST_STAGES.map((s, i) => `<li class="${i < f.stage ? 'done' : f.on && i === f.stage ? 'now' : ''}"><b>${i < f.stage ? '✓' : i + 1}</b><div><b>${s.name}</b>${i < f.stage ? '' : `<small>${fmt(s.price)}</small>${goodsRow(s.goods)}`}</div></li>`).join('');
     let h = '';
@@ -194,11 +215,14 @@ export function createFestival(G) {
   function show(on) {
     if (open === on) return;
     open = on; el.classList.toggle('hidden', !on); document.body.classList.toggle('shopping', on);
-    if (on) { F().seen = true; html = ''; body.scrollTop = 0; draw(); G.sfx('pop'); }
+    if (on) { F().seen = true; if (boardFor === 'house') house.H().seen = true; touched = false; html = ''; body.scrollTop = 0; draw(); G.sfx('pop'); }
   }
+  body.addEventListener('pointerdown', () => { touched = true; });
+  for (const e of ['pointerup', 'pointercancel']) addEventListener(e, () => setTimeout(() => { touched = false; }, 60));
   $('festClose').addEventListener('click', () => show(false));
   body.addEventListener('click', (e) => {
     const act = e.target.closest('button')?.dataset.act;
+    touched = false;
     if (act === 'later') show(false);
     else if (act === 'hold') { hold(); }
     else if (act === 'stage') openStage();
@@ -206,6 +230,7 @@ export function createFestival(G) {
     else if (act === 'payall') pay(Infinity);
     else if (act === 'help') { F().help = !F().help; G.save(); draw(); }
     else if (act === 'event') startEvent();
+    else if (act === 'house' && house.buy(() => build(false))) { show(false); drawBoard(); }
   });
 
   // ----- the event -----
@@ -231,7 +256,7 @@ export function createFestival(G) {
     G.animatePerson(a.person, sp, dt);
   }
   function startEvent() {
-    if (ev || stage() < 5 || !model || shownStage !== 5) return;
+    if (ev || !there() || stage() < 5 || !model || shownStage !== 5) return;
     show(false);
     document.body.classList.add('festnight');
     const p = G.player, gong = place('GongPoint'), actors = [];
@@ -406,11 +431,16 @@ export function createFestival(G) {
     s.time += dt;
     if (G.farmShown() < FEST_FARM) { first = false; return; }
     if (!board && !G.moving()) {
-      buildBoard(!first); build(false); syncDrop();
+      buildBoard(!first); build(false); house.build(false); syncDrop();
       if (!F().told) { F().told = true; setTimeout(() => G.toast('Papan Festival sudah dibuka! Lihat di dekat Pabrik Keju 🎪', 4), first ? 2500 : 3600); }
     }
     first = false;
     if (!board) return;
+    house.update(dt);
+    if (atHouse() && !ev) {
+      if (boardFor !== 'house') buildBoard(true);
+      if (!house.H().told) { house.H().told = true; setTimeout(() => G.toast('Papan Rumah sudah dibuka! Bangun rumahmu sendiri 🏡', 4), 1500); }
+    }
     // the night comes and goes
     const want = !ev ? 0 : ev.out ? 0 : ev.ended ? 1 : clamp((ev.t - T.dusk) / (T.dark - T.dusk), 0, 1);
     if (night !== want) {
@@ -451,15 +481,16 @@ export function createFestival(G) {
     get open() { return open; },
     get helping() { return running() && F().help; },
     get dropPad() { return DROP; },
-    get guide() { return pad && !F().seen ? pad : null; }, // the arrow, until the list was opened once
-    land: () => !!state.fest?.on,
+    get guide() { return pad && !(boardFor === 'house' ? house.H().seen : F().seen) ? pad : null; }, // the arrow, until the list was opened once
+    land: there,
+    house, // js/house.js
     // what the decoration shows on the land instead of its gardens
     deco: () => (stage() ? EDGE : PLOT),
     // the camera of the event: how far it is in charge (0..1), where it stands and looks
     camera(dt, cam) {
       const want = ev && !ev.out ? 1 : 0;
       camK += clamp(want - camK, -dt / 2, dt / 2.4);
-      if (camK <= 0) return null;
+      if (camK <= 0) return house.camera(dt, cam);
       const d = clamp(6.0 / (Math.tan(cam.fov * Math.PI / 360) * cam.aspect), 21, 42); // so far that the stage fits across
       // 34° down at first; when the fireworks start it sinks and looks up, so half the picture is night sky
       if (ev) low = clamp((ev.t - T.curtain) / 4, 0, 1);
