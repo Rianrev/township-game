@@ -11,7 +11,7 @@ Gambar: `preview/53_hiasan_papan_lv1-9.jpg` (Lv1–9), `preview/54_hiasan_papan_
   sampai 9 saat bermain dengan `.glb` diblokir, lalu muat ulang) tanpa error, tidak ada penghalang tertinggal, tidak ada orang menembus taman. Penjualan versi papan sama dengan sebelumnya
   (kasir per detik Lv4 1849 → 1840, Lv7 16.322 → 17.025). Draw call di layar HP: Lv4 349 → 360 (382 saat sawah baru 20 petak), Lv9 354 → 354.
 
-## Endgame (27 Des 2026): festival → rumah petani → farm pantai dan gunung. festival TERPASANG (27 Des 2026); berikutnya rumah petani (tugas 25)
+## Endgame (27 Des 2026): festival → rumah petani → farm pantai dan gunung. festival TERPASANG (27 Des 2026); BERIKUTNYA: pasang rumah petani (model tugas 25 sudah ada)
 **Kata pemilik**: suka A (tamat) dan B (farm kedua). Ikan di farm **pantai**, lebah di farm **gunung**; kerjakan **festival** dulu. Sesudah festival, lahan yang sama menjadi **rumah petani**, dari rumah kecil
 sampai rumah mewah, tiap upgrade memberi bonus ke farm ("bagian dari endgame di desa"); modelnya dibuat nanti. Tanpa prestise dan tanpa penghasilan offline.
 Belum dijawab: uang farm kedua terpisah atau sama (usul Claude: terpisah, mulai dari kecil; farm lama tetap menghasilkan).
@@ -34,7 +34,10 @@ Belum dijawab: uang farm kedua terpisah atau sama (usul Claude: terpisah, mulai 
     `Panen_Jaya_23_Peta.json` (lv9). `LAYOUT_VERSION` 11.
   - Uji: `uji_rute.js` 8 dan 9 bebas; `uji_hiasan.js` tanpa error; `uji_pembeli.js 9` 162 → 171 rb/detik; tabrakan drone 0,7 → 0,8% waktu; berjalan kaki 5,66 → 5,67 jt per 180 detik game.
   - Versi petak di tanah (`GROUND_PADS`, peta 22) di Lv9 BELUM disesuaikan dengan letak ini; kerjakan kalau versi itu dipakai lagi.
-- **MENUNGGU `Panen_Jaya_25.zip`** (prompt `prompt_chatgpt/25_rumah_petani.md`, ZIP: `buat_paket.py 25`; dikirim sesudah panggung selesai): `farmhouse_1..5`, `yard_1..5`, `house_board`, ikon `farmhouse` dan `mansion`.
+- **MODEL RUMAH SUDAH DITERIMA, BELUM DIPASANG**: `assets/models/tugas25/` (GLB, `.json` base64 untuk online, Ikon, `Ukuran.json`, `CATATAN.md`, .blend), gambar `preview/60_model_rumah.jpg`. ZIP tidak perlu dikirim lagi.
+  Sudah diperiksa: ukuran, segitiga, node (`Door` −76° di sumbu Y, `DoorPoint`, `SmokePoint` tingkat 2 ke atas, `Windows`/`Window`, `Water` dan `Lamps` di halaman 4 dan 5), `halangan` tidak menutup kedua jalan.
+  Sebelum memasang, tanya pemilik: harga dan bonus di bawah, dan kapan farm pantai terbuka. Belum ada kode rumah, belum ada di versi online.
+  Permintaannya (`prompt_chatgpt/25_rumah_petani.md`): `farmhouse_1..5`, `yard_1..5`, `house_board`, ikon `farmhouse` dan `mansion`.
   Titik asal rumah dan halaman di game: (30,2 −5,0); petak RUMAH (23,9 −1,2) tepat di jalan masuk barat (z paket 3,3..5,7). Kotak penghalang halaman ada di `Ukuran.json` (`halangan`).
 - **Usulan harga dan bonus Rumah Petani (MENUNGGU PERSETUJUAN)**: panggung tetap berdiri sampai pemain memilih "Bangun Rumah" di papan (yang menjadi Papan Rumah). 5 tingkat, 60 / 120 / 200 / 350 / 600 M; bonus penghasilan
   +15 / 20 / 25 / 30 / 50%. Simulasi dengan 40% penghasilan (`sim_festival.js 14`, `gift` boleh daftar): selesai menit ±338 / 387 / 428 / 469 / 515, jadi rumah mewah sekitar jam 8,5. Farm pantai diusulkan
