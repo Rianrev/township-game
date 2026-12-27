@@ -1,5 +1,20 @@
 # Catatan untuk sesi berikutnya
 
+
+## Harga Farm Lv5 sampai Lv9 lebih murah (27 Des 2026)
+Pemilik, setelah main di Netlify: "Farm Lv5 sampai Lv9 sudah terasa lama sekali". Harga antara ±1.200 dan ±100 jt jadi sekitar setengah, Farm Lv5-9 seperempat sampai 0,6 kali,
+dan meja, pupuk serta pakan naik 0,05 lebih pelan per tingkat (`DEFS`, `WUP`). Harga festival dan rumah tetap.
+
+| `sim_tempo.js`, menit | Lv4 | Lv5 | Lv6 | Lv7 | Lv8 | Lv9 |
+| --- | --- | --- | --- | --- | --- | --- |
+| Dulu | 10 | 25 | 37 | 45 | 75 | 148 |
+| Sekarang | 9 | 23 | 33 | 36 | 45 | 79 |
+
+- Festival (40% penghasilan): 104 menit sejak Lv9 (dulu 101). Setelah Lv9 jeda terpanjang masih 4 sampai 6 menit.
+- Paling ramai menit 30 sampai 40: 100 pembelian dalam 10 menit (dulu 72).
+- Simpanan lama: cicilan yang sudah melebihi harga baru dikembalikan saat game dimuat (`preview/uji_simpanan_harga.js`).
+- `preview/tingkat_festival_rumah.json` ditulis ulang dengan harga ini.
+
 ## Hiasan versi papan TERPASANG (27 Des 2026) — versi online `1798336974-9feb`
 Gambar: `preview/53_hiasan_papan_lv1-9.jpg` (Lv1–9), `preview/54_hiasan_papan_hp.jpg` (Lv1, taman calon toko Lv4, bekas meja padi Lv5, lahan produk baru Lv9). **Belum dicek**: HP sungguhan.
 - **Tampil**: `Panen_Jaya_23_Peta.json` (Lv1–9). **Disimpan** untuk petak di tanah (`GROUND_PADS = true`): `Panen_Jaya_22_Peta.json` (Lv1–7) + `Panen_Jaya_21_Peta.json` (Lv8–9). Semuanya di
