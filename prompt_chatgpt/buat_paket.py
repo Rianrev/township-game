@@ -1,13 +1,14 @@
-"""Satu ZIP untuk ChatGPT: prompt (BACA_DULU.md) dan semua lampiran. Pakai: python3 prompt_chatgpt/buat_paket.py <keluaran.zip>
-Untuk tugas baru, ganti PROMPT, PENGANTAR, dan LAMPIRAN."""
+"""Satu ZIP untuk ChatGPT: prompt (BACA_DULU.md) dan semua lampiran. Pakai: python3 prompt_chatgpt/buat_paket.py <22 | 23> <keluaran.zip>
+Untuk tugas baru, tambahkan ke TUGAS; ganti PENGANTAR dan LAMPIRAN kalau bukan soal hiasan."""
 import glob, os, sys, zipfile
 R = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
-PROMPT = 'prompt_chatgpt/22_hiasan_lv1-7.md'
-LAMPIRAN = {'': ['prompt_chatgpt/22_hiasan/*', 'assets/models/tugas21/Palet_21.png', 'assets/models/tugas21/Panen_Jaya_21_Peta.json'], 'GLB/': ['assets/models/tugas21/GLB/*.glb']}
+TUGAS = {'22': ('22_hiasan_lv1-7.md', '22_hiasan'), '23': ('23_hiasan_papan.md', '23_hiasan_papan')} # prompt, folder lampiran
+NO = sys.argv[1]; PROMPT = 'prompt_chatgpt/' + TUGAS[NO][0]
+LAMPIRAN = {'': [f'prompt_chatgpt/{TUGAS[NO][1]}/*', 'assets/models/tugas21/Palet_21.png', 'assets/models/tugas21/Panen_Jaya_21_Peta.json'], 'GLB/': ['assets/models/tugas21/GLB/*.glb']}
 NAMA_LAIN = {'preview/51_hiasan_semua_level.jpg': 'hiasan_sekarang.jpg'}
 PENGANTAR = '''# Baca dulu: tugas untuk game "Panen Jaya"
 
-Berkas ini adalah permintaan saya, dan semua lampirannya ada di ZIP yang sama. Baca sampai habis, buka gambar dan `zona_22.json`, lalu mulai dari **Tahap 1**.
+Berkas ini adalah permintaan saya, dan semua lampirannya ada di ZIP yang sama. Baca sampai habis, buka gambar dan `zona_%s.json`, lalu mulai dari **Tahap 1**.
 Jawab dalam bahasa Indonesia.
 
 "Panen Jaya" adalah game arcade idle pertanian 3D (three.js) yang dimainkan di HP tegak. Bertindaklah sebagai penata taman dan level designer-nya.
@@ -15,8 +16,8 @@ Gayanya kartun 3D hangat dan membulat, dengan warna bersih dan rumput hijau. Kam
 
 ---
 
-'''
-with zipfile.ZipFile(sys.argv[1], 'w', zipfile.ZIP_DEFLATED) as z:
+''' % NO
+with zipfile.ZipFile(sys.argv[2], 'w', zipfile.ZIP_DEFLATED) as z:
     z.writestr('BACA_DULU.md', PENGANTAR + open(f'{R}/{PROMPT}', encoding='utf8').read())
     for d, pola in LAMPIRAN.items():
         for p in pola:

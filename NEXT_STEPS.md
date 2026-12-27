@@ -1,5 +1,13 @@
 # Catatan untuk sesi berikutnya
 
+## Keputusan pemilik + prompt 23 (27 Des 2026)
+- **Upgrade tetap di papan.** Kode petak di tanah JANGAN dihapus (`GROUND_PADS`, `withPads`/`noPads`): pemilik mungkin berubah pikiran.
+- **Hiasan dibuat dua versi**, dipilih oleh `GROUND_PADS`: petak di tanah = Lv8–9 dari tugas 21 + Lv1–7 dari tugas 22 (kata pemilik sudah jadi, ZIP-nya belum dikirim ke Claude);
+  hanya papan = tugas 23, Lv1–9 (`prompt_chatgpt/23_hiasan_papan.md`), MENUNGGU `Panen_Jaya_23.zip`. Periksa dengan `23_hiasan_papan/periksa_hiasan_23.py`.
+  Daftar tambahan di tugas 23: `lahan_produk_baru` (Lv8–9, x 25,2..32, z −10,4..−2,4), tampil sampai bangunan produk baru dibeli.
+- **Pemilik mau produk baru**, belum dipilih. Usulan Claude: madu. Tanya dulu produk, level farm, dan tempat jualnya, lalu denah, baru prompt model.
+- Desa yang tumbuh: pemilik ragu karena desa hampir tidak terlihat saat bermain. Saran Claude: ditunda.
+
 ## Pembeli acak, upgrade hanya di papan, truk (26 Des 2026) — versi online `1798297676-c86d`
 - **MENUNGGU: hasil tugas 22 dari ChatGPT** (`Panen_Jaya_22.zip`; prompt `prompt_chatgpt/22_hiasan_lv1-7.md`): denah hiasan Lv1–7, ditambah `calon_toko_kecil` / `calon_toko_besar`
   (sampai Penggilingan dibeli), `bekas_meja_padi` (sesudahnya), dan `sawah` (per blok 4 petak yang belum dibeli). Pemilik memilih tempat itu **dibiarkan kosong dulu**.

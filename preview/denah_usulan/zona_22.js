@@ -1,4 +1,4 @@
-// Zones, top views and camera pictures of Farm Lv1-7 without decoration, for ChatGPT task 22.
+// Zones, top views and camera pictures of Farm Lv1-9 without decoration, for ChatGPT tasks 22 and 23 (23 also needs Lv8-9).
 // usage: node preview/denah_usulan/zona_22.js <farm level> <out dir>   needs `python3 -m http.server 8765` in the repo root
 const { chromium } = require('playwright'), fs = require('fs');
 const N = +process.argv[2], OUT = process.argv[3];
@@ -8,6 +8,7 @@ if (N >= 4) Object.assign(L, { cow: 1, up_milk: 3, more_cow: 4, worker_cow: 1, t
 if (N >= 5) Object.assign(L, { mill: 1, mill_lv: 2, worker_mill: 1 });
 if (N >= 6) Object.assign(L, { creamery: 1, creamery_lv: 2, up_keju: 3, worker_creamery: 1, coop_lv: 3, barn_lv: 3, more_hen: 30, more_cow: 20 });
 if (N >= 7) Object.assign(L, { bakery: 1, bakery_lv: 2, up_kue: 3, worker_bakery: 1, crew_coop: 1 });
+if (N >= 8) Object.assign(L, { mill_lv: 4, creamery_lv: 4, bakery_lv: 4, coop_lv: 4, barn_lv: 4 });
 (async () => {
   const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
   const p = await b.newPage({ viewport: { width: 1200, height: 1000 } });
@@ -29,7 +30,7 @@ if (N >= 7) Object.assign(L, { bakery: 1, bakery_lv: 2, up_kue: 3, worker_bakery
     for (const d of PJ.DEFS) if ((d.farm || 1) <= N && d.x !== undefined && !d.lane) { if (site.has(d.id)) mid('Petak beli ' + d.name, 'petak', d); else mid('Cadangan petak ' + d.name, 'cadangan', d); }
     B('Rak pasar dan tempat pembeli', 'pasar', -6.3, 8.7, -2.9, 2.3);
     PJ.layout.DIRT.forEach(([a, x, z, w, d, u, when]) => { if (a <= N && !(u && u <= N) && !(when && !when())) B('Jalan tanah', 'jalan', x - w / 2, x + w / 2, z - d / 2, z + d / 2); });
-    const sawah = []; for (let k = 0; k < [16, 36, 54, 81, 81, 81, 81][N - 1]; k++) { const [x, z] = PJ.layout.fieldSlot(k), h = PJ.FIELD.pitch / 2; sawah.push([k, x - h, x + h, z - h, z + h].map((v, i) => i ? r2(v) : v)); }
+    const sawah = []; for (let k = 0; k < ([16, 36, 54][N - 1] || 81); k++) { const [x, z] = PJ.layout.fieldSlot(k), h = PJ.FIELD.pitch / 2; sawah.push([k, x - h, x + h, z - h, z + h].map((v, i) => i ? r2(v) : v)); }
     const xs = sawah.flatMap((s) => [s[1], s[2]]), zs = sawah.flatMap((s) => [s[3], s[4]]); B('Sawah', 'sawah', Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs));
     const ways = [], way = (nama, pts) => ways.push({ nama, titik: pts.map((q) => [r2(q.x), r2(q.z)]) });
     for (const w of PJ.workers) {
