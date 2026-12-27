@@ -1,6 +1,6 @@
 # Catatan untuk sesi berikutnya
 
-## Hiasan versi papan TERPASANG (27 Des 2026) — versi online `1798333240-b49e`
+## Hiasan versi papan TERPASANG (27 Des 2026) — versi online `1798336974-9feb`
 Gambar: `preview/53_hiasan_papan_lv1-9.jpg` (Lv1–9), `preview/54_hiasan_papan_hp.jpg` (Lv1, taman calon toko Lv4, bekas meja padi Lv5, lahan produk baru Lv9). **Belum dicek**: HP sungguhan.
 - **Tampil**: `Panen_Jaya_23_Peta.json` (Lv1–9). **Disimpan** untuk petak di tanah (`GROUND_PADS = true`): `Panen_Jaya_22_Peta.json` (Lv1–7) + `Panen_Jaya_21_Peta.json` (Lv8–9). Semuanya di
   `assets/models/tugas21/`; peta sementara buatan Claude dihapus. Kedua ZIP lolos pemeriksa (0 pelanggaran).
@@ -33,7 +33,7 @@ Belum dijawab: uang farm kedua terpisah atau sama (usul Claude: terpisah, mulai 
   terbuka sesudah festival, tidak menunggu rumah mewah.
 
 **Usulan Festival Panen Raya**
-- Tempat: `lahan_produk_baru` (x 25,2..32, z −10,4..−2,4), mulai Farm Lv9; taman piknik di situ hilang saat tahap 1 mulai dibayar. Denah hiasan lain tidak berubah.
+- Tempat: kebun L (lihat di atas), mulai Farm Lv9.
 - 5 tahap, uang 5 / 10 / 20 / 30 / 50 M (miliar) + beras, telur, susu, keju, kue: 150/200/150/30/40 di tahap 1 sampai 600/800/600/120/160 di tahap 5 (±1 sampai 4 menit produksi).
   Dibayar sedikit-sedikit. Pemain mengantar barang, Pegawai Truk membantu saat tidak ada truk (robot dan drone hanya menyisakan ±20 barang di peti, jadi pemain sendirian terlalu lama).
 - **Permintaan pemilik**: festival tidak boleh mulai sendiri. Pemain memilih lewat area seperti Papan Upgrade. Disetujui ("Oke setuju"): Papan Festival + petak FESTIVAL di depan lahan itu sejak
