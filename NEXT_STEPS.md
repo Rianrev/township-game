@@ -28,7 +28,10 @@ Belum dijawab: uang farm kedua terpisah atau sama (usul Claude: terpisah, mulai 
     `Panen_Jaya_23_Peta.json` (lv9). `LAYOUT_VERSION` 11.
   - Uji: `uji_rute.js` 8 dan 9 bebas; `uji_hiasan.js` tanpa error; `uji_pembeli.js 9` 162 → 171 rb/detik; tabrakan drone 0,7 → 0,8% waktu; berjalan kaki 5,66 → 5,67 jt per 180 detik game.
   - Versi petak di tanah (`GROUND_PADS`, peta 22) di Lv9 BELUM disesuaikan dengan letak ini; kerjakan kalau versi itu dipakai lagi.
-- **Usulan Rumah Petani (MENUNGGU PERSETUJUAN)**: panggung tetap berdiri sampai pemain memilih "Bangun Rumah" di papan (yang menjadi Papan Rumah). 5 tingkat, 60 / 120 / 200 / 350 / 600 M; bonus penghasilan
+- **Prompt panggung (tugas 24) sudah dikirim pemilik ke ChatGPT.** Belum pasti ZIP yang mana; periksa ukuran hasilnya (panggung besar: lantai 11,2 × 5,2).
+- **MENUNGGU `Panen_Jaya_25.zip`** (prompt `prompt_chatgpt/25_rumah_petani.md`, ZIP: `buat_paket.py 25`; dikirim sesudah panggung selesai): `farmhouse_1..5`, `yard_1..5`, `house_board`, ikon `farmhouse` dan `mansion`.
+  Titik asal rumah dan halaman di game: (30,2 −5,0); petak RUMAH (23,9 −1,2) tepat di jalan masuk barat (z paket 3,3..5,7). Kotak penghalang halaman ada di `Ukuran.json` (`halangan`).
+- **Usulan harga dan bonus Rumah Petani (MENUNGGU PERSETUJUAN)**: panggung tetap berdiri sampai pemain memilih "Bangun Rumah" di papan (yang menjadi Papan Rumah). 5 tingkat, 60 / 120 / 200 / 350 / 600 M; bonus penghasilan
   +15 / 20 / 25 / 30 / 50%. Simulasi dengan 40% penghasilan (`sim_festival.js 14`, `gift` boleh daftar): selesai menit ±338 / 387 / 428 / 469 / 515, jadi rumah mewah sekitar jam 8,5. Farm pantai diusulkan
   terbuka sesudah festival, tidak menunggu rumah mewah.
 
