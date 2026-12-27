@@ -1,0 +1,13 @@
+# The game needs no build. This only writes the list of files into sw.js, for playing offline (see sw.js).
+[build]
+  command = "node pwa/buat_sw.js"
+  publish = "."
+
+# the files have to stay as they are in the repo
+[build.processing]
+  skip_processing = true
+
+[[headers]]
+  for = "/sw.js"
+  [headers.values]
+    Cache-Control = "no-cache"

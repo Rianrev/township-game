@@ -1,0 +1,18 @@
+{
+  "id": "/",
+  "name": "Panen Jaya",
+  "short_name": "Panen Jaya",
+  "description": "Game farm 3D: panen padi, layani pembeli, dan besarkan farm sampai menjadi pusat desa.",
+  "lang": "id",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#7cc95a",
+  "theme_color": "#7cc95a",
+  "categories": ["games"],
+  "icons": [
+    { "src": "pwa/ikon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "pwa/ikon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "pwa/ikon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

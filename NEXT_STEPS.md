@@ -2,6 +2,17 @@
 
 
 
+
+## PWA: bisa dipasang di HP dan main tanpa internet (27 Des 2026)
+Permintaan pemilik: "Tolong buat PWA juga dong". Hanya untuk versi Netlify; `index.html` di claude.ai berbeda dan tidak memuat `js/pwa.js`, jadi jangan kirim `index.html`, `sw.js` atau `js/pwa.js` ke sana.
+- `manifest.webmanifest`, ikon di `pwa/` (digambar dari model Nara oleh `pwa/buat_ikon.js`), tombol **Pasang di HP** di menu (`js/pwa.js`; di iPhone berisi petunjuk Safari).
+- `sw.js`: setelah game terbuka, semua berkas (253, 28 MB) disimpan di HP. Versi baru diunduh di belakang, hanya berkas yang isinya berubah, lalu muncul bilah "Versi baru sudah siap / Perbarui".
+  Kalau bilahnya ditutup, versi baru dipakai setelah game ditutup dan dibuka lagi. Jadi setelah push, game yang terpasang **satu kali masih terbuka dengan versi lama**.
+- Daftar berkas ditulis `pwa/buat_sw.js` di setiap deploy Netlify (`netlify.toml`). Di repo `FILES` tetap `null` (tanpa simpanan offline); jangan commit hasilnya. Jenis berkas baru perlu masuk ke
+  pola di `buat_sw.js`. Di localhost hanya aktif dengan `?pwa`.
+- Uji `node preview/uji_pwa.js`: bisa dipasang, Farm Lv9 tanpa internet, versi baru hanya mengunduh yang berubah, progres tetap. Belum dicoba di HP sungguhan.
+- iPhone: aplikasi di layar utama punya simpanan sendiri, jadi progres di Safari tidak ikut pindah. Android (Chrome) berbagi simpanan.
+
 ## Pembeli: batas tetap 50, menunggu sampai dapat, tanpa label stok di meja (27 Des 2026)
 Menggantikan aturan "Batas pembeli" (`CROWD`, `stuck`) tanggal 26 Des di bawah. Permintaan pemilik:
 - **Batas tetap** ("misalkan 100"): `BUYERS_MAX` = 50 di semua level, yang pulang tidak dihitung. Dengan 100 antrean menembus pagar sampai ke jalan, menutupi Papan Upgrade dan masuk
