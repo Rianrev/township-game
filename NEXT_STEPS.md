@@ -11,11 +11,16 @@ Gambar: `preview/53_hiasan_papan_lv1-9.jpg` (Lv1–9), `preview/54_hiasan_papan_
   sampai 9 saat bermain dengan `.glb` diblokir, lalu muat ulang) tanpa error, tidak ada penghalang tertinggal, tidak ada orang menembus taman. Penjualan versi papan sama dengan sebelumnya
   (kasir per detik Lv4 1849 → 1840, Lv7 16.322 → 17.025). Draw call di layar HP: Lv4 349 → 360 (382 saat sawah baru 20 petak), Lv9 354 → 354.
 
-## Endgame (27 Des 2026): festival → rumah petani → farm pantai dan gunung. Festival DISETUJUI, MENUNGGU model tugas 24; kode belum diubah
+## Endgame (27 Des 2026): festival → rumah petani → farm pantai dan gunung. Festival disetujui, letaknya diubah pemilik (lihat PERUBAHAN); kode belum diubah
 **Kata pemilik**: suka A (tamat) dan B (farm kedua). Ikan di farm **pantai**, lebah di farm **gunung**; kerjakan **festival** dulu. Sesudah festival, lahan yang sama menjadi **rumah petani**, dari rumah kecil
 sampai rumah mewah, tiap upgrade memberi bonus ke farm ("bagian dari endgame di desa"); modelnya dibuat nanti. Tanpa prestise dan tanpa penghasilan offline.
 Belum dijawab: uang farm kedua terpisah atau sama (usul Claude: terpisah, mulai dari kecil; farm lama tetap menghasilkan).
-- **MENUNGGU `Panen_Jaya_24.zip`** (prompt `prompt_chatgpt/24_panggung_festival.md`, ZIP: `buat_paket.py 24`): `stage_1..5`, `festival_board`, ikon `festival` dan `gong`. Gambar letak: `preview/55_usulan_festival_rumah.jpg`.
+- **PERUBAHAN PEMILIK (sesudah prompt 24 dibuat)**: Pabrik Keju digeser ke kiri (barat) dan diperbesar; festival memakai **kebun berbentuk L** (Saung Teratai + Piknik Jeruk + Kebun Jeruk), dan rumah nanti
+  sebesar itu juga. Gambar: `preview/56_usulan_festival_kebun_L.jpg`. MENUNGGU PERSETUJUAN rinciannya. **Prompt dan ZIP tugas 24 sudah tidak cocok ukurannya: buat ulang sesudah disetujui.**
+  - L (hanya Lv9): x 12,2..35,5 z −10,5..−2,2 dan x 25..35,5 z −2,2..9,4. Panggung ±10 × 5 m di sudut timur laut (tengah x 30,2), warga di depannya, stan di kedua lengan.
+  - Pabrik Keju di Lv9: ±3,5 m ke barat, skala 1,35 → 1,7. Yang ikut: `PLACES.keju` tahap 9, `DIRT`, rute pegawai dan drone, `BIG`, `LAYOUT_VERSION`, denah hiasan Lv9; uji lagi `uji_rute.js 9`.
+  - Rumah: bangunan di sudut yang sama, halaman (jalan, kolam renang, bunga) di lengan selatan, Saung Teratai kembali sebagai taman rumah.
+- (UKURAN LAMA, akan diganti) `Panen_Jaya_24.zip` (prompt `prompt_chatgpt/24_panggung_festival.md`, ZIP: `buat_paket.py 24`): `stage_1..5`, `festival_board`, ikon `festival` dan `gong`. Gambar letak: `preview/55_usulan_festival_rumah.jpg`.
 - Letak di game: panggung berpusat x 28,6, tepi depan z −6,2; papan (25,4 −2,5), petak FESTIVAL (25,4 −1,15), petak TARUH (29,8 −3,2) yang hilang selama acara.
 - **Usulan Rumah Petani (MENUNGGU PERSETUJUAN)**: panggung tetap berdiri sampai pemain memilih "Bangun Rumah" di papan (yang menjadi Papan Rumah). 5 tingkat, 60 / 120 / 200 / 350 / 600 M; bonus penghasilan
   +15 / 20 / 25 / 30 / 50%. Simulasi dengan 40% penghasilan (`sim_festival.js 14`, `gift` boleh daftar): selesai menit ±338 / 387 / 428 / 469 / 515, jadi rumah mewah sekitar jam 8,5. Farm pantai diusulkan
