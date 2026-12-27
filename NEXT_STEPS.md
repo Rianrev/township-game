@@ -3,6 +3,17 @@
 
 
 
+
+## Penggilingan, keju, dan kue lebih kuat saat baru dibuka (27 Des 2026)
+Pemilik: "waktu pertama kali dibuka kecepatannya pelan sekali ... saya kuwalahan", lalu "periksa juga untuk kue dan keju". Diukur di game dengan tingkat upgrade pada saat tiap pabrik dibeli:
+- **Penggilingan**: sawah menghasilkan 29 padi per detik, mesin hanya 6; palet 16 karung untuk tas 65. Sekarang `q` mulai 2 (4 padi per karung), corong 60-220, palet 48-120 (ketiga pabrik).
+- **Mesin** (`PLANT_PHYS`): 4 per detik, +5% per tingkat Kecepatan sampai 6 (dulu 3 tetap, dan upgrade Kecepatan hanya menaikkan harga). Ban berjalan 0,9 → 1,6 m/dtk.
+- **Keju dan kue**: mesin menganggur lebih dari 80% waktu; yang kurang adalah susu dan telur yang diantar, sedangkan pembeli minta 8-9. Karena itu **pesanan mengikuti pabriknya**
+  (`Shelf.maxWant`, `Plant.flow`): paling banyak hasil 5 detik terakhir, minimal 2, kecuali raknya penuh. Berlaku untuk beras, keju, kue. Pengantar bahan tidak diubah.
+- Pembeli terlayani per menit saat baru dibuka, pemain ikut mengantar, lama → baru: beras 10,5 → 25, keju 1 → 9,5, kue 1,5 → 6,5 (satu ukuran 120 detik game). Uang beras 274 → 457 per detik;
+  keju dan kue tidak naik, karena bahannya sama banyak.
+- `sim_tempo.js`: Lv9 tetap menit 79. `uji_pembeli.js` Lv7 15.559 dan Lv9 165 rb per detik (sebelumnya 14.117 dan 160 rb).
+
 ## PWA: bisa dipasang di HP dan main tanpa internet (27 Des 2026)
 Permintaan pemilik: "Tolong buat PWA juga dong". Hanya untuk versi Netlify; `index.html` di claude.ai berbeda dan tidak memuat `js/pwa.js`, jadi jangan kirim `index.html`, `sw.js` atau `js/pwa.js` ke sana.
 - `manifest.webmanifest`, ikon di `pwa/` (digambar dari model Nara oleh `pwa/buat_ikon.js`), tombol **Pasang di HP** di menu (`js/pwa.js`; di iPhone berisi petunjuk Safari).

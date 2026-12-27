@@ -195,19 +195,23 @@ const MILL = { x: -15.45, z: 2.2, palletZ: 3.8, pad: { x: -13.1, z: -0.2, w: 1.4
 // 2 padi make one sack worth 12 (padi 2): each padi brings 3× as much once milled. The building level (`speed`) and
 // Kecepatan Giling (+25% a level, ×2 at the milestones) raise what a sack brings, as Pupuk does for padi. Prices from
 // the simulation of 20 Dec 2026 (see NEXT_STEPS.md): steeper than Pupuk, so the game is about as fast as before up to
-// Farm Lv8 and beras ends up level with eggs, not far above them. On screen the mill turns out up to MILL_PHYS_MAX sacks
-// a second; a sack holds 2q padi (`q` of the building level: 2 padi in the Gubuk, 4 from the Rumah Giling (owner, 20 Dec
-// 2026: so the first upgrade also mills more), 6 in the factory) and
+// Farm Lv8 and beras ends up level with eggs, not far above them. On screen the mill turns out up to PLANT_PHYS sacks
+// a second; a sack holds 2q padi (`q` of the building level: 4 padi in the Gubuk, 6 from the Rumah Giling (owner, 20 Dec
+// 2026: so the first upgrade also mills more), 10 in the factory) and
 // brings q× the value: the same money per padi, so the mill keeps up with more padi without flooding the shelf.
 // Before 20 Dec 2026 (owner: "beras cukup pelan") q came from the field's size, so a sack held 8-10 padi and few came out.
 // ref = Kecepatan Giling level at which the building has grown to full size; spin = rad/s of its Spin node
-const MILL_RATIO = 2, MILL_PHYS_MAX = 3;
+// 27 Dec 2026 (owner: "waktu pertama kali dibuka kecepatannya pelan sekali", he could not keep up with the orders; also for cheese and cake): the field made 29 padi a second
+// and the new mill took 6, with a pallet of 16 sacks for a bag of 65. Now q starts at 2, there is room for 48 and more, the machines make PLANT_PHYS a second and their
+// speed upgrade really makes them faster (before: only dearer goods), and buyers ask for what the plant can make (Shelf.maxWant).
+const PLANT_PHYS = (lvl) => Math.min(6, 4 * (1 + 0.05 * lvl));
+const MILL_RATIO = 2;
 const MILL_TIERS = [
-  { name: 'Gubuk Giling', speed: 1, q: 1, hopper: 24, pallet: 16, farm: 5, ref: 3, spin: 2.4 },
-  { name: 'Rumah Giling', speed: 1.2, q: 2, hopper: 36, pallet: 24, farm: 5, ref: 6, spin: 2.0 },
-  { name: 'Kincir Air', speed: 1.4, q: 2, hopper: 50, pallet: 32, farm: 6, ref: 10, spin: 1.3 },
-  { name: 'Kincir Angin', speed: 1.6, q: 2, hopper: 70, pallet: 40, farm: 7, ref: 15, spin: 1.1 },
-  { name: 'Pabrik Beras', speed: 1.8, q: 3, hopper: 100, pallet: 48, farm: 8, ref: 22, spin: 6.0 },
+  { name: 'Gubuk Giling', speed: 1, q: 2, hopper: 60, pallet: 48, farm: 5, ref: 3, spin: 2.4 },
+  { name: 'Rumah Giling', speed: 1.2, q: 3, hopper: 90, pallet: 64, farm: 5, ref: 6, spin: 2.0 },
+  { name: 'Kincir Air', speed: 1.4, q: 3, hopper: 120, pallet: 80, farm: 6, ref: 10, spin: 1.3 },
+  { name: 'Kincir Angin', speed: 1.6, q: 4, hopper: 160, pallet: 100, farm: 7, ref: 15, spin: 1.1 },
+  { name: 'Pabrik Beras', speed: 1.8, q: 5, hopper: 220, pallet: 120, farm: 8, ref: 22, spin: 6.0 },
 ];
 const MILL_UP = (z) => ({ x: -15.8, z, w: 2.2, d: 1.7 }); // the mill's upgrade pads, in a row south of the pallet
 // Cheese factory (pabrik keju, ChatGPT task 16, owner 20 Dec 2026): on the grass north of the pasture, opens at Farm Lv6.
@@ -217,18 +221,18 @@ const MILL_UP = (z) => ({ x: -15.8, z, w: 2.2, d: 1.7 }); // the mill's upgrade 
 // of the milk to OLAH. Same rules as the mill: 2 milk make a wheel worth 33 (milk 5.5), the
 // building level and Kecepatan Olah raise what a wheel brings; a wheel holds 2q milk and brings q× the value.
 const CREAMERY = { x: 18.6, z: -4.6, palletAt: 1.91, pad: { x: 21.0, z: -2.0, w: 1.4, d: 1.8 }, take: { x: 15.75, z: -4.6, w: 1.0, d: 1.6 } };
-const CREAMERY_RATIO = 2, CREAMERY_PHYS_MAX = 3;
+const CREAMERY_RATIO = 2;
 // Balance of 20 Dec 2026 (preview/sim_seimbang.js, 6 h): with the mill's numbers (levels ×1-1.8, Kecepatan Olah +25% a level)
 // cheese made 55 jt/s against beras 3.3 jt (raw milk is as strong as eggs, the factory multiplied it again), so the levels
 // add less (×1-1.6), Kecepatan Olah +10% a level and ×3 a level dearer, Rak Keju ×2.2 a level dearer: at hour 6 cheese
 // 6.1 jt/s, beras 3.3, eggs 2.3, milk 0.7 (without the factory 7.1 jt/s in all).
 // spin = rad/s of its Spin node, axis = the Spin node's own axis (task 16A Ukuran.json)
 const CREAMERY_TIERS = [
-  { name: 'Pondok Keju', speed: 1, q: 1, hopper: 24, pallet: 16, farm: 6, ref: 3, spin: 2.6, axis: 'y' },
-  { name: 'Rumah Keju', speed: 1.15, q: 2, hopper: 36, pallet: 24, farm: 6, ref: 6, spin: 1.6, axis: 'z' },
-  { name: 'Lumbung Keju', speed: 1.3, q: 2, hopper: 50, pallet: 32, farm: 7, ref: 10, spin: 2.2, axis: 'z' },
-  { name: 'Pabrik Susu', speed: 1.45, q: 2, hopper: 70, pallet: 48, farm: 8, ref: 15, spin: 6.0, axis: 'z' },
-  { name: 'Pabrik Keju', speed: 1.6, q: 3, hopper: 100, pallet: 64, farm: 9, ref: 22, spin: 6.0, axis: 'z' },
+  { name: 'Pondok Keju', speed: 1, q: 1, hopper: 60, pallet: 48, farm: 6, ref: 3, spin: 2.6, axis: 'y' },
+  { name: 'Rumah Keju', speed: 1.15, q: 2, hopper: 90, pallet: 64, farm: 6, ref: 6, spin: 1.6, axis: 'z' },
+  { name: 'Lumbung Keju', speed: 1.3, q: 2, hopper: 120, pallet: 80, farm: 7, ref: 10, spin: 2.2, axis: 'z' },
+  { name: 'Pabrik Susu', speed: 1.45, q: 2, hopper: 160, pallet: 100, farm: 8, ref: 15, spin: 6.0, axis: 'z' },
+  { name: 'Pabrik Keju', speed: 1.6, q: 3, hopper: 220, pallet: 120, farm: 9, ref: 22, spin: 6.0, axis: 'z' },
 ];
 // its upgrade pads: two rows of three north of the building (`late` in DEFS: further west once the building is bigger, or it hides them)
 const CREAMERY_UP = (i) => ({ x: [19.2, 16.4, 13.6][i % 3], z: i < 3 ? -7.6 : -9.5, w: 2.2, d: 1.7 });
@@ -239,13 +243,13 @@ const CHEESE_SHARE = 0.5;
 // 2 eggs make a cake worth 18 (egg 3), sold in the Toko Olahan; eggs are still sold raw too. Pegawai Kandang brings every
 // other bag to ADON until Tambah Pegawai Kandang hires a second one for it. Prices from the simulation, see NEXT_STEPS.md.
 const BAKERY = { x: -9.0, z: 17.2, palletAt: 1.91, pad: { x: -6.4, z: 19.6, w: 1.8, d: 1.4 }, take: { x: -11.85, z: 17.2, w: 1.0, d: 1.6 } };
-const BAKERY_RATIO = 2, BAKERY_PHYS_MAX = 3;
+const BAKERY_RATIO = 2;
 const BAKERY_TIERS = [
-  { name: 'Tungku Kue', speed: 1, q: 1, hopper: 48, pallet: 16, farm: 7, ref: 3, spin: 2.6, axis: 'y' },
-  { name: 'Rumah Kue', speed: 1.1, q: 2, hopper: 48, pallet: 24, farm: 7, ref: 6, spin: 1.6, axis: 'z' },
-  { name: 'Dapur Kue', speed: 1.2, q: 2, hopper: 50, pallet: 32, farm: 8, ref: 10, spin: 2.6, axis: 'y' },
-  { name: 'Toko Roti', speed: 1.3, q: 2, hopper: 70, pallet: 48, farm: 8, ref: 15, spin: 6.0, axis: 'z' },
-  { name: 'Pabrik Kue', speed: 1.4, q: 3, hopper: 100, pallet: 64, farm: 9, ref: 22, spin: 6.0, axis: 'z' },
+  { name: 'Tungku Kue', speed: 1, q: 1, hopper: 60, pallet: 48, farm: 7, ref: 3, spin: 2.6, axis: 'y' },
+  { name: 'Rumah Kue', speed: 1.1, q: 2, hopper: 90, pallet: 64, farm: 7, ref: 6, spin: 1.6, axis: 'z' },
+  { name: 'Dapur Kue', speed: 1.2, q: 2, hopper: 120, pallet: 80, farm: 8, ref: 10, spin: 2.6, axis: 'y' },
+  { name: 'Toko Roti', speed: 1.3, q: 2, hopper: 160, pallet: 100, farm: 8, ref: 15, spin: 6.0, axis: 'z' },
+  { name: 'Pabrik Kue', speed: 1.4, q: 3, hopper: 220, pallet: 120, farm: 9, ref: 22, spin: 6.0, axis: 'z' },
 ];
 // its upgrade pads: two rows of three east of the building, behind the ones of the coop
 const BAKERY_UP = (i) => ({ x: [-1.0, 1.9, 4.8][i % 3], z: i < 3 ? 16.2 : 18.4, w: 2.2, d: 1.7 });
@@ -511,7 +515,7 @@ const millTier = () => Math.min(levelOf('mill_lv'), MILL_TIERS.length - 1);
 // mult = the building level × Kecepatan Giling
 PRODUCERS.beras = () => {
   const t = MILL_TIERS[millTier()], mult = t.speed * (1 + 0.25 * levelOf('mill_spd')) * msMult('mill_spd');
-  return { q: t.q, use: MILL_RATIO * t.q, phys: MILL_PHYS_MAX, mult };
+  return { q: t.q, use: MILL_RATIO * t.q, phys: PLANT_PHYS(levelOf('mill_spd')), mult };
 };
 // the cheese factory: wheels per second, as the mill
 const creameryOpen = () => levelOf('creamery') > 0;
@@ -520,7 +524,7 @@ const creameryTier = () => Math.min(levelOf('creamery_lv'), CREAMERY_TIERS.lengt
 const CREAMERY_STEP = { spd: 0.1 };
 PRODUCERS.keju = () => {
   const t = CREAMERY_TIERS[creameryTier()], mult = t.speed * (1 + CREAMERY_STEP.spd * levelOf('creamery_spd')) * msMult('creamery_spd');
-  return { q: t.q, use: CREAMERY_RATIO * t.q, phys: CREAMERY_PHYS_MAX, mult };
+  return { q: t.q, use: CREAMERY_RATIO * t.q, phys: PLANT_PHYS(levelOf('creamery_spd')), mult };
 };
 // the bakery: cakes per second, as the cheese factory
 const bakeryOpen = () => levelOf('bakery') > 0;
@@ -528,7 +532,7 @@ const bakeryTier = () => Math.min(levelOf('bakery_lv'), BAKERY_TIERS.length - 1)
 const BAKERY_STEP = { spd: 0.1 };
 PRODUCERS.kue = () => {
   const t = BAKERY_TIERS[bakeryTier()], mult = t.speed * (1 + BAKERY_STEP.spd * levelOf('bakery_spd')) * msMult('bakery_spd');
-  return { q: t.q, use: BAKERY_RATIO * t.q, phys: BAKERY_PHYS_MAX, mult };
+  return { q: t.q, use: BAKERY_RATIO * t.q, phys: PLANT_PHYS(levelOf('bakery_spd')), mult };
 };
 const RAW = { beras: 'rice', keju: 'milk', kue: 'egg' }; // what a processed product is made of
 const PRODUCED_BY = { rice: () => true, egg: () => levelOf('coop') > 0, milk: () => levelOf('cow') > 0, keju: creameryOpen, kue: bakeryOpen };
@@ -3174,8 +3178,11 @@ class Shelf {
   // what a buyer wants at most: more on bigger stalls
   maxWant(u) {
     const n = randInt(1, Math.min(this.stats.want, 2 + Math.floor(u / 4) + Math.min(this.level, STALL_LEVELS.length) - 1));
-    const P = PRODUCERS[this.item];
-    return P && P().q ? Math.max(1, Math.round(n / P().q)) : n; // a sack / wheel holding q items' worth counts as q
+    const plant = plantList().find((m) => m.cfg.item === this.item);
+    if (!plant) return n;
+    const k = Math.max(1, Math.round(n / PRODUCERS[this.item]().q)); // a sack / wheel holding q items' worth counts as q
+    // no more than it makes in 5 s (small orders while it is new, bigger ones as it gets going), unless the rack is full of them
+    return this.table.count >= 4 * k ? k : Math.min(k, Math.max(2, Math.round(plant.flow * 5)));
   }
 }
 // A stall: the player (or a worker) fills it from the front (+z, pad TARUH), buyers take from the back (-z), up to three
@@ -3662,7 +3669,7 @@ const CRATES = {
 // Conveyor (task 08C, package units, +z = the way the products go): the body is 1 long and is stretched along z
 // only, the legs come in pairs every ≤ 0.8 (0.14 from each end), the slats sit on the belt (0.37) every 0.11 and
 // run along it, drawn only between 0.02 and L - 0.02. Products ride on top of the slats (0.386).
-const BELT = { surface: 0.37, item: 0.386, pitch: 0.11, legGap: 0.8, legEnd: 0.14, legHalf: 0.091, speed: 0.9 }; // speed: game m/s
+const BELT = { surface: 0.37, item: 0.386, pitch: 0.11, legGap: 0.8, legEnd: 0.14, legHalf: 0.091, speed: 1.6 }; // speed: game m/s
 const BELT_Y = BELT.item * PACK_SCALE;
 const _beltM = new THREE.Matrix4(), _beltP = new V3(), _beltQ = new THREE.Quaternion(), _beltS = new V3(PACK_SCALE, PACK_SCALE, PACK_SCALE);
 // a conveyor in `parent` starting at local z = z0 and running towards +z; layout(z0, z1) stretches it
@@ -4009,7 +4016,7 @@ const PLANTS = {
 class Plant {
   constructor(kind, animate) {
     const cfg = PLANTS[kind], A = cfg.at;
-    Object.assign(this, { kind, cfg, tier: -1, model: null, fader: new Fader(() => rateLabels[cfg.rate].el), spins: [], belt: [], work: 0, spinV: 0, scaleNow: 0, swellT: 9, dropT: 0 });
+    Object.assign(this, { kind, cfg, tier: -1, model: null, fader: new Fader(() => rateLabels[cfg.rate].el), spins: [], belt: [], work: 0, spinV: 0, scaleNow: 0, swellT: 9, dropT: 0, flow: 0 }); // flow: items a second lately
     this.group = new THREE.Group(); this.group.position.set(A.x, 0, A.z); this.group.rotation.y = cfg.rot; scene.add(this.group);
     this.home = new THREE.Group(); this.group.add(this.home);
     const pz = cfg.palletAt;
@@ -4114,6 +4121,7 @@ class Plant {
     const h = this.hopper, P = PRODUCERS[this.cfg.item]();
     h.cap = Math.max(this.spec.hopper, 4 * P.use);
     const working = h.count >= P.use && this.stack.space > 0;
+    this.flow *= Math.exp(-dt / 30);
     if (working) {
       this.work += dt * P.phys;
       while (this.work >= 1 && h.count >= P.use && this.stack.space > 0) { this.work -= 1; h.count -= P.use; this.emit(); }
@@ -4135,7 +4143,7 @@ class Plant {
     this.fader.update(dt, this.model);
   }
   emit() {
-    this.stack.incoming++;
+    this.stack.incoming++; this.flow += 1 / 30;
     const it = makeItem(this.cfg.item);
     it.position.set(this.exit.x * this.scaleNow, BELT_Y, this.beltStart() + 0.04);
     this.group.add(it);
@@ -4663,11 +4671,11 @@ function payToWallet(value, from) {
 const TRUCK_HUB = new V3(6.4, 0, -5.4);
 const TRUCK_GOODS = {
   rice: { open: () => !milled(), src: () => stalls.rice.table, spot: () => stalls.rice.dropSpot(0.5), via: [[-1.1, 1.8], [-1.1, -1.9], [6.4, -3.6]], rate: () => PRODUCERS.rice().phys },
-  beras: { open: () => !!mill, src: () => mill.stack, spot: () => mill.takeSpot, via: [[-13.7, 4.2], [-5.8, 1.7], [-5.8, -1.9], [6.4, -3.6]], rate: () => Math.min(MILL_PHYS_MAX, PRODUCERS.rice().phys / PRODUCERS.beras().use) },
+  beras: { open: () => !!mill, src: () => mill.stack, spot: () => mill.takeSpot, via: [[-13.7, 4.2], [-5.8, 1.7], [-5.8, -1.9], [6.4, -3.6]], rate: () => Math.min(PRODUCERS.beras().phys, PRODUCERS.rice().phys / PRODUCERS.beras().use) },
   egg: { open: () => !!tray, src: () => tray, spot: () => barns.egg.padSpot, get via() { return farmStage < 2 ? [[0.2, 2.7], [3.5, 2.4], [3.5, -1.9]] : farmStage < 3 ? [[8.0, 6.0], [8.6, -0.8]] : [[5.2, 9.4], [5.2, 3.0], [9.6, 2.4], [8.6, -0.8]]; }, rate: () => PRODUCERS.egg().phys },
   milk: { open: () => !!crate, src: () => crate, spot: () => barns.milk.padSpot, get via() { return farmStage < 2 ? [[8.3, 1.2], [8.0, 0], [6.8, -2.4]] : [...(farmStage < 3 ? [[17.4, 9.0]] : [[17.4, 13.4], [12.2, 3.2]]), [8.8, 0], [6.8, -2.4]]; }, rate: () => PRODUCERS.milk().phys },
-  keju: { open: () => !!creamery, src: () => creamery.stack, spot: () => creamery.takeSpot, get via() { return farmStage < 2 ? [[11.7, -6.5], [8.4, -6.5]] : [[9.2, -2.2], [8.2, -6.0]]; }, direct: true, rate: () => Math.min(CREAMERY_PHYS_MAX, PRODUCERS.milk().phys * CHEESE_SHARE / PRODUCERS.keju().use) },
-  kue: { open: () => !!bakery, src: () => bakery.stack, spot: () => bakery.takeSpot, via: [[-12.0, 14.8], [-2.8, 14.8], [-3.0, 3.0], [-1.1, 1.8], [-1.1, -1.9], [6.4, -3.6]], rate: () => Math.min(BAKERY_PHYS_MAX, PRODUCERS.egg().phys * CAKE_SHARE / PRODUCERS.kue().use) },
+  keju: { open: () => !!creamery, src: () => creamery.stack, spot: () => creamery.takeSpot, get via() { return farmStage < 2 ? [[11.7, -6.5], [8.4, -6.5]] : [[9.2, -2.2], [8.2, -6.0]]; }, direct: true, rate: () => Math.min(PRODUCERS.keju().phys, PRODUCERS.milk().phys * CHEESE_SHARE / PRODUCERS.keju().use) },
+  kue: { open: () => !!bakery, src: () => bakery.stack, spot: () => bakery.takeSpot, via: [[-12.0, 14.8], [-2.8, 14.8], [-3.0, 3.0], [-1.1, 1.8], [-1.1, -1.9], [6.4, -3.6]], rate: () => Math.min(PRODUCERS.kue().phys, PRODUCERS.egg().phys * CAKE_SHARE / PRODUCERS.kue().use) },
 };
 const goodVia = (type) => { const g = TRUCK_GOODS[type]; return [...g.via.map(([x, z]) => new V3(x, 0, z)), ...(g.direct ? [] : [TRUCK_HUB])]; };
 function newOrder() {
