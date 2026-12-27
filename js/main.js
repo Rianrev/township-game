@@ -4812,8 +4812,6 @@ class OrderTruck {
     if (this.drawT <= 0) { this.drawT = 0.25; this.drawBoard(); this.drawCard(); }
   }
 }
-// the way from TRUCK_HUB to the festival's TARUH pad, on foot
-const FEST_VIA = v3s([[9.4, -1.9], [21.6, -0.4], [24.9, 1.6]]);
 // Pegawai Truk: when the order has nothing for them to bring and the player wants it (Papan Festival), they bring goods to the festival (`fest`).
 // While an order waits, takes what it still misses from the crates and pallets (padi from the shelf) to
 // the truck. What no longer fits (the order was filled, or the truck left) goes back where it came from.
@@ -4824,7 +4822,7 @@ class TruckWorker extends Worker {
   home() { const g = TRUCK_GOODS[this.item]; return g?.open() ? g.src() : null; }
   // walk to a product's pick-up spot (null = to the truck, 'fest' = to the festival), round the shelves
   route(item) {
-    const from = this.at, way = (k) => (k === 'fest' ? [...FEST_VIA].reverse() : goodVia(k));
+    const from = this.at, way = (k) => (k === 'fest' ? [...festival.dropVia].reverse() : goodVia(k));
     this.path = item === from || this.fly ? [] : [...(from ? way(from) : []), ...(item ? way(item).reverse() : [])];
     this.at = item;
   }

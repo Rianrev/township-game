@@ -1,7 +1,8 @@
 // Festival Panen Raya from the first look at the board to the end screen, with `.glb` blocked as in the online version: nothing is taken
 // before the player chooses, stages wait for the player, goods and money are counted right, prices rise 10% a stage, the gardens go and
 // come, Pegawai Truk helps only when allowed, the event ends and gives everything back, a reload keeps it all.
-// usage: node preview/uji_festival.js <part: bangun | bantu | acara> [port] [folder for screenshots]   needs `python3 -m http.server 8765` in the repo root and Playwright.
+// bantu: Pegawai Truk for the festival, rumah0-4: the same for house 1-5
+// usage: node preview/uji_festival.js <part: bangun | bantu | rumah0-rumah4 | acara> [port] [folder for screenshots]   needs `python3 -m http.server 8765` in the repo root and Playwright.
 const { chromium } = require('playwright');
 (async () => {
   const [part = 'bangun', port = 8765, dir] = process.argv.slice(2);
@@ -11,7 +12,7 @@ const { chromium } = require('playwright');
   await p.route('**/*.glb', (r) => r.abort());
   const L = { farm: 8, field2: 9, up_rice: 8, up_egg: 8, up_milk: 8, up_keju: 8, up_kue: 8, coop: 1, cow: 1, coop_lv: 4, barn_lv: 4, more_hen: 30, more_cow: 20, kasir: 1, lanes: 3, mill: 1, creamery: 1, bakery: 1, truck: 1, bag: 9, shoes: 3,
     worker_field: 1, worker_coop: 1, worker_cow: 1, worker_mill: 1, worker_creamery: 1, worker_bakery: 1, worker_truck: 1 };
-  await p.addInitScript((s) => { if (!localStorage.getItem('panen-jaya-v1')) localStorage.setItem('panen-jaya-v1', s); }, JSON.stringify({ money: 2e11, levels: L, paid: {}, tables: {}, stack: [], pos: [22, -0.2], hero: 'Nara', seenIntro: true, seenShop: true, layout: 11, ...(part === 'bantu' ? { fest: { on: true, stage: 0, open: true, cash: 0, got: {}, help: false, told: true, seen: true } } : part === 'acara' ? { fest: { on: true, stage: 5, open: false, cash: 0, got: {}, help: true, told: true, seen: true } } : {}) }));
+  await p.addInitScript((s) => { if (!localStorage.getItem('panen-jaya-v1')) localStorage.setItem('panen-jaya-v1', s); }, JSON.stringify({ money: 2e11, levels: L, paid: {}, tables: {}, stack: [], pos: [22, -0.2], hero: 'Nara', seenIntro: true, seenShop: true, layout: 11, ...(/^rumah/.test(part) ? { fest: { on: true, stage: 5, open: false, cash: 0, got: {}, help: true, told: true, seen: true, done: true }, house: { lv: +part[5], open: true, cash: 0, got: {}, help: false, seen: true, told: true } } : part === 'bantu' ? { fest: { on: true, stage: 0, open: true, cash: 0, got: {}, help: false, told: true, seen: true } } : part === 'acara' ? { fest: { on: true, stage: 5, open: false, cash: 0, got: {}, help: true, told: true, seen: true } } : {}) }));
   const open = async () => { await p.goto(`http://localhost:${port}/index.html?debug`); await p.waitForFunction(() => window.PJ && PJ.gardens.size && document.querySelector('#loading.gone'), null, { timeout: 90000 }); };
   const ok = (what, v, more = '') => { if (!v) bad++; console.log(v ? 'ok   ' : 'SALAH', what, more); };
   const shot = async (n) => { if (dir) { await p.evaluate(() => { PJ.steps = 1; PJ.renderer.render = PJ._r || PJ.renderer.render; }); await p.waitForTimeout(700); await p.screenshot({ path: `${dir}/fest_${n}.png` }); } await fast(); };
@@ -39,7 +40,7 @@ const { chromium } = require('playwright');
     const st = await g(() => PJ.state.fest.stage);
     if (st !== s) { ok('tahap ' + (s + 1), false, 'stage ' + st); break; }
     if (s) { ok(`tahap ${s + 1} menunggu`, !(await g(() => PJ.state.fest.open))); await stand(22, 0.6); await stand(23.76, -1.35); if (s === 1) await shot('mulai2'); await click('stage'); await click('payall'); }
-    for (const item of ['beras', 'egg', 'milk', 'keju', 'kue']) for (let k = 0; k < 16 && await g((i) => PJ.festival.need(i), item); k++) {
+    for (const item of ['beras', 'egg', 'milk', 'keju', 'kue']) for (let k = 0; k < 40 && await g((i) => PJ.festival.need(i), item); k++) {
       await g((i) => { const st = PJ.player.stack; while (st.space > 0) st.place(PJ.makeItem(i)); PJ.player.pos.set(26.7, 0, 3.4); }, item); await p.waitForTimeout(700);
       if (s === 1 && item === 'milk' && !k) await shot('taruh');
       if (!(await g((i) => PJ.festival.need(i), item))) await g(() => { const st = PJ.player.stack; while (st.count) PJ.scene.remove(st.takeTop()); });
@@ -50,21 +51,22 @@ const { chromium } = require('playwright');
     await stand(29.5, -1.5); await shot('selesai' + (s + 1));
   }
   }
-  if (part === 'bantu') {
+  if (part === 'bantu' || /^rumah/.test(part)) {
+  const key = part === 'bantu' ? 'fest' : 'house';
   // the helper is off: nobody brings anything
   await stand(20, 0.6); await p.waitForTimeout(6000);
-  ok('bantuan mati: tidak ada barang diantar', await g(() => Object.keys(PJ.state.fest.got).length) === 0);
+  ok('bantuan mati: tidak ada barang diantar', await g((k) => Object.keys(PJ.state[k].got).length, key) === 0);
   await stand(23.76, -1.35); await click('help'); await stand(20, 0.6);
   // up to 10 minutes of the game, looking all the time whether they walk through something on the way
   await fast(12);
-  const { got, hit } = await g(() => new Promise((done) => {
-    const h = {}, t0 = performance.now(), sum = () => Object.values(PJ.state.fest.got).reduce((a, v) => a + v, 0);
+  const { got, hit } = await g((key) => new Promise((done) => {
+    const h = {}, t0 = performance.now(), sum = () => Object.values(PJ.state[key].got).reduce((a, v) => a + v, 0);
     const f = () => {
       for (const w of PJ.workers) if (w.kind === 'truck' && !w.fly) for (const q of PJ.colliders) if (w.pos.x > q.x0 && w.pos.x < q.x1 && w.pos.z > q.z0 && w.pos.z < q.z1) h[[q.x0, q.z0].map(Math.round)] = 1;
       if (sum() < 24 && performance.now() - t0 < 40000) requestAnimationFrame(f); else done({ got: sum(), hit: Object.keys(h) });
     };
     f();
-  }));
+  }), key);
   ok('bantuan nyala: Pegawai Truk mengantar', got > 0, `${got} barang, truk ${await g(() => PJ.truck?.phase)}`);
   ok('Pegawai Truk tidak menembus apa pun', !hit.length, hit.join(' '));
   }

@@ -13,16 +13,17 @@ export const GIFT = 1.1;
 export const FEST_FARM = 9;
 // tested in the game with preview/uji_harga.js (owner, 27 Dec 2026: more goods, a third of the money of before)
 export const FEST_STAGES = [
-  { name: 'Panggung kayu', price: 2e9, goods: { beras: 450, egg: 600, milk: 450, keju: 90, kue: 120 } },
-  { name: 'Atap dan tirai', price: 3.5e9, goods: { beras: 750, egg: 1000, milk: 750, keju: 150, kue: 200 } },
-  { name: 'Lampu dan umbul-umbul', price: 6e9, goods: { beras: 900, egg: 1250, milk: 900, keju: 180, kue: 250 } },
-  { name: 'Stan makanan dan gong', price: 9e9, goods: { beras: 1100, egg: 1600, milk: 1100, keju: 220, kue: 320 } },
-  { name: 'Tumpeng raksasa', price: 1.4e10, goods: { beras: 1300, egg: 1800, milk: 1300, keju: 260, kue: 360 } },
+  { name: 'Panggung kayu', price: 2e9, goods: { beras: 900, egg: 1200, milk: 900, keju: 180, kue: 240 } },
+  { name: 'Atap dan tirai', price: 3.5e9, goods: { beras: 1500, egg: 2000, milk: 1500, keju: 300, kue: 400 } },
+  { name: 'Lampu dan umbul-umbul', price: 6e9, goods: { beras: 1800, egg: 2500, milk: 1800, keju: 360, kue: 500 } },
+  { name: 'Stan makanan dan gong', price: 9e9, goods: { beras: 2200, egg: 3200, milk: 2200, keju: 440, kue: 640 } },
+  { name: 'Tumpeng raksasa', price: 1.4e10, goods: { beras: 2600, egg: 3600, milk: 2600, keju: 520, kue: 720 } },
 ];
 const DIR = 'assets/models/tugas24/', S = 0.85, V3 = THREE.Vector3;
 const AT = { x: 30.2, z: -6.0 }, FLOOR = 0.8 * S; // the middle of the stage's front edge; its floor
 const BOARD = { x: 23.76, z: -2.8, pad: { x: 23.76, z: -1.35, w: 2.0, d: 1.3 } };
-const DROP = { x: 26.7, z: 3.4, w: 1.9, d: 1.5 };
+const VIA = [[9.4, -1.9], [21.6, -0.4], [24.9, 1.6]].map(([x, z]) => new THREE.Vector3(x, 0, z)); // the way to the TARUH pad, on foot
+const DROP = { x: 26.7, z: 3.4, w: 1.9, d: 1.5 }, DROP_HOUSE = { x: 26.3, z: -1.2, w: 1.9, d: 1.5 }; // the house's is on the way into the yard, which is free at every level
 // the food stalls, in the order they come: [model, x, z, turn], and how many stand after each stage
 const STALLS = [[1, 14.6, -9.7, 0], [2, 34.1, -1.8, -90], [3, 17.4, -9.7, 0], [1, 34.1, 1.1, -90], [2, 20.1, -9.7, 0], [3, 34.1, 4.0, -90], [1, 22.9, -9.7, 0], [3, 16.1, -4.8, 0], [2, 20.3, -4.8, 0]];
 const STALLS_AT = [0, 0, 2, 4, 9, 9];
@@ -41,14 +42,16 @@ export function createFestival(G) {
   const stage = () => state.fest?.stage || 0;
   const atHouse = () => !!state.fest?.done; // the board is about the house now
   const there = () => !!state.fest?.on && !house.lv(); // the festival is on the land
-  const now = () => FEST_STAGES[stage()];
+  // what is being built: a stage of the festival or a level of the house, and its book (open, cash, got, help)
+  const now = () => (atHouse() ? house.next() : FEST_STAGES[stage()]);
+  const book = () => (atHouse() ? house.H() : F());
   const ready = () => ['mill', 'creamery', 'bakery', 'coop', 'cow'].filter((id) => !G.levelOf(id));
-  const running = () => !!state.fest?.on && state.fest.open && stage() < FEST_STAGES.length;
-  const need = (item) => (running() ? Math.max(0, (now().goods[item] || 0) - (F().got[item] || 0)) : 0);
+  const running = () => (atHouse() ? !!state.house?.open && !!now() : !!state.fest?.on && state.fest.open && stage() < FEST_STAGES.length);
+  const need = (item) => (running() ? Math.max(0, (now().goods[item] || 0) - (book().got[item] || 0)) : 0);
   const share = () => { // how far the stage is, 0..1: half the money, half the goods
     const s = now(); if (!s || !running()) return 0;
     const g = Object.entries(s.goods);
-    return 0.5 * F().cash / s.price + 0.5 * g.reduce((n, [k, v]) => n + Math.min(1, (F().got[k] || 0) / v), 0) / g.length;
+    return 0.5 * book().cash / s.price + 0.5 * g.reduce((n, [k, v]) => n + Math.min(1, (book().got[k] || 0) / v), 0) / g.length;
   };
 
   // ----- models -----
@@ -126,11 +129,11 @@ export function createFestival(G) {
   }
   function drawBoard() {
     if (!face) return;
-    const f = F(), home = boardFor === 'house', pct = Math.floor(share() * 100), key = [f.on, f.stage, f.open, f.done, pct, house.lv()].join();
+    const f = F(), home = boardFor === 'house', pct = Math.floor(share() * 100), key = [f.on, f.stage, f.open, f.done, pct, house.lv(), home && house.H().open].join();
     if (key === faceKey) return;
     faceKey = key;
     if (home) {
-      const { c, g, W, H } = G.boardCanvas(2.5 / 1.3, '#17695f', '#FFE3A0'), [a, b] = house.boardText();
+      const { c, g, W, H } = G.boardCanvas(2.5 / 1.3, '#17695f', '#FFE3A0'), [a, b] = house.boardText(pct);
       G.fitFont(g, 'RUMAH PETANI', H * 0.23, W * 0.86); G.outlined(g, 'RUMAH PETANI', W / 2, H * 0.22, '#FFF3C4', '#0b3a34', H * 0.012);
       G.drawIcon(g, house.icon(), W * 0.24, H * 0.64, H * 0.54);
       G.fitFont(g, a, H * 0.18, W * 0.5); g.fillStyle = '#FFF9E7'; g.fillText(a, W * 0.66, H * 0.52);
@@ -146,22 +149,23 @@ export function createFestival(G) {
     G.fitFont(g, b, H * 0.25, W * 0.5); g.fillStyle = '#FFD75E'; g.fillText(b, W * 0.66, H * 0.76);
     face.material.map?.dispose(); face.material.dispose(); face.material = G.boardMat(G.boardTexture(c));
   }
+  const dropAt = () => (atHouse() ? DROP_HOUSE : DROP);
   function syncDrop() {
-    if (running() && !drop) { drop = new G.Pad({ ...DROP, icon: 'festival', text: 'TARUH' }); G.popIn(drop.group, 0.5); left = G.makeLabel('stock', ''); }
+    if (running() && !drop) { drop = new G.Pad({ ...dropAt(), icon: atHouse() ? 'farmhouse' : 'festival', text: 'TARUH' }); G.popIn(drop.group, 0.5); left = G.makeLabel('stock', ''); }
     else if (!running() && drop) { drop.dispose(); drop = null; left.remove(); left = null; }
   }
 
   // ----- goods and money -----
-  const target = new V3(AT.x, 1.2, AT.z - 0.4), sinks = {};
+  const target = new V3(AT.x, 1.2, AT.z - 0.4), porch = new V3(house.DOOR.x, 0.9, house.DOOR.z), sinks = {};
   // for transferType(): takes what the stage still misses of one item (counted at once, the item only flies to the stage)
   const sink = (item) => (sinks[item] ??= {
     get space() { return need(item); },
-    catch(o, opts = {}) { const f = F(); f.got[item] = (f.got[item] || 0) + 1; G.fly(o, () => target, { ...opts, dur: 0.55, arc: 2.2, onDone: (q) => scene.remove(q) }); },
+    catch(o, opts = {}) { const f = book(), to = atHouse() ? porch : target; f.got[item] = (f.got[item] || 0) + 1; G.fly(o, () => to, { ...opts, dur: 0.55, arc: 2.2, onDone: (q) => scene.remove(q) }); },
   });
   const giveFrom = (stack, n) => { let k = 0; if (running()) for (const item of Object.keys(now().goods)) if (k < n) k += G.transferType(stack, sink(item), item, {}, n - k); return k; };
   function pay(n) {
     if (!running()) return;
-    const f = F(), v = Math.min(n, state.money, now().price - f.cash);
+    const f = book(), v = Math.min(n, state.money, now().price - f.cash);
     if (!(v > 0)) return;
     state.money -= v; f.cash += v; G.sfx('cash'); G.save(); draw();
   }
@@ -169,6 +173,7 @@ export function createFestival(G) {
   function openStage() { const f = F(); if (!f.on || f.open || f.stage >= 5) return; Object.assign(f, { open: true, cash: 0, got: {} }); G.sfx('unlock'); G.save(); after(); }
   function after() { syncDrop(); drawBoard(); draw(); }
   function finishStage() {
+    if (atHouse()) { show(false); house.finish(() => build(false)); after(); return; }
     const f = F(), s = now();
     Object.assign(f, { stage: f.stage + 1, open: false, cash: 0, got: {} });
     G.sfx('unlock'); G.shake(0.3);
@@ -187,9 +192,19 @@ export function createFestival(G) {
   const bar = (ic, name, a, b, txt = (v) => fmt(v)) => `<div class="fbar${a >= b ? ' full' : ''}">${icon(ic)}<div><div class="t"><b>${name}</b><span>${txt(a)} / ${txt(b)}</span></div><i><u style="width:${(100 * clamp(a / b, 0, 1)).toFixed(1)}%"></u></i></div></div>`;
   const button = (act, text, off = false, cls = '') => `<button type="button" data-act="${act}" class="${cls}"${off ? ' disabled' : ''}>${text}</button>`;
   const stepOf = (s) => { const d = 10 ** Math.floor(Math.log10(s.price)); return s.price / d < 2 ? d / 10 : s.price / 10; };
+  // money, goods and the help of Pegawai Truk for what is being built
+  function project(note) {
+    const f = book(), st = now();
+    const step = Math.min(stepOf(st), st.price - f.cash), rest = st.price - f.cash, all = Math.min(state.money, rest);
+    return bar('money', 'Uang', f.cash, st.price)
+      + (rest > 0 ? `<div class="btns pay">${button('pay', `Bayar ${fmt(step)}`, state.money < step)}${button('payall', `Bayar ${all < rest ? 'semua uang' : 'sisanya'}<small>${fmt(all)}</small>`, all < 1, 'alt')}</div>` : '')
+      + Object.entries(st.goods).map(([k, v]) => bar(itemIcon[k], NAMES[k], Math.min(v, f.got[k] || 0), v, String)).join('')
+      + `<p class="note">${note}</p>`
+      + (G.levelOf('worker_truck') ? `<button type="button" data-act="help" class="switch${f.help ? ' on' : ''}" role="switch" aria-checked="${f.help}"><span>Dibantu Pegawai Truk<small>Pesanan truk tetap didahulukan</small></span><i></i></button>` : '<p class="note">Pegawai Truk bisa membantu mengantar kalau sudah dipekerjakan.</p>');
+  }
   function draw() {
     if (!open || touched) return; // a button that is being pressed stays
-    if (boardFor === 'house') { const h = house.html({ bar, button }, there()); if (h !== html) { html = h; body.innerHTML = h; } return; }
+    if (boardFor === 'house') { const h = house.html({ button, goodsRow, project }, there()); if (h !== html) { html = h; body.innerHTML = h; } return; }
     const f = F(), miss = ready(), st = now();
     const list = FEST_STAGES.map((s, i) => `<li class="${i < f.stage ? 'done' : f.on && i === f.stage ? 'now' : ''}"><b>${i < f.stage ? '✓' : i + 1}</b><div><b>${s.name}</b>${i < f.stage ? '' : `<small>${fmt(s.price)}</small>${goodsRow(s.goods)}`}</div></li>`).join('');
     let h = '';
@@ -204,12 +219,7 @@ export function createFestival(G) {
     } else if (!f.open) {
       h = `<p>Berikutnya: <b>tahap ${f.stage + 1}, ${st.name}</b>. Mulai kapan saja kamu siap.</p><ol>${list}</ol><div class="btns">${button('later', 'Nanti dulu', false, 'plain')}${button('stage', `Mulai Tahap ${f.stage + 1}`)}</div>`;
     } else {
-      const step = Math.min(stepOf(st), st.price - f.cash), rest = st.price - f.cash, all = Math.min(state.money, rest);
-      h = `<p><b>Tahap ${f.stage + 1} dari 5: ${st.name}</b></p>${bar('money', 'Uang', f.cash, st.price)}`
-        + (rest > 0 ? `<div class="btns pay">${button('pay', `Bayar ${fmt(step)}`, state.money < step)}${button('payall', `Bayar ${all < rest ? 'semua uang' : 'sisanya'}<small>${fmt(all)}</small>`, all < 1, 'alt')}</div>` : '')
-        + Object.entries(st.goods).map(([k, v]) => bar(itemIcon[k], NAMES[k], Math.min(v, f.got[k] || 0), v, String)).join('')
-        + `<p class="note">Bawa barangnya ke petak <b>TARUH</b> di depan panggung. Hadiah tahap ini: semua harga jual +10%.</p>`
-        + (G.levelOf('worker_truck') ? `<button type="button" data-act="help" class="switch${f.help ? ' on' : ''}" role="switch" aria-checked="${f.help}"><span>Dibantu Pegawai Truk<small>Pesanan truk tetap didahulukan</small></span><i></i></button>` : '<p class="note">Pegawai Truk bisa membantu mengantar kalau sudah dipekerjakan.</p>');
+      h = `<p><b>Tahap ${f.stage + 1} dari 5: ${st.name}</b></p>` + project('Bawa barangnya ke petak <b>TARUH</b> di depan panggung. Hadiah tahap ini: semua harga jual +10%.');
     }
     if (h !== html) { html = h; body.innerHTML = h; }
   }
@@ -229,9 +239,9 @@ export function createFestival(G) {
     else if (act === 'stage') openStage();
     else if (act === 'pay') pay(stepOf(now()));
     else if (act === 'payall') pay(Infinity);
-    else if (act === 'help') { F().help = !F().help; G.save(); draw(); }
+    else if (act === 'help') { const f = book(); f.help = !f.help; G.save(); draw(); }
     else if (act === 'event') startEvent();
-    else if (act === 'house' && house.buy(() => build(false))) { show(false); drawBoard(); }
+    else if (act === 'house') { house.start(); after(); }
   });
 
   // ----- the event -----
@@ -471,8 +481,8 @@ export function createFestival(G) {
       drawT = 0.4; draw(); drawBoard();
       if (left) G.setLabelText(left, Object.keys(now().goods).filter(need).map((k) => `${G.ICONS[k]} ${need(k)}`).join('  ') || 'Barang lengkap');
     }
-    if (left) G.placeLabel(left, _at.set(DROP.x, 1.1, DROP.z));
-    if (running() && F().cash >= now().price && !Object.keys(now().goods).some(need)) finishStage();
+    if (left) G.placeLabel(left, _at.set(drop.x, 1.1, drop.z));
+    if (running() && book().cash >= now().price && !Object.keys(now().goods).some(need)) finishStage();
   }
   const _at = new V3(), eye = new V3(), look = new V3();
   let camK = 0, low = 0;
@@ -480,8 +490,9 @@ export function createFestival(G) {
     update, sink, need, giveFrom,
     get busy() { return !!ev; },
     get open() { return open; },
-    get helping() { return running() && F().help; },
-    get dropPad() { return DROP; },
+    get helping() { return running() && book().help; },
+    get dropPad() { return dropAt(); },
+    get dropVia() { return atHouse() ? VIA.slice(0, 2) : VIA; }, // for Pegawai Truk, from TRUCK_HUB on
     get guide() { return pad && !(boardFor === 'house' ? house.H().seen : F().seen) ? pad : null; }, // the arrow, until the list was opened once
     land: there,
     house, // js/house.js

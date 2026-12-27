@@ -1,7 +1,7 @@
 // Prices of the festival and of Rumah Petani in the real game: with the upgrades the player has at that moment (levels.json from
 // `LEVELS=levels.json node preview/sim_festival.js ...`), how much money comes in and how long the goods of a stage take to collect.
 // usage: node preview/uji_harga.js <levels.json> <moment 0-10> <uang | bantu | pemain | sendiri> [game seconds] [goods as JSON]
-//   moment 0-4: festival stage 1-5 is being built, 5-9: saving for house 1-5, 10: after house 5
+//   moment 0-4: festival stage 1-5 is being built, 5-9: house 1-5, 10: after house 5
 //   uang: income only. Goods: bantu = only Pegawai Truk, pemain = the player carries too (a bot that walks), sendiri = the player alone
 // needs `python3 -m http.server 8765` in the repo root and Playwright.
 const { chromium } = require('playwright');
@@ -10,11 +10,12 @@ const { chromium } = require('playwright');
   const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
   const p = await b.newPage({ viewport: { width: 160, height: 160 } }), errs = []; p.on('pageerror', (e) => errs.push(e.message));
   const fest = i < 5 ? { on: true, stage: i, open: mode !== 'uang', cash: 0, got: {}, help: mode === 'bantu' || mode === 'pemain', told: true, seen: true } : { on: true, stage: 5, open: false, cash: 0, got: {}, help: true, told: true, seen: true, done: true };
-  await p.addInitScript((s) => localStorage.setItem('panen-jaya-v1', s), JSON.stringify({ money: 0, levels: L, paid: {}, tables: {}, stack: [], pos: [20, 0.6], hero: 'Nara', seenIntro: true, seenShop: true, layout: 11, fest, ...(i > 5 ? { house: { lv: i - 5, seen: true, told: true } } : {}) }));
+  await p.addInitScript((s) => localStorage.setItem('panen-jaya-v1', s), JSON.stringify({ money: 0, levels: L, paid: {}, tables: {}, stack: [], pos: [20, 0.6], hero: 'Nara', seenIntro: true, seenShop: true, layout: 11, fest, ...(i > 4 ? { house: { lv: i - 5, seen: true, told: true, open: i < 10 && mode !== 'uang', cash: 0, got: {}, help: mode === 'bantu' || mode === 'pemain' } } : {}) }));
   await p.goto('http://localhost:8765/index.html?debug');
   await p.waitForFunction(() => window.PJ?.truck && document.querySelector('#loading.gone'), null, { timeout: 90000 });
   const r = await p.evaluate(([S, mode, goods]) => new Promise(async (done) => {
-    if (goods) Object.assign((await import('/js/festival.js')).FEST_STAGES[PJ.state.fest.stage].goods, goods);
+    const H = PJ.state.fest.done, book = () => (H ? PJ.state.house : PJ.state.fest);
+    if (goods) Object.assign(H ? (await import('/js/house.js')).HOUSE_LEVELS[PJ.state.house.lv].goods : (await import('/js/festival.js')).FEST_STAGES[PJ.state.fest.stage].goods, goods);
     PJ.renderer.render = () => {}; PJ.steps = 60;
     const F = PJ.festival, own = F.update, bot = mode === 'pemain' || mode === 'sendiri', WARM = mode === 'uang' ? 120 : 60, items = ['beras', 'egg', 'milk', 'keju', 'kue'], full = {}, P = PJ.player;
     let t = 0, start = null, target = null, at = 'idle', item = null, wait = 0, trips = 0;
@@ -34,14 +35,14 @@ const { chromium } = require('playwright');
     };
     F.update = (dt) => {
       t += dt; own(dt); if (t > 1 && F.open) document.getElementById('festClose').click();
-      if (t < WARM) { if (F.need('egg') && mode !== 'uang') PJ.state.fest.got = {}; return; }
+      if (t < WARM) { if (F.need('egg') && mode !== 'uang') book().got = {}; return; }
       start ??= PJ.state.money; if (bot) walk(dt);
       for (const k of items) if (!F.need(k)) full[k] ??= Math.round(t - WARM);
     };
     const f = () => {
       const goodsDone = mode !== 'uang' && items.every((k) => k in full);
       if (t < S + WARM && !goodsDone) return requestAnimationFrame(f);
-      done({ detik: Math.round(t - WARM), penghasilan: Math.round((PJ.state.money - start) / (t - WARM)), ...(mode === 'uang' ? {} : { lengkap: goodsDone, detikPerBarang: full, dapat: PJ.state.fest.got, perjalanan: trips }) });
+      done({ detik: Math.round(t - WARM), penghasilan: Math.round((PJ.state.money - start) / (t - WARM)), ...(mode === 'uang' ? {} : { lengkap: goodsDone, detikPerBarang: full, dapat: book().got, perjalanan: trips }) });
     };
     f();
   }), [+secs, mode, goods ? JSON.parse(goods) : null]);

@@ -1,6 +1,6 @@
 // Rumah Petani from the end of the festival to Rumah Mewah, with `.glb` blocked as in the online version: the board becomes the Papan
 // Rumah, the stage stays until the player builds, money and prices are right, the gardens come back, nobody can get stuck in a yard,
-// the door opens, a reload keeps it all.
+// the door opens, a reload keeps it all. House 1 is built from the first bag to the last, of the others only the last bag of each good is carried.
 // usage: node preview/uji_rumah.js [port] [folder for screenshots]   needs `python3 -m http.server 8765` in the repo root and Playwright.
 const { chromium } = require('playwright');
 (async () => {
@@ -38,14 +38,34 @@ const { chromium } = require('playwright');
   ok('sesudah tamat: Papan Rumah, panggung masih ada', /Rumah Petani/.test(await p.textContent('#festTitle')) && await has('festival') && !(await g(() => PJ.state.house.lv)));
   await stand(22, 0.6); await shot('papan');
   await stand(23.76, -1.35); await shot('daftar_awal');
-  ok('uang kurang: tidak bisa dibangun', await p.isDisabled('#festBody [data-act="house"]'));
   ok('festival masih bisa diulang', await p.isVisible('#festBody [data-act="event"]')); await click('event'); await p.waitForTimeout(500);
   await g(() => document.getElementById('festSkip').click()); await p.waitForTimeout(500); await p.click('#festEndOk'); await p.waitForFunction(() => !PJ.festival.event, null, { timeout: 30000 });
+  const items = ['beras', 'egg', 'milk', 'keju', 'kue'], need = (k) => g((k) => PJ.festival.need(k), k), pad = await g(() => ({ x: 26.3, z: -1.2 }));
   const prices = [2.5e10, 4e10, 6e10, 9e10, 1.4e11], gifts = [1.15, 1.2, 1.25, 1.3, 1.5]; let mult = 1;
   for (let i = 0; i < 5; i++) {
     await stand(22, 0.6); await g((v) => { PJ.state.money = v; }, prices[i] + 1e9); await stand(23.76, -1.35); if (i === 2) await shot('daftar3');
-    const before = await g(() => PJ.state.money); await click('house'); await p.waitForFunction((n) => PJ.festival.house.shown === n, i + 1, { timeout: 20000 });
-    const paid = before - await g(() => PJ.state.money); mult *= gifts[i];
+    await click('house'); await p.waitForTimeout(300); const goods = Object.fromEntries(await Promise.all(items.map(async (k) => [k, await need(k)])));
+    ok(`rumah ${i + 1}: mulai, belum berdiri`, await g((i) => PJ.state.house.open && PJ.state.house.lv === i && PJ.festival.house.shown === i, i), JSON.stringify(goods));
+    if (!i) {
+      ok('panggung masih berdiri selama Rumah Kecil dibangun', await has('festival'));
+      await g(() => { PJ.state.money = 100; }); await p.waitForTimeout(700); ok('uang kurang: Bayar mati', await p.isDisabled('#festBody [data-act="pay"]'));
+      await g((v) => { PJ.state.money = v; }, prices[0] + 1e9); await p.waitForTimeout(700); await click('pay'); const c = await g(() => PJ.state.house.cash); ok('Bayar sedikit', c > 0 && c < prices[0], c);
+    }
+    await shot('bangun' + (i + 1));
+    if (i) await g(([keys, left]) => { const got = PJ.state.house.got; for (const k of keys) got[k] = (got[k] || 0) + PJ.festival.need(k) - left; }, [items, 20]);
+    for (const item of items) for (let k = 0; k < 40 && await need(item); k++) {
+      await g(([item, q]) => { const st = PJ.player.stack; while (st.space > 0) st.place(PJ.makeItem(item)); PJ.player.pos.set(q.x, 0, q.z); }, [item, pad]); await p.waitForTimeout(700);
+      if (!i && item === 'milk' && !k) await shot('taruh');
+      if (!(await need(item))) await g(() => { const st = PJ.player.stack; while (st.count) PJ.scene.remove(st.takeTop()); });
+      if (!i && item === 'milk' && !k) { // a reload in the middle
+        const a = await g(() => { PJ.save?.(); return JSON.stringify([PJ.state.house.cash, PJ.state.house.got.beras, PJ.state.house.got.egg]); }); await p.waitForTimeout(4500); await open(); await fast(); await p.waitForTimeout(1500);
+        const b = await g(() => JSON.stringify([PJ.state.house.cash, PJ.state.house.got.beras, PJ.state.house.got.egg])); ok('muat ulang di tengah pembangunan', a === b && await has('festival'), b);
+      }
+    }
+    ok('barang lengkap, uang belum: belum jadi', await g((i) => PJ.state.house.lv === i && PJ.state.house.open, i), JSON.stringify(await g(() => PJ.state.house.got)));
+    await stand(22, 0.6); const cash0 = await g(() => PJ.state.house.cash); await g((v) => { PJ.state.money = v; }, prices[i] - cash0 + 1e9); await stand(23.76, -1.35);
+    const before = await g(() => PJ.state.money); await click('payall'); const paid = cash0 + before - await g(() => PJ.state.money);
+    await p.waitForFunction((n) => PJ.festival.house.shown === n, i + 1, { timeout: 20000 }); mult *= gifts[i];
     if (dir) { await g(() => { PJ.steps = 1; PJ.renderer.render = PJ._r; }); await p.waitForTimeout(2600); await p.screenshot({ path: `${dir}/rumah_jadi${i + 1}.png` }); await fast(); }
     await p.waitForTimeout(1500);
     const v = await g(() => PJ.itemValue('kue')) / price0;

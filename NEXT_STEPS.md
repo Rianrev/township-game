@@ -33,26 +33,29 @@ Belum dijawab: uang farm kedua terpisah atau sama (usul Claude: terpisah, mulai 
     `Panen_Jaya_23_Peta.json` (lv9). `LAYOUT_VERSION` 11.
   - Uji: `uji_rute.js` 8 dan 9 bebas; `uji_hiasan.js` tanpa error; `uji_pembeli.js 9` 162 → 171 rb/detik; tabrakan drone 0,7 → 0,8% waktu; berjalan kaki 5,66 → 5,67 jt per 180 detik game.
   - Versi petak di tanah (`GROUND_PADS`, peta 22) di Lv9 BELUM disesuaikan dengan letak ini; kerjakan kalau versi itu dipakai lagi.
-- **RUMAH PETANI TERPASANG** (`js/house.js`, model `assets/models/tugas25/`, gambar `preview/61_rumah_terpasang.jpg`). **Belum dicek**: HP sungguhan. Versi online: `1798359055-19f0`.
-  - Sesudah acara festival, papannya menjadi Papan Rumah (petak RUMAH). `festival.js` memegang papan, petak, dan daftarnya; `house.js` mengisi isinya. Simpanan: `state.house` (tingkat, sudah dibuka, sudah diberi tahu).
-  - Panggung tetap berdiri dan festival bisa diulang ("Festival Lagi") sampai pemain memilih "Bangun Rumah". Lalu panggung dan stan dibongkar, kolam dan saung kembali, Kebun Jeruk dan Piknik Jeruk tidak (`HOUSE_GARDENS`).
+- **RUMAH PETANI TERPASANG** (`js/house.js`, model `assets/models/tugas25/`, gambar `preview/61_rumah_terpasang.jpg`). **Belum dicek**: HP sungguhan. Versi online: `1798362200-9cc4`.
+  - Sesudah acara festival, papannya menjadi Papan Rumah (petak RUMAH). `festival.js` memegang papan, petak, dan daftarnya; `house.js` mengisi isinya. Simpanan: `state.house` (tingkat, sedang dibangun, uang dan barang yang sudah masuk, bantuan, sudah dibuka, sudah diberi tahu).
+  - Rumah dibangun seperti tahap festival (pemilik, 27 Des 2026: "tambah barang festival dan rumah"): pilih mulai, cicil uang, antar barang ke petak TARUH di jalan masuk halaman (`DROP_HOUSE`, bebas di semua tingkat), bisa dibantu Pegawai Truk. Jumlah barang ada di `HOUSE_LEVELS`.
+  - Panggung tetap berdiri dan festival bisa diulang ("Festival Lagi") sampai pemain memilih "Bangun Rumah". Saat Rumah Kecil selesai, panggung dan stan dibongkar, kolam dan saung kembali, Kebun Jeruk dan Piknik Jeruk tidak (`HOUSE_GARDENS`).
   - Harga dibayar sekaligus: `HOUSE_LEVELS`, 25 / 40 / 60 / 90 / 140 M, harga jual +15 / 20 / 25 / 30 / 50% (dikalikan, semuanya ×3,36) lewat `houseMult` di `stallMult`.
   - Titik asal (30,2 −5,0). Penghalang halaman dari `Ukuran.json` (`halangan`), jadi berkas itu ikut diunggah. `clearLawn` di `main.js` menyembunyikan bunga dan batu lepas di jalan dan kolam.
   - Pintu terbuka saat pemain mendekat, asap dari cerobong (tingkat 2 ke atas), kamera menyorot rumah ±4 detik sesudah dibeli (batal kalau pemain berjalan). Jendela malam (`Windows`, `Lamps`) belum dipakai: sesudah rumah dibangun tidak ada malam.
-  - Uji: `preview/uji_rumah.js` (`.glb` diblokir seperti online).
+  - Uji: `preview/uji_rumah.js` (`.glb` diblokir seperti online); bantuan Pegawai Truk: `preview/uji_festival.js rumah0` sampai `rumah4`.
 - **HARGA DIUJI DI DALAM GAME (27 Des 2026)** dengan `preview/uji_harga.js` dan tingkat upgrade dari simulasi (`preview/tingkat_festival_rumah.json`), pemain diam, 1200 detik game per titik:
   - Penghasilan (jt/detik) saat tahap 1-5 dibangun: 5,1 / 9,2 / 15,7 / 28,8 / 45,4; saat menabung rumah 1-5: 65 / 86 / 108 / 154 / 304; sesudah rumah 5: 484. Simulasi: 6,1 / 10,4 / 17,3 / 29,1 / 50,8 / 67 / 84 / 105 / 138 / 244 / 346.
   - **Rumah: harga yang disetujui pas** (diukur dengan angka festival lama). Dengan 40% penghasilan: 15 / 19 / 22 / 19 / 19 menit, jumlah ±94 (simulasi 86).
   - **Festival: barang terlalu sedikit, uang terlalu banyak (pertanyaan pemilik).** Per tahap: uang 31 / 36 / 40 / 36 / 40 menit (40% penghasilan), barang hanya 2,5 / 3,4 / 4 / 5,2 / 7,5 menit (pemain + Pegawai Truk).
-  - **ANGKA FESTIVAL TERPASANG (27 Des 2026, disetujui pemilik: "Oke, uji dan pasang angka uang itu")**, versi online `1798361164-f65f`: uang 2 / 3,5 / 6 / 9 / 14 M (dulu 5 / 10 / 20 / 30 / 50, sempat 2,5 / 5 / 10 / 15 / 25);
-    beras, telur, susu, keju, kue 450/600/450/90/120, 750/1000/750/150/200, 900/1250/900/180/250, 1100/1600/1100/220/320, 1300/1800/1300/260/360 (dulu 150/200/150/30/40 sampai 600/800/600/120/160).
-    Diuji di game dengan tingkat upgrade pada harga ini (`preview/tingkat_festival_rumah.json`): barang 6 / 11 / 10 / 13 / 18 menit (pemain + Pegawai Truk). Selama itu penghasilan turun ±45-65%, sudah dihitung di bawah.
-    | Penghasilan yang dipakai | Tahap 1-5 (menit) | Jumlah | Rumah 1-5 (menit) | Jumlah |
+  - **ANGKA TERPASANG SEKARANG (27 Des 2026, pemilik ingin lebih "grindy": "Iya, tambah barang festival dan rumah, uji dulu")**, versi online `1798362200-9cc4`. Uang tetap, barang ditambah. Urutan barang: beras, telur, susu, keju, kue.
+    - Festival: uang 2 / 3,5 / 6 / 9 / 14 M; barang 900/1200/900/180/240, 1500/2000/1500/300/400, 1800/2500/1800/360/500, 2200/3200/2200/440/640, 2600/3600/2600/520/720 (2 kali versi sebelumnya).
+    - Rumah: uang 25 / 40 / 60 / 90 / 140 M; barang 1000/1500/1000/200/300, 1300/1900/1300/260/380, 1600/2300/1600/320/460, 1900/2700/1900/380/540, 2300/3200/2300/460/640 (tadinya tanpa barang).
+    - Diuji di game dengan tingkat upgrade pada angka ini (`preview/tingkat_festival_rumah.json`). Barang saja (pemain + Pegawai Truk): festival 12 / 19 / 19 / 26 / 34 menit, rumah 13 / 18 / 19 / 21 / 27 menit. Penghasilan yang turun selama itu sudah dihitung:
+    | Penghasilan yang dipakai | Festival 1-5 (menit) | Jumlah | Rumah 1-5 (menit) | Jumlah |
     | --- | --- | --- | --- | --- |
-    | 40% | 19 24 25 28 29 | 125 | 23 26 26 26 23 | 124 |
-    | 70% | 12 17 17 20 21 | 87 | 13 15 15 15 13 | 71 |
-    | 100% | 10 14 14 16 18 | 72 | 9 10 10 11 9 | 50 |
-    Rumah menjadi lebih lama (tadi 94 menit dengan 40%) karena festival selesai lebih cepat, jadi upgrade pemain lebih rendah saat mulai menabung. Harga rumah tidak diubah.
+    | 40% | 21 29 28 32 36 | 146 | 28 34 34 36 37 | 168 |
+    | 70% | 15 22 21 26 34 | 118 | 20 25 25 28 30 | 128 |
+    | 100% | 12 20 19 26 34 | 112 | 17 22 22 24 28 | 112 |
+    Sebelumnya (barang festival separuhnya, rumah tanpa barang) 40%: 125 + 124 menit; 100%: 72 + 50 menit. Ketelitian ±10%.
+    Versi lebih lama: uang 5 / 10 / 20 / 30 / 50 M dengan barang 150/200/150/30/40 sampai 600/800/600/120/160, menurut pemilik uangnya terlalu banyak dan barangnya terlalu sedikit.
 - **Harga Rumah Petani. Kata pemilik (27 Des 2026): "harus di tes dulu jangan terlalu mahal".** Panggung tetap berdiri sampai pemain memilih "Bangun Rumah" di papan (yang menjadi Papan Rumah).
   Diuji dengan `sim_festival.js 11` (bonus penghasilan +15 / 20 / 25 / 30 / 50%). Menit selesai kalau 40% penghasilan dipakai untuk festival dan rumah; festival tamat menit 301:
   | Harga (M) | Rumah 1-5 selesai | Sesudah festival |

@@ -1,17 +1,17 @@
 // Rumah Petani (ChatGPT task 25, owner 27 Dec 2026): what comes after the festival, on the same land. The Papan Festival becomes the
 // Papan Rumah once the festival was held (festival.js owns the board, its pad and the sheet and asks this file what to show); the
-// stage stays until the player chooses "Bangun Rumah". Five levels, paid at once; each raises all prices for good (houseMult, applied
-// in stallMult of main.js) and has its own yard. The pond garden in the west comes back with the house (decoLists in main.js).
-//   state.house = { lv: 0-5, seen: the list was opened, told: the board was announced }
+// stage stays until the first house is ready. Five levels, each started by the player and built like a stage of the festival, from money
+// and goods (festival.js counts them); each raises all prices for good (houseMult, applied in stallMult of main.js) and has its own yard. The pond garden in the west comes back with the house (decoLists in main.js).
+//   state.house = { lv: 0-5, open: the next one has been started, cash, got: { item: n }, help, seen: the list was opened, told: the board was announced }
 import * as THREE from 'three';
 
 // prices tested with preview/sim_festival.js and in the game with preview/uji_rumah.js harga (owner: "jangan terlalu mahal")
 export const HOUSE_LEVELS = [
-  { name: 'Rumah Kecil', price: 2.5e10, gift: 1.15, yard: 'Kebun sayur dan jemuran' },
-  { name: 'Rumah Kayu', price: 4e10, gift: 1.2, yard: 'Teras, pagar, pompa air' },
-  { name: 'Rumah Keluarga', price: 6e10, gift: 1.25, yard: 'Ayunan dan meja kebun' },
-  { name: 'Rumah Besar', price: 9e10, gift: 1.3, yard: 'Kolam ikan dan mobil bak' },
-  { name: 'Rumah Mewah', price: 1.4e11, gift: 1.5, yard: 'Kolam renang, air mancur' },
+  { name: 'Rumah Kecil', price: 2.5e10, gift: 1.15, goods: { beras: 1000, egg: 1500, milk: 1000, keju: 200, kue: 300 }, yard: 'Kebun sayur dan jemuran' },
+  { name: 'Rumah Kayu', price: 4e10, gift: 1.2, goods: { beras: 1300, egg: 1900, milk: 1300, keju: 260, kue: 380 }, yard: 'Teras, pagar, pompa air' },
+  { name: 'Rumah Keluarga', price: 6e10, gift: 1.25, goods: { beras: 1600, egg: 2300, milk: 1600, keju: 320, kue: 460 }, yard: 'Ayunan dan meja kebun' },
+  { name: 'Rumah Besar', price: 9e10, gift: 1.3, goods: { beras: 1900, egg: 2700, milk: 1900, keju: 380, kue: 540 }, yard: 'Kolam ikan dan mobil bak' },
+  { name: 'Rumah Mewah', price: 1.4e11, gift: 1.5, goods: { beras: 2300, egg: 3200, milk: 2300, keju: 460, kue: 640 }, yard: 'Kolam renang, air mancur' },
 ];
 export const houseMult = (state) => HOUSE_LEVELS.slice(0, state.house?.lv || 0).reduce((n, l) => n * l.gift, 1);
 const DIR = 'assets/models/tugas25/', S = 0.85, V3 = THREE.Vector3;
@@ -23,7 +23,11 @@ const PUFFS = 6;
 
 export function createHouse(G) {
   const { scene, state, fmt, colliders, clamp } = G;
-  const H = () => (state.house ??= { lv: 0, seen: false, told: false });
+  const H = () => {
+    const h = (state.house ??= { lv: 0, seen: false, told: false });
+    h.got ??= {}; h.cash ??= 0; h.help ??= state.fest?.help ?? true; // a save from before the house needed goods
+    return h;
+  };
   const lv = () => state.house?.lv || 0;
   const next = () => HOUSE_LEVELS[lv()];
   const pct = (m) => `+${Math.round((m - 1) * 100)}%`;
@@ -94,14 +98,13 @@ export function createHouse(G) {
     puffs.instanceMatrix.needsUpdate = true;
   }
 
-  // ----- buying -----
-  // `before`: takes the festival's stage away
-  function buy(before) {
-    const s = next();
-    if (!s || state.money < s.price) return false;
-    const first = !lv();
-    state.money -= s.price; H().lv++;
-    G.save(); G.showDeco(true); G.sfx('cash');
+  // ----- building -----
+  function start() { const h = H(); if (h.open || !next()) return; Object.assign(h, { open: true, cash: 0, got: {} }); G.sfx('unlock'); G.save(); }
+  // the money and the goods are there. `before`: takes the festival's stage away
+  function finish(before) {
+    const s = next(), first = !lv();
+    Object.assign(H(), { lv: lv() + 1, open: false, cash: 0, got: {} });
+    G.save(); G.showDeco(true);
     build(true, before).then(() => {
       if (shown !== lv()) return; // the models did not load: they come with the next start
       G.sfx('unlock'); G.shake(0.3); view = 0;
@@ -109,22 +112,21 @@ export function createHouse(G) {
       if (lv() === HOUSE_LEVELS.length) for (const z of [3, 7, 11]) for (const dx of [-3, 3]) G.burst(new V3(AT.x + dx, 1.5, AT.z + z));
     });
     G.toast(`${s.name} ${first ? 'berdiri' : 'selesai'}! Harga jual ${pct(s.gift)} 🏡`, 4);
-    return true;
   }
 
   // ----- what the board and the list show -----
-  const boardText = () => (!lv() ? ['Bangun', 'rumah!'] : lv() < 5 ? ['Tingkat', `${lv()} dari 5`] : ['Rumah', 'Mewah']);
+  const boardText = (share) => (H().open ? [`Tingkat ${lv() + 1}`, share + '%'] : !lv() ? ['Bangun', 'rumah!'] : lv() < 5 ? ['Tingkat', `${lv()} dari 5`] : ['Rumah', 'Mewah']);
   function html(ui, canFestival) {
     const n = lv(), s = next(), total = houseMult(state);
-    const list = `<ol class="house">${HOUSE_LEVELS.map((l, i) => `<li class="${i < n ? 'done' : i === n ? 'now' : ''}"><b>${i < n ? '✓' : i + 1}</b><div><b>${l.name}</b>${i < n ? '' : `<small>${fmt(l.price)}</small>`}<span>${l.yard}<em>harga jual ${pct(l.gift)}</em></span></div></li>`).join('')}</ol>`;
+    const gone = n ? '' : `<p class="warn">${H().open ? '' : 'Setelah pembangunan dimulai, festival tidak bisa diadakan lagi. '}Saat Rumah Kecil selesai, panggung dan stan dibongkar, kolam dan saung kembali.</p>`;
+    if (s && H().open) return `<p><b>Tingkat ${n + 1} dari 5: ${s.name}</b></p>${ui.project(`Bawa barangnya ke petak <b>TARUH</b> di jalan masuk halaman. Hadiah: semua harga jual ${pct(s.gift)}.`)}${gone}`;
+    const list = `<ol class="house">${HOUSE_LEVELS.map((l, i) => `<li class="${i < n ? 'done' : i === n ? 'now' : ''}"><b>${i < n ? '✓' : i + 1}</b><div><b>${l.name}</b>${i < n ? '' : `<small>${fmt(l.price)}</small>`}<span>${l.yard}<em>harga jual ${pct(l.gift)}</em></span>${i === n ? ui.goodsRow(l.goods) : ''}</div></li>`).join('')}</ol>`;
     const bonus = n ? `<p class="note">Bonus rumah sekarang: semua harga jual <b>${pct(total)}</b>.</p>` : '';
     if (!s) return `<p>Dari sepetak sawah sampai rumah termewah di desa. Selamat, ini rumahmu!</p>${list}${bonus}`;
-    const cost = ui.bar('money', 'Uangmu', Math.min(state.money, s.price), s.price);
     return (n ? `<p>Kamu tinggal di <b>${HOUSE_LEVELS[n - 1].name}</b>. Berikutnya: <b>${s.name}</b>.</p>`
       : '<p>Festival sudah selesai. Sekarang bangun rumahmu sendiri di lahan ini, dari rumah kecil sampai rumah mewah. Setiap tingkat menaikkan <b>semua harga jual</b> untuk seterusnya.</p>')
-      + list + bonus + cost
-      + (n ? '' : '<p class="warn">Panggung dan stan akan dibongkar, jadi festival tidak bisa diadakan lagi. Kolam dan saung kembali.</p>')
-      + `<div class="btns">${canFestival ? ui.button('event', 'Festival Lagi', false, 'plain') : ui.button('later', 'Nanti dulu', false, 'plain')}${ui.button('house', `${n ? 'Perbesar Rumah' : 'Bangun Rumah'}<small>${fmt(s.price)}</small>`, state.money < s.price, 'alt')}</div>`;
+      + list + bonus + gone
+      + `<div class="btns">${canFestival ? ui.button('event', 'Festival Lagi', false, 'plain') : ui.button('later', 'Nanti dulu', false, 'plain')}${ui.button('house', n ? 'Perbesar Rumah' : 'Bangun Rumah', false, 'alt')}</div>`;
   }
 
   // ----- the camera shows a new house: on a phone it does not fit next to the board -----
@@ -149,5 +151,5 @@ export function createHouse(G) {
     door.rotation.y += (want - door.rotation.y) * Math.min(1, dt * 5);
     smoke();
   }
-  return { AT, DOOR, H, lv, next, load, build, buy, html, boardText, camera, update, preload: () => pair(Math.min(5, lv() + 1)).catch(() => {}), icon: () => (lv() >= 3 ? 'mansion' : 'farmhouse'), get shown() { return shown; }, get boxes() { return boxes; }, get door() { return door; } };
+  return { AT, DOOR, H, lv, next, load, build, start, finish, html, boardText, camera, update, preload: () => pair(Math.min(5, lv() + 1)).catch(() => {}), icon: () => (lv() >= 3 ? 'mansion' : 'farmhouse'), get shown() { return shown; }, get boxes() { return boxes; }, get door() { return door; } };
 }
