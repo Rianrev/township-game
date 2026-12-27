@@ -11,7 +11,7 @@ Gambar: `preview/53_hiasan_papan_lv1-9.jpg` (Lv1–9), `preview/54_hiasan_papan_
   sampai 9 saat bermain dengan `.glb` diblokir, lalu muat ulang) tanpa error, tidak ada penghalang tertinggal, tidak ada orang menembus taman. Penjualan versi papan sama dengan sebelumnya
   (kasir per detik Lv4 1849 → 1840, Lv7 16.322 → 17.025). Draw call di layar HP: Lv4 349 → 360 (382 saat sawah baru 20 petak), Lv9 354 → 354.
 
-## Endgame (27 Des 2026): festival → rumah petani → farm pantai dan gunung. festival dan rumah petani TERPASANG (27 Des 2026); BERIKUTNYA: angka festival (menunggu jawaban pemilik), lalu farm pantai
+## Endgame (27 Des 2026): festival → rumah petani → farm pantai dan gunung. festival dan rumah petani TERPASANG (27 Des 2026); BERIKUTNYA: farm pantai
 **Kata pemilik**: suka A (tamat) dan B (farm kedua). Ikan di farm **pantai**, lebah di farm **gunung**; kerjakan **festival** dulu. Sesudah festival, lahan yang sama menjadi **rumah petani**, dari rumah kecil
 sampai rumah mewah, tiap upgrade memberi bonus ke farm ("bagian dari endgame di desa"); modelnya dibuat nanti. Tanpa prestise dan tanpa penghasilan offline.
 Belum dijawab: uang farm kedua terpisah atau sama (usul Claude: terpisah, mulai dari kecil; farm lama tetap menghasilkan).
@@ -44,10 +44,11 @@ Belum dijawab: uang farm kedua terpisah atau sama (usul Claude: terpisah, mulai 
   - Penghasilan (jt/detik) saat tahap 1-5 dibangun: 5,1 / 9,2 / 15,7 / 28,8 / 45,4; saat menabung rumah 1-5: 65 / 86 / 108 / 154 / 304; sesudah rumah 5: 484. Simulasi: 6,1 / 10,4 / 17,3 / 29,1 / 50,8 / 67 / 84 / 105 / 138 / 244 / 346.
   - **Rumah: harga yang disetujui pas.** Dengan 40% penghasilan: 15 / 19 / 22 / 19 / 19 menit, jumlah ±94 (simulasi 86).
   - **Festival: barang terlalu sedikit, uang terlalu banyak (pertanyaan pemilik).** Per tahap: uang 31 / 36 / 40 / 36 / 40 menit (40% penghasilan), barang hanya 2,5 / 3,4 / 4 / 5,2 / 7,5 menit (pemain + Pegawai Truk).
-  - **USULAN, BELUM DIPASANG, MENUNGGU JAWABAN PEMILIK**: uang 2,5 / 5 / 10 / 15 / 25 M; beras, telur, susu, keju, kue 450/600/450/90/120, 750/1000/750/150/200, 900/1250/900/180/250, 1100/1600/1100/220/320, 1300/1800/1300/260/360.
-    Diuji di game: barang 6 / 8 / 11 / 14 / 18 menit (pemain + Pegawai Truk), 9 / 11 / 11 / 16 / 16 (Pegawai Truk saja). Selama mengumpulkan, penghasilan turun ±45-65% karena barangnya tidak dijual.
-    Simulasi (40%, tanpa penurunan itu): festival tamat menit 252 (sekarang 301), rumah 5 menit 353 (sekarang 387).
-    Kalau disetujui: ganti `FEST_STAGES` di `js/festival.js`, dan `5e8` / `5e9` di `preview/uji_festival.js`.
+  - **ANGKA FESTIVAL BARU TERPASANG (27 Des 2026, disetujui pemilik: "Oke")**, versi online `1798359700-4bad`: uang 2,5 / 5 / 10 / 15 / 25 M (dulu 5 / 10 / 20 / 30 / 50); beras, telur, susu, keju, kue 450/600/450/90/120,
+    750/1000/750/150/200, 900/1250/900/180/250, 1100/1600/1100/220/320, 1300/1800/1300/260/360 (dulu 150/200/150/30/40 sampai 600/800/600/120/160).
+    Diuji lagi di game dengan tingkat upgrade pada harga baru: barang 6 / 10 / 10 / 14 / 16 menit (pemain + Pegawai Truk). Selama itu penghasilan turun ±45-65%.
+    Uang, dihitung dengan penurunan itu dan 40% penghasilan: 23 / 30 / 35 / 38 / 40 menit, jumlah ±166. **Lebih lama dari simulasi** (16 / 18 / 24 / 22 / 24), jadi uang masih yang paling lama.
+    Kalau pemilik masih merasa lama: turunkan uangnya lagi, misalnya 2 / 3,5 / 6 / 9 / 14 M (hitungan kasar 19-28 menit per tahap, belum diuji).
 - **Harga Rumah Petani. Kata pemilik (27 Des 2026): "harus di tes dulu jangan terlalu mahal".** Panggung tetap berdiri sampai pemain memilih "Bangun Rumah" di papan (yang menjadi Papan Rumah).
   Diuji dengan `sim_festival.js 11` (bonus penghasilan +15 / 20 / 25 / 30 / 50%). Menit selesai kalau 40% penghasilan dipakai untuk festival dan rumah; festival tamat menit 301:
   | Harga (M) | Rumah 1-5 selesai | Sesudah festival |
@@ -61,7 +62,7 @@ Belum dijawab: uang farm kedua terpisah atau sama (usul Claude: terpisah, mulai 
 
 **Rancangan Festival Panen Raya (disetujui, sudah dibuat)**
 - Tempat: kebun L (lihat di atas), mulai Farm Lv9.
-- 5 tahap, uang 5 / 10 / 20 / 30 / 50 M (miliar) + beras, telur, susu, keju, kue: 150/200/150/30/40 di tahap 1 sampai 600/800/600/120/160 di tahap 5 (±1 sampai 4 menit produksi).
+- 5 tahap, uang dan barang (angka awal; angka yang terpasang sekarang ada di atas).
   Dibayar sedikit-sedikit. Pemain mengantar barang, Pegawai Truk membantu saat tidak ada truk (robot dan drone hanya menyisakan ±20 barang di peti, jadi pemain sendirian terlalu lama).
 - **Permintaan pemilik**: festival tidak boleh mulai sendiri. Pemain memilih lewat area seperti Papan Upgrade. Disetujui ("Oke setuju"): Papan Festival + petak FESTIVAL di depan lahan itu sejak
   Farm Lv9, membuka daftar tahap dengan tombol "Adakan Festival" / "Nanti dulu"; sebelum dipilih taman piknik tetap ada dan tidak ada yang diambil. Tiap tahap dan acara puncak juga dimulai pemain,

@@ -11,12 +11,13 @@ import { createHouse } from './house.js';
 
 export const GIFT = 1.1;
 export const FEST_FARM = 9;
+// tested in the game with preview/uji_harga.js (owner, 27 Dec 2026: more goods, half the money of before)
 export const FEST_STAGES = [
-  { name: 'Panggung kayu', price: 5e9, goods: { beras: 150, egg: 200, milk: 150, keju: 30, kue: 40 } },
-  { name: 'Atap dan tirai', price: 1e10, goods: { beras: 250, egg: 350, milk: 250, keju: 50, kue: 70 } },
-  { name: 'Lampu dan umbul-umbul', price: 2e10, goods: { beras: 350, egg: 500, milk: 350, keju: 70, kue: 100 } },
-  { name: 'Stan makanan dan gong', price: 3e10, goods: { beras: 450, egg: 650, milk: 450, keju: 90, kue: 130 } },
-  { name: 'Tumpeng raksasa', price: 5e10, goods: { beras: 600, egg: 800, milk: 600, keju: 120, kue: 160 } },
+  { name: 'Panggung kayu', price: 2.5e9, goods: { beras: 450, egg: 600, milk: 450, keju: 90, kue: 120 } },
+  { name: 'Atap dan tirai', price: 5e9, goods: { beras: 750, egg: 1000, milk: 750, keju: 150, kue: 200 } },
+  { name: 'Lampu dan umbul-umbul', price: 1e10, goods: { beras: 900, egg: 1250, milk: 900, keju: 180, kue: 250 } },
+  { name: 'Stan makanan dan gong', price: 1.5e10, goods: { beras: 1100, egg: 1600, milk: 1100, keju: 220, kue: 320 } },
+  { name: 'Tumpeng raksasa', price: 2.5e10, goods: { beras: 1300, egg: 1800, milk: 1300, keju: 260, kue: 360 } },
 ];
 const DIR = 'assets/models/tugas24/', S = 0.85, V3 = THREE.Vector3;
 const AT = { x: 30.2, z: -6.0 }, FLOOR = 0.8 * S; // the middle of the stage's front edge; its floor

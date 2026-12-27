@@ -32,14 +32,14 @@ const { chromium } = require('playwright');
   await stand(22, 0.6); await stand(23.76, -1.35); await click('hold'); await p.waitForTimeout(1800);
   const a1 = await areas(); ok('taman L hilang, tempat festival muncul', !a1.includes('Saung Teratai') && !a1.includes('Kebun Jeruk') && !a1.includes('lahan_produk_baru') && a1.includes('festival'));
   await shot('tahap1');
-  const before = await g(() => PJ.state.money); await click('pay'); const paid = await g(() => PJ.state.fest.cash); ok('Bayar sedikit', paid === 5e8, `${paid} (uang ${before})`);
-  await click('payall'); ok('Bayar sisanya', await g(() => PJ.state.fest.cash) === 5e9);
+  const before = await g(() => PJ.state.money); await click('pay'); const paid = await g(() => PJ.state.fest.cash); ok('Bayar sedikit', paid === 2.5e8, `${paid} (uang ${before})`);
+  await click('payall'); ok('Bayar sisanya', await g(() => PJ.state.fest.cash) === 2.5e9);
   // the player brings the rest: too much of it, only what is missing is taken
   for (let s = 0; s < 5; s++) {
     const st = await g(() => PJ.state.fest.stage);
     if (st !== s) { ok('tahap ' + (s + 1), false, 'stage ' + st); break; }
     if (s) { ok(`tahap ${s + 1} menunggu`, !(await g(() => PJ.state.fest.open))); await stand(22, 0.6); await stand(23.76, -1.35); if (s === 1) await shot('mulai2'); await click('stage'); await click('payall'); }
-    for (const item of ['beras', 'egg', 'milk', 'keju', 'kue']) for (let k = 0; k < 8 && await g((i) => PJ.festival.need(i), item); k++) {
+    for (const item of ['beras', 'egg', 'milk', 'keju', 'kue']) for (let k = 0; k < 16 && await g((i) => PJ.festival.need(i), item); k++) {
       await g((i) => { const st = PJ.player.stack; while (st.space > 0) st.place(PJ.makeItem(i)); PJ.player.pos.set(26.7, 0, 3.4); }, item); await p.waitForTimeout(700);
       if (s === 1 && item === 'milk' && !k) await shot('taruh');
       if (!(await g((i) => PJ.festival.need(i), item))) await g(() => { const st = PJ.player.stack; while (st.count) PJ.scene.remove(st.takeTop()); });
