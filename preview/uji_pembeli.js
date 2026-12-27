@@ -28,8 +28,8 @@ const { chromium } = require('playwright');
       if (last) t += Math.min(0.05, (now - last) / 1000) * 24; last = now; n++;
       const here = PJ.customers.filter((c) => c.state !== 'leave'), at = {};
       sum += here.length; max = Math.max(max, here.length);
+      for (const c of PJ.customers) if (c.state === 'leave' && !paid.has(c)) { paid.add(c); late += c.value; } // they go home the moment they have paid
       for (const c of here) {
-        if (c.state === 'paying' && !paid.has(c)) { paid.add(c); late += c.value; }
         if (c.state === 'shop' && !c.list[c.li].stall.table.count) { const k = c.list[c.li].stall.item; at[k] = (at[k] || 0) + 1; }
       }
       for (const k in at) { rest[k] = (rest[k] || 0) + at[k]; line = Math.max(line, at[k]); }

@@ -23,7 +23,7 @@ const { chromium } = require('playwright');
     T.finish = (full) => { if (full) { const v = T.lines.reduce((a, l) => a + l.need * PJ.itemValue(l.item), 0), I = PJ.totalProduction(); orders.push([(1 + bonus) * (2 * v + 60 * I), T.reward()]); } else late++; finish(full); };
     const f = (now) => {
       if (last) t += Math.min(0.05, (now - last) / 1000) * 24; last = now; frames++;
-      for (const c of PJ.customers) { if (c.state === 'paying' && !paid.has(c)) { paid.add(c); sales += c.value; } if (c.state === 'shop' && !c.list[c.li].stall.table.count) wait++; }
+      for (const c of PJ.customers) { if (c.state === 'leave' && !paid.has(c)) { paid.add(c); sales += c.value; } if (c.state === 'shop' && !c.list[c.li].stall.table.count) wait++; }
       if (t < S) return requestAnimationFrame(f);
       const sum = (i) => orders.reduce((a, o) => a + o[i], 0), per = (v) => Math.round(v / t);
       done({ detik: Math.round(t), pesanan: orders.length, terlambat: late, kasir: per(sales), trukLama: per(sum(0)), trukBaru: per(sum(1)), bagianLama: Math.round(100 * sum(0) / (sum(0) + sales)), bagianBaru: Math.round(100 * sum(1) / (sum(1) + sales)),

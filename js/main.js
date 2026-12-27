@@ -4972,11 +4972,9 @@ class Customer {
       }
     } else if (this.state === 'shop') r = this.shop(dt);
     else if (this.state === 'queue') r = this.waitInLine(dt);
-    else if (this.state === 'paying') r = this.paying(dt);
     this.person.root.position.copy(this.pos);
     if (r.speed > 0) faceTowards(this.person.root, r.dx, r.dz, dt);
-    if (this.state === 'paying' && this.payT > 0) this.person.mixer.update(dt);
-    else animatePerson(this.person, r.speed, dt, this.basket > 0);
+    animatePerson(this.person, r.speed, dt, this.basket > 0);
     this.updateBadge();
   }
   shop(dt) {
@@ -5058,25 +5056,10 @@ class Customer {
       sfx('cash');
     }
     l.queue.splice(l.queue.indexOf(this), 1);
-    // a step forward out of the queue (the next buyer moves up at once), then Pay towards the cashier
-    this.state = 'paying'; this.payT = 0;
-    this.paySpot = new V3(l.x, 0, l.z - 0.7);
-  }
-  paying(dt) {
-    if (this.payT <= 0) {
-      const r = moveTowards(this.pos, this.paySpot, 3.0, dt);
-      if (this.pos.distanceTo(this.paySpot) > 0.1) return r;
-      setClip(this.person, 'Pay', 0.15).setEffectiveTimeScale(2); // the 2 s clip in 1 s
-      this.payT = 1;
-    }
-    faceTowards(this.person.root, 1, 0, dt);
-    this.payT -= dt;
-    if (this.payT <= 0) {
-      const l = this.lane, gx = gateX(GATES.out) + this.off, z = SIDEWALK_Z - 0.25;
-      this.state = 'leave';
-      this.path = [new V3(l.x, 0, l.z - 2.3), new V3(gx, 0, FENCE.z0 + 0.6), new V3(gx, 0, z), new V3(Math.max(20, FENCE.x1 + 6), 0, z)]; // home to the east, buyers arrive from the west
-    }
-    return { speed: 0, dx: 0, dz: 0 };
+    // straight home (owner, 27 Dec 2026: no step forward and no Pay clip after paying); the next buyer moves up at once
+    const gx = gateX(GATES.out) + this.off, z = SIDEWALK_Z - 0.25;
+    this.state = 'leave';
+    this.path = [new V3(l.x, 0, l.z - 2.3), new V3(gx, 0, FENCE.z0 + 0.6), new V3(gx, 0, z), new V3(Math.max(20, FENCE.x1 + 6), 0, z)]; // home to the east, buyers arrive from the west
   }
   // the shopping list while shopping ("🌾 3/5  🥚 0/2"), what they pay while being served
   updateBadge() {

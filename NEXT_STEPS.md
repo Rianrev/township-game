@@ -43,7 +43,7 @@ Belum dijawab: uang farm kedua terpisah atau sama (usul Claude: terpisah, mulai 
   dengan membandingkan model tahap ini dan tahap sebelumnya, jadi tidak perlu model baru. Tahap disimpan sebelum cutscene mulai. Rumah belum punya cutscene seperti ini (belum diminta).
 - **ACARA FESTIVAL**: kamera mendekat ke gong dan tumpeng (`CLOSE`), warga menari pada ketukan 120 BPM (`BEAT`). **MENUNGGU PEMILIK: lagu festival dari Gemini** (prompt sudah diberikan: instrumental, 120 BPM, C mayor, ±60 detik). Setelah filenya ada:
   lagu farm mengecil saat acara, lagu festival masuk, sesuaikan `T` dan `BEAT` dengan lagunya, lalu lagu farm kembali.
-- **RUMAH PETANI TERPASANG** (`js/house.js`, model `assets/models/tugas25/`, gambar `preview/61_rumah_terpasang.jpg`). **Belum dicek**: HP sungguhan. Versi online: `1798363600-98a9`.
+- **RUMAH PETANI TERPASANG** (`js/house.js`, model `assets/models/tugas25/`, gambar `preview/61_rumah_terpasang.jpg`). **Belum dicek**: HP sungguhan. Versi online: `1798365377-2a12`.
   - Sesudah acara festival, papannya menjadi Papan Rumah (petak RUMAH). `festival.js` memegang papan, petak, dan daftarnya; `house.js` mengisi isinya. Simpanan: `state.house` (tingkat, sedang dibangun, uang dan barang yang sudah masuk, bantuan, sudah dibuka, sudah diberi tahu).
   - Rumah dibangun seperti tahap festival (pemilik, 27 Des 2026: "tambah barang festival dan rumah"): pilih mulai, cicil uang, antar barang ke petak TARUH di jalan masuk halaman (`DROP_HOUSE`, bebas di semua tingkat), bisa dibantu Pegawai Truk. Jumlah barang ada di `HOUSE_LEVELS`.
   - Panggung tetap berdiri dan festival bisa diulang ("Festival Lagi") sampai pemain memilih "Bangun Rumah". Saat Rumah Kecil selesai, panggung dan stan dibongkar, kolam dan saung kembali, Kebun Jeruk dan Piknik Jeruk tidak (`HOUSE_GARDENS`).
@@ -1058,7 +1058,7 @@ Main harus terasa memuaskan. Terapkan di semua tahap, bukan di akhir saja:
 - Kasir (`Lane.updateCashier`): barang terbang ke titik ambil (ItemSocket Scan 0 dtk) → antre di `belt` → klip Scan dikendalikan
   manual, 1 siklus per barang (siklus = SCAN_TIME / Kecepatan Kasir): ambil di 0, bunyi scan di 0,125, lepas di 0,25 dtk;
   kejadian dideteksi dengan melintasi fase (tidak terlewat/ganda). Saat pemain melayani di petak KASIR, tetap cara lama.
-- Pembeli setelah bayar: maju 0,7 m keluar antrean (pembeli berikutnya langsung maju, waktu transaksi tetap), main Pay
+- (DIUBAH 27 Des 2026, permintaan pemilik: pembeli langsung pulang setelah bayar, tanpa langkah maju dan tanpa klip Pay. Uang terbang ke dompet tetap ada.) Pembeli setelah bayar: maju 0,7 m keluar antrean (pembeli berikutnya langsung maju, waktu transaksi tetap), main Pay
   (2 dtk diputar 2×), lalu pulang. Uang tetap dibayar saat keranjang kosong.
 - `index.html?debug` membuka `window.PJ` (objek game; `PJ.steps = 8` mempercepat simulasi) untuk uji otomatis.
 - Uji (Chromium headless, renderer perangkat lunak, ±4 FPS): tanpa error; layar pilih, pemain + tumpukan 14 padi, pegawai
