@@ -29,6 +29,9 @@ Dibuat dengan [three.js](https://threejs.org) (lisensi MIT, ada di `lib/`).
 Lagu latar `assets/audio/Sunny_Market_Morning.mp3` dibuat pemilik dengan Gemini. Lagu mulai setelah sentuhan pertama, berulang tanpa jeda, dan
 ikut tombol 🔊. Volumenya di `MUSIC.vol` (`js/main.js`).
 
+Lagu festival `assets/audio/Festival_Under_The_Canopy.mp3` juga dibuat pemilik dengan Gemini. Diputar sekali saat acara Festival Panen Raya, dan
+acaranya mengikuti ketukan lagu itu (`T` di `js/festival.js`). Volumenya di `FEST.vol` (`js/main.js`).
+
 ## Model 3D
 
 Semua model dibuat di ChatGPT dalam paket per tugas (prompt di `prompt_chatgpt/`), disimpan di `assets/models/tugasNN/`

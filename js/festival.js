@@ -232,7 +232,7 @@ export function createFestival(G) {
   function show(on) {
     if (open === on) return;
     open = on; el.classList.toggle('hidden', !on); document.body.classList.toggle('shopping', on);
-    if (on) { F().seen = true; if (boardFor === 'house') house.H().seen = true; touched = false; html = ''; body.scrollTop = 0; draw(); G.sfx('pop'); }
+    if (on) { F().seen = true; if (boardFor === 'house') house.H().seen = true; touched = false; html = ''; body.scrollTop = 0; draw(); G.sfx('pop'); if (stage() >= 5) G.festLoad(); }
   }
   body.addEventListener('pointerdown', () => { touched = true; });
   for (const e of ['pointerup', 'pointercancel']) addEventListener(e, () => setTimeout(() => { touched = false; }, 60));
@@ -251,16 +251,25 @@ export function createFestival(G) {
   });
 
   // ----- the event -----
-  // seconds: dusk, the three strokes of the gong, the curtain, the fireworks, the end
-  const T = { dusk: 3, dark: 8, gong: [9, 10.7, 12.4], curtain: 14, fire: 15, feast: 24, finale: 32, end: 38 };
+  // Seconds, the same in the event and in its song (assets/audio/Festival_Under_The_Canopy.mp3): 120 beats a minute, the first at `FIRST`, a phrase every 4 s.
+  // The gong opens three phrases of the quiet beginning, the third together with the drums; the fireworks come with the whole tune, the tumpeng
+  // in the pause of the drums, the finale with the tune's return, `last` is its last beat.
+  const FIRST = 0.04, BEAT = 0.5;
+  const T = { dusk: 2.04, dark: 9.5, gong: [10.04, 14.04, 18.04], curtain: 20.04, fire: 22.04, feast: 38.04, finale: 42.04, last: 57.54, end: 59.2 };
+  const POPS = [[T.feast, 0.16], [40.04, 0.07], [40.54, 0.07], [41.04, 0.09]]; // the tumpeng jumps with the drums: [when, how much]
+  // when a rocket bursts, always on a beat: [time, how many, big]
+  const SKY = [];
+  for (let t = T.fire, i = 0; t < T.feast - 0.1; t += BEAT, i++) if (i % 4 !== 1) SKY.push([t, i ? 1 : 3, !i]); // three beats of every four
+  for (let t = T.finale, i = 0; t < T.last - 0.4; t += i < 16 ? BEAT : BEAT / 2, i++) SKY.push([t, i ? 1 : 4, true]); // every beat, from the second half on twice
+  SKY.push([T.last, 6, true]);
   let ev = null, night = 0;
-  const BEAT = 0.5; // seconds: 120 beats a minute, as the festival's song will have
   const floorAt = (x, z) => (Math.abs(x - AT.x) < 5 && z <= AT.z ? FLOOR : Math.abs(x - AT.x) < 1.4 && z < AT.z + 0.68 ? FLOOR * (1 - (z - AT.z) / 0.68) : 0);
   const place = (n, z = 0) => { const o = parts(n); return o ? new V3(AT.x + o.position.x * S, 0, AT.z + o.position.z * S + z) : new V3(AT.x, 0, AT.z - 0.6); };
+  const beatOf = (t) => (t - FIRST) * Math.PI / BEAT;
   const STAIRS = [[AT.x, AT.z + 1.4], [AT.x, AT.z - 0.7]];
   function actor(person, from, path, face, speed = 2.6) {
     person.root.position.set(from[0], floorAt(...from), from[1]); scene.add(person.root);
-    return { person, pos: new V3(from[0], 0, from[1]), path: path.map(([x, z]) => new V3(x, 0, z)), face, speed, hop: 0, phase: rand(-0.35, 0.35), dance: rand(-1, 1) };
+    return { person, pos: new V3(from[0], 0, from[1]), path: path.map(([x, z]) => new V3(x, 0, z)), face, speed, hop: 0, phase: rand(-0.35, 0.35), late: rand(-0.3, 0.3), dance: rand(-1, 1) };
   }
   function moveActor(a, dt, cheer) {
     let sp = 0;
@@ -269,7 +278,7 @@ export function createFestival(G) {
       if (r.arrived) a.path.shift(); else { sp = a.speed; G.faceTowards(a.person.root, r.dx, r.dz, dt, 10); }
     } else G.faceTowards(a.person.root, a.face[0], a.face[1], dt, 6);
     a.hop += ((cheer && !a.path.length ? 1 : 0) - a.hop) * Math.min(1, dt * 5);
-    a.phase += dt * Math.PI / BEAT; // one hop a beat
+    a.phase = ev ? a.late + beatOf(ev.t) : a.phase + dt * Math.PI / BEAT; // one hop a beat, in the event down on the beat of the song
     const sway = Math.sin(a.phase / 2 + (a.dance > 0 ? Math.PI : 0)); // a step to the left, a step to the right, all on the beat
     a.person.root.position.set(a.pos.x + a.hop * 0.13 * sway, floorAt(a.pos.x, a.pos.z) + a.hop * 0.22 * Math.abs(Math.sin(a.phase)), a.pos.z);
     a.person.root.rotation.z = -0.09 * a.hop * sway;
@@ -291,7 +300,7 @@ export function createFestival(G) {
       const from = west ? [12.6 + rand(0, 5), -7.0 + rand(-0.5, 0.5)] : [26 + rand(0, 6), 6.6 + rand(-0.6, 0.6)];
       actors.push(actor(G.makeBuyer(), from, west ? [[24.8, -7.0], [25.0, -4.6 + r * 1.25], [x, z]] : [[x, z + 1.6], [x, z]], [AT.x - x, -4], rand(2.8, 3.4)));
     }
-    ev = { t: 0, actors, struck: 0, fire: 0, back: p.pos.clone(), path: [new V3(26.0, 0, -2.0), new V3(...[STAIRS[0][0], 0, STAIRS[0][1]]), new V3(STAIRS[1][0], 0, STAIRS[1][1]), gong], ended: false, out: 0, swing: 0, swingV: 0 };
+    ev = { t: 0, actors, struck: 0, sky: 0, fire: 0, flow: 0, back: p.pos.clone(), path: [new V3(26.0, 0, -2.0), new V3(...[STAIRS[0][0], 0, STAIRS[0][1]]), new V3(STAIRS[1][0], 0, STAIRS[1][1]), gong], ended: false, out: 0, swing: 0, swingV: 0 };
     p.stack.anchor.visible = false;
     G.sfx('level');
   }
@@ -299,12 +308,20 @@ export function createFestival(G) {
   function gongSound() {
     const a = G.audio(); if (!a) return;
     const t = a.currentTime;
-    for (const [f, v, d] of [[98, 0.3, 4], [147, 0.14, 3], [233, 0.1, 2.2], [391, 0.05, 1.2]]) {
+    for (const [f, v, d] of [[98, 0.3, 4], [147, 0.14, 3], [247, 0.1, 2.2], [391, 0.05, 1.2]]) {
       const o = a.createOscillator(), g = a.createGain();
       o.frequency.setValueAtTime(f * 1.03, t); o.frequency.exponentialRampToValueAtTime(f, t + 0.3);
       g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + 0.015); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
       o.connect(g).connect(a.destination); o.start(t); o.stop(t + d + 0.05);
     }
+  }
+  function chime() { // the tumpeng: a chord of the song's own key (G)
+    const a = G.audio(); if (!a) return;
+    [784, 988, 1175, 1568].forEach((f, i) => {
+      const o = a.createOscillator(), g = a.createGain(), t = a.currentTime + i * BEAT / 4;
+      o.type = 'triangle'; o.frequency.value = f; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.13, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.7);
+      o.connect(g).connect(a.destination); o.start(t); o.stop(t + 0.75);
+    });
   }
   let noise = null;
   function boom() {
@@ -315,7 +332,7 @@ export function createFestival(G) {
     src.connect(lp).connect(g).connect(a.destination); src.start();
   }
   // fireworks: one cloud of points, `ROCKETS` shells of `SPARKS` each, used in turn
-  const ROCKETS = 14, SPARKS = 80, N = ROCKETS * SPARKS;
+  const ROCKETS = 16, SPARKS = 80, N = ROCKETS * SPARKS;
   const fire = { pos: new Float32Array(N * 3), col: new Float32Array(N * 3), vel: new Float32Array(N * 3), shells: Array.from({ length: ROCKETS }, () => ({ t: 99, rise: 0, from: new V3(), to: new V3(), color: new THREE.Color(), color2: new THREE.Color() })), next: 0, points: null };
   function glowTexture() {
     const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), r = g.createRadialGradient(32, 32, 0, 32, 32, 32);
@@ -324,10 +341,11 @@ export function createFestival(G) {
   }
   let glowTex = null, glows = null, glowMats = [];
   const HUES = [[0xffd84a, 0xff8a3c], [0xff5d6c, 0xffd1a0], [0x6bd1ff, 0xffffff], [0x8ce26b, 0xfff2a0], [0xd58bff, 0xff9ad5]];
-  function shell(from, big = false) {
+  function shell(big, rise = rand(0.55, 0.8)) {
+    const o = parts('Firework_' + (1 + Math.floor(Math.random() * 6))), from = o ? new V3(AT.x + o.position.x * S, o.position.y * S, AT.z + o.position.z * S) : new V3(AT.x, 5, AT.z - 3);
     const s = fire.shells[fire.next]; fire.next = (fire.next + 1) % ROCKETS;
     const [a, b] = HUES[Math.floor(Math.random() * HUES.length)];
-    s.color.set(a); s.color2.set(b); s.from.copy(from); s.to.set(from.x * 0.5 + AT.x * 0.5 + rand(-4, 4), rand(9.5, 16), from.z - rand(0.5, 5)); s.t = 0; s.rise = rand(0.55, 0.8); s.big = big ? 1.35 : 1; s.done = false;
+    s.color.set(a); s.color2.set(b); s.from.copy(from); s.to.set(from.x * 0.5 + AT.x * 0.5 + rand(-4, 4), rand(9.5, 16), from.z - rand(0.5, 5)); s.t = 0; s.rise = rise; s.big = big ? 1.35 : 1; s.done = false;
   }
   function lightUp() { // the fireworks' points, and warm glows round the lamps (made once; no real lights: those would rebuild every shader)
     if (fire.points) return;
@@ -383,7 +401,7 @@ export function createFestival(G) {
   }
   const hms = (t) => { const h = Math.floor(t / 3600), m = Math.floor(t / 60) % 60; return h ? `${h} jam ${m} menit` : `${m} menit`; };
   function ending() {
-    ev.ended = true; document.body.classList.add('festended');
+    ev.ended = true; document.body.classList.add('festended'); G.festMusicEnd();
     const f = F(), first = !f.done, s = state.stats || {}; f.done = true; G.save(); drawBoard();
     const crop = (s.rice || 0) + (s.egg || 0) + (s.milk || 0);
     $('festEndTitle').textContent = first ? 'Panen Raya!' : 'Panen Raya lagi!';
@@ -395,7 +413,7 @@ export function createFestival(G) {
   function skip() {
     if (works.job) { works.finish(); return; }
     if (!ev || ev.ended) return;
-    ev.t = Math.max(ev.t, T.end); ev.struck = 3; night = 1;
+    ev.t = Math.max(ev.t, T.end); ev.struck = 3; ev.sky = SKY.length; night = 1;
     for (const a of ev.actors) if (a.path.length) { a.pos.copy(a.path.at(-1)); a.path.length = 0; }
     G.player.pos.set(AT.x + 1.6, 0, AT.z - 0.6); ev.path = [];
   }
@@ -405,36 +423,39 @@ export function createFestival(G) {
     if (ev && !ev.out) { ev.out = 1e-6; goto([AT.x, AT.z - 0.7], [AT.x, AT.z + 1.5]); for (const a of ev.actors) a.path = []; }
   });
   function updateEvent(dt) {
-    const e = ev, p = G.player; e.t += dt;
-    const t = e.t, before = t - dt, past = (x) => before < x && t >= x;
+    const e = ev, p = G.player, before = e.t, now = e.t >= T.end ? null : G.festMusic(e.t);
+    // the song leads: a slow phone cuts its frames short (`dt`), the song goes on. Small differences are smoothed, a big one is made up at once.
+    const off = now === null ? 0 : now - before - dt;
+    e.t = before + dt + (off > 0.15 ? off : Math.max(off * 0.1, -dt / 2));
+    const t = e.t, past = (x) => before < x && t >= x;
+    e.flow = t - before; dt = Math.min(0.2, e.flow);
     // the player walks to the gong, then in front of the tumpeng, and faces the villagers
     let sp = 0, face = [0, 1];
     if (e.path.length) { const r = G.moveTowards(p.pos, e.path[0], 3.6, dt); if (r.arrived) e.path.shift(); else { sp = 3.6; face = [r.dx, r.dz]; } }
     else if (t < T.gong[2] + 1 && !e.ended) face = [0, -1];
     G.faceTowards(p.person.root, face[0], face[1], dt, 9);
-    const party = t > T.fire && !e.out;
-    p.person.root.position.set(p.pos.x, floorAt(p.pos.x, p.pos.z) + (party && !e.path.length ? 0.2 * Math.abs(Math.sin(t * 7)) : 0), p.pos.z);
+    const party = t > T.gong[2] && !e.out; // they dance as soon as the drums play
+    p.person.root.position.set(p.pos.x, floorAt(p.pos.x, p.pos.z) + (party && !e.path.length ? 0.2 * Math.abs(Math.sin(beatOf(t))) : 0), p.pos.z);
     G.animatePerson(p.person, sp, dt);
-    for (const a of e.actors) moveActor(a, dt, party || (e.struck > 0 && !e.out && t % 1.7 < 0.7));
+    for (const a of e.actors) moveActor(a, dt, party || (e.struck > 0 && !e.out && t - T.gong[e.struck - 1] < 2 * BEAT));
     // gong
     if (e.struck < 3 && t >= T.gong[e.struck]) {
       e.struck++; e.swingV = -3.4; gongSound(); G.shake(0.12);
-      if (e.struck === 1) G.sfx('level');
     }
-    e.swingV += (-26 * e.swing - 1.6 * e.swingV) * dt; e.swing += e.swingV * dt;
+    { const d = Math.min(0.05, dt); e.swingV += (-26 * e.swing - 1.6 * e.swingV) * d; e.swing += e.swingV * d; }
     const gong = parts('Gong'); if (gong) gong.rotation.x = clamp(e.swing, -0.6, 0.6);
     // curtains
     const cu = clamp((t - T.curtain) / 1.6, 0, 1) * (e.out ? Math.max(0, 1 - e.out / 1.5) : 1), cx = 1 - 0.87 * cu * cu * (3 - 2 * cu);
     for (const n of ['Curtain_L', 'Curtain_R']) { const o = parts(n); if (o) o.scale.x = cx; }
     // fireworks, the tumpeng, confetti
-    if (party) {
-      e.fire -= dt;
-      const finale = t > T.finale && t < T.end + 1;
-      if (e.fire <= 0) { e.fire = finale ? 0.17 : e.ended ? 1.3 : rand(0.4, 0.8); const o = parts('Firework_' + (1 + Math.floor(Math.random() * 6))), at = o ? new V3(AT.x + o.position.x * S, o.position.y * S, AT.z + o.position.z * S) : new V3(AT.x, 5, AT.z - 3); shell(at, finale); }
+    if (!e.ended) while (e.sky < SKY.length && t >= SKY[e.sky][0] - 0.65) { // sent up early, so that it bursts on the beat
+      const [at, n, big] = SKY[e.sky++];
+      for (let i = 0; i < n; i++) shell(big, Math.max(0.05, at - t));
     }
+    if (e.ended && !e.out && (e.fire -= dt) <= 0) { e.fire = 1.3; shell(false); }
     if (past(T.curtain)) goto([AT.x + 1.6, AT.z - 0.6]);
-    if (past(T.feast)) { G.sfx('unlock'); for (const dx of [-1.4, 0, 1.4]) G.burst(new V3(AT.x + dx, 3.2, AT.z - 1.4)); }
-    const tu = parts('Tumpeng'); if (tu) { const q = t - T.feast, k = q > 0 && q < 2 ? 1 + 0.16 * Math.exp(-2.2 * q) * Math.sin(14 * q) : 1; tu.scale.set(2 - k, k, 2 - k); }
+    if (past(T.feast)) { chime(); for (const dx of [-1.4, 0, 1.4]) G.burst(new V3(AT.x + dx, 3.2, AT.z - 1.4)); }
+    const tu = parts('Tumpeng'); if (tu) { let k = 1; for (const [at, big] of POPS) { const q = t - at; if (q > 0 && q < 2) k += big * Math.exp(-2.2 * q) * Math.sin(14 * q); } tu.scale.set(2 - k, k, 2 - k); }
     if (t >= T.end && !e.ended) ending();
     if (e.out) {
       e.out += dt;
@@ -474,7 +495,7 @@ export function createFestival(G) {
     }
     if (glows) { const k = night * (ev && !ev.struck ? 0.25 : 1); glows.visible = night > 0; for (const m of glowMats) m.opacity = m.userData.op * k * (0.94 + 0.06 * Math.sin(s.time * 5)); }
     if (night > 0 && ev?.struck) lampMat.emissiveIntensity += (0.12 + 1.5 * night - lampMat.emissiveIntensity) * Math.min(1, dt * 6);
-    updateFire(dt);
+    updateFire(ev ? ev.flow || dt : dt);
     if (model && grow < 1) { grow = Math.min(1, grow + dt / 0.7); const q = grow, k = stage() === 1 ? q * q * (3 - 2 * q) : 1; root.scale.set(S, S * Math.max(0.01, k * (1 + 0.12 * Math.sin(q * Math.PI))), S); }
     if (works.job) { works.update(dt); return; }
     if (ev) { updateEvent(dt); return; }
@@ -498,7 +519,7 @@ export function createFestival(G) {
   }
   const _at = new V3(), eye = new V3(), look = new V3();
   let camK = 0, low = 0;
-  const CLOSE = [['Gong', T.gong[0] - 1.2, T.gong[2] + 1.4, 1.0, 8.5, -0.5], ['Tumpeng', T.feast - 0.7, T.feast + 4.2, 1.0, 9, -0.2]]; // [part, from, to, height, distance, sideways]
+  const CLOSE = [['Gong', T.gong[0] - 1.2, T.gong[0] + 2.4, 1.0, 8.5, -0.5], ['Gong', T.gong[2] - 1.6, T.gong[2] + 1.6, 1.0, 8.5, -0.5], ['Tumpeng', T.feast - 0.7, T.finale, 1.0, 9, -0.2]]; // [part, from, to, height, distance, sideways]
   return {
     update, sink, need, giveFrom,
     get busy() { return !!ev || !!works.job; },
@@ -519,7 +540,7 @@ export function createFestival(G) {
       if (camK <= 0) return works.camera(dt, cam) || house.camera(dt, cam);
       const d = clamp(6.0 / (Math.tan(cam.fov * Math.PI / 360) * cam.aspect), 21, 42); // so far that the stage fits across
       // 34° down at first; when the fireworks start it sinks and looks up, so half the picture is night sky
-      if (ev) low = clamp((ev.t - T.curtain) / 4, 0, 1);
+      if (ev) low = clamp((ev.t - T.curtain + 0.6) / 2.6, 0, 1);
       const u = low * low * (3 - 2 * low), a = 0.6 - 0.49 * u;
       look.set(AT.x, 3.0 + 3.6 * u, AT.z + 0.6); eye.set(look.x, look.y + d * Math.sin(a), look.z + d * Math.cos(a));
       // close to the gong while it is struck, and to the tumpeng when the feast begins

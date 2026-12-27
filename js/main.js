@@ -1166,17 +1166,18 @@ function unlockAudio() {
 // (42 bars apart, the join is blended in the file), so there is no gap. Fetched after the first touch, and only with the sound on.
 const MUSIC = { file: 'assets/audio/Sunny_Market_Morning.mp3', from: 44.7898, to: 141.71302, vol: 0.2 }; // vol: just under the coin sound
 let song = null; // promise of the decoded song (null inside: it could not be loaded, the game stays without music)
+// decoded at the file's own 32 kHz: a third less memory than at the phone's 48 kHz
+const loadSong = (file) => fetch(file).then((r) => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
+  .then((b) => new OfflineAudioContext(1, 1, 32000).decodeAudioData(b)).catch(() => null);
 let music = null; // { src, gain } while it plays
 async function playMusic() {
   if (!actx || muted || music) return;
-  // decoded at the file's own 32 kHz: a third less memory than at the phone's 48 kHz
-  song ??= fetch(MUSIC.file).then((r) => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
-    .then((b) => new OfflineAudioContext(1, 1, 32000).decodeAudioData(b)).catch(() => null);
+  song ??= loadSong(MUSIC.file);
   const buffer = await song;
   if (!buffer || muted || music) return;
   const src = new AudioBufferSourceNode(actx, { buffer, loop: true, loopStart: MUSIC.from, loopEnd: MUSIC.to });
   const gain = new GainNode(actx, { gain: 0 });
-  gain.gain.setTargetAtTime(MUSIC.vol, actx.currentTime, 0.4);
+  gain.gain.setTargetAtTime(hushed ? 0 : MUSIC.vol, actx.currentTime, 0.4);
   src.connect(gain).connect(actx.destination); src.start();
   music = { src, gain };
 }
@@ -1186,6 +1187,46 @@ function stopMusic() {
   music.src.stop(actx.currentTime + 0.4);
   music = null;
 }
+let hushed = false; // the farm's song goes on unheard while the festival has its own
+function hush(on) {
+  if (hushed === on) return;
+  hushed = on;
+  music?.gain.gain.setTargetAtTime(on ? 0 : MUSIC.vol, actx.currentTime, on ? 0.5 : 1.2);
+}
+// The festival's song (owner's, made with Gemini): plays once, in step with the event of js/festival.js.
+const FEST = { file: 'assets/audio/Festival_Under_The_Canopy.mp3', vol: 0.3, song: null, buffer: null, failed: false };
+let fest = null; // { src, gain, at } while it plays; at: when its first second was, on the clock of actx
+function festLoad() {
+  if (!actx || muted || FEST.song) return;
+  const p = FEST.song = loadSong(FEST.file);
+  p.then((b) => { if (FEST.song === p) { FEST.buffer = b; FEST.failed = !b; } });
+}
+function festStop(fade) {
+  if (!fest) return;
+  fest.gain.gain.setTargetAtTime(0, actx.currentTime, fade);
+  fest.src.stop(actx.currentTime + fade * 5);
+  fest = null;
+}
+// Called every frame of the event with its time. Gives the time in the song, or null while it cannot be heard (then the event keeps its own time);
+// a song that starts late, or fell behind (a phone call), comes in at the event's time.
+function festMusic(t) {
+  if (!actx || muted || actx.state !== 'running') { if (muted) festStop(0.06); return null; }
+  festLoad();
+  hush(!FEST.failed);
+  if (!FEST.buffer) return null;
+  const now = actx.currentTime;
+  if (fest && now - fest.at < t - 0.5) festStop(0.03);
+  if (!fest) {
+    if (t > FEST.buffer.duration - 0.5) return null;
+    const src = new AudioBufferSourceNode(actx, { buffer: FEST.buffer }), gain = new GainNode(actx, { gain: 0 });
+    gain.gain.setTargetAtTime(FEST.vol, now, 0.03);
+    src.connect(gain).connect(actx.destination); src.start(now, t);
+    fest = { src, gain, at: now - t };
+  }
+  return now - fest.at;
+}
+// The event is over or skipped: the farm's song comes back, and the memory of the other one is given back.
+function festMusicEnd() { festStop(0.25); hush(false); FEST.song = FEST.buffer = null; FEST.failed = false; }
 // silent while the game is not on the screen
 addEventListener('visibilitychange', () => { if (actx) (document.hidden ? actx.suspend() : actx.resume()).catch(() => {}); });
 function beep(freq, dur = 0.08, type = 'sine', vol = 0.12, slide = 0) {
@@ -5924,7 +5965,7 @@ const festival = createFestival({
   scene, state, $, fmt, colliders, clamp, rand, levelOf, loadPack, boardCanvas, boardTexture, boardMat, boardOn, fitFont, outlined, drawIcon, iconImg, popIn, fly, burst, shake, sfx, toast,
   player, Pad, transferType, batch, pushOut, moveTowards, faceTowards, makePerson, makeBuyer, dropPerson, animatePerson, makeLabel, placeLabel, setLabelText, ICONS, save, setNight, clearLawn, gfx,
   showDeco: (animate) => showDeco(farmShown, animate).catch((e) => console.warn('decoration not shown', e)),
-  farmShown: () => farmShown, moving: () => !!farmAnim, still: () => stillT, audio: () => (muted ? null : actx),
+  farmShown: () => farmShown, moving: () => !!farmAnim, still: () => stillT, audio: () => (muted ? null : actx), festLoad, festMusic, festMusicEnd,
 });
 
 // ================= Init =================
@@ -5975,7 +6016,7 @@ loadTraffic().catch((e) => console.warn('traffic not loaded', e)).finally(() => 
 loadCritters(flowerSpots).catch((e) => console.warn('birds and butterflies not loaded', e));
 
 // for automated checks only: index.html?debug exposes the game objects
-if (new URLSearchParams(location.search).has('debug')) window.PJ = { festival, gfx, gardens, TRUCK_GOODS, goodVia, THREE, MUSIC, get actx() { return actx; }, get music() { return music; }, get song() { return song; }, makeItem, makeBuyer, dropPerson, animatePerson, get buyerKit() { return buyerKit; }, scene, camera, renderer, sun, payToWallet, DEFS, STALL_TYPES, BARNS, LANES, FIELD, FARM_LEVELS, GATES, plots, fieldMeshes, plotStage, plotProgress, updatePlots, get growTime() { return growTime; }, player, customers, lanes, workers, stalls, barns, get mill() { return mill; }, get creamery() { return creamery; }, get bakery() { return bakery; }, WORKER_LEVELS, WUP, colliders, get decoLeaving() { return leaving; }, BOUNDS, buyPads, syncWorkers, workerUnits, workerCap, WORKER_JOBS, BAKERY, BAKERY_STEP, BAKERY_TIERS, get truck() { return truck; }, get shop() { return shop; }, SHOP, upg, offerOf, buyUpgrade, openUpgrades, closeUpgrades, drawUpgrades, completeUnlock, listed, fmt, get hold() { return hold; }, holdT, holdChecks, HOLD, ORDER, DOCK, CREAMERY_STEP, PLANT_TIERS, CREAMERY, CREAMERY_TIERS, applyUnlock, MILL, MILL_TIERS, PRODUCERS, itemValue, productionOf, totalProduction, state, setHero, village, traffic, walkers, props, critters, gardens,
+if (new URLSearchParams(location.search).has('debug')) window.PJ = { festival, gfx, gardens, TRUCK_GOODS, goodVia, THREE, MUSIC, get actx() { return actx; }, get music() { return music; }, get song() { return song; }, FEST, get fest() { return fest; }, makeItem, makeBuyer, dropPerson, animatePerson, get buyerKit() { return buyerKit; }, scene, camera, renderer, sun, payToWallet, DEFS, STALL_TYPES, BARNS, LANES, FIELD, FARM_LEVELS, GATES, plots, fieldMeshes, plotStage, plotProgress, updatePlots, get growTime() { return growTime; }, player, customers, lanes, workers, stalls, barns, get mill() { return mill; }, get creamery() { return creamery; }, get bakery() { return bakery; }, WORKER_LEVELS, WUP, colliders, get decoLeaving() { return leaving; }, BOUNDS, buyPads, syncWorkers, workerUnits, workerCap, WORKER_JOBS, BAKERY, BAKERY_STEP, BAKERY_TIERS, get truck() { return truck; }, get shop() { return shop; }, SHOP, upg, offerOf, buyUpgrade, openUpgrades, closeUpgrades, drawUpgrades, completeUnlock, listed, fmt, get hold() { return hold; }, holdT, holdChecks, HOLD, ORDER, DOCK, CREAMERY_STEP, PLANT_TIERS, CREAMERY, CREAMERY_TIERS, applyUnlock, MILL, MILL_TIERS, PRODUCERS, itemValue, productionOf, totalProduction, state, setHero, village, traffic, walkers, props, critters, gardens,
   PLACES, get farmStage() { return farmStage; }, layout: { DIRT, LANE_PLACES, HALL, ROAD_Z, SIDEWALK_Z, COOP, PASTURE, FIELD, FIELD_MAX, fieldSlot, FENCE_X0_MIN, VILLAGE_FRONT, VILLAGE_SPEC, VILLAGE_PAL, isLocked, isVisible, levelOf } };
 
 // ================= Main loop =================
