@@ -47,8 +47,12 @@ Belum dijawab: uang farm kedua terpisah atau sama (usul Claude: terpisah, mulai 
     tumpeng 38 (gendang berhenti, langit kosong), puncak 42, ledakan terakhir 57,5 (pukulan terakhir lagu), layar tamat 59,2. Tarian dan setiap ledakan jatuh pada ketukan.
   - Acara mengikuti jam lagu (`festMusic`), jadi tetap cocok di HP yang tersendat. Lagu farm mengecil sampai diam, lalu kembali saat layar tamat atau saat dilewati. Suara mati: acara jalan dengan jamnya sendiri. Lagu gagal dimuat: lagu farm tetap main.
   - Uji: `preview/uji_festival.js lagu | lagumacet | bisu | gagal`. Bisa juga dijalankan pada salinan versi online.
-- **BELAKANG DESA KOSONG (pemilik, 27 Des 2026): "Untuk dibelakan desa lebih baik jangan halaman kosong seperti itu kita harus tutupi menggunakan apa gitu".** BELUM dikerjakan, menunggu pilihan pemilik.
-  Tempatnya: utara baris rumah kedua (z di bawah ±−35), rumput polos sampai tepi tanah, terlihat saat kamera acara festival merendah. Usulan Claude: hutan pohon berlapis, lalu bukit hijau di belakangnya.
+- **HUTAN DAN BUKIT DI BELAKANG DESA TERPASANG (27 Des 2026)**, versi online `VERSI` (`js/forest.js`, gambar `preview/65_hutan_bukit.jpg`). Pilihan pemilik: hutan dan bukit, memakai **gambar 2D dengan ilusi 3D**, bukit yang **tinggi**
+  ("Bukit yang tinggi malah bagus"; jangan direndahkan). **Belum dicek**: HP sungguhan.
+  - Enam lapis gambar (pohon, tajuk hutan, bukit, bukit pucat di ujung) di z −41 sampai −118, miring 18° dan berulang ke samping dengan lebar berbeda; bergeser satu sama lain saat kamera bergerak. Satu draw call. Malam: warnanya ikut `setNight`.
+  - Gambarnya `assets/forest/hutan.png` + `hutan.json`, dipotret dari model pohon game oleh `preview/buat_hutan.js` (tinggi bukit, kerapatan, dan warna di `LAYERS`). Jangan sunting langsung; jalankan ulang skripnya.
+  - Pohon di sela rumah baris kedua tetap 3D, karena terlihat dari atas. Dibuat mulai Farm Lv9 saja: sebelum itu kamera tidak pernah melihat sejauh itu.
+  - Beban di layar HP: draw call +3, segitiga +9 rb (percobaan 3D penuh: +6 dan +48 rb). Uji: `preview/uji_hutan.js`.
 - **RUMAH PETANI TERPASANG** (`js/house.js`, model `assets/models/tugas25/`, gambar `preview/61_rumah_terpasang.jpg`). **Belum dicek**: HP sungguhan. Versi online: `1798365377-2a12`.
   - Sesudah acara festival, papannya menjadi Papan Rumah (petak RUMAH). `festival.js` memegang papan, petak, dan daftarnya; `house.js` mengisi isinya. Simpanan: `state.house` (tingkat, sedang dibangun, uang dan barang yang sudah masuk, bantuan, sudah dibuka, sudah diberi tahu).
   - Rumah dibangun seperti tahap festival (pemilik, 27 Des 2026: "tambah barang festival dan rumah"): pilih mulai, cicil uang, antar barang ke petak TARUH di jalan masuk halaman (`DROP_HOUSE`, bebas di semua tingkat), bisa dibantu Pegawai Truk. Jumlah barang ada di `HOUSE_LEVELS`.

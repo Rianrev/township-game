@@ -5,6 +5,7 @@ import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { loadBuyerKit } from './buyers.js';
 import { createFestival, GIFT } from './festival.js';
+import { createForest } from './forest.js';
 import { houseMult } from './house.js';
 import { createGfx, patch as gfxPatch } from './gfx.js';
 
@@ -691,11 +692,14 @@ sun.castShadow = true;
 // the evening of the festival: k = 0 day .. 1 night. Only the same two lights change, so no shader is built again
 const NIGHT = { back: new THREE.Color(0x16234f), sky: new THREE.Color(0x8fa6ff), ground: new THREE.Color(0x4a5a86), sun: new THREE.Color(0xa9bcff), skyI: 0.95, sunI: 0.55 };
 const DAY = { back: scene.background.clone(), sky: new THREE.Color(LIGHT.sky), ground: new THREE.Color(LIGHT.ground), sun: new THREE.Color(LIGHT.sun) };
+let nightNow = 0, forest = null; // forest: js/forest.js, see showForest
 function setNight(k) {
+  nightNow = k;
   const h = sun.userData.sky, mix = (a, b) => a + (b - a) * k;
   scene.background.lerpColors(DAY.back, NIGHT.back, k);
   h.color.lerpColors(DAY.sky, NIGHT.sky, k); h.groundColor.lerpColors(DAY.ground, NIGHT.ground, k); h.intensity = mix(LIGHT.skyI, NIGHT.skyI);
   sun.color.lerpColors(DAY.sun, NIGHT.sun, k); sun.intensity = mix(LIGHT.sunI, NIGHT.sunI);
+  forest?.setNight(k);
 }
 sun.shadow.mapSize.set(isMobile ? 1024 : 2048, isMobile ? 1024 : 2048);
 Object.assign(sun.shadow.camera, { left: -16, right: 16, top: 16, bottom: -16, near: 1, far: 60 });
@@ -2459,6 +2463,22 @@ function villageGreen() {
   }
   for (const [x, z, rot] of [[-3.6, VILLAGE_FRONT - 4.0, 1.5], [4.8, VILLAGE_FRONT - 3.2, 0.2], [5.7, VILLAGE_FRONT - 3.3, 0.15]]) if (ok(x, z, 0.4)) hayBale(x, z, rot);
 }
+// behind the village (js/forest.js), made once from Farm Lv9 on: only the festival's views reach that far
+function treeGeo(n) { // a tree's geometry in game metres, and its material
+  let src = null; ASSETS[n].updateMatrixWorld(true); ASSETS[n].traverse((o) => { if (o.isMesh && !src) src = o; });
+  const g = src.geometry.clone().applyMatrix4(src.matrixWorld);
+  for (const k of Object.keys(g.attributes)) if (!['position', 'normal', 'uv'].includes(k)) g.deleteAttribute(k);
+  return [g, src.material];
+}
+function showForest() {
+  if (forest) return;
+  const greens = MAP14 ? MAP14.desa.filter((it) => ENV_GREEN.has(it.model)) : [], trees = ['tree_1', 'tree_2', 'tree_3'].map(treeGeo), bushes = ['bush_1', 'bush_2'].map(treeGeo);
+  const path = (v, x, z) => Math.abs(x - v.x) < 1.8 && z > v.z && z < v.z + v.b.z1 + 3; // the way to the door
+  forest = createForest({ scene, seeded, sun, trees: trees.map((t) => t[0]), bushes: bushes.map((t) => t[0]), treeMat: trees[0][1],
+    free: (x, z) => !inHouse(x, z, 1.3) && !inProp(x, z, 0.9) && !village.some((v) => path(v, x, z)) && !greens.some((it) => Math.hypot(it.x - x, it.z - z) < 2.2) });
+  const k = nightNow; setNight(0); const day = forest.falls(new THREE.Color()); setNight(k);
+  forest.load(day, () => nightNow).catch((e) => console.warn('forest not loaded', e));
+}
 // houses: the village never moves, so all houses of an area (30 m stretches of the road's north side, the clusters
 // west and east) are merged into one mesh per material: Fixed, and WallPaint with each house's tint as vertex colour
 // (all six models share the same two palettes). About 2 draw calls per area, and areas off screen (or out of the
@@ -2809,6 +2829,7 @@ function plantGarden(items, solid = true) {
 function clearGarden(g) { for (const b of g.boxes) { const i = colliders.indexOf(b); if (i >= 0) colliders.splice(i, 1); } g.boxes = []; }
 async function showDeco(lv, animate) {
   const turn = ++decoTurn, areas = new Map();
+  if (lv >= FARM_LEVELS.length) setTimeout(showForest, 300);
   // the old gardens go before the new things come, whatever has loaded
   for (const [name, items] of Object.entries(decoLists(lv))) for (const it of items || []) {
     const k = /^lv/.test(name) ? it.area || '' : name; // land that is empty for a while: one garden per list
@@ -6016,7 +6037,7 @@ loadTraffic().catch((e) => console.warn('traffic not loaded', e)).finally(() => 
 loadCritters(flowerSpots).catch((e) => console.warn('birds and butterflies not loaded', e));
 
 // for automated checks only: index.html?debug exposes the game objects
-if (new URLSearchParams(location.search).has('debug')) window.PJ = { festival, gfx, gardens, TRUCK_GOODS, goodVia, THREE, MUSIC, get actx() { return actx; }, get music() { return music; }, get song() { return song; }, FEST, get fest() { return fest; }, makeItem, makeBuyer, dropPerson, animatePerson, get buyerKit() { return buyerKit; }, scene, camera, renderer, sun, payToWallet, DEFS, STALL_TYPES, BARNS, LANES, FIELD, FARM_LEVELS, GATES, plots, fieldMeshes, plotStage, plotProgress, updatePlots, get growTime() { return growTime; }, player, customers, lanes, workers, stalls, barns, get mill() { return mill; }, get creamery() { return creamery; }, get bakery() { return bakery; }, WORKER_LEVELS, WUP, colliders, get decoLeaving() { return leaving; }, BOUNDS, buyPads, syncWorkers, workerUnits, workerCap, WORKER_JOBS, BAKERY, BAKERY_STEP, BAKERY_TIERS, get truck() { return truck; }, get shop() { return shop; }, SHOP, upg, offerOf, buyUpgrade, openUpgrades, closeUpgrades, drawUpgrades, completeUnlock, listed, fmt, get hold() { return hold; }, holdT, holdChecks, HOLD, ORDER, DOCK, CREAMERY_STEP, PLANT_TIERS, CREAMERY, CREAMERY_TIERS, applyUnlock, MILL, MILL_TIERS, PRODUCERS, itemValue, productionOf, totalProduction, state, setHero, village, traffic, walkers, props, critters, gardens,
+if (new URLSearchParams(location.search).has('debug')) window.PJ = { festival, setNight, treeGeo, get forest() { return forest; }, gfx, gardens, TRUCK_GOODS, goodVia, THREE, MUSIC, get actx() { return actx; }, get music() { return music; }, get song() { return song; }, FEST, get fest() { return fest; }, makeItem, makeBuyer, dropPerson, animatePerson, get buyerKit() { return buyerKit; }, scene, camera, renderer, sun, payToWallet, DEFS, STALL_TYPES, BARNS, LANES, FIELD, FARM_LEVELS, GATES, plots, fieldMeshes, plotStage, plotProgress, updatePlots, get growTime() { return growTime; }, player, customers, lanes, workers, stalls, barns, get mill() { return mill; }, get creamery() { return creamery; }, get bakery() { return bakery; }, WORKER_LEVELS, WUP, colliders, get decoLeaving() { return leaving; }, BOUNDS, buyPads, syncWorkers, workerUnits, workerCap, WORKER_JOBS, BAKERY, BAKERY_STEP, BAKERY_TIERS, get truck() { return truck; }, get shop() { return shop; }, SHOP, upg, offerOf, buyUpgrade, openUpgrades, closeUpgrades, drawUpgrades, completeUnlock, listed, fmt, get hold() { return hold; }, holdT, holdChecks, HOLD, ORDER, DOCK, CREAMERY_STEP, PLANT_TIERS, CREAMERY, CREAMERY_TIERS, applyUnlock, MILL, MILL_TIERS, PRODUCERS, itemValue, productionOf, totalProduction, state, setHero, village, traffic, walkers, props, critters, gardens,
   PLACES, get farmStage() { return farmStage; }, layout: { DIRT, LANE_PLACES, HALL, ROAD_Z, SIDEWALK_Z, COOP, PASTURE, FIELD, FIELD_MAX, fieldSlot, FENCE_X0_MIN, VILLAGE_FRONT, VILLAGE_SPEC, VILLAGE_PAL, isLocked, isVisible, levelOf } };
 
 // ================= Main loop =================
