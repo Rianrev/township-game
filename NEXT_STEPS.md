@@ -6,6 +6,12 @@
 
 
 
+
+## Keju dan kue: diukur, usulan menunggu jawaban pemilik (27 Des 2026)
+Pemilik bertanya apakah lebih baik ada pegawai khusus untuk keju dan kue. Diukur dengan `uji_rak.js` (sekarang juga keju dan kue; `EXTRA` mengubah tingkat): wadah pabrik terisi 0-5%, peti susu
+sampai 98%, jadi yang kurang adalah pengantar bahan, bukan Pegawai Keju / Kue. Dicoba di salinan (`crew_cow`, seperti `crew_coop`): Pegawai Sapi ke-2 khusus pabrik menaikkan keju yang laku
+0,28 → 0,58, 0,51 → 1,04, 0,67 → 1,11 per detik. Kue sudah punya (`crew_coop`: 0,56 → 1,19); yang ke-3 hampir tidak menambah. **Belum ada kode game yang diubah.**
+
 ## Rak telur dan susu yang kosong terus (27 Des 2026)
 Pemilik: "pegawai telur dan susu terlalu lambat dan terlalu sedikit item yang dibawanya, jadi rak dagangnya kosong terus", lalu "kamu jangan mengetes dengan situasi ideal saja".
 - Pegawai Kandang dan Sapi: `load` 3 (muat 3 kali), Pegawai Kandang juga `pace` 1,2.
