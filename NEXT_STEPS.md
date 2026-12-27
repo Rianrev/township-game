@@ -4,6 +4,17 @@
 
 
 
+
+## Penggilingan, lanjutan: pengangkutan yang lambat, bukan mesinnya (27 Des 2026)
+Pemilik mengirim gambar (Farm Lv5, Rumah Giling, Pegawai Sawah Lv6, Pegawai Giling Lv3): "Kecepatan giling sangat lambat, ini saya masih numpuk pembelinya". Ditiru dengan level yang sama:
+mesin jalan 22% waktu, hanya 6 dari 27 padi per detik terangkut, dan satu karung memakan 6 padi (akibat `q` yang dinaikkan di bagian bawah ini). Yang berlaku sekarang:
+- `MILL_TIERS.q` 1, 1, 2, 2, 3 (2 padi per karung sampai Rumah Giling), `PLANT_PHYS` 5 sampai 7 per detik (juga keju dan kue).
+- **Pegawai Sawah** memotong petak di sebelahnya juga: gerobak +1, traktor sampai drone emas +2 (`FIELD_MORE`). **Pegawai Giling** `load` 4 dan `pace` 1,35.
+- **Pesanan** beras, keju, kue: 1-2 saat baru dibuka, naik dengan tingkat bangunan dan tiap 3 tingkat Kecepatan (usulan pemilik), tidak lebih dari hasil 5 detik; rak yang penuh menjual seperti biasa.
+- Harga: Upgrade Pegawai Giling Lv4 500 → 150 rb, Lv5 1 jt → 400 rb, Lv6 1,5 jt → 900 rb; Kecepatan Giling naik 2,1 kali per tingkat (dulu 2,3).
+- Diukur di level pemilik, pemain diam: terlayani 25 → 78 per menit, karung 1,1 → 3,5 per detik, uang beras 474 → 493 per detik. Baru dibuka, pemain ikut: 25 → 94 per menit.
+  Keju 9,5 → 16,5 dan kue 6,5 → 19,5 per menit. `sim_tempo.js`: Lv9 menit 78 (79). Penghasilan Lv7 dan Lv9 tidak berubah.
+
 ## Penggilingan, keju, dan kue lebih kuat saat baru dibuka (27 Des 2026)
 Pemilik: "waktu pertama kali dibuka kecepatannya pelan sekali ... saya kuwalahan", lalu "periksa juga untuk kue dan keju". Diukur di game dengan tingkat upgrade pada saat tiap pabrik dibeli:
 - **Penggilingan**: sawah menghasilkan 29 padi per detik, mesin hanya 6; palet 16 karung untuk tas 65. Sekarang `q` mulai 2 (4 padi per karung), corong 60-220, palet 48-120 (ketiga pabrik).

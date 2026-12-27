@@ -196,22 +196,23 @@ const MILL = { x: -15.45, z: 2.2, palletZ: 3.8, pad: { x: -13.1, z: -0.2, w: 1.4
 // Kecepatan Giling (+25% a level, ×2 at the milestones) raise what a sack brings, as Pupuk does for padi. Prices from
 // the simulation of 20 Dec 2026 (see NEXT_STEPS.md): steeper than Pupuk, so the game is about as fast as before up to
 // Farm Lv8 and beras ends up level with eggs, not far above them. On screen the mill turns out up to PLANT_PHYS sacks
-// a second; a sack holds 2q padi (`q` of the building level: 4 padi in the Gubuk, 6 from the Rumah Giling (owner, 20 Dec
-// 2026: so the first upgrade also mills more), 10 in the factory) and
+// a second; a sack holds 2q padi (`q` of the building level: 2 padi in the Gubuk and the Rumah Giling, 4 from the Kincir Air, 6 in the factory) and
 // brings q× the value: the same money per padi, so the mill keeps up with more padi without flooding the shelf.
 // Before 20 Dec 2026 (owner: "beras cukup pelan") q came from the field's size, so a sack held 8-10 padi and few came out.
 // ref = Kecepatan Giling level at which the building has grown to full size; spin = rad/s of its Spin node
 // 27 Dec 2026 (owner: "waktu pertama kali dibuka kecepatannya pelan sekali", he could not keep up with the orders; also for cheese and cake): the field made 29 padi a second
-// and the new mill took 6, with a pallet of 16 sacks for a bag of 65. Now q starts at 2, there is room for 48 and more, the machines make PLANT_PHYS a second and their
-// speed upgrade really makes them faster (before: only dearer goods), and buyers ask for what the plant can make (Shelf.maxWant).
-const PLANT_PHYS = (lvl) => Math.min(6, 4 * (1 + 0.05 * lvl));
+// and the new mill took 6, with a pallet of 16 sacks for a bag of 65. Now there is room for 48 and more, the machines make PLANT_PHYS a second and their
+// speed upgrade really makes them faster (before: only dearer goods), and buyers ask for what the plant can make (Shelf.maxWant). Later that day, from his screenshots
+// (Farm Lv5, Rumah Giling, "masih numpuk pembelinya"): the mill stood still 78% of the time, three Pegawai Sawah brought 6 of 27 padi and a sack took 6 of them. So a
+// sack takes 2 again up to the Rumah Giling, Pegawai Sawah cut plots next to theirs too (FIELD_MORE) and Pegawai Giling carry four times as much and walk faster.
+const PLANT_PHYS = (lvl) => Math.min(7, 5 * (1 + 0.05 * lvl));
 const MILL_RATIO = 2;
 const MILL_TIERS = [
-  { name: 'Gubuk Giling', speed: 1, q: 2, hopper: 60, pallet: 48, farm: 5, ref: 3, spin: 2.4 },
-  { name: 'Rumah Giling', speed: 1.2, q: 3, hopper: 90, pallet: 64, farm: 5, ref: 6, spin: 2.0 },
-  { name: 'Kincir Air', speed: 1.4, q: 3, hopper: 120, pallet: 80, farm: 6, ref: 10, spin: 1.3 },
-  { name: 'Kincir Angin', speed: 1.6, q: 4, hopper: 160, pallet: 100, farm: 7, ref: 15, spin: 1.1 },
-  { name: 'Pabrik Beras', speed: 1.8, q: 5, hopper: 220, pallet: 120, farm: 8, ref: 22, spin: 6.0 },
+  { name: 'Gubuk Giling', speed: 1, q: 1, hopper: 60, pallet: 48, farm: 5, ref: 3, spin: 2.4 },
+  { name: 'Rumah Giling', speed: 1.2, q: 1, hopper: 90, pallet: 64, farm: 5, ref: 6, spin: 2.0 },
+  { name: 'Kincir Air', speed: 1.4, q: 2, hopper: 120, pallet: 80, farm: 6, ref: 10, spin: 1.3 },
+  { name: 'Kincir Angin', speed: 1.6, q: 2, hopper: 160, pallet: 100, farm: 7, ref: 15, spin: 1.1 },
+  { name: 'Pabrik Beras', speed: 1.8, q: 3, hopper: 220, pallet: 120, farm: 8, ref: 22, spin: 6.0 },
 ];
 const MILL_UP = (z) => ({ x: -15.8, z, w: 2.2, d: 1.7 }); // the mill's upgrade pads, in a row south of the pallet
 // Cheese factory (pabrik keju, ChatGPT task 16, owner 20 Dec 2026): on the grass north of the pasture, opens at Farm Lv6.
@@ -269,7 +270,7 @@ const WUP = {
   field: [60, 400, 1500, 3000, 6000, 2e4, 8e4, 3e5, 1.5e6, 3e6, 6e6, 1.5e7, 3e7, 6e7, 1.5e8, 4e8, 1e9, 2e9],
   coop: [300, 1200, 5000, 1.5e4, 4e4, 2e5, 6e5, 1.5e6, 4e6, 8e6, 1.5e7, 3e7, 6e7, 1.2e8, 2.5e8, 7e8, 1.5e9, 3e9],
   cow: [500, 2000, 1.5e4, 5e4, 1.5e5, 6e5, 1.5e6, 2.5e6, 6e6, 1.2e7, 2e7, 5e7, 1.2e8, 2e8, 3.5e8, 1e9, 2e9, 3.5e9],
-  mill: [2000, 3e4, 5e5, 1e6, 1.5e6, 2.5e6, 4e6, 6e6, 1e7, 2e7, 4e7, 8e7, 1.2e8, 2e8, 3.5e8, 1e9, 2e9, 5e9],
+  mill: [2000, 2e4, 1.5e5, 4e5, 9e5, 2e6, 4e6, 6e6, 1e7, 2e7, 4e7, 8e7, 1.2e8, 2e8, 3.5e8, 1e9, 2e9, 5e9],
   truck: [3000, 4e4, 7e5, 1.5e6, 2e6, 4e6, 6e6, 1e7, 2e7, 3e7, 6e7, 8e7, 1.2e8, 2.5e8, 5e8, 1.2e9, 2.5e9, 6e9],
   creamery: [4e4, 5e5, 3e6, 4e6, 5e6, 6e6, 1.2e7, 2e7, 3e7, 6e7, 1.2e8, 2.5e8, 4e8, 6e8, 1e9, 2.5e9, 7e9, 1.2e10],
   bakery: [3.5e5, 1.5e6, 8e6, 1e7, 1.2e7, 2e7, 3e7, 4e7, 8e7, 1.5e8, 2.5e8, 4e8, 8e8, 1e9, 1.5e9, 5e9, 1.2e10, 2e10],
@@ -331,7 +332,7 @@ const DEFS = [
   { id: 'mill', name: 'Penggilingan', icon: '🏭', price: 8000, req: ['worker_field'], farm: 5, x: MILL.x, z: -0.1, w: 2.6, d: 2.2, toast: 'Penggilingan dibuka! Beras dijual di Toko Olahan 🍚' },
   // prices lowered 20 Dec 2026 (owner asked if they were too dear; Pabrik Beras at 1,5e8 took ±80 min to pay back)
   { id: 'mill_lv', name: 'Penggilingan', icon: '🏠', prices: [3e4, 3e5, 2.5e6, 2e7], plantTier: 'mill', req: ['mill'], farm: 5, ...MILL_UP(6.8) },
-  { id: 'mill_spd', name: 'Kecepatan Giling', icon: '⚡', first: 3000, base: 1e4, growth: 2.3, inf: true, prod: 'beras', req: ['mill'], farm: 5, ...MILL_UP(8.9), toast: 'Penggilingan makin cepat! ⚡' },
+  { id: 'mill_spd', name: 'Kecepatan Giling', icon: '⚡', first: 3000, base: 1e4, growth: 2.1, inf: true, prod: 'beras', req: ['mill'], farm: 5, ...MILL_UP(8.9), toast: 'Penggilingan makin cepat! ⚡' },
   { id: 'worker_mill', name: 'Pegawai Giling', icon: '👨‍🌾', price: 3000, req: ['mill'], farm: 5, ...MILL_UP(11.0), toast: 'Pegawai giling mulai kerja! Beras diantar ke toko 🍚' },
   // named "… Giling" (owner, 20 Dec 2026): they stand near the Pegawai Sawah pads, which had the same names
   workerUpgrade('mill', 'giling', WUP.mill, [MILL_UP(0).x, 13.1], 5, ' Giling'),
@@ -3181,8 +3182,10 @@ class Shelf {
     const plant = plantList().find((m) => m.cfg.item === this.item);
     if (!plant) return n;
     const k = Math.max(1, Math.round(n / PRODUCERS[this.item]().q)); // a sack / wheel holding q items' worth counts as q
-    // no more than it makes in 5 s (small orders while it is new, bigger ones as it gets going), unless the rack is full of them
-    return this.table.count >= 4 * k ? k : Math.min(k, Math.max(2, Math.round(plant.flow * 5)));
+    // 1-2 while the plant is new, as at a padi table of level 1; more with its level and its speed upgrade (owner, 27 Dec 2026), but no more than it
+    // makes in 5 s. A rack that is full of them sells as much as any other.
+    const some = 2 + plant.tier + Math.floor(levelOf(plant.cfg.spd) / 3);
+    return this.table.count >= 4 * k ? k : randInt(1, Math.min(k, some, Math.max(2, Math.round(plant.flow * 5))));
   }
 }
 // A stall: the player (or a worker) fills it from the front (+z, pad TARUH), buyers take from the back (-z), up to three
@@ -4204,7 +4207,7 @@ const WORKER_JOBS = {
   cow: { type: 'milk', who: 'Pegawai_Sapi', color: 0x8e6bd6, start: new V3(8.4, 0, 2.4), get via() { return COW_TO_SHELF[farmStage]; }, pace: 1.35 },
   // the mill's worker carries sacks from the pallet to the Toko Olahan (Pegawai Sawah's model for now, owner 20 Dec 2026)
   // Pegawai Giling: the same model in blue (look `job`, 20 Dec 2026), so it is not taken for a Pegawai Sawah
-  mill: { type: 'beras', stall: 'rice', who: 'Pegawai_Sawah', look: { job: '#3f8ed8' }, color: 0x3f8ed8, start: new V3(-14.2, 0, 4.6), via: [new V3(-13.6, 0, 3.6), new V3(-12.4, 0, -1.6)] },
+  mill: { type: 'beras', stall: 'rice', who: 'Pegawai_Sawah', look: { job: '#3f8ed8' }, color: 0x3f8ed8, start: new V3(-14.2, 0, 4.6), via: [new V3(-13.6, 0, 3.6), new V3(-12.4, 0, -1.6)], pace: 1.35, load: 4 },
   // Pegawai Truk: the same model in teal, see TruckWorker
   truck: { who: 'Pegawai_Sawah', look: { job: '#17a398' }, color: 0x17a398, start: new V3(6.6, 0, -6.4), via: [] },
   // Pegawai Keju: the same model in yellow, from the cheese pallet to the Toko Olahan, past the ends of the checkout queues.
@@ -4264,6 +4267,7 @@ function flightLine(from, mids, to, side) {
 }
 // where lanes still cross (cake and padi above the field, eggs and the truck's) they make room for each other: who comes too
 // close to another one at the same height goes round it a little; one that hovers at its place stays there
+const FIELD_MORE = [0, 1, 2, 2, 2, 2, 0]; // per form of Pegawai Sawah: how many ripe plots right next to the one they stand at they take along (27 Dec 2026; the UFO has UFO_REACH)
 const UFO_REACH = 1.5; // m around the plot it is over (the plots are 1 m apart: up to 8 more)
 const APART = { room: 1.5, tall: 1.45, ahead: 0.35 };
 function spreadDrones(dt) {
@@ -4589,6 +4593,8 @@ class Worker {
           if (Math.hypot(this.target.x - this.pos.x, this.target.z - this.pos.z) < 0.45) {
             const at = this.target;
             harvest(at, this.stack); this.target = null;
+            let more = FIELD_MORE[this.form] || 0;
+            if (more) for (const p of plots) if (more && this.stack.space > 0 && p.ripe && !p.reserved && Math.hypot(p.x - at.x, p.z - at.z) < 1.1) { harvest(p, this.stack); more--; }
             // the UFO's light reaches the plots around it too
             if (this.beam) for (const p of plots) if (this.stack.space > 0 && p.ripe && !p.reserved && Math.hypot(p.x - at.x, p.z - at.z) < UFO_REACH) harvest(p, this.stack);
           }

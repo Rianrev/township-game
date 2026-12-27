@@ -32,7 +32,7 @@ const { chromium } = require('playwright');
       }
       if (FAR[kind] && !fly && lv('farm') >= 5) v *= 1.35;
       const way = WAY8[lv('farm') - 7]?.[kind] || WAY[kind]; // the pens far away at Farm Lv8 / Lv9 (measured on foot, 26 Dec 2026)
-      return n * c / (way * (fly ? 0.8 : 1) / v + (kind === 'field' ? c * (1.3 / v + 0.1) : 0.22 * c / Math.ceil(c / 25)) + 0.8);
+      return n * c / (way * (fly ? 0.8 : 1) / v + (kind === 'field' ? c * (1.3 / v + 0.1) / (1 + ([0, 1, 2, 2, 2, 2][Math.floor(lv('wup_field') / 3)] || 0) * 0.8) : 0.22 * c / Math.ceil(c / 25)) + 0.8);
     };
     const income = (player = true) => {
       let hand = player ? (lv('worker_field') ? 0.5 : 0.85) * BAG[lv('bag')] / (16 / WALK[lv('shoes')] + 3) : 0, sum = 0; // the player carries what is worth most first
