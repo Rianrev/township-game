@@ -1,0 +1,7160 @@
+{
+  "versi": 1,
+  "lv1": [
+    {
+      "model": "garden_bed",
+      "x": -6.72,
+      "z": -9.57,
+      "rotasi": 0.0,
+      "skala": 1.06,
+      "area": "Kebun Bibit"
+    },
+    {
+      "model": "garden_bed",
+      "x": -6.72,
+      "z": -8.33,
+      "rotasi": 0.0,
+      "skala": 1.06,
+      "area": "Kebun Bibit"
+    },
+    {
+      "model": "scarecrow",
+      "x": -5.72,
+      "z": -6.97,
+      "rotasi": -20.0,
+      "skala": 0.9,
+      "area": "Kebun Bibit"
+    },
+    {
+      "model": "garden_fence",
+      "x": -7.04,
+      "z": -7.55,
+      "rotasi": 0.0,
+      "skala": 0.93,
+      "area": "Kebun Bibit"
+    },
+    {
+      "model": "flowers",
+      "x": -7.54,
+      "z": -7.15,
+      "rotasi": 0.0,
+      "skala": 1.24,
+      "area": "Kebun Bibit"
+    },
+    {
+      "model": "stepping_stones",
+      "x": -6.96,
+      "z": -6.04,
+      "rotasi": -6.0,
+      "skala": 0.97,
+      "area": "Kebun Bibit"
+    },
+    {
+      "model": "bicycle",
+      "x": -6.49,
+      "z": -3.65,
+      "rotasi": -12.0,
+      "skala": 1.1,
+      "area": "Kebun Bibit"
+    },
+    {
+      "model": "bush_2",
+      "x": -7.56,
+      "z": -4.53,
+      "rotasi": 0.0,
+      "skala": 0.98,
+      "area": "Kebun Bibit"
+    },
+    {
+      "model": "flowers",
+      "x": -6.78,
+      "z": -4.98,
+      "rotasi": 0.0,
+      "skala": 1.24,
+      "area": "Kebun Bibit"
+    },
+    {
+      "model": "tree_3",
+      "x": 0.28,
+      "z": 4.85,
+      "rotasi": -25.0,
+      "skala": 0.965,
+      "area": "Sudut Panen"
+    },
+    {
+      "model": "fruit_crates",
+      "x": -0.88,
+      "z": 4.64,
+      "rotasi": 9.0,
+      "skala": 1.06,
+      "area": "Sudut Panen"
+    },
+    {
+      "model": "cart",
+      "x": -0.34,
+      "z": 5.97,
+      "rotasi": -12.0,
+      "skala": 1.08,
+      "area": "Sudut Panen"
+    },
+    {
+      "model": "garden_fence",
+      "x": 0.29,
+      "z": 7.09,
+      "rotasi": 0.0,
+      "skala": 1.11,
+      "area": "Sudut Panen"
+    },
+    {
+      "model": "hay",
+      "x": -2.02,
+      "z": 6.57,
+      "rotasi": 15.0,
+      "skala": 0.99,
+      "area": "Sudut Panen"
+    },
+    {
+      "model": "flowers",
+      "x": -1.56,
+      "z": 5.52,
+      "rotasi": 0.0,
+      "skala": 1.24,
+      "area": "Sudut Panen"
+    },
+    {
+      "model": "bush_2",
+      "x": 1.04,
+      "z": 5.68,
+      "rotasi": 0.0,
+      "skala": 0.95,
+      "area": "Sudut Panen"
+    },
+    {
+      "model": "tuft",
+      "x": -0.3,
+      "z": 3.76,
+      "rotasi": 12.0,
+      "skala": 1.1,
+      "area": "Sudut Panen"
+    },
+    {
+      "model": "flower_bed",
+      "x": -10.03,
+      "z": 4.54,
+      "rotasi": 90.0,
+      "skala": 1.11,
+      "area": "Bunga Pematang"
+    },
+    {
+      "model": "garden_fence",
+      "x": -10.67,
+      "z": 4.55,
+      "rotasi": 90.0,
+      "skala": 1.16,
+      "area": "Bunga Pematang"
+    },
+    {
+      "model": "bush_2",
+      "x": -9.86,
+      "z": 6.4,
+      "rotasi": -10.0,
+      "skala": 1.05,
+      "area": "Bunga Pematang"
+    },
+    {
+      "model": "flowers",
+      "x": -9.06,
+      "z": 5.79,
+      "rotasi": 0.0,
+      "skala": 1.24,
+      "area": "Bunga Pematang"
+    },
+    {
+      "model": "tuft",
+      "x": -10.22,
+      "z": 3.06,
+      "rotasi": 6.0,
+      "skala": 1.09,
+      "area": "Bunga Pematang"
+    },
+    {
+      "model": "planter",
+      "x": 1.1,
+      "z": -7.97,
+      "rotasi": 0.0,
+      "skala": 0.99,
+      "area": "Tepi Kasir"
+    },
+    {
+      "model": "flowers",
+      "x": 1.28,
+      "z": -7.28,
+      "rotasi": -22.0,
+      "skala": 1.18,
+      "area": "Tepi Kasir"
+    },
+    {
+      "model": "planter",
+      "x": 1.08,
+      "z": -4.07,
+      "rotasi": 0.0,
+      "skala": 0.99,
+      "area": "Tepi Kasir"
+    },
+    {
+      "model": "flowers",
+      "x": 1.31,
+      "z": -4.77,
+      "rotasi": 0.0,
+      "skala": 1.15,
+      "area": "Tepi Kasir"
+    }
+  ],
+  "lv2": [
+    {
+      "model": "garden_bed",
+      "x": -6.72,
+      "z": -9.57,
+      "rotasi": 0.0,
+      "skala": 1.06,
+      "area": "Kebun Bibit"
+    },
+    {
+      "model": "garden_bed",
+      "x": -6.72,
+      "z": -8.33,
+      "rotasi": 0.0,
+      "skala": 1.06,
+      "area": "Kebun Bibit"
+    },
+    {
+      "model": "scarecrow",
+      "x": -5.72,
+      "z": -6.97,
+      "rotasi": -20.0,
+      "skala": 0.9,
+      "area": "Kebun Bibit"
+    },
+    {
+      "model": "garden_fence",
+      "x": -7.04,
+      "z": -7.55,
+      "rotasi": 0.0,
+      "skala": 0.93,
+      "area": "Kebun Bibit"
+    },
+    {
+      "model": "flowers",
+      "x": -7.54,
+      "z": -7.15,
+      "rotasi": 0.0,
+      "skala": 1.24,
+      "area": "Kebun Bibit"
+    },
+    {
+      "model": "stepping_stones",
+      "x": -6.96,
+      "z": -6.04,
+      "rotasi": -6.0,
+      "skala": 0.97,
+      "area": "Kebun Bibit"
+    },
+    {
+      "model": "bicycle",
+      "x": -6.49,
+      "z": -3.65,
+      "rotasi": -12.0,
+      "skala": 1.1,
+      "area": "Kebun Bibit"
+    },
+    {
+      "model": "bush_2",
+      "x": -7.56,
+      "z": -4.53,
+      "rotasi": 0.0,
+      "skala": 0.98,
+      "area": "Kebun Bibit"
+    },
+    {
+      "model": "flowers",
+      "x": -6.78,
+      "z": -4.98,
+      "rotasi": 0.0,
+      "skala": 1.24,
+      "area": "Kebun Bibit"
+    },
+    {
+      "model": "tree_3",
+      "x": 2.0,
+      "z": -7.78,
+      "rotasi": 12.0,
+      "skala": 1.14,
+      "area": "Kebun Jeruk"
+    },
+    {
+      "model": "fruit_crates",
+      "x": 1.41,
+      "z": -6.52,
+      "rotasi": 6.0,
+      "skala": 0.98,
+      "area": "Kebun Jeruk"
+    },
+    {
+      "model": "bush_2",
+      "x": 2.67,
+      "z": -6.37,
+      "rotasi": 0.0,
+      "skala": 0.92,
+      "area": "Kebun Jeruk"
+    },
+    {
+      "model": "flowers",
+      "x": 2.27,
+      "z": -5.6,
+      "rotasi": 3.0,
+      "skala": 1.27,
+      "area": "Kebun Jeruk"
+    },
+    {
+      "model": "flower_bed",
+      "x": 1.9,
+      "z": -4.49,
+      "rotasi": 0.0,
+      "skala": 1.08,
+      "area": "Kebun Jeruk"
+    },
+    {
+      "model": "garden_fence",
+      "x": 1.9,
+      "z": -3.67,
+      "rotasi": 0.0,
+      "skala": 1.12,
+      "area": "Kebun Jeruk"
+    },
+    {
+      "model": "tuft",
+      "x": 1.15,
+      "z": -8.55,
+      "rotasi": 0.0,
+      "skala": 1.0,
+      "area": "Kebun Jeruk"
+    },
+    {
+      "model": "garden_arch",
+      "x": -1.44,
+      "z": 4.7,
+      "rotasi": 0.0,
+      "skala": 1.2,
+      "area": "Gapura Mekar"
+    },
+    {
+      "model": "tree_3",
+      "x": 1.92,
+      "z": 4.97,
+      "rotasi": 41.0,
+      "skala": 0.99,
+      "area": "Gapura Mekar"
+    },
+    {
+      "model": "bush_2",
+      "x": 1.1,
+      "z": 5.2,
+      "rotasi": -3.0,
+      "skala": 0.82,
+      "area": "Gapura Mekar"
+    },
+    {
+      "model": "planter",
+      "x": -3.07,
+      "z": 4.71,
+      "rotasi": 5.0,
+      "skala": 1.08,
+      "area": "Gapura Mekar"
+    },
+    {
+      "model": "flowers",
+      "x": -3.45,
+      "z": 5.3,
+      "rotasi": 11.0,
+      "skala": 1.3,
+      "area": "Gapura Mekar"
+    },
+    {
+      "model": "stepping_stones",
+      "x": -1.36,
+      "z": 5.97,
+      "rotasi": 94.0,
+      "skala": 0.8,
+      "area": "Gapura Mekar"
+    },
+    {
+      "model": "flower_round",
+      "x": -0.72,
+      "z": 8.07,
+      "rotasi": 0.0,
+      "skala": 0.99,
+      "area": "Gapura Mekar"
+    },
+    {
+      "model": "bench",
+      "x": 2.07,
+      "z": 7.33,
+      "rotasi": -76.0,
+      "skala": 1.17,
+      "area": "Gapura Mekar"
+    },
+    {
+      "model": "planter",
+      "x": 2.12,
+      "z": 8.5,
+      "rotasi": 0.0,
+      "skala": 1.03,
+      "area": "Gapura Mekar"
+    },
+    {
+      "model": "flower_bed",
+      "x": -3.05,
+      "z": 7.6,
+      "rotasi": 90.0,
+      "skala": 1.03,
+      "area": "Gapura Mekar"
+    },
+    {
+      "model": "garden_fence",
+      "x": -3.74,
+      "z": 7.6,
+      "rotasi": 90.0,
+      "skala": 1.12,
+      "area": "Gapura Mekar"
+    },
+    {
+      "model": "bush_2",
+      "x": 2.55,
+      "z": 5.87,
+      "rotasi": -10.0,
+      "skala": 0.9,
+      "area": "Gapura Mekar"
+    },
+    {
+      "model": "flowers",
+      "x": 1.35,
+      "z": 6.06,
+      "rotasi": 0.0,
+      "skala": 1.27,
+      "area": "Gapura Mekar"
+    },
+    {
+      "model": "flower_bed",
+      "x": 0.83,
+      "z": 9.52,
+      "rotasi": 0.0,
+      "skala": 0.99,
+      "area": "Gapura Mekar"
+    },
+    {
+      "model": "garden_fence",
+      "x": 0.8,
+      "z": 10.27,
+      "rotasi": 0.0,
+      "skala": 1.05,
+      "area": "Gapura Mekar"
+    },
+    {
+      "model": "tree_5",
+      "x": 2.28,
+      "z": 9.61,
+      "rotasi": 17.0,
+      "skala": 0.81,
+      "area": "Gapura Mekar"
+    },
+    {
+      "model": "flowers",
+      "x": -1.13,
+      "z": 9.53,
+      "rotasi": 0.0,
+      "skala": 1.24,
+      "area": "Gapura Mekar"
+    },
+    {
+      "model": "cart",
+      "x": -3.48,
+      "z": 9.83,
+      "rotasi": -10.0,
+      "skala": 1.04,
+      "area": "Gerobak Panen"
+    },
+    {
+      "model": "hay",
+      "x": -4.97,
+      "z": 9.91,
+      "rotasi": -12.0,
+      "skala": 0.97,
+      "area": "Gerobak Panen"
+    },
+    {
+      "model": "fruit_crates",
+      "x": -2.0,
+      "z": 9.91,
+      "rotasi": 0.0,
+      "skala": 0.92,
+      "area": "Gerobak Panen"
+    },
+    {
+      "model": "garden_fence",
+      "x": -7.23,
+      "z": 10.18,
+      "rotasi": 0.0,
+      "skala": 1.16,
+      "area": "Gerobak Panen"
+    },
+    {
+      "model": "flowers",
+      "x": -6.51,
+      "z": 9.67,
+      "rotasi": 11.0,
+      "skala": 1.25,
+      "area": "Gerobak Panen"
+    },
+    {
+      "model": "flowers",
+      "x": -8.09,
+      "z": 9.72,
+      "rotasi": 0.0,
+      "skala": 1.24,
+      "area": "Gerobak Panen"
+    },
+    {
+      "model": "bush_2",
+      "x": -8.94,
+      "z": 9.89,
+      "rotasi": 0.0,
+      "skala": 1.06,
+      "area": "Gerobak Panen"
+    }
+  ],
+  "lv3": [
+    {
+      "model": "tree_3",
+      "x": 6.61,
+      "z": -8.63,
+      "rotasi": 10.0,
+      "skala": 1.08,
+      "area": "Tepi Kasir"
+    },
+    {
+      "model": "tree_3",
+      "x": 7.57,
+      "z": -6.49,
+      "rotasi": 28.0,
+      "skala": 0.92,
+      "area": "Tepi Kasir"
+    },
+    {
+      "model": "fruit_crates",
+      "x": 6.16,
+      "z": -6.61,
+      "rotasi": 9.0,
+      "skala": 1,
+      "area": "Tepi Kasir"
+    },
+    {
+      "model": "cart",
+      "x": 6.53,
+      "z": -4.83,
+      "rotasi": -18.0,
+      "skala": 1,
+      "area": "Tepi Kasir"
+    },
+    {
+      "model": "garden_fence",
+      "x": 7.24,
+      "z": -3.7,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Tepi Kasir"
+    },
+    {
+      "model": "bush_2",
+      "x": 7.62,
+      "z": -9.47,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Tepi Kasir"
+    },
+    {
+      "model": "flowers",
+      "x": 7.97,
+      "z": -4.3,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Tepi Kasir"
+    },
+    {
+      "model": "tuft",
+      "x": 5.92,
+      "z": -7.66,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Tepi Kasir"
+    },
+    {
+      "model": "cart",
+      "x": -5.93,
+      "z": 10.54,
+      "rotasi": -9.0,
+      "skala": 1.13,
+      "area": "Serambi Panen"
+    },
+    {
+      "model": "hay",
+      "x": -7.74,
+      "z": 10.5,
+      "rotasi": 8.0,
+      "skala": 1,
+      "area": "Serambi Panen"
+    },
+    {
+      "model": "garden_fence",
+      "x": -5.92,
+      "z": 11.62,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Serambi Panen"
+    },
+    {
+      "model": "bicycle",
+      "x": -8.98,
+      "z": 11.41,
+      "rotasi": 4.0,
+      "skala": 0.92,
+      "area": "Serambi Panen"
+    },
+    {
+      "model": "flowers",
+      "x": -7.41,
+      "z": 11.68,
+      "rotasi": 0.0,
+      "skala": 1.27,
+      "area": "Serambi Panen"
+    },
+    {
+      "model": "well",
+      "x": 5.36,
+      "z": 6.81,
+      "rotasi": 0.0,
+      "skala": 1.11,
+      "area": "Pelataran Sumur"
+    },
+    {
+      "model": "flower_bed",
+      "x": 5.18,
+      "z": 4.06,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Pelataran Sumur"
+    },
+    {
+      "model": "bench",
+      "x": 6.99,
+      "z": 7.45,
+      "rotasi": -70.0,
+      "skala": 0.97,
+      "area": "Pelataran Sumur"
+    },
+    {
+      "model": "stepping_stones",
+      "x": 5.32,
+      "z": 8.52,
+      "rotasi": 88.0,
+      "skala": 0.91,
+      "area": "Pelataran Sumur"
+    },
+    {
+      "model": "hedge",
+      "x": 4.11,
+      "z": 5.98,
+      "rotasi": 90.0,
+      "skala": 0.86,
+      "area": "Pelataran Sumur"
+    },
+    {
+      "model": "planter",
+      "x": 6.42,
+      "z": 6.14,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Pelataran Sumur"
+    },
+    {
+      "model": "flowers",
+      "x": 4.33,
+      "z": 7.69,
+      "rotasi": 0.0,
+      "skala": 1.24,
+      "area": "Pelataran Sumur"
+    },
+    {
+      "model": "lamp_post",
+      "x": 6.72,
+      "z": 4.75,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Pelataran Sumur"
+    },
+    {
+      "model": "garden_fence",
+      "x": 0.09,
+      "z": 9.61,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Tepi Kandang"
+    },
+    {
+      "model": "garden_fence",
+      "x": 2.13,
+      "z": 9.61,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Tepi Kandang"
+    },
+    {
+      "model": "planter",
+      "x": 3.31,
+      "z": 9.12,
+      "rotasi": 0.0,
+      "skala": 0.95,
+      "area": "Tepi Kandang"
+    },
+    {
+      "model": "cart",
+      "x": -12.53,
+      "z": 10.5,
+      "rotasi": 5.0,
+      "skala": 1.04,
+      "area": "Kebun Dapur"
+    },
+    {
+      "model": "garden_bed",
+      "x": -12.46,
+      "z": 11.86,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Kebun Dapur"
+    },
+    {
+      "model": "garden_bed",
+      "x": -12.46,
+      "z": 13.04,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Kebun Dapur"
+    },
+    {
+      "model": "garden_bed",
+      "x": -10.12,
+      "z": 13.04,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Kebun Dapur"
+    },
+    {
+      "model": "scarecrow",
+      "x": -10.61,
+      "z": 10.48,
+      "rotasi": -8.0,
+      "skala": 1,
+      "area": "Kebun Dapur"
+    },
+    {
+      "model": "planter",
+      "x": -11.13,
+      "z": 11.16,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Kebun Dapur"
+    },
+    {
+      "model": "garden_fence",
+      "x": -9.36,
+      "z": 12.27,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Kebun Dapur"
+    },
+    {
+      "model": "bush_1",
+      "x": -8.13,
+      "z": 13.1,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Kebun Dapur"
+    },
+    {
+      "model": "flowers",
+      "x": -13.22,
+      "z": 9.68,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Kebun Dapur"
+    },
+    {
+      "model": "tree_2",
+      "x": 7.25,
+      "z": 10.11,
+      "rotasi": 49.0,
+      "skala": 1.07,
+      "area": "Kampung Madu"
+    },
+    {
+      "model": "beehives",
+      "x": 6.13,
+      "z": 11.26,
+      "rotasi": -10.0,
+      "skala": 1.05,
+      "area": "Kampung Madu"
+    },
+    {
+      "model": "flower_round",
+      "x": 7.47,
+      "z": 12.62,
+      "rotasi": 0.0,
+      "skala": 0.86,
+      "area": "Kampung Madu"
+    },
+    {
+      "model": "flower_bed",
+      "x": 4.99,
+      "z": 12.81,
+      "rotasi": 0.0,
+      "skala": 0.96,
+      "area": "Kampung Madu"
+    },
+    {
+      "model": "hedge",
+      "x": 2.72,
+      "z": 12.99,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Kampung Madu"
+    },
+    {
+      "model": "tuft",
+      "x": 6.08,
+      "z": 10.07,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Kampung Madu"
+    },
+    {
+      "model": "flowers",
+      "x": 7.89,
+      "z": 10.89,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Kampung Madu"
+    },
+    {
+      "model": "stone",
+      "x": 7.34,
+      "z": 11.24,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Kampung Madu"
+    },
+    {
+      "model": "hay",
+      "x": 0.02,
+      "z": 10.62,
+      "rotasi": -14.0,
+      "skala": 1.05,
+      "area": "Tepi Kandang"
+    },
+    {
+      "model": "hay",
+      "x": 1.19,
+      "z": 10.93,
+      "rotasi": 7.0,
+      "skala": 0.92,
+      "area": "Tepi Kandang"
+    },
+    {
+      "model": "flower_bed",
+      "x": 3.26,
+      "z": 10.88,
+      "rotasi": -7.0,
+      "skala": 0.93,
+      "area": "Tepi Kandang"
+    },
+    {
+      "model": "bush_2",
+      "x": -1.21,
+      "z": 10.08,
+      "rotasi": 0.0,
+      "skala": 0.83,
+      "area": "Tepi Kandang"
+    },
+    {
+      "model": "flowers",
+      "x": 1.97,
+      "z": 10.27,
+      "rotasi": 0.0,
+      "skala": 1.24,
+      "area": "Tepi Kandang"
+    },
+    {
+      "model": "bush_2",
+      "x": 4.32,
+      "z": 8.82,
+      "rotasi": 6.0,
+      "skala": 0.94,
+      "area": "Pelataran Sumur"
+    },
+    {
+      "model": "flowers",
+      "x": 4.56,
+      "z": 9.55,
+      "rotasi": 27.0,
+      "skala": 1.25,
+      "area": "Pelataran Sumur"
+    },
+    {
+      "model": "stepping_stones",
+      "x": -0.75,
+      "z": 12.41,
+      "rotasi": 10.0,
+      "skala": 0.93,
+      "area": "Tepi Kandang"
+    },
+    {
+      "model": "bicycle",
+      "x": 1.28,
+      "z": 12.29,
+      "rotasi": 11.0,
+      "skala": 0.98,
+      "area": "Tepi Kandang"
+    }
+  ],
+  "lv4": [
+    {
+      "model": "well",
+      "x": 5.36,
+      "z": 6.81,
+      "rotasi": 0.0,
+      "skala": 1.11,
+      "area": "Pelataran Sumur"
+    },
+    {
+      "model": "flower_bed",
+      "x": 5.18,
+      "z": 4.06,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Pelataran Sumur"
+    },
+    {
+      "model": "bench",
+      "x": 6.99,
+      "z": 7.45,
+      "rotasi": -70.0,
+      "skala": 0.97,
+      "area": "Pelataran Sumur"
+    },
+    {
+      "model": "stepping_stones",
+      "x": 5.32,
+      "z": 8.52,
+      "rotasi": 88.0,
+      "skala": 0.91,
+      "area": "Pelataran Sumur"
+    },
+    {
+      "model": "hedge",
+      "x": 4.11,
+      "z": 5.98,
+      "rotasi": 90.0,
+      "skala": 0.86,
+      "area": "Pelataran Sumur"
+    },
+    {
+      "model": "planter",
+      "x": 6.42,
+      "z": 6.14,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Pelataran Sumur"
+    },
+    {
+      "model": "flowers",
+      "x": 4.33,
+      "z": 7.69,
+      "rotasi": 0.0,
+      "skala": 1.24,
+      "area": "Pelataran Sumur"
+    },
+    {
+      "model": "lamp_post",
+      "x": 6.72,
+      "z": 4.75,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Pelataran Sumur"
+    },
+    {
+      "model": "garden_fence",
+      "x": 0.09,
+      "z": 9.61,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Tepi Kandang"
+    },
+    {
+      "model": "garden_fence",
+      "x": 2.13,
+      "z": 9.61,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Tepi Kandang"
+    },
+    {
+      "model": "planter",
+      "x": 3.31,
+      "z": 9.12,
+      "rotasi": 0.0,
+      "skala": 0.95,
+      "area": "Tepi Kandang"
+    },
+    {
+      "model": "tree_4",
+      "x": 13.98,
+      "z": -8.77,
+      "rotasi": -35.0,
+      "skala": 0.98,
+      "area": "Tepi Teratai"
+    },
+    {
+      "model": "tree_5",
+      "x": 15.69,
+      "z": -9.32,
+      "rotasi": 34.0,
+      "skala": 0.9,
+      "area": "Tepi Teratai"
+    },
+    {
+      "model": "pond",
+      "x": 15.27,
+      "z": -6.01,
+      "rotasi": -2.0,
+      "skala": 0.91,
+      "area": "Tepi Teratai"
+    },
+    {
+      "model": "stone",
+      "x": 12.83,
+      "z": -6.0,
+      "rotasi": 2.0,
+      "skala": 1.26,
+      "area": "Tepi Teratai"
+    },
+    {
+      "model": "bush_2",
+      "x": 12.45,
+      "z": -7.35,
+      "rotasi": 6.0,
+      "skala": 1.03,
+      "area": "Tepi Teratai"
+    },
+    {
+      "model": "stepping_stones",
+      "x": 18.47,
+      "z": -6.11,
+      "rotasi": 70.0,
+      "skala": 0.96,
+      "area": "Tepi Teratai"
+    },
+    {
+      "model": "banner_pole",
+      "x": 12.25,
+      "z": -9.5,
+      "rotasi": 22.0,
+      "skala": 1,
+      "area": "Tepi Teratai"
+    },
+    {
+      "model": "garden_fence",
+      "x": 13.83,
+      "z": -3.96,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Tepi Teratai"
+    },
+    {
+      "model": "garden_fence",
+      "x": 15.87,
+      "z": -3.96,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Tepi Teratai"
+    },
+    {
+      "model": "flower_bed",
+      "x": 14.62,
+      "z": -3.18,
+      "rotasi": 4.0,
+      "skala": 0.93,
+      "area": "Tepi Teratai"
+    },
+    {
+      "model": "flowers",
+      "x": 12.46,
+      "z": -4.45,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Tepi Teratai"
+    },
+    {
+      "model": "tree_1",
+      "x": 19.07,
+      "z": -9.0,
+      "rotasi": 0.0,
+      "skala": 0.98,
+      "area": "Tepi Teratai"
+    },
+    {
+      "model": "bench",
+      "x": 18.29,
+      "z": -7.8,
+      "rotasi": 7.0,
+      "skala": 1,
+      "area": "Tepi Teratai"
+    },
+    {
+      "model": "flower_round",
+      "x": 19.63,
+      "z": -4.05,
+      "rotasi": 0.0,
+      "skala": 0.95,
+      "area": "Tepi Teratai"
+    },
+    {
+      "model": "bush_1",
+      "x": 19.78,
+      "z": -7.41,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Tepi Teratai"
+    },
+    {
+      "model": "tree_3",
+      "x": 18.27,
+      "z": -1.24,
+      "rotasi": -3.0,
+      "skala": 1.08,
+      "area": "Kebun Jeruk"
+    },
+    {
+      "model": "tree_3",
+      "x": 19.38,
+      "z": 1.26,
+      "rotasi": 22.0,
+      "skala": 0.98,
+      "area": "Kebun Jeruk"
+    },
+    {
+      "model": "tree_3",
+      "x": 18.2,
+      "z": 4.04,
+      "rotasi": -9.0,
+      "skala": 1,
+      "area": "Kebun Jeruk"
+    },
+    {
+      "model": "garden_fence",
+      "x": 17.01,
+      "z": -0.89,
+      "rotasi": 90.0,
+      "skala": 1,
+      "area": "Kebun Jeruk"
+    },
+    {
+      "model": "fruit_crates",
+      "x": 18.15,
+      "z": 1.76,
+      "rotasi": 6.0,
+      "skala": 0.88,
+      "area": "Kebun Jeruk"
+    },
+    {
+      "model": "cart",
+      "x": 18.68,
+      "z": 6.27,
+      "rotasi": -7.0,
+      "skala": 1.11,
+      "area": "Kebun Jeruk"
+    },
+    {
+      "model": "garden_fence",
+      "x": 19.23,
+      "z": 7.28,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Kebun Jeruk"
+    },
+    {
+      "model": "bench",
+      "x": 2.49,
+      "z": 13.56,
+      "rotasi": 9.0,
+      "skala": 1,
+      "area": "Singgah Sawah"
+    },
+    {
+      "model": "tree_2",
+      "x": 4.49,
+      "z": 13.11,
+      "rotasi": 33.0,
+      "skala": 0.87,
+      "area": "Singgah Sawah"
+    },
+    {
+      "model": "bicycle",
+      "x": 3.05,
+      "z": 15.42,
+      "rotasi": -13.0,
+      "skala": 1.06,
+      "area": "Singgah Sawah"
+    },
+    {
+      "model": "garden_fence",
+      "x": 1.07,
+      "z": 15.91,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Singgah Sawah"
+    },
+    {
+      "model": "flowers",
+      "x": 1.36,
+      "z": 15.17,
+      "rotasi": 0.0,
+      "skala": 1.29,
+      "area": "Singgah Sawah"
+    },
+    {
+      "model": "stone",
+      "x": 4.09,
+      "z": 14.59,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Singgah Sawah"
+    },
+    {
+      "model": "flower_bed",
+      "x": -0.97,
+      "z": 15.73,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Singgah Sawah"
+    },
+    {
+      "model": "cart",
+      "x": -12.51,
+      "z": 13.45,
+      "rotasi": 9.0,
+      "skala": 1.06,
+      "area": "Kebun Dapur"
+    },
+    {
+      "model": "scarecrow",
+      "x": -10.95,
+      "z": 14.99,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Kebun Dapur"
+    },
+    {
+      "model": "garden_bed",
+      "x": -12.42,
+      "z": 15.81,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Kebun Dapur"
+    },
+    {
+      "model": "garden_bed",
+      "x": -9.84,
+      "z": 15.81,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Kebun Dapur"
+    },
+    {
+      "model": "garden_bed",
+      "x": -7.34,
+      "z": 15.81,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Kebun Dapur"
+    },
+    {
+      "model": "fruit_crates",
+      "x": -7.1,
+      "z": 13.64,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Kebun Dapur"
+    },
+    {
+      "model": "garden_fence",
+      "x": -4.96,
+      "z": 15.03,
+      "rotasi": 90.0,
+      "skala": 1,
+      "area": "Kebun Dapur"
+    },
+    {
+      "model": "flowers",
+      "x": -8.49,
+      "z": 15.11,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Kebun Dapur"
+    },
+    {
+      "model": "tuft",
+      "x": -6.43,
+      "z": 14.43,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Kebun Dapur"
+    },
+    {
+      "model": "tree_1",
+      "x": 10.92,
+      "z": 12.81,
+      "rotasi": 32.0,
+      "skala": 0.96,
+      "area": "Kampung Madu"
+    },
+    {
+      "model": "beehives",
+      "x": 8.12,
+      "z": 13.68,
+      "rotasi": 6.0,
+      "skala": 1.24,
+      "area": "Kampung Madu"
+    },
+    {
+      "model": "beehives",
+      "x": 10.67,
+      "z": 14.18,
+      "rotasi": -4.0,
+      "skala": 1,
+      "area": "Kampung Madu"
+    },
+    {
+      "model": "flower_round",
+      "x": 8.12,
+      "z": 15.42,
+      "rotasi": 0.0,
+      "skala": 1.1,
+      "area": "Kampung Madu"
+    },
+    {
+      "model": "flower_bed",
+      "x": 10.73,
+      "z": 15.64,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Kampung Madu"
+    },
+    {
+      "model": "hedge",
+      "x": 6.53,
+      "z": 14.32,
+      "rotasi": 90.0,
+      "skala": 1,
+      "area": "Kampung Madu"
+    },
+    {
+      "model": "flowers",
+      "x": 9.72,
+      "z": 13.77,
+      "rotasi": 0.0,
+      "skala": 1.26,
+      "area": "Kampung Madu"
+    },
+    {
+      "model": "tree_2",
+      "x": 19.28,
+      "z": 10.46,
+      "rotasi": 34.0,
+      "skala": 1.04,
+      "area": "Lumbung Jerami"
+    },
+    {
+      "model": "cart",
+      "x": 18.02,
+      "z": 12.36,
+      "rotasi": -8.0,
+      "skala": 1,
+      "area": "Lumbung Jerami"
+    },
+    {
+      "model": "hay",
+      "x": 17.81,
+      "z": 14.23,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Lumbung Jerami"
+    },
+    {
+      "model": "garden_fence",
+      "x": 18.21,
+      "z": 15.17,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Lumbung Jerami"
+    },
+    {
+      "model": "flower_bed",
+      "x": 15.75,
+      "z": 14.41,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Lumbung Jerami"
+    },
+    {
+      "model": "flowers",
+      "x": 16.01,
+      "z": 11.86,
+      "rotasi": 0.0,
+      "skala": 1.18,
+      "area": "Lumbung Jerami"
+    },
+    {
+      "model": "tuft",
+      "x": 19.71,
+      "z": 13.22,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Lumbung Jerami"
+    },
+    {
+      "model": "hay",
+      "x": 0.02,
+      "z": 10.62,
+      "rotasi": -14.0,
+      "skala": 1.05,
+      "area": "Tepi Kandang"
+    },
+    {
+      "model": "hay",
+      "x": 1.19,
+      "z": 10.93,
+      "rotasi": 7.0,
+      "skala": 0.92,
+      "area": "Tepi Kandang"
+    },
+    {
+      "model": "flower_bed",
+      "x": 3.26,
+      "z": 10.88,
+      "rotasi": -7.0,
+      "skala": 0.93,
+      "area": "Tepi Kandang"
+    },
+    {
+      "model": "bush_2",
+      "x": -1.21,
+      "z": 10.08,
+      "rotasi": 0.0,
+      "skala": 0.83,
+      "area": "Tepi Kandang"
+    },
+    {
+      "model": "flowers",
+      "x": 1.97,
+      "z": 10.27,
+      "rotasi": 0.0,
+      "skala": 1.24,
+      "area": "Tepi Kandang"
+    },
+    {
+      "model": "bush_2",
+      "x": 4.32,
+      "z": 8.82,
+      "rotasi": 6.0,
+      "skala": 0.94,
+      "area": "Pelataran Sumur"
+    },
+    {
+      "model": "flowers",
+      "x": 4.56,
+      "z": 9.55,
+      "rotasi": 27.0,
+      "skala": 1.25,
+      "area": "Pelataran Sumur"
+    },
+    {
+      "model": "hay",
+      "x": 13.16,
+      "z": 9.42,
+      "rotasi": -13.0,
+      "skala": 1.11,
+      "area": "Pakan Sapi"
+    },
+    {
+      "model": "hay",
+      "x": 14.44,
+      "z": 9.8,
+      "rotasi": 11.0,
+      "skala": 0.94,
+      "area": "Pakan Sapi"
+    },
+    {
+      "model": "garden_fence",
+      "x": 13.08,
+      "z": 10.65,
+      "rotasi": 0.0,
+      "skala": 1.0,
+      "area": "Pakan Sapi"
+    },
+    {
+      "model": "flower_bed",
+      "x": 10.8,
+      "z": 9.86,
+      "rotasi": 5.0,
+      "skala": 1.04,
+      "area": "Pakan Sapi"
+    },
+    {
+      "model": "bush_2",
+      "x": 15.47,
+      "z": 9.26,
+      "rotasi": 0.0,
+      "skala": 0.9,
+      "area": "Pakan Sapi"
+    }
+  ],
+  "lv5": [
+    {
+      "model": "well",
+      "x": 5.36,
+      "z": 6.81,
+      "rotasi": 0.0,
+      "skala": 1.11,
+      "area": "Pelataran Sumur"
+    },
+    {
+      "model": "flower_bed",
+      "x": 5.18,
+      "z": 4.06,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Pelataran Sumur"
+    },
+    {
+      "model": "bench",
+      "x": 6.99,
+      "z": 7.45,
+      "rotasi": -70.0,
+      "skala": 0.97,
+      "area": "Pelataran Sumur"
+    },
+    {
+      "model": "stepping_stones",
+      "x": 5.32,
+      "z": 8.52,
+      "rotasi": 88.0,
+      "skala": 0.91,
+      "area": "Pelataran Sumur"
+    },
+    {
+      "model": "hedge",
+      "x": 4.11,
+      "z": 5.98,
+      "rotasi": 90.0,
+      "skala": 0.86,
+      "area": "Pelataran Sumur"
+    },
+    {
+      "model": "planter",
+      "x": 6.42,
+      "z": 6.14,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Pelataran Sumur"
+    },
+    {
+      "model": "flowers",
+      "x": 4.33,
+      "z": 7.69,
+      "rotasi": 0.0,
+      "skala": 1.24,
+      "area": "Pelataran Sumur"
+    },
+    {
+      "model": "lamp_post",
+      "x": 6.72,
+      "z": 4.75,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Pelataran Sumur"
+    },
+    {
+      "model": "garden_fence",
+      "x": 0.09,
+      "z": 9.61,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Tepi Kandang"
+    },
+    {
+      "model": "garden_fence",
+      "x": 2.13,
+      "z": 9.61,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Tepi Kandang"
+    },
+    {
+      "model": "planter",
+      "x": 3.31,
+      "z": 9.12,
+      "rotasi": 0.0,
+      "skala": 0.95,
+      "area": "Tepi Kandang"
+    },
+    {
+      "model": "tree_4",
+      "x": 13.98,
+      "z": -8.77,
+      "rotasi": -35.0,
+      "skala": 0.98,
+      "area": "Saung Teratai"
+    },
+    {
+      "model": "tree_5",
+      "x": 15.69,
+      "z": -9.32,
+      "rotasi": 34.0,
+      "skala": 0.9,
+      "area": "Saung Teratai"
+    },
+    {
+      "model": "gazebo",
+      "x": 18.18,
+      "z": -9.12,
+      "rotasi": 0.0,
+      "skala": 1.04,
+      "area": "Saung Teratai"
+    },
+    {
+      "model": "tree_2",
+      "x": 20.57,
+      "z": -9.15,
+      "rotasi": 25.0,
+      "skala": 1.16,
+      "area": "Saung Teratai"
+    },
+    {
+      "model": "pond",
+      "x": 15.27,
+      "z": -6.01,
+      "rotasi": -2.0,
+      "skala": 0.91,
+      "area": "Saung Teratai"
+    },
+    {
+      "model": "stone",
+      "x": 12.83,
+      "z": -6.0,
+      "rotasi": 2.0,
+      "skala": 1.26,
+      "area": "Saung Teratai"
+    },
+    {
+      "model": "bush_2",
+      "x": 12.45,
+      "z": -7.35,
+      "rotasi": 6.0,
+      "skala": 1.03,
+      "area": "Saung Teratai"
+    },
+    {
+      "model": "stepping_stones",
+      "x": 18.47,
+      "z": -6.11,
+      "rotasi": 70.0,
+      "skala": 0.96,
+      "area": "Saung Teratai"
+    },
+    {
+      "model": "bench",
+      "x": 20.05,
+      "z": -6.4,
+      "rotasi": -34.0,
+      "skala": 1.0,
+      "area": "Saung Teratai"
+    },
+    {
+      "model": "flower_bed",
+      "x": 21.83,
+      "z": -6.8,
+      "rotasi": 62.0,
+      "skala": 0.94,
+      "area": "Saung Teratai"
+    },
+    {
+      "model": "flowers",
+      "x": 19.56,
+      "z": -5.43,
+      "rotasi": 0.0,
+      "skala": 1.3,
+      "area": "Saung Teratai"
+    },
+    {
+      "model": "banner_pole",
+      "x": 12.25,
+      "z": -9.5,
+      "rotasi": 22.0,
+      "skala": 1,
+      "area": "Saung Teratai"
+    },
+    {
+      "model": "garden_fence",
+      "x": 13.83,
+      "z": -3.96,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Saung Teratai"
+    },
+    {
+      "model": "garden_fence",
+      "x": 15.87,
+      "z": -3.96,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Saung Teratai"
+    },
+    {
+      "model": "flower_bed",
+      "x": 14.62,
+      "z": -3.18,
+      "rotasi": 4.0,
+      "skala": 0.93,
+      "area": "Saung Teratai"
+    },
+    {
+      "model": "flowers",
+      "x": 12.46,
+      "z": -4.45,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Saung Teratai"
+    },
+    {
+      "model": "tree_3",
+      "x": 18.27,
+      "z": -1.24,
+      "rotasi": -3.0,
+      "skala": 1.08,
+      "area": "Kebun Jeruk"
+    },
+    {
+      "model": "tree_3",
+      "x": 19.38,
+      "z": 1.26,
+      "rotasi": 22.0,
+      "skala": 0.98,
+      "area": "Kebun Jeruk"
+    },
+    {
+      "model": "tree_3",
+      "x": 18.2,
+      "z": 4.04,
+      "rotasi": -9.0,
+      "skala": 1,
+      "area": "Kebun Jeruk"
+    },
+    {
+      "model": "garden_fence",
+      "x": 17.01,
+      "z": -0.89,
+      "rotasi": 90.0,
+      "skala": 1,
+      "area": "Kebun Jeruk"
+    },
+    {
+      "model": "fruit_crates",
+      "x": 18.15,
+      "z": 1.76,
+      "rotasi": 6.0,
+      "skala": 0.88,
+      "area": "Kebun Jeruk"
+    },
+    {
+      "model": "cart",
+      "x": 18.68,
+      "z": 6.27,
+      "rotasi": -7.0,
+      "skala": 1.11,
+      "area": "Kebun Jeruk"
+    },
+    {
+      "model": "garden_fence",
+      "x": 19.23,
+      "z": 7.28,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Kebun Jeruk"
+    },
+    {
+      "model": "bench",
+      "x": 21.52,
+      "z": 5.72,
+      "rotasi": 8.0,
+      "skala": 1,
+      "area": "Kebun Jeruk"
+    },
+    {
+      "model": "bush_2",
+      "x": 21.65,
+      "z": -0.58,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Kebun Jeruk"
+    },
+    {
+      "model": "garden_fence",
+      "x": 22.69,
+      "z": 1.07,
+      "rotasi": 90.0,
+      "skala": 1,
+      "area": "Kebun Jeruk"
+    },
+    {
+      "model": "tree_1",
+      "x": -16.19,
+      "z": -9.26,
+      "rotasi": 75.0,
+      "skala": 1.1,
+      "area": "Serambi Toko"
+    },
+    {
+      "model": "tree_5",
+      "x": -15.49,
+      "z": -6.93,
+      "rotasi": 60.0,
+      "skala": 0.94,
+      "area": "Serambi Toko"
+    },
+    {
+      "model": "bicycle",
+      "x": -15.8,
+      "z": -5.18,
+      "rotasi": 7.0,
+      "skala": 1.13,
+      "area": "Serambi Toko"
+    },
+    {
+      "model": "bush_2",
+      "x": -14.7,
+      "z": -8.41,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Serambi Toko"
+    },
+    {
+      "model": "banner_pole",
+      "x": -14.88,
+      "z": -9.84,
+      "rotasi": 22.0,
+      "skala": 1,
+      "area": "Serambi Toko"
+    },
+    {
+      "model": "planter",
+      "x": -14.44,
+      "z": -5.01,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Serambi Toko"
+    },
+    {
+      "model": "garden_fence",
+      "x": -15.77,
+      "z": 16.02,
+      "rotasi": 90.0,
+      "skala": 1,
+      "area": "Kebun Dapur"
+    },
+    {
+      "model": "garden_fence",
+      "x": -15.77,
+      "z": 18.06,
+      "rotasi": 90.0,
+      "skala": 1,
+      "area": "Kebun Dapur"
+    },
+    {
+      "model": "bush_1",
+      "x": -14.99,
+      "z": 15.38,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Kebun Dapur"
+    },
+    {
+      "model": "scarecrow",
+      "x": -11.32,
+      "z": 15.14,
+      "rotasi": -7.0,
+      "skala": 1.12,
+      "area": "Kebun Dapur"
+    },
+    {
+      "model": "garden_bed",
+      "x": -14.03,
+      "z": 16.45,
+      "rotasi": 0.0,
+      "skala": 1.1,
+      "area": "Kebun Dapur"
+    },
+    {
+      "model": "garden_bed",
+      "x": -14.03,
+      "z": 17.9,
+      "rotasi": 0.0,
+      "skala": 1.1,
+      "area": "Kebun Dapur"
+    },
+    {
+      "model": "garden_bed",
+      "x": -11.47,
+      "z": 16.45,
+      "rotasi": 0.0,
+      "skala": 1.08,
+      "area": "Kebun Dapur"
+    },
+    {
+      "model": "garden_bed",
+      "x": -11.47,
+      "z": 17.9,
+      "rotasi": 0.0,
+      "skala": 1.08,
+      "area": "Kebun Dapur"
+    },
+    {
+      "model": "garden_bed",
+      "x": -7.56,
+      "z": 16.59,
+      "rotasi": -6.0,
+      "skala": 1.13,
+      "area": "Kebun Dapur"
+    },
+    {
+      "model": "garden_bed",
+      "x": -7.29,
+      "z": 18.17,
+      "rotasi": -10.0,
+      "skala": 1.16,
+      "area": "Kebun Dapur"
+    },
+    {
+      "model": "cart",
+      "x": -5.37,
+      "z": 15.57,
+      "rotasi": -19.0,
+      "skala": 1.19,
+      "area": "Kebun Dapur"
+    },
+    {
+      "model": "hedge",
+      "x": -5.43,
+      "z": 17.72,
+      "rotasi": 85.0,
+      "skala": 1,
+      "area": "Kebun Dapur"
+    },
+    {
+      "model": "hay",
+      "x": -13.59,
+      "z": 15.08,
+      "rotasi": 0.0,
+      "skala": 0.92,
+      "area": "Kebun Dapur"
+    },
+    {
+      "model": "tree_1",
+      "x": 10.92,
+      "z": 12.81,
+      "rotasi": 32.0,
+      "skala": 0.96,
+      "area": "Kampung Madu"
+    },
+    {
+      "model": "beehives",
+      "x": 8.12,
+      "z": 13.68,
+      "rotasi": 6.0,
+      "skala": 1.24,
+      "area": "Kampung Madu"
+    },
+    {
+      "model": "beehives",
+      "x": 10.67,
+      "z": 14.18,
+      "rotasi": -4.0,
+      "skala": 1,
+      "area": "Kampung Madu"
+    },
+    {
+      "model": "flower_round",
+      "x": 8.12,
+      "z": 15.42,
+      "rotasi": 0.0,
+      "skala": 1.1,
+      "area": "Kampung Madu"
+    },
+    {
+      "model": "flower_bed",
+      "x": 10.73,
+      "z": 15.64,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Kampung Madu"
+    },
+    {
+      "model": "hedge",
+      "x": 6.53,
+      "z": 14.32,
+      "rotasi": 90.0,
+      "skala": 1,
+      "area": "Kampung Madu"
+    },
+    {
+      "model": "flowers",
+      "x": 9.72,
+      "z": 13.77,
+      "rotasi": 0.0,
+      "skala": 1.26,
+      "area": "Kampung Madu"
+    },
+    {
+      "model": "tree_2",
+      "x": 21.87,
+      "z": 11.11,
+      "rotasi": 35.0,
+      "skala": 1,
+      "area": "Lumbung Jerami"
+    },
+    {
+      "model": "tree_3",
+      "x": 21.26,
+      "z": 14.04,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Lumbung Jerami"
+    },
+    {
+      "model": "cart",
+      "x": 18.02,
+      "z": 12.36,
+      "rotasi": -8.0,
+      "skala": 1,
+      "area": "Lumbung Jerami"
+    },
+    {
+      "model": "hay",
+      "x": 17.81,
+      "z": 14.23,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Lumbung Jerami"
+    },
+    {
+      "model": "garden_fence",
+      "x": 18.21,
+      "z": 15.17,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Lumbung Jerami"
+    },
+    {
+      "model": "flower_bed",
+      "x": 15.75,
+      "z": 14.41,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Lumbung Jerami"
+    },
+    {
+      "model": "garden_fence",
+      "x": 20.25,
+      "z": 15.17,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Lumbung Jerami"
+    },
+    {
+      "model": "flowers",
+      "x": 16.01,
+      "z": 11.86,
+      "rotasi": 0.0,
+      "skala": 1.18,
+      "area": "Lumbung Jerami"
+    },
+    {
+      "model": "tuft",
+      "x": 19.71,
+      "z": 13.22,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Lumbung Jerami"
+    },
+    {
+      "model": "bench",
+      "x": 18.29,
+      "z": 17.64,
+      "rotasi": 8.0,
+      "skala": 1,
+      "area": "Lumbung Jerami"
+    },
+    {
+      "model": "bush_2",
+      "x": 21.71,
+      "z": 16.67,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Lumbung Jerami"
+    },
+    {
+      "model": "bench",
+      "x": -0.63,
+      "z": 16.0,
+      "rotasi": 6.0,
+      "skala": 1,
+      "area": "Kebun Dapur"
+    },
+    {
+      "model": "flower_bed",
+      "x": 1.58,
+      "z": 16.17,
+      "rotasi": -4.0,
+      "skala": 1,
+      "area": "Kebun Dapur"
+    },
+    {
+      "model": "hedge",
+      "x": -0.63,
+      "z": 17.76,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Kebun Dapur"
+    },
+    {
+      "model": "hay",
+      "x": 0.02,
+      "z": 10.62,
+      "rotasi": -14.0,
+      "skala": 1.05,
+      "area": "Tepi Kandang"
+    },
+    {
+      "model": "hay",
+      "x": 1.19,
+      "z": 10.93,
+      "rotasi": 7.0,
+      "skala": 0.92,
+      "area": "Tepi Kandang"
+    },
+    {
+      "model": "flower_bed",
+      "x": 3.26,
+      "z": 10.88,
+      "rotasi": -7.0,
+      "skala": 0.93,
+      "area": "Tepi Kandang"
+    },
+    {
+      "model": "bush_2",
+      "x": -1.21,
+      "z": 10.08,
+      "rotasi": 0.0,
+      "skala": 0.83,
+      "area": "Tepi Kandang"
+    },
+    {
+      "model": "flowers",
+      "x": 1.97,
+      "z": 10.27,
+      "rotasi": 0.0,
+      "skala": 1.24,
+      "area": "Tepi Kandang"
+    },
+    {
+      "model": "bush_2",
+      "x": 4.32,
+      "z": 8.82,
+      "rotasi": 6.0,
+      "skala": 0.94,
+      "area": "Pelataran Sumur"
+    },
+    {
+      "model": "flowers",
+      "x": 4.56,
+      "z": 9.55,
+      "rotasi": 27.0,
+      "skala": 1.25,
+      "area": "Pelataran Sumur"
+    },
+    {
+      "model": "hay",
+      "x": 13.16,
+      "z": 9.42,
+      "rotasi": -13.0,
+      "skala": 1.11,
+      "area": "Pakan Sapi"
+    },
+    {
+      "model": "hay",
+      "x": 14.44,
+      "z": 9.8,
+      "rotasi": 11.0,
+      "skala": 0.94,
+      "area": "Pakan Sapi"
+    },
+    {
+      "model": "garden_fence",
+      "x": 13.08,
+      "z": 10.65,
+      "rotasi": 0.0,
+      "skala": 1.0,
+      "area": "Pakan Sapi"
+    },
+    {
+      "model": "flower_bed",
+      "x": 10.8,
+      "z": 9.86,
+      "rotasi": 5.0,
+      "skala": 1.04,
+      "area": "Pakan Sapi"
+    },
+    {
+      "model": "bush_2",
+      "x": 15.47,
+      "z": 9.26,
+      "rotasi": 0.0,
+      "skala": 0.9,
+      "area": "Pakan Sapi"
+    },
+    {
+      "model": "cart",
+      "x": -15.99,
+      "z": 8.07,
+      "rotasi": 17.0,
+      "skala": 1.08,
+      "area": "Tepi Gilingan"
+    },
+    {
+      "model": "hay",
+      "x": -16.64,
+      "z": 9.52,
+      "rotasi": -15.0,
+      "skala": 0.96,
+      "area": "Tepi Gilingan"
+    },
+    {
+      "model": "flower_bed",
+      "x": -15.49,
+      "z": 11.73,
+      "rotasi": 81.0,
+      "skala": 0.98,
+      "area": "Tepi Gilingan"
+    },
+    {
+      "model": "garden_fence",
+      "x": -16.69,
+      "z": 11.54,
+      "rotasi": 90.0,
+      "skala": 1.13,
+      "area": "Tepi Gilingan"
+    },
+    {
+      "model": "fruit_crates",
+      "x": -10.04,
+      "z": 13.46,
+      "rotasi": 9.0,
+      "skala": 1.09,
+      "area": "Tepi Gilingan"
+    }
+  ],
+  "lv6": [
+    {
+      "model": "tree_1",
+      "x": -16.19,
+      "z": -9.26,
+      "rotasi": 75.0,
+      "skala": 1.1,
+      "area": "Serambi Toko"
+    },
+    {
+      "model": "tree_5",
+      "x": -15.49,
+      "z": -6.93,
+      "rotasi": 60.0,
+      "skala": 0.94,
+      "area": "Serambi Toko"
+    },
+    {
+      "model": "bicycle",
+      "x": -15.8,
+      "z": -5.18,
+      "rotasi": 7.0,
+      "skala": 1.13,
+      "area": "Serambi Toko"
+    },
+    {
+      "model": "bush_2",
+      "x": -14.7,
+      "z": -8.41,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Serambi Toko"
+    },
+    {
+      "model": "banner_pole",
+      "x": -14.88,
+      "z": -9.84,
+      "rotasi": 22.0,
+      "skala": 1,
+      "area": "Serambi Toko"
+    },
+    {
+      "model": "planter",
+      "x": -14.44,
+      "z": -5.01,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Serambi Toko"
+    },
+    {
+      "model": "garden_fence",
+      "x": -15.77,
+      "z": 16.02,
+      "rotasi": 90.0,
+      "skala": 1,
+      "area": "Kebun Dapur"
+    },
+    {
+      "model": "garden_fence",
+      "x": -15.77,
+      "z": 18.06,
+      "rotasi": 90.0,
+      "skala": 1,
+      "area": "Kebun Dapur"
+    },
+    {
+      "model": "bush_1",
+      "x": -14.99,
+      "z": 15.38,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Kebun Dapur"
+    },
+    {
+      "model": "scarecrow",
+      "x": -11.32,
+      "z": 15.14,
+      "rotasi": -7.0,
+      "skala": 1.12,
+      "area": "Kebun Dapur"
+    },
+    {
+      "model": "garden_bed",
+      "x": -14.03,
+      "z": 16.45,
+      "rotasi": 0.0,
+      "skala": 1.1,
+      "area": "Kebun Dapur"
+    },
+    {
+      "model": "garden_bed",
+      "x": -14.03,
+      "z": 17.9,
+      "rotasi": 0.0,
+      "skala": 1.1,
+      "area": "Kebun Dapur"
+    },
+    {
+      "model": "garden_bed",
+      "x": -11.47,
+      "z": 16.45,
+      "rotasi": 0.0,
+      "skala": 1.08,
+      "area": "Kebun Dapur"
+    },
+    {
+      "model": "garden_bed",
+      "x": -11.47,
+      "z": 17.9,
+      "rotasi": 0.0,
+      "skala": 1.08,
+      "area": "Kebun Dapur"
+    },
+    {
+      "model": "garden_bed",
+      "x": -7.56,
+      "z": 16.59,
+      "rotasi": -6.0,
+      "skala": 1.13,
+      "area": "Kebun Dapur"
+    },
+    {
+      "model": "garden_bed",
+      "x": -7.29,
+      "z": 18.17,
+      "rotasi": -10.0,
+      "skala": 1.16,
+      "area": "Kebun Dapur"
+    },
+    {
+      "model": "cart",
+      "x": -5.37,
+      "z": 15.57,
+      "rotasi": -19.0,
+      "skala": 1.19,
+      "area": "Kebun Dapur"
+    },
+    {
+      "model": "hedge",
+      "x": -5.43,
+      "z": 17.72,
+      "rotasi": 85.0,
+      "skala": 1,
+      "area": "Kebun Dapur"
+    },
+    {
+      "model": "hay",
+      "x": -13.59,
+      "z": 15.08,
+      "rotasi": 0.0,
+      "skala": 0.92,
+      "area": "Kebun Dapur"
+    },
+    {
+      "model": "tree_1",
+      "x": 10.92,
+      "z": 12.81,
+      "rotasi": 32.0,
+      "skala": 0.96,
+      "area": "Kampung Madu"
+    },
+    {
+      "model": "beehives",
+      "x": 8.12,
+      "z": 13.68,
+      "rotasi": 6.0,
+      "skala": 1.24,
+      "area": "Kampung Madu"
+    },
+    {
+      "model": "beehives",
+      "x": 10.67,
+      "z": 14.18,
+      "rotasi": -4.0,
+      "skala": 1,
+      "area": "Kampung Madu"
+    },
+    {
+      "model": "flower_round",
+      "x": 8.12,
+      "z": 15.42,
+      "rotasi": 0.0,
+      "skala": 1.1,
+      "area": "Kampung Madu"
+    },
+    {
+      "model": "flower_bed",
+      "x": 10.73,
+      "z": 15.64,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Kampung Madu"
+    },
+    {
+      "model": "hedge",
+      "x": 6.53,
+      "z": 14.32,
+      "rotasi": 90.0,
+      "skala": 1,
+      "area": "Kampung Madu"
+    },
+    {
+      "model": "flowers",
+      "x": 9.72,
+      "z": 13.77,
+      "rotasi": 0.0,
+      "skala": 1.26,
+      "area": "Kampung Madu"
+    },
+    {
+      "model": "hedge",
+      "x": 7.76,
+      "z": 3.62,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Taman Pancuran"
+    },
+    {
+      "model": "fountain",
+      "x": 8.98,
+      "z": 6.07,
+      "rotasi": 0.0,
+      "skala": 1.09,
+      "area": "Taman Pancuran"
+    },
+    {
+      "model": "bench",
+      "x": 6.99,
+      "z": 6.07,
+      "rotasi": 90.0,
+      "skala": 1,
+      "area": "Taman Pancuran"
+    },
+    {
+      "model": "bench",
+      "x": 11.01,
+      "z": 6.07,
+      "rotasi": -90.0,
+      "skala": 1,
+      "area": "Taman Pancuran"
+    },
+    {
+      "model": "flower_bed",
+      "x": 7.05,
+      "z": 8.52,
+      "rotasi": 90.0,
+      "skala": 0.89,
+      "area": "Taman Pancuran"
+    },
+    {
+      "model": "lamp_post",
+      "x": 10.9,
+      "z": 7.8,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Taman Pancuran"
+    },
+    {
+      "model": "planter",
+      "x": 10.99,
+      "z": 8.7,
+      "rotasi": 0.0,
+      "skala": 1.2,
+      "area": "Taman Pancuran"
+    },
+    {
+      "model": "stepping_stones",
+      "x": 8.99,
+      "z": 8.36,
+      "rotasi": 90.0,
+      "skala": 0.86,
+      "area": "Taman Pancuran"
+    },
+    {
+      "model": "garden_arch",
+      "x": 8.97,
+      "z": 9.83,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Taman Pancuran",
+      "gabung": "GerbangPancuran"
+    },
+    {
+      "model": "garden_fence",
+      "x": 7.48,
+      "z": 9.83,
+      "rotasi": 0.0,
+      "skala": 0.81,
+      "area": "Taman Pancuran",
+      "gabung": "GerbangPancuran"
+    },
+    {
+      "model": "garden_fence",
+      "x": 10.49,
+      "z": 9.83,
+      "rotasi": 0.0,
+      "skala": 0.86,
+      "area": "Taman Pancuran",
+      "gabung": "GerbangPancuran"
+    },
+    {
+      "model": "flower_bed",
+      "x": 10.54,
+      "z": 10.6,
+      "rotasi": 0.0,
+      "skala": 0.82,
+      "area": "Taman Pancuran"
+    },
+    {
+      "model": "flower_bed",
+      "x": 7.44,
+      "z": 10.6,
+      "rotasi": 0.0,
+      "skala": 0.82,
+      "area": "Taman Pancuran"
+    },
+    {
+      "model": "flowers",
+      "x": 9.6,
+      "z": 3.8,
+      "rotasi": 3.0,
+      "skala": 1.26,
+      "area": "Taman Pancuran"
+    },
+    {
+      "model": "tuft",
+      "x": 10.13,
+      "z": 3.89,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Taman Pancuran"
+    },
+    {
+      "model": "stone",
+      "x": 10.73,
+      "z": 3.92,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Taman Pancuran"
+    },
+    {
+      "model": "tree_4",
+      "x": 12.49,
+      "z": 15.7,
+      "rotasi": 14.0,
+      "skala": 0.97,
+      "area": "Saung Teratai"
+    },
+    {
+      "model": "tree_5",
+      "x": 14.46,
+      "z": 15.66,
+      "rotasi": -7.0,
+      "skala": 0.98,
+      "area": "Saung Teratai"
+    },
+    {
+      "model": "gazebo",
+      "x": 16.96,
+      "z": 15.49,
+      "rotasi": 0.0,
+      "skala": 1.04,
+      "area": "Saung Teratai"
+    },
+    {
+      "model": "tree_2",
+      "x": 19.52,
+      "z": 15.2,
+      "rotasi": 23.0,
+      "skala": 1.16,
+      "area": "Saung Teratai"
+    },
+    {
+      "model": "pond",
+      "x": 14.35,
+      "z": 18.54,
+      "rotasi": -3.0,
+      "skala": 0.91,
+      "area": "Saung Teratai"
+    },
+    {
+      "model": "stone",
+      "x": 11.97,
+      "z": 18.0,
+      "rotasi": 6.0,
+      "skala": 1.24,
+      "area": "Saung Teratai"
+    },
+    {
+      "model": "stepping_stones",
+      "x": 17.62,
+      "z": 18.74,
+      "rotasi": 74.0,
+      "skala": 0.98,
+      "area": "Saung Teratai"
+    },
+    {
+      "model": "bench",
+      "x": 19.32,
+      "z": 18.06,
+      "rotasi": -19.0,
+      "skala": 1,
+      "area": "Saung Teratai"
+    },
+    {
+      "model": "flower_bed",
+      "x": 19.51,
+      "z": 19.67,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Saung Teratai"
+    },
+    {
+      "model": "garden_fence",
+      "x": 13.25,
+      "z": 20.46,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Saung Teratai"
+    },
+    {
+      "model": "garden_fence",
+      "x": 15.29,
+      "z": 20.46,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Saung Teratai"
+    },
+    {
+      "model": "flowers",
+      "x": 11.85,
+      "z": 19.49,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Saung Teratai"
+    },
+    {
+      "model": "banner_pole",
+      "x": 20.03,
+      "z": 16.64,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Saung Teratai"
+    },
+    {
+      "model": "tree_3",
+      "x": 23.82,
+      "z": 1.43,
+      "rotasi": 33.0,
+      "skala": 1.11,
+      "area": "Kebun Jeruk"
+    },
+    {
+      "model": "tree_3",
+      "x": 24.46,
+      "z": 4.17,
+      "rotasi": 51.0,
+      "skala": 1.14,
+      "area": "Kebun Jeruk"
+    },
+    {
+      "model": "tree_3",
+      "x": 23.45,
+      "z": 7.44,
+      "rotasi": 24.0,
+      "skala": 1,
+      "area": "Kebun Jeruk"
+    },
+    {
+      "model": "fruit_crates",
+      "x": 23.51,
+      "z": 5.6,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Kebun Jeruk"
+    },
+    {
+      "model": "cart",
+      "x": 24.21,
+      "z": 9.65,
+      "rotasi": 8.0,
+      "skala": 1.03,
+      "area": "Kebun Jeruk"
+    },
+    {
+      "model": "garden_fence",
+      "x": 23.94,
+      "z": 10.66,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Kebun Jeruk"
+    },
+    {
+      "model": "tuft",
+      "x": 23.18,
+      "z": 3.72,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Kebun Jeruk"
+    },
+    {
+      "model": "flower_bed",
+      "x": 23.38,
+      "z": 0.1,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Kebun Jeruk"
+    },
+    {
+      "model": "flowers",
+      "x": 24.72,
+      "z": 8.51,
+      "rotasi": 0.0,
+      "skala": 1.2,
+      "area": "Kebun Jeruk"
+    },
+    {
+      "model": "garden_fence",
+      "x": 1.59,
+      "z": 9.77,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Tepi Kandang"
+    },
+    {
+      "model": "garden_fence",
+      "x": 3.63,
+      "z": 9.77,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Tepi Kandang"
+    },
+    {
+      "model": "tree_1",
+      "x": -2.24,
+      "z": 15.83,
+      "rotasi": 30.0,
+      "skala": 1.11,
+      "area": "Pelataran Sumur"
+    },
+    {
+      "model": "well",
+      "x": -0.76,
+      "z": 16.49,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Pelataran Sumur"
+    },
+    {
+      "model": "log_seat",
+      "x": 2.3,
+      "z": 16.29,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Pelataran Sumur"
+    },
+    {
+      "model": "planter",
+      "x": -0.65,
+      "z": 17.72,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Pelataran Sumur"
+    },
+    {
+      "model": "bench",
+      "x": 2.03,
+      "z": 18.21,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Pelataran Sumur"
+    },
+    {
+      "model": "flower_bed",
+      "x": 0.79,
+      "z": 20.12,
+      "rotasi": -5.0,
+      "skala": 1,
+      "area": "Pelataran Sumur"
+    },
+    {
+      "model": "garden_fence",
+      "x": -1.44,
+      "z": 19.5,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Pelataran Sumur"
+    },
+    {
+      "model": "stepping_stones",
+      "x": 0.33,
+      "z": 18.46,
+      "rotasi": 84.0,
+      "skala": 0.8,
+      "area": "Pelataran Sumur"
+    },
+    {
+      "model": "tree_1",
+      "x": 24.18,
+      "z": 13.58,
+      "rotasi": 25.0,
+      "skala": 1.14,
+      "area": "Lumbung Jerami"
+    },
+    {
+      "model": "hay",
+      "x": 22.31,
+      "z": 14.52,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Lumbung Jerami"
+    },
+    {
+      "model": "hay",
+      "x": 23.62,
+      "z": 14.62,
+      "rotasi": 12.0,
+      "skala": 1,
+      "area": "Lumbung Jerami"
+    },
+    {
+      "model": "cart",
+      "x": 23.12,
+      "z": 16.53,
+      "rotasi": -8.0,
+      "skala": 1,
+      "area": "Lumbung Jerami"
+    },
+    {
+      "model": "garden_fence",
+      "x": 23.32,
+      "z": 17.54,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Lumbung Jerami"
+    },
+    {
+      "model": "flowers",
+      "x": 24.64,
+      "z": 16.69,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Lumbung Jerami"
+    },
+    {
+      "model": "tree_3",
+      "x": 24.5,
+      "z": 19.24,
+      "rotasi": -38.0,
+      "skala": 1,
+      "area": "Lumbung Jerami"
+    },
+    {
+      "model": "bush_2",
+      "x": 22.66,
+      "z": 19.73,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Lumbung Jerami"
+    },
+    {
+      "model": "stone",
+      "x": 21.57,
+      "z": 19.82,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Lumbung Jerami"
+    },
+    {
+      "model": "tree_5",
+      "x": 5.46,
+      "z": 18.74,
+      "rotasi": 17.0,
+      "skala": 1,
+      "area": "Kampung Madu"
+    },
+    {
+      "model": "flower_bed",
+      "x": 7.73,
+      "z": 18.42,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Kampung Madu"
+    },
+    {
+      "model": "hedge",
+      "x": 9.73,
+      "z": 18.56,
+      "rotasi": 90.0,
+      "skala": 1,
+      "area": "Kampung Madu"
+    },
+    {
+      "model": "bench",
+      "x": 7.32,
+      "z": 20.07,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Kampung Madu"
+    },
+    {
+      "model": "flowers",
+      "x": 6.1,
+      "z": 19.59,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Kampung Madu"
+    },
+    {
+      "model": "hay",
+      "x": 1.37,
+      "z": 10.74,
+      "rotasi": -14.0,
+      "skala": 1.05,
+      "area": "Tepi Kandang"
+    },
+    {
+      "model": "hay",
+      "x": 2.54,
+      "z": 11.05,
+      "rotasi": 7.0,
+      "skala": 0.92,
+      "area": "Tepi Kandang"
+    },
+    {
+      "model": "flower_bed",
+      "x": 4.61,
+      "z": 11.0,
+      "rotasi": -7.0,
+      "skala": 0.93,
+      "area": "Tepi Kandang"
+    },
+    {
+      "model": "bush_2",
+      "x": 0.14,
+      "z": 10.2,
+      "rotasi": 0.0,
+      "skala": 0.83,
+      "area": "Tepi Kandang"
+    },
+    {
+      "model": "flowers",
+      "x": 3.32,
+      "z": 10.39,
+      "rotasi": 0.0,
+      "skala": 1.24,
+      "area": "Tepi Kandang"
+    },
+    {
+      "model": "hay",
+      "x": 17.16,
+      "z": 10.5,
+      "rotasi": -13.0,
+      "skala": 1.11,
+      "area": "Pakan Sapi"
+    },
+    {
+      "model": "hay",
+      "x": 18.44,
+      "z": 10.88,
+      "rotasi": 11.0,
+      "skala": 0.94,
+      "area": "Pakan Sapi"
+    },
+    {
+      "model": "garden_fence",
+      "x": 17.08,
+      "z": 11.73,
+      "rotasi": 0.0,
+      "skala": 1.0,
+      "area": "Pakan Sapi"
+    },
+    {
+      "model": "flower_bed",
+      "x": 14.8,
+      "z": 10.94,
+      "rotasi": 5.0,
+      "skala": 1.04,
+      "area": "Pakan Sapi"
+    },
+    {
+      "model": "bush_2",
+      "x": 19.47,
+      "z": 10.34,
+      "rotasi": 0.0,
+      "skala": 0.9,
+      "area": "Pakan Sapi"
+    },
+    {
+      "model": "cart",
+      "x": -15.99,
+      "z": 8.07,
+      "rotasi": 17.0,
+      "skala": 1.08,
+      "area": "Tepi Gilingan"
+    },
+    {
+      "model": "hay",
+      "x": -16.64,
+      "z": 9.52,
+      "rotasi": -15.0,
+      "skala": 0.96,
+      "area": "Tepi Gilingan"
+    },
+    {
+      "model": "flower_bed",
+      "x": -15.49,
+      "z": 11.73,
+      "rotasi": 81.0,
+      "skala": 0.98,
+      "area": "Tepi Gilingan"
+    },
+    {
+      "model": "garden_fence",
+      "x": -16.69,
+      "z": 11.54,
+      "rotasi": 90.0,
+      "skala": 1.13,
+      "area": "Tepi Gilingan"
+    },
+    {
+      "model": "flower_bed",
+      "x": 25.59,
+      "z": -7.95,
+      "rotasi": 90.0,
+      "skala": 1.0,
+      "area": "Bunga Keju"
+    },
+    {
+      "model": "bush_2",
+      "x": 25.54,
+      "z": -6.29,
+      "rotasi": 0.0,
+      "skala": 0.89,
+      "area": "Bunga Keju"
+    },
+    {
+      "model": "fruit_crates",
+      "x": -10.04,
+      "z": 13.46,
+      "rotasi": 9.0,
+      "skala": 1.09,
+      "area": "Tepi Gilingan"
+    }
+  ],
+  "lv7": [
+    {
+      "model": "tree_1",
+      "x": -16.19,
+      "z": -9.26,
+      "rotasi": 75.0,
+      "skala": 1.1,
+      "area": "Serambi Toko"
+    },
+    {
+      "model": "tree_5",
+      "x": -15.49,
+      "z": -6.93,
+      "rotasi": 60.0,
+      "skala": 0.94,
+      "area": "Serambi Toko"
+    },
+    {
+      "model": "bicycle",
+      "x": -15.8,
+      "z": -5.18,
+      "rotasi": 7.0,
+      "skala": 1.13,
+      "area": "Serambi Toko"
+    },
+    {
+      "model": "bush_2",
+      "x": -14.7,
+      "z": -8.41,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Serambi Toko"
+    },
+    {
+      "model": "banner_pole",
+      "x": -14.88,
+      "z": -9.84,
+      "rotasi": 22.0,
+      "skala": 1,
+      "area": "Serambi Toko"
+    },
+    {
+      "model": "planter",
+      "x": -14.44,
+      "z": -5.01,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Serambi Toko"
+    },
+    {
+      "model": "hedge",
+      "x": 7.76,
+      "z": 3.62,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Taman Pancuran"
+    },
+    {
+      "model": "fountain",
+      "x": 8.98,
+      "z": 6.07,
+      "rotasi": 0.0,
+      "skala": 1.09,
+      "area": "Taman Pancuran"
+    },
+    {
+      "model": "bench",
+      "x": 6.99,
+      "z": 6.07,
+      "rotasi": 90.0,
+      "skala": 1,
+      "area": "Taman Pancuran"
+    },
+    {
+      "model": "bench",
+      "x": 11.01,
+      "z": 6.07,
+      "rotasi": -90.0,
+      "skala": 1,
+      "area": "Taman Pancuran"
+    },
+    {
+      "model": "flower_bed",
+      "x": 7.05,
+      "z": 8.52,
+      "rotasi": 90.0,
+      "skala": 0.89,
+      "area": "Taman Pancuran"
+    },
+    {
+      "model": "lamp_post",
+      "x": 10.9,
+      "z": 7.8,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Taman Pancuran"
+    },
+    {
+      "model": "planter",
+      "x": 10.99,
+      "z": 8.7,
+      "rotasi": 0.0,
+      "skala": 1.2,
+      "area": "Taman Pancuran"
+    },
+    {
+      "model": "stepping_stones",
+      "x": 8.99,
+      "z": 8.36,
+      "rotasi": 90.0,
+      "skala": 0.86,
+      "area": "Taman Pancuran"
+    },
+    {
+      "model": "garden_arch",
+      "x": 8.97,
+      "z": 9.83,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Taman Pancuran",
+      "gabung": "GerbangPancuran"
+    },
+    {
+      "model": "garden_fence",
+      "x": 7.48,
+      "z": 9.83,
+      "rotasi": 0.0,
+      "skala": 0.81,
+      "area": "Taman Pancuran",
+      "gabung": "GerbangPancuran"
+    },
+    {
+      "model": "garden_fence",
+      "x": 10.49,
+      "z": 9.83,
+      "rotasi": 0.0,
+      "skala": 0.86,
+      "area": "Taman Pancuran",
+      "gabung": "GerbangPancuran"
+    },
+    {
+      "model": "flower_bed",
+      "x": 10.54,
+      "z": 10.6,
+      "rotasi": 0.0,
+      "skala": 0.82,
+      "area": "Taman Pancuran"
+    },
+    {
+      "model": "flower_bed",
+      "x": 7.44,
+      "z": 10.6,
+      "rotasi": 0.0,
+      "skala": 0.82,
+      "area": "Taman Pancuran"
+    },
+    {
+      "model": "flowers",
+      "x": 9.6,
+      "z": 3.8,
+      "rotasi": 3.0,
+      "skala": 1.26,
+      "area": "Taman Pancuran"
+    },
+    {
+      "model": "tuft",
+      "x": 10.13,
+      "z": 3.89,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Taman Pancuran"
+    },
+    {
+      "model": "stone",
+      "x": 10.73,
+      "z": 3.92,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Taman Pancuran"
+    },
+    {
+      "model": "tree_4",
+      "x": 12.49,
+      "z": 15.7,
+      "rotasi": 14.0,
+      "skala": 0.97,
+      "area": "Saung Teratai"
+    },
+    {
+      "model": "tree_5",
+      "x": 14.46,
+      "z": 15.66,
+      "rotasi": -7.0,
+      "skala": 0.98,
+      "area": "Saung Teratai"
+    },
+    {
+      "model": "gazebo",
+      "x": 16.96,
+      "z": 15.49,
+      "rotasi": 0.0,
+      "skala": 1.04,
+      "area": "Saung Teratai"
+    },
+    {
+      "model": "tree_2",
+      "x": 19.52,
+      "z": 15.2,
+      "rotasi": 23.0,
+      "skala": 1.16,
+      "area": "Saung Teratai"
+    },
+    {
+      "model": "pond",
+      "x": 14.35,
+      "z": 18.54,
+      "rotasi": -3.0,
+      "skala": 0.91,
+      "area": "Saung Teratai"
+    },
+    {
+      "model": "stone",
+      "x": 11.97,
+      "z": 18.0,
+      "rotasi": 6.0,
+      "skala": 1.24,
+      "area": "Saung Teratai"
+    },
+    {
+      "model": "stepping_stones",
+      "x": 17.62,
+      "z": 18.74,
+      "rotasi": 74.0,
+      "skala": 0.98,
+      "area": "Saung Teratai"
+    },
+    {
+      "model": "bench",
+      "x": 19.32,
+      "z": 18.06,
+      "rotasi": -19.0,
+      "skala": 1,
+      "area": "Saung Teratai"
+    },
+    {
+      "model": "flower_bed",
+      "x": 19.51,
+      "z": 19.67,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Saung Teratai"
+    },
+    {
+      "model": "garden_fence",
+      "x": 13.25,
+      "z": 20.46,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Saung Teratai"
+    },
+    {
+      "model": "garden_fence",
+      "x": 15.29,
+      "z": 20.46,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Saung Teratai"
+    },
+    {
+      "model": "flowers",
+      "x": 11.85,
+      "z": 19.49,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Saung Teratai"
+    },
+    {
+      "model": "banner_pole",
+      "x": 20.03,
+      "z": 16.64,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Saung Teratai"
+    },
+    {
+      "model": "tree_3",
+      "x": 23.82,
+      "z": 1.43,
+      "rotasi": 33.0,
+      "skala": 1.11,
+      "area": "Kebun Jeruk"
+    },
+    {
+      "model": "tree_3",
+      "x": 24.46,
+      "z": 4.17,
+      "rotasi": 51.0,
+      "skala": 1.14,
+      "area": "Kebun Jeruk"
+    },
+    {
+      "model": "tree_3",
+      "x": 23.45,
+      "z": 7.44,
+      "rotasi": 24.0,
+      "skala": 1,
+      "area": "Kebun Jeruk"
+    },
+    {
+      "model": "fruit_crates",
+      "x": 23.51,
+      "z": 5.6,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Kebun Jeruk"
+    },
+    {
+      "model": "cart",
+      "x": 24.21,
+      "z": 9.65,
+      "rotasi": 8.0,
+      "skala": 1.03,
+      "area": "Kebun Jeruk"
+    },
+    {
+      "model": "garden_fence",
+      "x": 23.94,
+      "z": 10.66,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Kebun Jeruk"
+    },
+    {
+      "model": "flower_bed",
+      "x": 23.38,
+      "z": 0.1,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Kebun Jeruk"
+    },
+    {
+      "model": "garden_fence",
+      "x": 1.59,
+      "z": 9.77,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Tepi Kandang"
+    },
+    {
+      "model": "garden_fence",
+      "x": 3.63,
+      "z": 9.77,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Tepi Kandang"
+    },
+    {
+      "model": "garden_fence",
+      "x": -16.98,
+      "z": 20.48,
+      "rotasi": 90.0,
+      "skala": 1,
+      "area": "Kebun Dapur"
+    },
+    {
+      "model": "garden_fence",
+      "x": -16.98,
+      "z": 22.52,
+      "rotasi": 90.0,
+      "skala": 1,
+      "area": "Kebun Dapur"
+    },
+    {
+      "model": "tree_5",
+      "x": -15.86,
+      "z": 18.75,
+      "rotasi": -48.0,
+      "skala": 1.1,
+      "area": "Kebun Dapur"
+    },
+    {
+      "model": "bush_1",
+      "x": -16.2,
+      "z": 19.84,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Kebun Dapur"
+    },
+    {
+      "model": "garden_bed",
+      "x": -15.24,
+      "z": 21.01,
+      "rotasi": 0.0,
+      "skala": 1.1,
+      "area": "Kebun Dapur"
+    },
+    {
+      "model": "garden_bed",
+      "x": -15.24,
+      "z": 22.42,
+      "rotasi": 0.0,
+      "skala": 1.1,
+      "area": "Kebun Dapur"
+    },
+    {
+      "model": "garden_bed",
+      "x": -12.68,
+      "z": 22.42,
+      "rotasi": 0.0,
+      "skala": 1.08,
+      "area": "Kebun Dapur"
+    },
+    {
+      "model": "garden_bed",
+      "x": -8.5,
+      "z": 22.69,
+      "rotasi": -10.0,
+      "skala": 1.16,
+      "area": "Kebun Dapur"
+    },
+    {
+      "model": "hedge",
+      "x": -6.64,
+      "z": 22.18,
+      "rotasi": 85.0,
+      "skala": 1,
+      "area": "Kebun Dapur"
+    },
+    {
+      "model": "banner_pole",
+      "x": -16.91,
+      "z": 16.97,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Kebun Dapur"
+    },
+    {
+      "model": "hay",
+      "x": -14.8,
+      "z": 19.54,
+      "rotasi": 0.0,
+      "skala": 0.92,
+      "area": "Kebun Dapur"
+    },
+    {
+      "model": "well",
+      "x": -4.31,
+      "z": 21.72,
+      "rotasi": 0.0,
+      "skala": 1.16,
+      "area": "Pelataran Sumur"
+    },
+    {
+      "model": "stepping_stones",
+      "x": -2.36,
+      "z": 22.56,
+      "rotasi": 12.0,
+      "skala": 0.92,
+      "area": "Pelataran Sumur"
+    },
+    {
+      "model": "planter",
+      "x": -5.23,
+      "z": 22.72,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Pelataran Sumur"
+    },
+    {
+      "model": "log_seat",
+      "x": 0.37,
+      "z": 21.52,
+      "rotasi": 8.0,
+      "skala": 1.07,
+      "area": "Pelataran Sumur"
+    },
+    {
+      "model": "garden_fence",
+      "x": 1.99,
+      "z": 23.11,
+      "rotasi": 0.0,
+      "skala": 1.06,
+      "area": "Pelataran Sumur"
+    },
+    {
+      "model": "garden_fence",
+      "x": 4.16,
+      "z": 23.11,
+      "rotasi": 0.0,
+      "skala": 1.06,
+      "area": "Pelataran Sumur"
+    },
+    {
+      "model": "bicycle",
+      "x": 3.66,
+      "z": 22.49,
+      "rotasi": 5.0,
+      "skala": 1.14,
+      "area": "Pelataran Sumur"
+    },
+    {
+      "model": "flower_round",
+      "x": 4.4,
+      "z": 19.67,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Pelataran Sumur"
+    },
+    {
+      "model": "lamp_post",
+      "x": 2.68,
+      "z": 20.08,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Pelataran Sumur"
+    },
+    {
+      "model": "bush_2",
+      "x": 5.43,
+      "z": 21.26,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Pelataran Sumur"
+    },
+    {
+      "model": "flowers",
+      "x": -3.65,
+      "z": 22.77,
+      "rotasi": 0.0,
+      "skala": 1.21,
+      "area": "Pelataran Sumur"
+    },
+    {
+      "model": "tree_4",
+      "x": 27.23,
+      "z": -8.85,
+      "rotasi": 35.0,
+      "skala": 1.0,
+      "area": "Kebun Jeruk"
+    },
+    {
+      "model": "tree_3",
+      "x": 27.51,
+      "z": -6.53,
+      "rotasi": 12.0,
+      "skala": 1.08,
+      "area": "Kebun Jeruk"
+    },
+    {
+      "model": "tree_3",
+      "x": 28.04,
+      "z": -3.19,
+      "rotasi": 66.0,
+      "skala": 1.05,
+      "area": "Kebun Jeruk"
+    },
+    {
+      "model": "garden_fence",
+      "x": 26.12,
+      "z": -5.46,
+      "rotasi": 90.0,
+      "skala": 1,
+      "area": "Kebun Jeruk"
+    },
+    {
+      "model": "garden_fence",
+      "x": 26.12,
+      "z": -3.42,
+      "rotasi": 90.0,
+      "skala": 1,
+      "area": "Kebun Jeruk"
+    },
+    {
+      "model": "fruit_crates",
+      "x": 27.61,
+      "z": -4.75,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Kebun Jeruk"
+    },
+    {
+      "model": "bench",
+      "x": 26.82,
+      "z": 8.86,
+      "rotasi": 7.0,
+      "skala": 1,
+      "area": "Kebun Jeruk"
+    },
+    {
+      "model": "windmill",
+      "x": 26.57,
+      "z": 17.37,
+      "rotasi": 0.0,
+      "skala": 1.05,
+      "area": "Bukit Kincir"
+    },
+    {
+      "model": "tree_1",
+      "x": 27.36,
+      "z": 13.76,
+      "rotasi": -14.0,
+      "skala": 1,
+      "area": "Bukit Kincir"
+    },
+    {
+      "model": "hay",
+      "x": 24.61,
+      "z": 17.68,
+      "rotasi": 12.0,
+      "skala": 1,
+      "area": "Bukit Kincir"
+    },
+    {
+      "model": "hay",
+      "x": 23.24,
+      "z": 18.32,
+      "rotasi": -9.0,
+      "skala": 1,
+      "area": "Bukit Kincir"
+    },
+    {
+      "model": "flower_bed",
+      "x": 26.51,
+      "z": 18.96,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Bukit Kincir"
+    },
+    {
+      "model": "garden_fence",
+      "x": 23.96,
+      "z": 19.21,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Bukit Kincir"
+    },
+    {
+      "model": "tree_5",
+      "x": 22.43,
+      "z": 15.21,
+      "rotasi": 45.0,
+      "skala": 1,
+      "area": "Bukit Kincir"
+    },
+    {
+      "model": "cart",
+      "x": 23.77,
+      "z": 15.62,
+      "rotasi": -14.0,
+      "skala": 1,
+      "area": "Bukit Kincir"
+    },
+    {
+      "model": "hedge",
+      "x": 25.11,
+      "z": 22.43,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Bukit Kincir"
+    },
+    {
+      "model": "bush_2",
+      "x": 27.89,
+      "z": 20.09,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Bukit Kincir"
+    },
+    {
+      "model": "tree_1",
+      "x": 9.61,
+      "z": 14.96,
+      "rotasi": 30.0,
+      "skala": 1,
+      "area": "Kampung Madu"
+    },
+    {
+      "model": "beehives",
+      "x": 7.44,
+      "z": 16.07,
+      "rotasi": 4.0,
+      "skala": 1.18,
+      "area": "Kampung Madu"
+    },
+    {
+      "model": "beehives",
+      "x": 9.91,
+      "z": 16.46,
+      "rotasi": -9.0,
+      "skala": 1,
+      "area": "Kampung Madu"
+    },
+    {
+      "model": "flower_round",
+      "x": 7.76,
+      "z": 17.93,
+      "rotasi": 0.0,
+      "skala": 1.13,
+      "area": "Kampung Madu"
+    },
+    {
+      "model": "flower_bed",
+      "x": 10.06,
+      "z": 18.27,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Kampung Madu"
+    },
+    {
+      "model": "garden_fence",
+      "x": 10.03,
+      "z": 19.19,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Kampung Madu"
+    },
+    {
+      "model": "hedge",
+      "x": 6.25,
+      "z": 16.35,
+      "rotasi": 90.0,
+      "skala": 1,
+      "area": "Kampung Madu"
+    },
+    {
+      "model": "flower_bed",
+      "x": 8.46,
+      "z": 21.63,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Kampung Madu"
+    },
+    {
+      "model": "bench",
+      "x": 10.44,
+      "z": 21.4,
+      "rotasi": 8.0,
+      "skala": 1,
+      "area": "Kampung Madu"
+    },
+    {
+      "model": "scarecrow",
+      "x": -11.41,
+      "z": 21.19,
+      "rotasi": -6.0,
+      "skala": 0.97,
+      "area": "Kebun Dapur"
+    },
+    {
+      "model": "hay",
+      "x": 1.37,
+      "z": 10.74,
+      "rotasi": -14.0,
+      "skala": 1.05,
+      "area": "Tepi Kandang"
+    },
+    {
+      "model": "hay",
+      "x": 2.54,
+      "z": 11.05,
+      "rotasi": 7.0,
+      "skala": 0.92,
+      "area": "Tepi Kandang"
+    },
+    {
+      "model": "flower_bed",
+      "x": 4.61,
+      "z": 11.0,
+      "rotasi": -7.0,
+      "skala": 0.93,
+      "area": "Tepi Kandang"
+    },
+    {
+      "model": "bush_2",
+      "x": 0.14,
+      "z": 10.2,
+      "rotasi": 0.0,
+      "skala": 0.83,
+      "area": "Tepi Kandang"
+    },
+    {
+      "model": "flowers",
+      "x": 3.32,
+      "z": 10.39,
+      "rotasi": 0.0,
+      "skala": 1.24,
+      "area": "Tepi Kandang"
+    },
+    {
+      "model": "hay",
+      "x": 17.16,
+      "z": 10.5,
+      "rotasi": -13.0,
+      "skala": 1.11,
+      "area": "Pakan Sapi"
+    },
+    {
+      "model": "hay",
+      "x": 18.44,
+      "z": 10.88,
+      "rotasi": 11.0,
+      "skala": 0.94,
+      "area": "Pakan Sapi"
+    },
+    {
+      "model": "garden_fence",
+      "x": 17.08,
+      "z": 11.73,
+      "rotasi": 0.0,
+      "skala": 1.0,
+      "area": "Pakan Sapi"
+    },
+    {
+      "model": "flower_bed",
+      "x": 14.8,
+      "z": 10.94,
+      "rotasi": 5.0,
+      "skala": 1.04,
+      "area": "Pakan Sapi"
+    },
+    {
+      "model": "bush_2",
+      "x": 19.47,
+      "z": 10.34,
+      "rotasi": 0.0,
+      "skala": 0.9,
+      "area": "Pakan Sapi"
+    },
+    {
+      "model": "cart",
+      "x": -15.99,
+      "z": 8.07,
+      "rotasi": 17.0,
+      "skala": 1.08,
+      "area": "Tepi Gilingan"
+    },
+    {
+      "model": "hay",
+      "x": -16.64,
+      "z": 9.52,
+      "rotasi": -15.0,
+      "skala": 0.96,
+      "area": "Tepi Gilingan"
+    },
+    {
+      "model": "flower_bed",
+      "x": -15.49,
+      "z": 11.73,
+      "rotasi": 81.0,
+      "skala": 0.98,
+      "area": "Tepi Gilingan"
+    },
+    {
+      "model": "garden_fence",
+      "x": -16.69,
+      "z": 11.54,
+      "rotasi": 90.0,
+      "skala": 1.13,
+      "area": "Tepi Gilingan"
+    },
+    {
+      "model": "flower_bed",
+      "x": 25.59,
+      "z": -7.95,
+      "rotasi": 90.0,
+      "skala": 1.0,
+      "area": "Bunga Keju"
+    },
+    {
+      "model": "bush_2",
+      "x": 25.54,
+      "z": -6.29,
+      "rotasi": 0.0,
+      "skala": 0.89,
+      "area": "Bunga Keju"
+    },
+    {
+      "model": "garden_bed",
+      "x": 0.31,
+      "z": 16.47,
+      "rotasi": 0.0,
+      "skala": 1.09,
+      "area": "Kebun Bumbu"
+    },
+    {
+      "model": "garden_bed",
+      "x": 0.31,
+      "z": 17.83,
+      "rotasi": 0.0,
+      "skala": 1.09,
+      "area": "Kebun Bumbu"
+    },
+    {
+      "model": "scarecrow",
+      "x": 2.14,
+      "z": 16.54,
+      "rotasi": -15.0,
+      "skala": 1.0,
+      "area": "Kebun Bumbu"
+    },
+    {
+      "model": "garden_fence",
+      "x": 2.72,
+      "z": 18.13,
+      "rotasi": 0.0,
+      "skala": 1.0,
+      "area": "Kebun Bumbu"
+    },
+    {
+      "model": "flower_bed",
+      "x": 4.21,
+      "z": 16.91,
+      "rotasi": -9.0,
+      "skala": 1.0,
+      "area": "Kebun Bumbu"
+    },
+    {
+      "model": "fruit_crates",
+      "x": -10.04,
+      "z": 13.46,
+      "rotasi": 9.0,
+      "skala": 1.09,
+      "area": "Tepi Gilingan"
+    }
+  ],
+  "lv8": [
+    {
+      "model": "hedge",
+      "x": -0.36,
+      "z": 3.55,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Taman Pancuran"
+    },
+    {
+      "model": "hedge",
+      "x": 1.68,
+      "z": 3.55,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Taman Pancuran"
+    },
+    {
+      "model": "fountain",
+      "x": 0.99,
+      "z": 6.0,
+      "rotasi": 0.0,
+      "skala": 1.09,
+      "area": "Taman Pancuran"
+    },
+    {
+      "model": "bench",
+      "x": -1.0,
+      "z": 6.0,
+      "rotasi": 90.0,
+      "skala": 1,
+      "area": "Taman Pancuran"
+    },
+    {
+      "model": "bench",
+      "x": 3.02,
+      "z": 6.0,
+      "rotasi": -90.0,
+      "skala": 1,
+      "area": "Taman Pancuran"
+    },
+    {
+      "model": "flower_bed",
+      "x": -0.94,
+      "z": 8.45,
+      "rotasi": 90.0,
+      "skala": 0.89,
+      "area": "Taman Pancuran"
+    },
+    {
+      "model": "lamp_post",
+      "x": 2.91,
+      "z": 7.73,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Taman Pancuran"
+    },
+    {
+      "model": "planter",
+      "x": 3.0,
+      "z": 8.63,
+      "rotasi": 0.0,
+      "skala": 1.2,
+      "area": "Taman Pancuran"
+    },
+    {
+      "model": "stepping_stones",
+      "x": 0.88,
+      "z": 8.29,
+      "rotasi": 90.0,
+      "skala": 0.86,
+      "area": "Taman Pancuran"
+    },
+    {
+      "model": "garden_arch",
+      "x": 0.88,
+      "z": 9.57,
+      "rotasi": 0,
+      "skala": 0.95,
+      "area": "Taman Pancuran",
+      "gabung": "GerbangPancuran"
+    },
+    {
+      "model": "garden_fence",
+      "x": -0.61,
+      "z": 9.57,
+      "rotasi": 0.0,
+      "skala": 0.81,
+      "area": "Taman Pancuran",
+      "gabung": "GerbangPancuran"
+    },
+    {
+      "model": "garden_fence",
+      "x": 2.4,
+      "z": 9.57,
+      "rotasi": 0.0,
+      "skala": 0.86,
+      "area": "Taman Pancuran",
+      "gabung": "GerbangPancuran"
+    },
+    {
+      "model": "flower_bed",
+      "x": 2.45,
+      "z": 10.34,
+      "rotasi": 0.0,
+      "skala": 0.82,
+      "area": "Taman Pancuran"
+    },
+    {
+      "model": "flower_bed",
+      "x": -0.65,
+      "z": 10.34,
+      "rotasi": 0.0,
+      "skala": 0.82,
+      "area": "Taman Pancuran"
+    },
+    {
+      "model": "tree_4",
+      "x": 13.98,
+      "z": -8.77,
+      "rotasi": -35.0,
+      "skala": 0.98,
+      "area": "Saung Teratai"
+    },
+    {
+      "model": "tree_5",
+      "x": 15.69,
+      "z": -9.32,
+      "rotasi": 34.0,
+      "skala": 0.9,
+      "area": "Saung Teratai"
+    },
+    {
+      "model": "gazebo",
+      "x": 18.18,
+      "z": -9.12,
+      "rotasi": 0.0,
+      "skala": 1.04,
+      "area": "Saung Teratai"
+    },
+    {
+      "model": "tree_2",
+      "x": 20.57,
+      "z": -9.15,
+      "rotasi": 25.0,
+      "skala": 1.16,
+      "area": "Saung Teratai"
+    },
+    {
+      "model": "tree_1",
+      "x": 22.58,
+      "z": -9.6,
+      "rotasi": 0.0,
+      "skala": 0.87,
+      "area": "Saung Teratai"
+    },
+    {
+      "model": "pond",
+      "x": 15.27,
+      "z": -6.01,
+      "rotasi": -2.0,
+      "skala": 0.91,
+      "area": "Saung Teratai"
+    },
+    {
+      "model": "stone",
+      "x": 12.83,
+      "z": -6.0,
+      "rotasi": 2.0,
+      "skala": 1.26,
+      "area": "Saung Teratai"
+    },
+    {
+      "model": "bush_2",
+      "x": 12.45,
+      "z": -7.35,
+      "rotasi": 6.0,
+      "skala": 1.03,
+      "area": "Saung Teratai"
+    },
+    {
+      "model": "stepping_stones",
+      "x": 18.47,
+      "z": -6.11,
+      "rotasi": 70.0,
+      "skala": 0.96,
+      "area": "Saung Teratai"
+    },
+    {
+      "model": "bench",
+      "x": 20.05,
+      "z": -6.4,
+      "rotasi": -34.0,
+      "skala": 1.0,
+      "area": "Saung Teratai"
+    },
+    {
+      "model": "flower_bed",
+      "x": 21.83,
+      "z": -6.8,
+      "rotasi": 62.0,
+      "skala": 0.94,
+      "area": "Saung Teratai"
+    },
+    {
+      "model": "hedge",
+      "x": 23.1,
+      "z": -7.48,
+      "rotasi": 90.0,
+      "skala": 1,
+      "area": "Saung Teratai"
+    },
+    {
+      "model": "flowers",
+      "x": 19.56,
+      "z": -5.43,
+      "rotasi": 0.0,
+      "skala": 1.3,
+      "area": "Saung Teratai"
+    },
+    {
+      "model": "banner_pole",
+      "x": 12.25,
+      "z": -9.5,
+      "rotasi": 22.0,
+      "skala": 1,
+      "area": "Saung Teratai"
+    },
+    {
+      "model": "garden_fence",
+      "x": 28.82,
+      "z": -0.94,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Kebun Jeruk"
+    },
+    {
+      "model": "garden_fence",
+      "x": 30.86,
+      "z": -0.94,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Kebun Jeruk"
+    },
+    {
+      "model": "flowers",
+      "x": 29.14,
+      "z": -1.49,
+      "rotasi": 0.0,
+      "skala": 1.28,
+      "area": "Kebun Jeruk"
+    },
+    {
+      "model": "garden_fence",
+      "x": -16.98,
+      "z": 22.5,
+      "rotasi": 90.0,
+      "skala": 1,
+      "area": "Kebun Dapur"
+    },
+    {
+      "model": "garden_fence",
+      "x": -16.98,
+      "z": 24.54,
+      "rotasi": 90.0,
+      "skala": 1,
+      "area": "Kebun Dapur"
+    },
+    {
+      "model": "tree_5",
+      "x": -15.86,
+      "z": 20.77,
+      "rotasi": -48.0,
+      "skala": 1.1,
+      "area": "Kebun Dapur"
+    },
+    {
+      "model": "bush_1",
+      "x": -16.2,
+      "z": 21.86,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Kebun Dapur"
+    },
+    {
+      "model": "scarecrow",
+      "x": -12.53,
+      "z": 21.62,
+      "rotasi": -7.0,
+      "skala": 1.12,
+      "area": "Kebun Dapur"
+    },
+    {
+      "model": "garden_bed",
+      "x": -15.24,
+      "z": 22.93,
+      "rotasi": 0.0,
+      "skala": 1.1,
+      "area": "Kebun Dapur"
+    },
+    {
+      "model": "garden_bed",
+      "x": -15.24,
+      "z": 24.38,
+      "rotasi": 0.0,
+      "skala": 1.1,
+      "area": "Kebun Dapur"
+    },
+    {
+      "model": "garden_bed",
+      "x": -12.68,
+      "z": 22.93,
+      "rotasi": 0.0,
+      "skala": 1.08,
+      "area": "Kebun Dapur"
+    },
+    {
+      "model": "garden_bed",
+      "x": -12.68,
+      "z": 24.38,
+      "rotasi": 0.0,
+      "skala": 1.08,
+      "area": "Kebun Dapur"
+    },
+    {
+      "model": "garden_bed",
+      "x": -8.77,
+      "z": 23.07,
+      "rotasi": -6.0,
+      "skala": 1.13,
+      "area": "Kebun Dapur"
+    },
+    {
+      "model": "garden_bed",
+      "x": -8.5,
+      "z": 24.65,
+      "rotasi": -10.0,
+      "skala": 1.16,
+      "area": "Kebun Dapur"
+    },
+    {
+      "model": "fruit_crates",
+      "x": -8.33,
+      "z": 21.62,
+      "rotasi": 5.0,
+      "skala": 1.13,
+      "area": "Kebun Dapur"
+    },
+    {
+      "model": "cart",
+      "x": -6.58,
+      "z": 22.05,
+      "rotasi": -19.0,
+      "skala": 1.19,
+      "area": "Kebun Dapur"
+    },
+    {
+      "model": "hedge",
+      "x": -6.64,
+      "z": 24.2,
+      "rotasi": 85.0,
+      "skala": 1,
+      "area": "Kebun Dapur"
+    },
+    {
+      "model": "planter",
+      "x": -9.83,
+      "z": 21.6,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Kebun Dapur"
+    },
+    {
+      "model": "banner_pole",
+      "x": -16.91,
+      "z": 18.99,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Kebun Dapur"
+    },
+    {
+      "model": "hay",
+      "x": -14.8,
+      "z": 21.56,
+      "rotasi": 0.0,
+      "skala": 0.92,
+      "area": "Kebun Dapur"
+    },
+    {
+      "model": "tree_5",
+      "x": -2.71,
+      "z": 22.03,
+      "rotasi": 9.0,
+      "skala": 0.94,
+      "area": "Pelataran Sumur"
+    },
+    {
+      "model": "well",
+      "x": -4.31,
+      "z": 23.54,
+      "rotasi": 0.0,
+      "skala": 1.16,
+      "area": "Pelataran Sumur"
+    },
+    {
+      "model": "stepping_stones",
+      "x": -2.36,
+      "z": 24.38,
+      "rotasi": 12.0,
+      "skala": 0.92,
+      "area": "Pelataran Sumur"
+    },
+    {
+      "model": "planter",
+      "x": -5.23,
+      "z": 24.54,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Pelataran Sumur"
+    },
+    {
+      "model": "log_seat",
+      "x": 0.37,
+      "z": 23.34,
+      "rotasi": 8.0,
+      "skala": 1.07,
+      "area": "Pelataran Sumur"
+    },
+    {
+      "model": "flower_bed",
+      "x": 0.27,
+      "z": 21.49,
+      "rotasi": -7.0,
+      "skala": 1,
+      "area": "Pelataran Sumur"
+    },
+    {
+      "model": "garden_fence",
+      "x": 1.99,
+      "z": 24.93,
+      "rotasi": 0.0,
+      "skala": 1.06,
+      "area": "Pelataran Sumur"
+    },
+    {
+      "model": "garden_fence",
+      "x": 4.16,
+      "z": 24.93,
+      "rotasi": 0.0,
+      "skala": 1.06,
+      "area": "Pelataran Sumur"
+    },
+    {
+      "model": "bicycle",
+      "x": 3.66,
+      "z": 24.31,
+      "rotasi": 5.0,
+      "skala": 1.14,
+      "area": "Pelataran Sumur"
+    },
+    {
+      "model": "flower_round",
+      "x": 4.4,
+      "z": 21.49,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Pelataran Sumur"
+    },
+    {
+      "model": "lamp_post",
+      "x": 2.68,
+      "z": 21.9,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Pelataran Sumur"
+    },
+    {
+      "model": "bush_2",
+      "x": 5.43,
+      "z": 23.08,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Pelataran Sumur"
+    },
+    {
+      "model": "flowers",
+      "x": -3.65,
+      "z": 24.59,
+      "rotasi": 0.0,
+      "skala": 1.21,
+      "area": "Pelataran Sumur"
+    },
+    {
+      "model": "tree_2",
+      "x": 14.49,
+      "z": 21.58,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Kampung Madu"
+    },
+    {
+      "model": "beehives",
+      "x": 15.97,
+      "z": 21.53,
+      "rotasi": 7,
+      "skala": 1.26,
+      "area": "Kampung Madu"
+    },
+    {
+      "model": "beehives",
+      "x": 19.03,
+      "z": 21.77,
+      "rotasi": -16,
+      "skala": 0.92,
+      "area": "Kampung Madu"
+    },
+    {
+      "model": "flower_round",
+      "x": 15.91,
+      "z": 23.67,
+      "rotasi": 0,
+      "skala": 1.16,
+      "area": "Kampung Madu"
+    },
+    {
+      "model": "flower_bed",
+      "x": 19.37,
+      "z": 23.82,
+      "rotasi": 7,
+      "skala": 1.02,
+      "area": "Kampung Madu"
+    },
+    {
+      "model": "hedge",
+      "x": 13.57,
+      "z": 23.27,
+      "rotasi": 90,
+      "skala": 1.1,
+      "area": "Kampung Madu"
+    },
+    {
+      "model": "bush_2",
+      "x": 14.36,
+      "z": 24.64,
+      "rotasi": 0,
+      "skala": 0.88,
+      "area": "Kampung Madu"
+    },
+    {
+      "model": "garden_fence",
+      "x": 19.4,
+      "z": 25.02,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Kampung Madu"
+    },
+    {
+      "model": "flowers",
+      "x": 14.59,
+      "z": 22.42,
+      "rotasi": 0,
+      "skala": 1.29,
+      "area": "Kampung Madu"
+    },
+    {
+      "model": "tuft",
+      "x": 18.76,
+      "z": 22.61,
+      "rotasi": 0,
+      "skala": 1.16,
+      "area": "Kampung Madu"
+    },
+    {
+      "model": "windmill",
+      "x": 30.87,
+      "z": 23.46,
+      "rotasi": 0.0,
+      "skala": 1.05,
+      "area": "Bukit Kincir"
+    },
+    {
+      "model": "hay",
+      "x": 28.49,
+      "z": 23.62,
+      "rotasi": 11.0,
+      "skala": 1.18,
+      "area": "Bukit Kincir"
+    },
+    {
+      "model": "hay",
+      "x": 27.18,
+      "z": 24.4,
+      "rotasi": -7.0,
+      "skala": 1,
+      "area": "Bukit Kincir"
+    },
+    {
+      "model": "flower_bed",
+      "x": 30.6,
+      "z": 24.99,
+      "rotasi": 0.0,
+      "skala": 1.03,
+      "area": "Bukit Kincir"
+    },
+    {
+      "model": "garden_fence",
+      "x": 27.74,
+      "z": 25.24,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Bukit Kincir"
+    },
+    {
+      "model": "tuft",
+      "x": 29.04,
+      "z": 24.94,
+      "rotasi": 0.0,
+      "skala": 1.15,
+      "area": "Bukit Kincir"
+    },
+    {
+      "model": "tree_1",
+      "x": 30.56,
+      "z": 20.08,
+      "rotasi": -8.0,
+      "skala": 1.18,
+      "area": "Bukit Kincir"
+    },
+    {
+      "model": "flowers",
+      "x": 28.33,
+      "z": 22.0,
+      "rotasi": -13.0,
+      "skala": 1.16,
+      "area": "Bukit Kincir"
+    },
+    {
+      "model": "tree_3",
+      "x": 25.65,
+      "z": 1.47,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Kebun Jeruk"
+    },
+    {
+      "model": "tree_3",
+      "x": 30.27,
+      "z": 3.6,
+      "rotasi": -17.0,
+      "skala": 1,
+      "area": "Kebun Jeruk"
+    },
+    {
+      "model": "bench",
+      "x": 25.45,
+      "z": 3.74,
+      "rotasi": -16.0,
+      "skala": 1,
+      "area": "Kebun Jeruk"
+    },
+    {
+      "model": "bush_2",
+      "x": 26.97,
+      "z": 3.6,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Kebun Jeruk"
+    },
+    {
+      "model": "flower_bed",
+      "x": 29.56,
+      "z": 5.58,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Kebun Jeruk"
+    },
+    {
+      "model": "garden_fence",
+      "x": 19.96,
+      "z": -4.92,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Saung Teratai"
+    },
+    {
+      "model": "garden_fence",
+      "x": 22.0,
+      "z": -4.92,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Saung Teratai"
+    },
+    {
+      "model": "tree_1",
+      "x": -16.19,
+      "z": -9.26,
+      "rotasi": 75.0,
+      "skala": 1.1,
+      "area": "Serambi Toko"
+    },
+    {
+      "model": "tree_5",
+      "x": -15.49,
+      "z": -6.93,
+      "rotasi": 60.0,
+      "skala": 0.94,
+      "area": "Serambi Toko"
+    },
+    {
+      "model": "bicycle",
+      "x": -15.8,
+      "z": -5.18,
+      "rotasi": 7.0,
+      "skala": 1.13,
+      "area": "Serambi Toko"
+    },
+    {
+      "model": "bush_2",
+      "x": -14.7,
+      "z": -8.41,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Serambi Toko"
+    },
+    {
+      "model": "banner_pole",
+      "x": -14.88,
+      "z": -9.84,
+      "rotasi": 22.0,
+      "skala": 1,
+      "area": "Serambi Toko"
+    },
+    {
+      "model": "planter",
+      "x": -14.44,
+      "z": -5.01,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Serambi Toko"
+    },
+    {
+      "model": "cart",
+      "x": -15.99,
+      "z": 8.07,
+      "rotasi": 17.0,
+      "skala": 1.08,
+      "area": "Tepi Gilingan"
+    },
+    {
+      "model": "hay",
+      "x": -16.64,
+      "z": 9.52,
+      "rotasi": -15.0,
+      "skala": 0.96,
+      "area": "Tepi Gilingan"
+    },
+    {
+      "model": "flower_bed",
+      "x": -15.49,
+      "z": 11.73,
+      "rotasi": 81.0,
+      "skala": 0.98,
+      "area": "Tepi Gilingan"
+    },
+    {
+      "model": "garden_fence",
+      "x": -16.69,
+      "z": 11.54,
+      "rotasi": 90.0,
+      "skala": 1.13,
+      "area": "Tepi Gilingan"
+    },
+    {
+      "model": "garden_bed",
+      "x": 0.31,
+      "z": 16.47,
+      "rotasi": 0.0,
+      "skala": 1.09,
+      "area": "Kebun Bumbu"
+    },
+    {
+      "model": "garden_bed",
+      "x": 0.31,
+      "z": 17.83,
+      "rotasi": 0.0,
+      "skala": 1.09,
+      "area": "Kebun Bumbu"
+    },
+    {
+      "model": "scarecrow",
+      "x": 2.14,
+      "z": 16.54,
+      "rotasi": -15.0,
+      "skala": 1.0,
+      "area": "Kebun Bumbu"
+    },
+    {
+      "model": "garden_fence",
+      "x": 2.72,
+      "z": 18.13,
+      "rotasi": 0.0,
+      "skala": 1.0,
+      "area": "Kebun Bumbu"
+    },
+    {
+      "model": "flower_bed",
+      "x": 4.21,
+      "z": 16.91,
+      "rotasi": -9.0,
+      "skala": 1.0,
+      "area": "Kebun Bumbu"
+    },
+    {
+      "model": "hay",
+      "x": 8.47,
+      "z": 17.04,
+      "rotasi": -14.0,
+      "skala": 1.05,
+      "area": "Tepi Kandang"
+    },
+    {
+      "model": "hay",
+      "x": 9.79,
+      "z": 17.33,
+      "rotasi": 7.0,
+      "skala": 0.95,
+      "area": "Tepi Kandang"
+    },
+    {
+      "model": "flower_bed",
+      "x": 12.05,
+      "z": 17.66,
+      "rotasi": -7.0,
+      "skala": 1.12,
+      "area": "Tepi Kandang"
+    },
+    {
+      "model": "garden_fence",
+      "x": 10.71,
+      "z": 18.56,
+      "rotasi": 0.0,
+      "skala": 1.11,
+      "area": "Tepi Kandang"
+    },
+    {
+      "model": "bush_2",
+      "x": 7.08,
+      "z": 17.48,
+      "rotasi": -7.0,
+      "skala": 1.0,
+      "area": "Tepi Kandang"
+    },
+    {
+      "model": "hay",
+      "x": 21.09,
+      "z": 18.38,
+      "rotasi": 14.0,
+      "skala": 1.08,
+      "area": "Pakan Sapi"
+    },
+    {
+      "model": "hay",
+      "x": 22.49,
+      "z": 18.59,
+      "rotasi": -11.0,
+      "skala": 1.11,
+      "area": "Pakan Sapi"
+    },
+    {
+      "model": "flower_bed",
+      "x": 24.72,
+      "z": 18.55,
+      "rotasi": 4.0,
+      "skala": 1.05,
+      "area": "Pakan Sapi"
+    },
+    {
+      "model": "garden_fence",
+      "x": 23.63,
+      "z": 19.53,
+      "rotasi": 0.0,
+      "skala": 1.12,
+      "area": "Pakan Sapi"
+    },
+    {
+      "model": "flower_bed",
+      "x": 23.54,
+      "z": -5.48,
+      "rotasi": 90.0,
+      "skala": 0.85,
+      "area": "Saung Teratai"
+    },
+    {
+      "model": "fruit_crates",
+      "x": -10.04,
+      "z": 13.46,
+      "rotasi": 9.0,
+      "skala": 1.09,
+      "area": "Tepi Gilingan"
+    },
+    {
+      "model": "cart",
+      "x": -8.38,
+      "z": 13.53,
+      "rotasi": -11.0,
+      "skala": 1.0,
+      "area": "Tepi Gilingan"
+    },
+    {
+      "model": "bench",
+      "x": 12.15,
+      "z": 19.83,
+      "rotasi": -12.0,
+      "skala": 1.0,
+      "area": "Tepi Kandang"
+    },
+    {
+      "model": "flower_round",
+      "x": 8.92,
+      "z": 19.96,
+      "rotasi": 0.0,
+      "skala": 1.02,
+      "area": "Tepi Kandang"
+    }
+  ],
+  "lv9": [
+    {
+      "model": "hedge",
+      "x": -0.36,
+      "z": 3.55,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Taman Pancuran"
+    },
+    {
+      "model": "hedge",
+      "x": 1.68,
+      "z": 3.55,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Taman Pancuran"
+    },
+    {
+      "model": "fountain",
+      "x": 0.99,
+      "z": 6.0,
+      "rotasi": 0.0,
+      "skala": 1.09,
+      "area": "Taman Pancuran"
+    },
+    {
+      "model": "bench",
+      "x": -1.0,
+      "z": 6.0,
+      "rotasi": 90.0,
+      "skala": 1,
+      "area": "Taman Pancuran"
+    },
+    {
+      "model": "bench",
+      "x": 3.02,
+      "z": 6.0,
+      "rotasi": -90.0,
+      "skala": 1,
+      "area": "Taman Pancuran"
+    },
+    {
+      "model": "flower_bed",
+      "x": -0.94,
+      "z": 8.45,
+      "rotasi": 90.0,
+      "skala": 0.89,
+      "area": "Taman Pancuran"
+    },
+    {
+      "model": "lamp_post",
+      "x": 2.91,
+      "z": 7.73,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Taman Pancuran"
+    },
+    {
+      "model": "planter",
+      "x": 3.0,
+      "z": 8.63,
+      "rotasi": 0.0,
+      "skala": 1.2,
+      "area": "Taman Pancuran"
+    },
+    {
+      "model": "stepping_stones",
+      "x": 0.88,
+      "z": 8.29,
+      "rotasi": 90.0,
+      "skala": 0.86,
+      "area": "Taman Pancuran"
+    },
+    {
+      "model": "garden_arch",
+      "x": 0.88,
+      "z": 9.57,
+      "rotasi": 0,
+      "skala": 0.95,
+      "area": "Taman Pancuran",
+      "gabung": "GerbangPancuran"
+    },
+    {
+      "model": "garden_fence",
+      "x": -0.61,
+      "z": 9.57,
+      "rotasi": 0.0,
+      "skala": 0.81,
+      "area": "Taman Pancuran",
+      "gabung": "GerbangPancuran"
+    },
+    {
+      "model": "garden_fence",
+      "x": 2.4,
+      "z": 9.57,
+      "rotasi": 0.0,
+      "skala": 0.86,
+      "area": "Taman Pancuran",
+      "gabung": "GerbangPancuran"
+    },
+    {
+      "model": "flower_bed",
+      "x": 2.45,
+      "z": 10.34,
+      "rotasi": 0.0,
+      "skala": 0.82,
+      "area": "Taman Pancuran"
+    },
+    {
+      "model": "flower_bed",
+      "x": -0.65,
+      "z": 10.34,
+      "rotasi": 0.0,
+      "skala": 0.82,
+      "area": "Taman Pancuran"
+    },
+    {
+      "model": "tree_4",
+      "x": 13.98,
+      "z": -8.77,
+      "rotasi": -35.0,
+      "skala": 0.98,
+      "area": "Saung Teratai"
+    },
+    {
+      "model": "tree_5",
+      "x": 15.69,
+      "z": -9.32,
+      "rotasi": 34.0,
+      "skala": 0.9,
+      "area": "Saung Teratai"
+    },
+    {
+      "model": "gazebo",
+      "x": 18.18,
+      "z": -9.12,
+      "rotasi": 0.0,
+      "skala": 1.04,
+      "area": "Saung Teratai"
+    },
+    {
+      "model": "tree_2",
+      "x": 20.57,
+      "z": -9.15,
+      "rotasi": 25.0,
+      "skala": 1.16,
+      "area": "Saung Teratai"
+    },
+    {
+      "model": "tree_1",
+      "x": 22.58,
+      "z": -9.6,
+      "rotasi": 0.0,
+      "skala": 0.87,
+      "area": "Saung Teratai"
+    },
+    {
+      "model": "pond",
+      "x": 15.27,
+      "z": -6.01,
+      "rotasi": -2.0,
+      "skala": 0.91,
+      "area": "Saung Teratai"
+    },
+    {
+      "model": "stone",
+      "x": 12.83,
+      "z": -6.0,
+      "rotasi": 2.0,
+      "skala": 1.26,
+      "area": "Saung Teratai"
+    },
+    {
+      "model": "bush_2",
+      "x": 12.45,
+      "z": -7.35,
+      "rotasi": 6.0,
+      "skala": 1.03,
+      "area": "Saung Teratai"
+    },
+    {
+      "model": "stepping_stones",
+      "x": 18.47,
+      "z": -6.11,
+      "rotasi": 70.0,
+      "skala": 0.96,
+      "area": "Saung Teratai"
+    },
+    {
+      "model": "bench",
+      "x": 20.05,
+      "z": -6.4,
+      "rotasi": -34.0,
+      "skala": 1.0,
+      "area": "Saung Teratai"
+    },
+    {
+      "model": "flower_bed",
+      "x": 21.83,
+      "z": -6.8,
+      "rotasi": 62.0,
+      "skala": 0.94,
+      "area": "Saung Teratai"
+    },
+    {
+      "model": "hedge",
+      "x": 23.1,
+      "z": -7.48,
+      "rotasi": 90.0,
+      "skala": 1,
+      "area": "Saung Teratai"
+    },
+    {
+      "model": "flowers",
+      "x": 19.56,
+      "z": -5.43,
+      "rotasi": 0.0,
+      "skala": 1.3,
+      "area": "Saung Teratai"
+    },
+    {
+      "model": "banner_pole",
+      "x": 12.25,
+      "z": -9.5,
+      "rotasi": 22.0,
+      "skala": 1,
+      "area": "Saung Teratai"
+    },
+    {
+      "model": "garden_fence",
+      "x": 28.82,
+      "z": -0.94,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Kebun Jeruk"
+    },
+    {
+      "model": "garden_fence",
+      "x": 30.86,
+      "z": -0.94,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Kebun Jeruk"
+    },
+    {
+      "model": "garden_fence",
+      "x": -16.98,
+      "z": 22.5,
+      "rotasi": 90.0,
+      "skala": 1,
+      "area": "Kebun Dapur"
+    },
+    {
+      "model": "garden_fence",
+      "x": -16.98,
+      "z": 24.54,
+      "rotasi": 90.0,
+      "skala": 1,
+      "area": "Kebun Dapur"
+    },
+    {
+      "model": "tree_5",
+      "x": -15.86,
+      "z": 20.77,
+      "rotasi": -48.0,
+      "skala": 1.1,
+      "area": "Kebun Dapur"
+    },
+    {
+      "model": "bush_1",
+      "x": -16.2,
+      "z": 21.86,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Kebun Dapur"
+    },
+    {
+      "model": "scarecrow",
+      "x": -12.53,
+      "z": 21.62,
+      "rotasi": -7.0,
+      "skala": 1.12,
+      "area": "Kebun Dapur"
+    },
+    {
+      "model": "garden_bed",
+      "x": -15.24,
+      "z": 22.93,
+      "rotasi": 0.0,
+      "skala": 1.1,
+      "area": "Kebun Dapur"
+    },
+    {
+      "model": "garden_bed",
+      "x": -15.24,
+      "z": 24.38,
+      "rotasi": 0.0,
+      "skala": 1.1,
+      "area": "Kebun Dapur"
+    },
+    {
+      "model": "garden_bed",
+      "x": -12.68,
+      "z": 22.93,
+      "rotasi": 0.0,
+      "skala": 1.08,
+      "area": "Kebun Dapur"
+    },
+    {
+      "model": "garden_bed",
+      "x": -12.68,
+      "z": 24.38,
+      "rotasi": 0.0,
+      "skala": 1.08,
+      "area": "Kebun Dapur"
+    },
+    {
+      "model": "garden_bed",
+      "x": -8.77,
+      "z": 23.07,
+      "rotasi": -6.0,
+      "skala": 1.13,
+      "area": "Kebun Dapur"
+    },
+    {
+      "model": "garden_bed",
+      "x": -8.5,
+      "z": 24.65,
+      "rotasi": -10.0,
+      "skala": 1.16,
+      "area": "Kebun Dapur"
+    },
+    {
+      "model": "fruit_crates",
+      "x": -8.33,
+      "z": 21.62,
+      "rotasi": 5.0,
+      "skala": 1.13,
+      "area": "Kebun Dapur"
+    },
+    {
+      "model": "cart",
+      "x": -6.58,
+      "z": 22.05,
+      "rotasi": -19.0,
+      "skala": 1.19,
+      "area": "Kebun Dapur"
+    },
+    {
+      "model": "hedge",
+      "x": -6.64,
+      "z": 24.2,
+      "rotasi": 85.0,
+      "skala": 1,
+      "area": "Kebun Dapur"
+    },
+    {
+      "model": "planter",
+      "x": -9.83,
+      "z": 21.6,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Kebun Dapur"
+    },
+    {
+      "model": "banner_pole",
+      "x": -16.91,
+      "z": 18.99,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Kebun Dapur"
+    },
+    {
+      "model": "hay",
+      "x": -14.8,
+      "z": 21.56,
+      "rotasi": 0.0,
+      "skala": 0.92,
+      "area": "Kebun Dapur"
+    },
+    {
+      "model": "tree_5",
+      "x": -2.71,
+      "z": 22.03,
+      "rotasi": 9.0,
+      "skala": 0.94,
+      "area": "Pelataran Sumur"
+    },
+    {
+      "model": "well",
+      "x": -4.31,
+      "z": 23.54,
+      "rotasi": 0.0,
+      "skala": 1.16,
+      "area": "Pelataran Sumur"
+    },
+    {
+      "model": "stepping_stones",
+      "x": -2.36,
+      "z": 24.38,
+      "rotasi": 12.0,
+      "skala": 0.92,
+      "area": "Pelataran Sumur"
+    },
+    {
+      "model": "planter",
+      "x": -5.23,
+      "z": 24.54,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Pelataran Sumur"
+    },
+    {
+      "model": "log_seat",
+      "x": 0.37,
+      "z": 23.34,
+      "rotasi": 8.0,
+      "skala": 1.07,
+      "area": "Pelataran Sumur"
+    },
+    {
+      "model": "flower_bed",
+      "x": 0.27,
+      "z": 21.49,
+      "rotasi": -7.0,
+      "skala": 1,
+      "area": "Pelataran Sumur"
+    },
+    {
+      "model": "garden_fence",
+      "x": 1.99,
+      "z": 24.93,
+      "rotasi": 0.0,
+      "skala": 1.06,
+      "area": "Pelataran Sumur"
+    },
+    {
+      "model": "garden_fence",
+      "x": 4.16,
+      "z": 24.93,
+      "rotasi": 0.0,
+      "skala": 1.06,
+      "area": "Pelataran Sumur"
+    },
+    {
+      "model": "bicycle",
+      "x": 3.66,
+      "z": 24.31,
+      "rotasi": 5.0,
+      "skala": 1.14,
+      "area": "Pelataran Sumur"
+    },
+    {
+      "model": "flower_round",
+      "x": 4.4,
+      "z": 21.49,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Pelataran Sumur"
+    },
+    {
+      "model": "lamp_post",
+      "x": 2.68,
+      "z": 21.9,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Pelataran Sumur"
+    },
+    {
+      "model": "bush_2",
+      "x": 5.43,
+      "z": 23.08,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Pelataran Sumur"
+    },
+    {
+      "model": "flowers",
+      "x": -3.65,
+      "z": 24.59,
+      "rotasi": 0.0,
+      "skala": 1.21,
+      "area": "Pelataran Sumur"
+    },
+    {
+      "model": "tree_2",
+      "x": 17.65,
+      "z": 24.01,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Kampung Madu"
+    },
+    {
+      "model": "beehives",
+      "x": 19.13,
+      "z": 23.96,
+      "rotasi": 7,
+      "skala": 1.26,
+      "area": "Kampung Madu"
+    },
+    {
+      "model": "beehives",
+      "x": 22.19,
+      "z": 24.2,
+      "rotasi": -16,
+      "skala": 0.92,
+      "area": "Kampung Madu"
+    },
+    {
+      "model": "flower_round",
+      "x": 19.07,
+      "z": 26.1,
+      "rotasi": 0,
+      "skala": 1.16,
+      "area": "Kampung Madu"
+    },
+    {
+      "model": "flower_bed",
+      "x": 22.53,
+      "z": 26.25,
+      "rotasi": 7,
+      "skala": 1.02,
+      "area": "Kampung Madu"
+    },
+    {
+      "model": "hedge",
+      "x": 16.73,
+      "z": 25.7,
+      "rotasi": 90,
+      "skala": 1.1,
+      "area": "Kampung Madu"
+    },
+    {
+      "model": "bush_2",
+      "x": 17.52,
+      "z": 27.07,
+      "rotasi": 0,
+      "skala": 0.88,
+      "area": "Kampung Madu"
+    },
+    {
+      "model": "garden_fence",
+      "x": 22.56,
+      "z": 27.45,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Kampung Madu"
+    },
+    {
+      "model": "flowers",
+      "x": 17.75,
+      "z": 24.85,
+      "rotasi": 0,
+      "skala": 1.29,
+      "area": "Kampung Madu"
+    },
+    {
+      "model": "tuft",
+      "x": 21.92,
+      "z": 25.04,
+      "rotasi": 0,
+      "skala": 1.16,
+      "area": "Kampung Madu"
+    },
+    {
+      "model": "windmill",
+      "x": 30.87,
+      "z": 23.32,
+      "rotasi": 0.0,
+      "skala": 1.05,
+      "area": "Bukit Kincir"
+    },
+    {
+      "model": "hay",
+      "x": 27.4,
+      "z": 23.86,
+      "rotasi": 11.0,
+      "skala": 0.94,
+      "area": "Bukit Kincir"
+    },
+    {
+      "model": "hay",
+      "x": 27.5,
+      "z": 25.12,
+      "rotasi": 3.0,
+      "skala": 1,
+      "area": "Bukit Kincir"
+    },
+    {
+      "model": "flower_bed",
+      "x": 30.95,
+      "z": 25.23,
+      "rotasi": 0.0,
+      "skala": 0.93,
+      "area": "Bukit Kincir"
+    },
+    {
+      "model": "garden_fence",
+      "x": 27.42,
+      "z": 25.81,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Bukit Kincir"
+    },
+    {
+      "model": "tree_4",
+      "x": 33.88,
+      "z": 22.98,
+      "rotasi": 38.0,
+      "skala": 0.96,
+      "area": "Bukit Kincir"
+    },
+    {
+      "model": "tree_1",
+      "x": 34.2,
+      "z": 19.6,
+      "rotasi": 0.0,
+      "skala": 1.07,
+      "area": "Bukit Kincir"
+    },
+    {
+      "model": "tree_5",
+      "x": 34.12,
+      "z": 16.61,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Bukit Kincir"
+    },
+    {
+      "model": "cart",
+      "x": 32.82,
+      "z": 25.27,
+      "rotasi": 8.0,
+      "skala": 1.19,
+      "area": "Bukit Kincir"
+    },
+    {
+      "model": "garden_fence",
+      "x": 35.22,
+      "z": 25.78,
+      "rotasi": 90.0,
+      "skala": 1,
+      "area": "Bukit Kincir"
+    },
+    {
+      "model": "garden_fence",
+      "x": 33.71,
+      "z": 26.8,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Bukit Kincir"
+    },
+    {
+      "model": "garden_fence",
+      "x": 31.66,
+      "z": 26.8,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Bukit Kincir"
+    },
+    {
+      "model": "flower_bed",
+      "x": 34.4,
+      "z": 25.38,
+      "rotasi": 90.0,
+      "skala": 0.84,
+      "area": "Bukit Kincir"
+    },
+    {
+      "model": "flower_bed",
+      "x": 14.02,
+      "z": -3.57,
+      "rotasi": 4.0,
+      "skala": 1.15,
+      "area": "Saung Teratai"
+    },
+    {
+      "model": "flower_bed",
+      "x": 16.58,
+      "z": -3.44,
+      "rotasi": -7.0,
+      "skala": 1.08,
+      "area": "Saung Teratai"
+    },
+    {
+      "model": "garden_arch",
+      "x": 18.93,
+      "z": -3.31,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Saung Teratai"
+    },
+    {
+      "model": "garden_fence",
+      "x": 20.97,
+      "z": -3.31,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Saung Teratai"
+    },
+    {
+      "model": "garden_fence",
+      "x": 23.01,
+      "z": -3.31,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Saung Teratai"
+    },
+    {
+      "model": "bicycle",
+      "x": 21.4,
+      "z": -2.65,
+      "rotasi": 8.0,
+      "skala": 1.19,
+      "area": "Saung Teratai"
+    },
+    {
+      "model": "planter",
+      "x": 17.46,
+      "z": -2.13,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Saung Teratai"
+    },
+    {
+      "model": "bench",
+      "x": 13.11,
+      "z": -2.39,
+      "rotasi": 5.0,
+      "skala": 1,
+      "area": "Saung Teratai"
+    },
+    {
+      "model": "tree_2",
+      "x": 33.57,
+      "z": -9.1,
+      "rotasi": 48.0,
+      "skala": 1.2,
+      "area": "Kebun Jeruk"
+    },
+    {
+      "model": "tree_4",
+      "x": 33.82,
+      "z": -5.8,
+      "rotasi": 45.0,
+      "skala": 0.93,
+      "area": "Kebun Jeruk"
+    },
+    {
+      "model": "tree_3",
+      "x": 29.27,
+      "z": 1.37,
+      "rotasi": -22.0,
+      "skala": 1.07,
+      "area": "Kebun Jeruk"
+    },
+    {
+      "model": "tree_3",
+      "x": 32.14,
+      "z": 0.37,
+      "rotasi": 32.0,
+      "skala": 1,
+      "area": "Kebun Jeruk"
+    },
+    {
+      "model": "tree_3",
+      "x": 31.54,
+      "z": 3.05,
+      "rotasi": 70.0,
+      "skala": 1.16,
+      "area": "Kebun Jeruk"
+    },
+    {
+      "model": "tree_3",
+      "x": 34.14,
+      "z": 4.09,
+      "rotasi": 21.0,
+      "skala": 1,
+      "area": "Kebun Jeruk"
+    },
+    {
+      "model": "scarecrow",
+      "x": 28.08,
+      "z": 3.02,
+      "rotasi": 16.0,
+      "skala": 1,
+      "area": "Kebun Jeruk"
+    },
+    {
+      "model": "fruit_crates",
+      "x": 28.18,
+      "z": 4.27,
+      "rotasi": 11.0,
+      "skala": 1,
+      "area": "Kebun Jeruk"
+    },
+    {
+      "model": "tree_5",
+      "x": 34.46,
+      "z": 6.89,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Kebun Jeruk"
+    },
+    {
+      "model": "bench",
+      "x": 32.31,
+      "z": 6.78,
+      "rotasi": 11.0,
+      "skala": 1.23,
+      "area": "Kebun Jeruk"
+    },
+    {
+      "model": "hedge",
+      "x": 31.37,
+      "z": 8.1,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Kebun Jeruk"
+    },
+    {
+      "model": "hedge",
+      "x": 33.42,
+      "z": 8.1,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Kebun Jeruk"
+    },
+    {
+      "model": "flower_bed",
+      "x": 31.8,
+      "z": 8.99,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Kebun Jeruk"
+    },
+    {
+      "model": "garden_fence",
+      "x": 27.44,
+      "z": 6.4,
+      "rotasi": 90.0,
+      "skala": 1,
+      "area": "Kebun Jeruk"
+    },
+    {
+      "model": "garden_fence",
+      "x": 27.44,
+      "z": 8.44,
+      "rotasi": 90.0,
+      "skala": 1,
+      "area": "Kebun Jeruk"
+    },
+    {
+      "model": "flower_round",
+      "x": 28.92,
+      "z": 7.38,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Kebun Jeruk"
+    },
+    {
+      "model": "banner_pole",
+      "x": 30.01,
+      "z": 5.72,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Kebun Jeruk"
+    },
+    {
+      "model": "hedge",
+      "x": -15.65,
+      "z": 26.35,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Kebun Dapur"
+    },
+    {
+      "model": "hedge",
+      "x": -13.61,
+      "z": 26.35,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Kebun Dapur"
+    },
+    {
+      "model": "hedge",
+      "x": -8.97,
+      "z": 26.35,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Kebun Dapur"
+    },
+    {
+      "model": "hedge",
+      "x": -6.93,
+      "z": 26.35,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Kebun Dapur"
+    },
+    {
+      "model": "garden_arch",
+      "x": -11.29,
+      "z": 26.38,
+      "rotasi": 0.0,
+      "skala": 1.15,
+      "area": "Kebun Dapur"
+    },
+    {
+      "model": "flower_round",
+      "x": 9.27,
+      "z": 6.46,
+      "rotasi": 0.0,
+      "skala": 1.28,
+      "area": "Taman Singgah"
+    },
+    {
+      "model": "bench",
+      "x": 7.17,
+      "z": 5.6,
+      "rotasi": 82.0,
+      "skala": 1.14,
+      "area": "Taman Singgah"
+    },
+    {
+      "model": "bench",
+      "x": 10.84,
+      "z": 6.39,
+      "rotasi": -90.0,
+      "skala": 1,
+      "area": "Taman Singgah"
+    },
+    {
+      "model": "hedge",
+      "x": 7.79,
+      "z": 3.87,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Taman Singgah"
+    },
+    {
+      "model": "hedge",
+      "x": 9.83,
+      "z": 3.87,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Taman Singgah"
+    },
+    {
+      "model": "bush_2",
+      "x": 7.33,
+      "z": 7.83,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Taman Singgah"
+    },
+    {
+      "model": "flower_bed",
+      "x": 10.29,
+      "z": 8.64,
+      "rotasi": 0.0,
+      "skala": 1.16,
+      "area": "Taman Singgah"
+    },
+    {
+      "model": "planter",
+      "x": 7.3,
+      "z": 8.86,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Taman Singgah"
+    },
+    {
+      "model": "stepping_stones",
+      "x": 8.47,
+      "z": 8.62,
+      "rotasi": 87.0,
+      "skala": 0.8,
+      "area": "Taman Singgah"
+    },
+    {
+      "model": "tree_1",
+      "x": -16.19,
+      "z": -9.26,
+      "rotasi": 75.0,
+      "skala": 1.1,
+      "area": "Serambi Toko"
+    },
+    {
+      "model": "tree_5",
+      "x": -15.49,
+      "z": -6.93,
+      "rotasi": 60.0,
+      "skala": 0.94,
+      "area": "Serambi Toko"
+    },
+    {
+      "model": "bicycle",
+      "x": -15.8,
+      "z": -5.18,
+      "rotasi": 7.0,
+      "skala": 1.13,
+      "area": "Serambi Toko"
+    },
+    {
+      "model": "bush_2",
+      "x": -14.7,
+      "z": -8.41,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Serambi Toko"
+    },
+    {
+      "model": "banner_pole",
+      "x": -14.88,
+      "z": -9.84,
+      "rotasi": 22.0,
+      "skala": 1,
+      "area": "Serambi Toko"
+    },
+    {
+      "model": "planter",
+      "x": -14.44,
+      "z": -5.01,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Serambi Toko"
+    },
+    {
+      "model": "cart",
+      "x": -15.99,
+      "z": 8.07,
+      "rotasi": 17.0,
+      "skala": 1.08,
+      "area": "Tepi Gilingan"
+    },
+    {
+      "model": "hay",
+      "x": -16.64,
+      "z": 9.52,
+      "rotasi": -15.0,
+      "skala": 0.96,
+      "area": "Tepi Gilingan"
+    },
+    {
+      "model": "flower_bed",
+      "x": -15.49,
+      "z": 11.73,
+      "rotasi": 81.0,
+      "skala": 0.98,
+      "area": "Tepi Gilingan"
+    },
+    {
+      "model": "garden_fence",
+      "x": -16.69,
+      "z": 11.54,
+      "rotasi": 90.0,
+      "skala": 1.13,
+      "area": "Tepi Gilingan"
+    },
+    {
+      "model": "garden_bed",
+      "x": 0.31,
+      "z": 16.47,
+      "rotasi": 0.0,
+      "skala": 1.09,
+      "area": "Kebun Bumbu"
+    },
+    {
+      "model": "garden_bed",
+      "x": 0.31,
+      "z": 17.83,
+      "rotasi": 0.0,
+      "skala": 1.09,
+      "area": "Kebun Bumbu"
+    },
+    {
+      "model": "scarecrow",
+      "x": 2.14,
+      "z": 16.54,
+      "rotasi": -15.0,
+      "skala": 1.0,
+      "area": "Kebun Bumbu"
+    },
+    {
+      "model": "garden_fence",
+      "x": 2.72,
+      "z": 18.13,
+      "rotasi": 0.0,
+      "skala": 1.0,
+      "area": "Kebun Bumbu"
+    },
+    {
+      "model": "flower_bed",
+      "x": 4.21,
+      "z": 16.91,
+      "rotasi": -9.0,
+      "skala": 1.0,
+      "area": "Kebun Bumbu"
+    },
+    {
+      "model": "hay",
+      "x": 9.77,
+      "z": 23.22,
+      "rotasi": -14.0,
+      "skala": 1.05,
+      "area": "Tepi Kandang"
+    },
+    {
+      "model": "hay",
+      "x": 11.09,
+      "z": 23.51,
+      "rotasi": 7.0,
+      "skala": 0.95,
+      "area": "Tepi Kandang"
+    },
+    {
+      "model": "flower_bed",
+      "x": 13.35,
+      "z": 23.84,
+      "rotasi": -7.0,
+      "skala": 1.12,
+      "area": "Tepi Kandang"
+    },
+    {
+      "model": "garden_fence",
+      "x": 12.01,
+      "z": 24.74,
+      "rotasi": 0.0,
+      "skala": 1.11,
+      "area": "Tepi Kandang"
+    },
+    {
+      "model": "bush_2",
+      "x": 8.38,
+      "z": 23.66,
+      "rotasi": -7.0,
+      "skala": 1.0,
+      "area": "Tepi Kandang"
+    },
+    {
+      "model": "hay",
+      "x": 23.66,
+      "z": 21.72,
+      "rotasi": 14.0,
+      "skala": 1.08,
+      "area": "Pakan Sapi"
+    },
+    {
+      "model": "hay",
+      "x": 25.06,
+      "z": 21.93,
+      "rotasi": -11.0,
+      "skala": 1.11,
+      "area": "Pakan Sapi"
+    },
+    {
+      "model": "flower_bed",
+      "x": 27.29,
+      "z": 21.89,
+      "rotasi": 4.0,
+      "skala": 1.05,
+      "area": "Pakan Sapi"
+    },
+    {
+      "model": "garden_fence",
+      "x": 26.2,
+      "z": 22.87,
+      "rotasi": 0.0,
+      "skala": 1.12,
+      "area": "Pakan Sapi"
+    },
+    {
+      "model": "fruit_crates",
+      "x": -10.04,
+      "z": 13.46,
+      "rotasi": 9.0,
+      "skala": 1.09,
+      "area": "Tepi Gilingan"
+    },
+    {
+      "model": "cart",
+      "x": -8.38,
+      "z": 13.53,
+      "rotasi": -11.0,
+      "skala": 1.0,
+      "area": "Tepi Gilingan"
+    }
+  ],
+  "calon_toko_kecil": [
+    {
+      "model": "tree_3",
+      "x": -9.68,
+      "z": -9.16,
+      "rotasi": 24.0,
+      "skala": 1.19,
+      "area": "Teras Jeruk"
+    },
+    {
+      "model": "bench",
+      "x": -9.53,
+      "z": -7.38,
+      "rotasi": 8.0,
+      "skala": 1.08,
+      "area": "Teras Jeruk"
+    },
+    {
+      "model": "bush_2",
+      "x": -10.35,
+      "z": -8.24,
+      "rotasi": 12.0,
+      "skala": 0.87,
+      "area": "Teras Jeruk"
+    },
+    {
+      "model": "planter",
+      "x": -8.48,
+      "z": -7.52,
+      "rotasi": 0.0,
+      "skala": 0.87,
+      "area": "Teras Jeruk"
+    },
+    {
+      "model": "stepping_stones",
+      "x": -9.22,
+      "z": -5.87,
+      "rotasi": 77.0,
+      "skala": 0.91,
+      "area": "Teras Jeruk"
+    },
+    {
+      "model": "flower_bed",
+      "x": -10.31,
+      "z": -5.52,
+      "rotasi": 90.0,
+      "skala": 0.94,
+      "area": "Teras Jeruk"
+    },
+    {
+      "model": "bush_2",
+      "x": -10.45,
+      "z": -4.03,
+      "rotasi": 0.0,
+      "skala": 0.82,
+      "area": "Teras Jeruk"
+    },
+    {
+      "model": "flowers",
+      "x": -9.63,
+      "z": -4.49,
+      "rotasi": -7.0,
+      "skala": 1.2,
+      "area": "Teras Jeruk"
+    },
+    {
+      "model": "garden_fence",
+      "x": -9.82,
+      "z": -2.95,
+      "rotasi": 0.0,
+      "skala": 0.97,
+      "area": "Teras Jeruk"
+    },
+    {
+      "model": "flower_bed",
+      "x": -9.08,
+      "z": -3.66,
+      "rotasi": 0.0,
+      "skala": 0.86,
+      "area": "Teras Jeruk"
+    }
+  ],
+  "calon_toko_besar": [
+    {
+      "model": "tree_3",
+      "x": -12.47,
+      "z": -9.11,
+      "rotasi": 27.0,
+      "skala": 1.02,
+      "area": "Balai Bunga"
+    },
+    {
+      "model": "tree_3",
+      "x": -6.53,
+      "z": -9.09,
+      "rotasi": -25.0,
+      "skala": 1.07,
+      "area": "Balai Bunga"
+    },
+    {
+      "model": "garden_arch",
+      "x": -9.5,
+      "z": -3.18,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Balai Bunga"
+    },
+    {
+      "model": "garden_fence",
+      "x": -11.53,
+      "z": -3.17,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Balai Bunga"
+    },
+    {
+      "model": "garden_fence",
+      "x": -7.46,
+      "z": -3.17,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Balai Bunga"
+    },
+    {
+      "model": "log_seat",
+      "x": -9.53,
+      "z": -9.26,
+      "rotasi": 0,
+      "skala": 0.91,
+      "area": "Balai Bunga"
+    },
+    {
+      "model": "flower_round",
+      "x": -9.56,
+      "z": -6.7,
+      "rotasi": 0.0,
+      "skala": 0.96,
+      "area": "Balai Bunga"
+    },
+    {
+      "model": "bench",
+      "x": -12.59,
+      "z": -6.0,
+      "rotasi": 89.0,
+      "skala": 1,
+      "area": "Balai Bunga"
+    },
+    {
+      "model": "bench",
+      "x": -6.46,
+      "z": -6.0,
+      "rotasi": -89.0,
+      "skala": 1,
+      "area": "Balai Bunga"
+    },
+    {
+      "model": "flower_bed",
+      "x": -12.35,
+      "z": -3.9,
+      "rotasi": 3.0,
+      "skala": 0.92,
+      "area": "Balai Bunga"
+    },
+    {
+      "model": "flower_bed",
+      "x": -6.68,
+      "z": -3.9,
+      "rotasi": -4.0,
+      "skala": 0.92,
+      "area": "Balai Bunga"
+    },
+    {
+      "model": "hedge",
+      "x": -13.48,
+      "z": -6.05,
+      "rotasi": 90.0,
+      "skala": 1,
+      "area": "Balai Bunga"
+    },
+    {
+      "model": "hedge",
+      "x": -5.55,
+      "z": -6.05,
+      "rotasi": 90.0,
+      "skala": 1,
+      "area": "Balai Bunga"
+    },
+    {
+      "model": "lamp_post",
+      "x": -11.37,
+      "z": -9.48,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Balai Bunga"
+    },
+    {
+      "model": "lamp_post",
+      "x": -7.72,
+      "z": -9.49,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Balai Bunga"
+    },
+    {
+      "model": "planter",
+      "x": -12.73,
+      "z": -7.41,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Balai Bunga"
+    },
+    {
+      "model": "planter",
+      "x": -6.38,
+      "z": -7.41,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Balai Bunga"
+    },
+    {
+      "model": "stepping_stones",
+      "x": -9.52,
+      "z": -4.37,
+      "rotasi": 90.0,
+      "skala": 0.8,
+      "area": "Balai Bunga"
+    },
+    {
+      "model": "flowers",
+      "x": -11.36,
+      "z": -7.31,
+      "rotasi": 0.0,
+      "skala": 1.2,
+      "area": "Balai Bunga"
+    },
+    {
+      "model": "flowers",
+      "x": -7.69,
+      "z": -7.27,
+      "rotasi": 0.0,
+      "skala": 1.27,
+      "area": "Balai Bunga"
+    },
+    {
+      "model": "stone",
+      "x": -10.96,
+      "z": -8.18,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Balai Bunga"
+    },
+    {
+      "model": "tuft",
+      "x": -7.78,
+      "z": -8.18,
+      "rotasi": 0,
+      "skala": 1,
+      "area": "Balai Bunga"
+    }
+  ],
+  "bekas_meja_padi": [
+    {
+      "model": "cart",
+      "x": -3.41,
+      "z": 0.04,
+      "rotasi": -4.0,
+      "skala": 0.95,
+      "area": "Sapa Panen"
+    },
+    {
+      "model": "planter",
+      "x": -4.56,
+      "z": 0.17,
+      "rotasi": 0.0,
+      "skala": 0.92,
+      "area": "Sapa Panen"
+    },
+    {
+      "model": "planter",
+      "x": -2.26,
+      "z": 0.17,
+      "rotasi": 0.0,
+      "skala": 0.92,
+      "area": "Sapa Panen"
+    },
+    {
+      "model": "flowers",
+      "x": -4.12,
+      "z": 0.83,
+      "rotasi": 0.0,
+      "skala": 1.22,
+      "area": "Sapa Panen"
+    },
+    {
+      "model": "flowers",
+      "x": -2.73,
+      "z": 0.78,
+      "rotasi": 0.0,
+      "skala": 1.15,
+      "area": "Sapa Panen"
+    }
+  ],
+  "lahan_produk_baru": [
+    {
+      "model": "tree_3",
+      "x": 26.65,
+      "z": -9.03,
+      "rotasi": 36.0,
+      "skala": 1.24,
+      "area": "Piknik Jeruk"
+    },
+    {
+      "model": "tree_3",
+      "x": 30.68,
+      "z": -9.09,
+      "rotasi": -13.0,
+      "skala": 1.12,
+      "area": "Piknik Jeruk"
+    },
+    {
+      "model": "tree_3",
+      "x": 26.39,
+      "z": -6.49,
+      "rotasi": 3.0,
+      "skala": 0.98,
+      "area": "Piknik Jeruk"
+    },
+    {
+      "model": "log_seat",
+      "x": 28.66,
+      "z": -7.33,
+      "rotasi": -9.0,
+      "skala": 1.16,
+      "area": "Piknik Jeruk"
+    },
+    {
+      "model": "cart",
+      "x": 30.67,
+      "z": -5.49,
+      "rotasi": -18.0,
+      "skala": 1.0,
+      "area": "Piknik Jeruk"
+    },
+    {
+      "model": "fruit_crates",
+      "x": 30.67,
+      "z": -6.91,
+      "rotasi": 0.0,
+      "skala": 0.93,
+      "area": "Piknik Jeruk"
+    },
+    {
+      "model": "bench",
+      "x": 26.49,
+      "z": -4.85,
+      "rotasi": 72.0,
+      "skala": 1.02,
+      "area": "Piknik Jeruk"
+    },
+    {
+      "model": "stepping_stones",
+      "x": 28.55,
+      "z": -4.98,
+      "rotasi": 81.0,
+      "skala": 0.94,
+      "area": "Piknik Jeruk"
+    },
+    {
+      "model": "flower_bed",
+      "x": 26.67,
+      "z": -3.31,
+      "rotasi": -5.0,
+      "skala": 1.05,
+      "area": "Piknik Jeruk"
+    },
+    {
+      "model": "flower_bed",
+      "x": 30.76,
+      "z": -3.32,
+      "rotasi": 4.0,
+      "skala": 1.04,
+      "area": "Piknik Jeruk"
+    },
+    {
+      "model": "bush_2",
+      "x": 27.72,
+      "z": -9.44,
+      "rotasi": 0.0,
+      "skala": 1.0,
+      "area": "Piknik Jeruk"
+    },
+    {
+      "model": "bush_2",
+      "x": 31.39,
+      "z": -7.93,
+      "rotasi": 0.0,
+      "skala": 1.0,
+      "area": "Piknik Jeruk"
+    },
+    {
+      "model": "bicycle",
+      "x": 28.88,
+      "z": -9.49,
+      "rotasi": 5.0,
+      "skala": 0.89,
+      "area": "Piknik Jeruk"
+    },
+    {
+      "model": "garden_fence",
+      "x": 25.52,
+      "z": -6.43,
+      "rotasi": 90.0,
+      "skala": 1.12,
+      "area": "Piknik Jeruk"
+    },
+    {
+      "model": "garden_fence",
+      "x": 31.83,
+      "z": -6.15,
+      "rotasi": 90.0,
+      "skala": 1.05,
+      "area": "Piknik Jeruk"
+    },
+    {
+      "model": "flowers",
+      "x": 27.11,
+      "z": -5.92,
+      "rotasi": 0.0,
+      "skala": 1.22,
+      "area": "Piknik Jeruk"
+    },
+    {
+      "model": "flowers",
+      "x": 27.63,
+      "z": -5.53,
+      "rotasi": 0.0,
+      "skala": 1.16,
+      "area": "Piknik Jeruk"
+    },
+    {
+      "model": "planter",
+      "x": 29.74,
+      "z": -4.35,
+      "rotasi": 0.0,
+      "skala": 1.03,
+      "area": "Piknik Jeruk"
+    },
+    {
+      "model": "planter",
+      "x": 27.44,
+      "z": -4.25,
+      "rotasi": 0.0,
+      "skala": 1.03,
+      "area": "Piknik Jeruk"
+    },
+    {
+      "model": "tuft",
+      "x": 26.0,
+      "z": -8.0,
+      "rotasi": 0.0,
+      "skala": 1.15,
+      "area": "Piknik Jeruk"
+    }
+  ],
+  "sawah": {
+    "1": [
+      {
+        "model": "flower_bed",
+        "x": -5.5,
+        "z": 6.41,
+        "rotasi": 0.0,
+        "skala": 0.84,
+        "area": "Kebun Sela"
+      },
+      {
+        "model": "garden_bed",
+        "x": -7.508,
+        "z": 6.41,
+        "rotasi": 0.0,
+        "skala": 0.84,
+        "area": "Kebun Sela"
+      }
+    ],
+    "2": [
+      {
+        "model": "flower_bed",
+        "x": -9.01,
+        "z": 3.9,
+        "rotasi": 90.0,
+        "skala": 0.84,
+        "area": "Kebun Sela"
+      },
+      {
+        "model": "stone",
+        "x": -9.23,
+        "z": 5.645,
+        "rotasi": 2.0,
+        "skala": 0.97,
+        "area": "Kebun Sela"
+      },
+      {
+        "model": "flowers",
+        "x": -8.78,
+        "z": 5.165,
+        "rotasi": 6.0,
+        "skala": 1.1,
+        "area": "Kebun Sela"
+      },
+      {
+        "model": "tuft",
+        "x": -9.24,
+        "z": 6.65,
+        "rotasi": 0.0,
+        "skala": 0.89,
+        "area": "Kebun Sela"
+      },
+      {
+        "model": "stone",
+        "x": -8.79,
+        "z": 6.23,
+        "rotasi": 3.0,
+        "skala": 1.04,
+        "area": "Kebun Sela"
+      }
+    ],
+    "3": [
+      {
+        "model": "garden_bed",
+        "x": -10.015,
+        "z": 3.9,
+        "rotasi": 90.0,
+        "skala": 0.84,
+        "area": "Kebun Sela"
+      },
+      {
+        "model": "flower_bed",
+        "x": -10.015,
+        "z": 5.908,
+        "rotasi": 90.0,
+        "skala": 0.84,
+        "area": "Kebun Sela"
+      }
+    ],
+    "4": [
+      {
+        "model": "garden_bed",
+        "x": -5.5,
+        "z": 7.41,
+        "rotasi": 0.0,
+        "skala": 0.84,
+        "area": "Kebun Sela"
+      },
+      {
+        "model": "flower_bed",
+        "x": -7.508,
+        "z": 7.41,
+        "rotasi": 0.0,
+        "skala": 0.84,
+        "area": "Kebun Sela"
+      }
+    ],
+    "5": [
+      {
+        "model": "stone",
+        "x": -9.23,
+        "z": 7.65,
+        "rotasi": 2.0,
+        "skala": 0.97,
+        "area": "Kebun Sela"
+      },
+      {
+        "model": "flowers",
+        "x": -8.78,
+        "z": 7.17,
+        "rotasi": 6.0,
+        "skala": 1.1,
+        "area": "Kebun Sela"
+      },
+      {
+        "model": "tuft",
+        "x": -10.245,
+        "z": 7.65,
+        "rotasi": 0.0,
+        "skala": 0.89,
+        "area": "Kebun Sela"
+      },
+      {
+        "model": "stone",
+        "x": -9.795,
+        "z": 7.23,
+        "rotasi": 3.0,
+        "skala": 1.04,
+        "area": "Kebun Sela"
+      },
+      {
+        "model": "garden_bed",
+        "x": -5.5,
+        "z": 8.415,
+        "rotasi": 0.0,
+        "skala": 0.84,
+        "area": "Kebun Sela"
+      }
+    ],
+    "6": [
+      {
+        "model": "flower_bed",
+        "x": -7.508,
+        "z": 8.415,
+        "rotasi": 0.0,
+        "skala": 0.84,
+        "area": "Kebun Sela"
+      },
+      {
+        "model": "garden_bed",
+        "x": -9.512,
+        "z": 8.415,
+        "rotasi": 0.0,
+        "skala": 0.84,
+        "area": "Kebun Sela"
+      }
+    ],
+    "7": [
+      {
+        "model": "flower_bed",
+        "x": -11.02,
+        "z": 3.9,
+        "rotasi": 90.0,
+        "skala": 0.84,
+        "area": "Kebun Sela"
+      },
+      {
+        "model": "tuft",
+        "x": -11.25,
+        "z": 5.645,
+        "rotasi": 0.0,
+        "skala": 0.89,
+        "area": "Kebun Sela"
+      },
+      {
+        "model": "stone",
+        "x": -10.8,
+        "z": 5.225,
+        "rotasi": 3.0,
+        "skala": 1.04,
+        "area": "Kebun Sela"
+      },
+      {
+        "model": "flowers",
+        "x": -11.26,
+        "z": 6.19,
+        "rotasi": 8.0,
+        "skala": 1.18,
+        "area": "Kebun Sela"
+      },
+      {
+        "model": "tuft",
+        "x": -10.78,
+        "z": 6.62,
+        "rotasi": 10.0,
+        "skala": 0.88,
+        "area": "Kebun Sela"
+      }
+    ],
+    "8": [
+      {
+        "model": "garden_bed",
+        "x": -11.02,
+        "z": 7.912,
+        "rotasi": 90.0,
+        "skala": 0.84,
+        "area": "Kebun Sela"
+      },
+      {
+        "model": "flower_bed",
+        "x": -12.02,
+        "z": 3.9,
+        "rotasi": 90.0,
+        "skala": 0.84,
+        "area": "Kebun Sela"
+      }
+    ],
+    "9": [
+      {
+        "model": "garden_bed",
+        "x": -12.02,
+        "z": 5.908,
+        "rotasi": 90.0,
+        "skala": 0.84,
+        "area": "Kebun Sela"
+      },
+      {
+        "model": "flower_bed",
+        "x": -12.02,
+        "z": 7.912,
+        "rotasi": 90.0,
+        "skala": 0.84,
+        "area": "Kebun Sela"
+      }
+    ],
+    "10": [
+      {
+        "model": "tuft",
+        "x": -13.255,
+        "z": 3.64,
+        "rotasi": 0.0,
+        "skala": 0.89,
+        "area": "Kebun Sela"
+      },
+      {
+        "model": "stone",
+        "x": -12.805,
+        "z": 3.22,
+        "rotasi": 3.0,
+        "skala": 1.04,
+        "area": "Kebun Sela"
+      },
+      {
+        "model": "flowers",
+        "x": -13.265,
+        "z": 4.18,
+        "rotasi": 8.0,
+        "skala": 1.18,
+        "area": "Kebun Sela"
+      },
+      {
+        "model": "tuft",
+        "x": -12.785,
+        "z": 4.61,
+        "rotasi": 10.0,
+        "skala": 0.88,
+        "area": "Kebun Sela"
+      },
+      {
+        "model": "garden_bed",
+        "x": -13.025,
+        "z": 5.908,
+        "rotasi": 90.0,
+        "skala": 0.84,
+        "area": "Kebun Sela"
+      }
+    ],
+    "11": [
+      {
+        "model": "flower_bed",
+        "x": -13.025,
+        "z": 7.912,
+        "rotasi": 90.0,
+        "skala": 0.84,
+        "area": "Kebun Sela"
+      },
+      {
+        "model": "garden_bed",
+        "x": -5.5,
+        "z": 9.42,
+        "rotasi": 0.0,
+        "skala": 0.84,
+        "area": "Kebun Sela"
+      }
+    ],
+    "12": [
+      {
+        "model": "flower_bed",
+        "x": -7.508,
+        "z": 9.42,
+        "rotasi": 0.0,
+        "skala": 0.84,
+        "area": "Kebun Sela"
+      },
+      {
+        "model": "flowers",
+        "x": -9.25,
+        "z": 9.2,
+        "rotasi": 8.0,
+        "skala": 1.18,
+        "area": "Kebun Sela"
+      },
+      {
+        "model": "tuft",
+        "x": -8.77,
+        "z": 9.63,
+        "rotasi": 10.0,
+        "skala": 0.88,
+        "area": "Kebun Sela"
+      },
+      {
+        "model": "stone",
+        "x": -10.235,
+        "z": 9.66,
+        "rotasi": 2.0,
+        "skala": 0.97,
+        "area": "Kebun Sela"
+      },
+      {
+        "model": "flowers",
+        "x": -9.785,
+        "z": 9.18,
+        "rotasi": 6.0,
+        "skala": 1.1,
+        "area": "Kebun Sela"
+      }
+    ],
+    "13": [
+      {
+        "model": "garden_bed",
+        "x": -11.52,
+        "z": 9.42,
+        "rotasi": 0.0,
+        "skala": 0.84,
+        "area": "Kebun Sela"
+      },
+      {
+        "model": "tuft",
+        "x": -13.255,
+        "z": 9.66,
+        "rotasi": 0.0,
+        "skala": 0.89,
+        "area": "Kebun Sela"
+      },
+      {
+        "model": "stone",
+        "x": -12.805,
+        "z": 9.24,
+        "rotasi": 3.0,
+        "skala": 1.04,
+        "area": "Kebun Sela"
+      },
+      {
+        "model": "flowers",
+        "x": -5.24,
+        "z": 10.2,
+        "rotasi": 8.0,
+        "skala": 1.18,
+        "area": "Kebun Sela"
+      },
+      {
+        "model": "tuft",
+        "x": -4.76,
+        "z": 10.63,
+        "rotasi": 10.0,
+        "skala": 0.88,
+        "area": "Kebun Sela"
+      }
+    ],
+    "14": [
+      {
+        "model": "garden_bed",
+        "x": -6.502,
+        "z": 10.42,
+        "rotasi": 0.0,
+        "skala": 0.84,
+        "area": "Kebun Sela"
+      },
+      {
+        "model": "flower_bed",
+        "x": -8.51,
+        "z": 10.42,
+        "rotasi": 0.0,
+        "skala": 0.84,
+        "area": "Kebun Sela"
+      }
+    ],
+    "15": [
+      {
+        "model": "flowers",
+        "x": -10.255,
+        "z": 10.2,
+        "rotasi": 8.0,
+        "skala": 1.18,
+        "area": "Kebun Sela"
+      },
+      {
+        "model": "tuft",
+        "x": -9.775,
+        "z": 10.63,
+        "rotasi": 10.0,
+        "skala": 0.88,
+        "area": "Kebun Sela"
+      },
+      {
+        "model": "stone",
+        "x": -11.24,
+        "z": 10.66,
+        "rotasi": 2.0,
+        "skala": 0.97,
+        "area": "Kebun Sela"
+      },
+      {
+        "model": "flowers",
+        "x": -10.79,
+        "z": 10.18,
+        "rotasi": 6.0,
+        "skala": 1.1,
+        "area": "Kebun Sela"
+      },
+      {
+        "model": "garden_bed",
+        "x": -12.522,
+        "z": 10.42,
+        "rotasi": 0.0,
+        "skala": 0.84,
+        "area": "Kebun Sela"
+      }
+    ],
+    "16": [
+      {
+        "model": "flower_bed",
+        "x": -5.5,
+        "z": 11.425,
+        "rotasi": 0.0,
+        "skala": 0.84,
+        "area": "Kebun Sela"
+      },
+      {
+        "model": "garden_bed",
+        "x": -7.508,
+        "z": 11.425,
+        "rotasi": 0.0,
+        "skala": 0.84,
+        "area": "Kebun Sela"
+      }
+    ],
+    "17": [
+      {
+        "model": "flower_bed",
+        "x": -9.512,
+        "z": 11.425,
+        "rotasi": 0.0,
+        "skala": 0.84,
+        "area": "Kebun Sela"
+      },
+      {
+        "model": "stone",
+        "x": -11.24,
+        "z": 11.665,
+        "rotasi": 2.0,
+        "skala": 0.97,
+        "area": "Kebun Sela"
+      },
+      {
+        "model": "flowers",
+        "x": -10.79,
+        "z": 11.185,
+        "rotasi": 6.0,
+        "skala": 1.1,
+        "area": "Kebun Sela"
+      },
+      {
+        "model": "tuft",
+        "x": -12.25,
+        "z": 11.665,
+        "rotasi": 0.0,
+        "skala": 0.89,
+        "area": "Kebun Sela"
+      },
+      {
+        "model": "stone",
+        "x": -11.8,
+        "z": 11.245,
+        "rotasi": 3.0,
+        "skala": 1.04,
+        "area": "Kebun Sela"
+      }
+    ],
+    "18": [
+      {
+        "model": "flowers",
+        "x": -13.265,
+        "z": 11.205,
+        "rotasi": 8.0,
+        "skala": 1.18,
+        "area": "Kebun Sela"
+      },
+      {
+        "model": "tuft",
+        "x": -12.785,
+        "z": 11.635,
+        "rotasi": 10.0,
+        "skala": 0.88,
+        "area": "Kebun Sela"
+      }
+    ]
+  },
+  "catatan": "Semua upgrade melalui Papan Upgrade. Lv1 menata Kebun Bibit, Sudut Panen, Bunga Pematang dan Tepi Kasir. Lv2 mempertahankan Kebun Bibit, menambahkan Kebun Jeruk dan Gapura Mekar, lalu menempatkan Gerobak Panen di selatan.\nLv3 membuka Serambi Panen, Pelataran Sumur, Tepi Kandang, Kebun Dapur dan Kampung Madu. Lv4 menambahkan kolam Tepi Teratai, Singgah Sawah, Lumbung Jerami dan area Pakan Sapi. Lv5 menumbuhkan Saung Teratai, Serambi Toko dan Tepi Gilingan.\nLv6 menghadirkan Taman Pancuran dan Bunga Keju. Lv7 mempertahankan taman di antara kandang, menanam Kebun Bumbu di timur Dapur Kue dan menambahkan Bukit Kincir.\nLv8 memindahkan Taman Pancuran ke dekat sawah dan Saung Teratai ke utara Pabrik Keju. Kandang yang meluas diikuti susunan jerami dan bunga baru. Lv9 menambah Taman Singgah, memperluas Kebun Jeruk, lalu memperkaya Kebun Dapur serta Bukit Kincir. Serambi Toko, Tepi Gilingan, Pelataran Sumur, Kebun Bumbu dan Taman Pancuran tetap dari Lv8 ke Lv9.\nSebelum Penggilingan dibeli, tampilkan Teras Jeruk di Lv1–2 atau Balai Bunga mulai Lv3. Sesudah meja padi berpindah, tampilkan Sapa Panen. Piknik Jeruk hanya untuk lahan produk baru yang belum dibangun di Lv8–9. Kebun Sela mengikuti blok yang belum dibeli. Lv1 sampai blok 1, Lv2 sampai 6, Lv3 sampai 10 ditambah objek pertama blok 11 untuk dua petak pertama. Lv4–9 sampai blok 18. Blok 18 hanya satu petak."
+}

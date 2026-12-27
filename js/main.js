@@ -2062,12 +2062,12 @@ const DIRT = [
   [4, 6.9, 7.1, 1.8, 8.2, 6, withPads], [6, 8.9, 7.6, 3.4, 9.2, 8, withPads], // east of the coop, down to the barn's upgrades
   [4, 12.15, 9.6, 12.3, 2.1, 6, withPads], [6, 15.4, 10.6, 14.0, 2.1, 8, withPads], [8, 20.2, 18.3, 14.0, 2.1, 9, withPads], [9, 22.9, 21.8, 14.0, 2.1, 0, withPads], // barn upgrades
   [4, PASTURE.x + 3.5, 12.1, 3.6, 2.1, 6, withPads], [6, PASTURE.x + 7.5, 13.1, 3.6, 2.1, 8, withPads], [8, 22.3, 20.8, 3.6, 2.1, 9, withPads], [9, 25.0, 24.3, 3.6, 2.1, 0, withPads], // barn worker upgrades
-  [1, -9.6, -4.75, 3.0, 10.2], // north-west plaza (the Toko Olahan, Papan Upgrade at its south end)
+  [1, -9.6, -4.75, 3.0, 10.2, 0, milled], // north-west plaza (the Toko Olahan, Papan Upgrade at its south end); a garden on grass until the mill is bought
   [1, -6.6, -0.95, 3.0, 2.6],
   [1, UPGRADE_BOARD.pad.x, 1.0, 3.6, 2.7], // the pad of Papan Upgrade
   [1, -8.1, -0.95, 3.0, 2.6], // ...between them (to the rice shelf)
-  [3, -6.6, -5.6, 3.0, 8.4], // ...its east part
-  [3, -12.6, -4.75, 2.8, 10.2], // ...its west part
+  [3, -6.6, -5.6, 3.0, 8.4, 0, milled], // ...its east part
+  [3, -12.6, -4.75, 2.8, 10.2, 0, milled], // ...its west part
   [1, -2.2, -5.7, 5.6, 10.6], // market: behind the rice shelf, checkout lane 1, up to the gate
   [3, 2.65, -5.7, 5.1, 10.6], // ...lanes 2-4, behind the egg shelf
   [4, 5.6, -1.9, 2.8, 3.0], // ...behind the milk shelf
@@ -2641,16 +2641,34 @@ function updateCritters(dt) {
   }
 }
 
-// ----- Farm decoration (ChatGPT task 21, owner 26 Dec 2026) -----
-// The gardens inside the fence, one full list per farm level: Lv8 and 9 are ChatGPT's (Panen_Jaya_21_Peta.json), Lv1-7 were
-// made to the same rules (Peta_Lv1-7.json; preview/uji_rute.js checks that the workers' ways stay free).
+// ----- Farm decoration (ChatGPT tasks 21 to 23, owner 26 and 27 Dec 2026) -----
+// The gardens inside the fence, one full list per farm level (`lv1` .. `lv9`), plus lists for land that is empty for a while
+// (decoLists). Two versions: with the upgrades only on the Papan Upgrade (task 23), and one that leaves room for the upgrade
+// pads on the ground (GROUND_PADS: Lv1-7 task 22, Lv8-9 task 21). preview/uji_rute.js checks that the workers' ways stay free.
 // They come by themselves when a level is bought. Every garden (`area`) is one mesh, all with one material; a garden that is
 // the same on the next level stays, the others sink into the ground and grow out of it.
-const GARDENS = Object.assign({}, ...await Promise.all(['Peta_Lv1-7', 'Panen_Jaya_21_Peta'].map((f) => fetch(`${DECO_DIR}${f}.json`).then((r) => r.json()).catch((e) => { console.warn('decoration map not loaded', e); return {}; }))));
+const GARDENS = Object.assign({}, ...await Promise.all((GROUND_PADS ? ['Panen_Jaya_21_Peta', 'Panen_Jaya_22_Peta'] : ['Panen_Jaya_23_Peta']).map((f) => fetch(`${DECO_DIR}${f}.json`).then((r) => r.json()).catch((e) => { console.warn('decoration map not loaded', e); return {}; }))));
+const newPlant = () => false; // is the building of the next product bought? (not in the game yet; it will stand on `lahan_produk_baru`)
+// the lists to show at farm level `lv`, by name
+function decoLists(lv) {
+  const lists = { ['lv' + lv]: GARDENS['lv' + lv] };
+  const add = (k) => { lists[k] = GARDENS[k]; };
+  if (milled()) add('bekas_meja_padi'); // where Meja Padi stood
+  else add(lv < 3 ? 'calon_toko_kecil' : 'calon_toko_besar'); // where the Toko Olahan will stand
+  if (lv >= 8 && !newPlant()) add('lahan_produk_baru');
+  // the plots that are not bought yet: block n = the plots of the n-th Perluas Sawah. Of a block that only partly fits on
+  // the land (Lv3), only the things on the plots that fit
+  const has = fieldPlots(lv), slots = Array.from({ length: FIELD_CAPS[lv - 1] }, (_, k) => fieldSlot(k));
+  for (const [n, items] of Object.entries(GARDENS.sawah || {})) {
+    if (FIELD.start + FIELD.add * (n - 1) < has) continue;
+    lists['sawah ' + n] = items.filter((it) => slots.some(([x, z]) => Math.hypot(x - it.x, z - it.z) < FIELD.pitch * 0.75));
+  }
+  return lists;
+}
 const decoParts = new Map(), decoLoads = new Map(); // model → [{ g: geometry in game metres, spin }]
 const gardens = new Map(); // `area` → { key, group, rotors, boxes, k: 0 in the ground .. 1, up, delay }
 const leaving = []; // gardens on their way into the ground
-let decoWant = 0; // the level whose gardens are asked for (they may still be loading)
+let decoTurn = 0; // counts the calls of showDeco: only the last one plants (the models may still be loading)
 function loadDeco(name) {
   let p = decoLoads.get(name);
   if (!p) {
@@ -2692,7 +2710,7 @@ function decoBoxes(it) {
   const long = Math.max(w, d), wide = Math.min(w, d), k = Math.ceil(long / wide), h = wide / 2;
   return Array.from({ length: k }, (_, i) => { const t = -long / 2 + h + (k > 1 ? i * (long - wide) / (k - 1) : 0); return w > d ? box(mx + t, mz, h, h) : box(mx, mz + t, h, h); });
 }
-function plantGarden(items) {
+function plantGarden(items, solid = true) {
   const group = new THREE.Group(), geos = [], rotors = [], m = new THREE.Matrix4();
   for (const it of items) {
     m.compose(new V3(it.x, 0, it.z), new THREE.Quaternion().setFromAxisAngle(_yAxis, (it.rotasi || 0) * DEG), new V3().setScalar(it.skala || 1));
@@ -2711,30 +2729,33 @@ function plantGarden(items) {
     group.userData.mesh = mesh;
   }
   scene.add(group);
-  return { group, rotors, boxes: items.flatMap(decoBoxes) };
+  return { group, rotors, boxes: solid ? items.flatMap(decoBoxes) : [] };
 }
 function clearGarden(g) { for (const b of g.boxes) { const i = colliders.indexOf(b); if (i >= 0) colliders.splice(i, 1); } g.boxes = []; }
 async function showDeco(lv, animate) {
-  decoWant = lv;
-  const items = GARDENS['lv' + lv] || [];
+  const turn = ++decoTurn, areas = new Map();
   // the old gardens go before the new things come, whatever has loaded
-  const areas = new Map();
-  for (const it of items) { const k = it.area || ''; if (!areas.has(k)) areas.set(k, []); areas.get(k).push(it); }
+  for (const [name, items] of Object.entries(decoLists(lv))) for (const it of items || []) {
+    const k = /^lv/.test(name) ? it.area || '' : name; // land that is empty for a while: one garden per list
+    if (!areas.has(k)) areas.set(k, []);
+    areas.get(k).push(it);
+  }
   const keys = new Map([...areas].map(([k, list]) => [k, JSON.stringify(list)]));
   for (const [k, g] of gardens) if (g.key !== keys.get(k)) { gardens.delete(k); clearGarden(g); g.up = false; g.delay = 0; if (!animate) g.k = 0; leaving.push(g); }
-  await Promise.all([...new Set(items.map((it) => it.model))].map(loadDeco));
-  if (decoWant !== lv) return; // another level was bought meanwhile
+  await Promise.all([...new Set([...areas.values()].flat().map((it) => it.model))].map(loadDeco));
+  if (decoTurn !== turn) return; // something else was bought meanwhile
   let n = 0;
   for (const [k, list] of areas) {
     if (gardens.has(k)) continue;
-    const g = plantGarden(list);
+    const g = plantGarden(list, !k.startsWith('sawah ')); // people walk through what is on the field, as through the rice
     Object.assign(g, { key: keys.get(k), up: true, k: animate ? 0 : 1, delay: animate ? 0.1 + 0.12 * n++ : 0 });
     g.group.scale.y = Math.max(1e-3, g.k); g.group.visible = g.k > 0;
     gardens.set(k, g); colliders.push(...g.boxes);
   }
   pushOut(player.pos); pushOut(player.pos); // nobody is left standing in a flower bed
   player.pos.x = clamp(player.pos.x, BOUNDS.x0, BOUNDS.x1); player.pos.z = clamp(player.pos.z, BOUNDS.z0, BOUNDS.z1);
-  for (const it of GARDENS['lv' + (lv + 1)] || []) loadDeco(it.model); // ready when the next level is bought
+  if (lv < FARM_LEVELS.length) for (const it of Object.values(decoLists(lv + 1)).flat()) if (it) loadDeco(it.model); // ready when the next level is bought
+  if (!milled()) for (const it of GARDENS.bekas_meja_padi || []) loadDeco(it.model);
 }
 function updateDeco(dt) {
   decoSee.value.copy(player.pos).setY(0.7);
@@ -5145,7 +5166,7 @@ function applyUnlock(id, animate) {
       if (animate) startFarmAnim(farmLevel());
       else { const f = FARM_LEVELS[farmLevel() - 1]; setFence(f.x0, f.x1, f.z1); showLand(farmLevel(), false); }
       break;
-    case 'field2': syncField(animate); break;
+    case 'field2': syncField(animate); if (animate) showDeco(farmShown, true).catch((e) => console.warn('decoration not shown', e)); break; // the gardens on the new plots go
     case 'coop': buildBarn('egg', animate); stalls.egg = new Stall('egg', animate); break;
     case 'cow': buildBarn('milk', animate); stalls.milk = new Stall('milk', animate); break;
     case 'coop_lv': case 'barn_lv': {
@@ -5163,7 +5184,7 @@ function applyUnlock(id, animate) {
     case 'more_hen': barns.egg?.sync(animate); break;
     case 'more_cow': barns.milk?.sync(animate); break;
     // the mill: the first processed product, so the Toko Olahan opens; Meja Padi becomes Rak Beras (the same upgrade)
-    case 'mill': buildMill(animate); openRack('beras', animate); DEF_BY_ID.up_rice.name = 'Rak Beras'; break;
+    case 'mill': buildMill(animate); openRack('beras', animate); DEF_BY_ID.up_rice.name = 'Rak Beras'; if (animate) showLand(farmShown, true); break; // the plaza instead of its garden
     case 'mill_lv': mill?.setTier(millTier(), animate); break;
     case 'mill_spd': if (animate) mill?.swell(); break;
     // the cheese factory and its rack in the shop (milk is still sold on Meja Susu)
@@ -5913,7 +5934,7 @@ loadTraffic().catch((e) => console.warn('traffic not loaded', e)).finally(() => 
 loadCritters(flowerSpots).catch((e) => console.warn('birds and butterflies not loaded', e));
 
 // for automated checks only: index.html?debug exposes the game objects
-if (new URLSearchParams(location.search).has('debug')) window.PJ = { gardens, TRUCK_GOODS, goodVia, THREE, MUSIC, get actx() { return actx; }, get music() { return music; }, get song() { return song; }, makeItem, makeBuyer, dropPerson, animatePerson, get buyerKit() { return buyerKit; }, scene, camera, renderer, sun, payToWallet, DEFS, STALL_TYPES, BARNS, LANES, FIELD, FARM_LEVELS, GATES, plots, fieldMeshes, plotStage, plotProgress, updatePlots, get growTime() { return growTime; }, player, customers, lanes, workers, stalls, barns, get mill() { return mill; }, get creamery() { return creamery; }, get bakery() { return bakery; }, WORKER_LEVELS, WUP, colliders, get decoLeaving() { return leaving; }, syncWorkers, workerUnits, workerCap, WORKER_JOBS, BAKERY, BAKERY_STEP, BAKERY_TIERS, get truck() { return truck; }, get shop() { return shop; }, SHOP, upg, offerOf, buyUpgrade, openUpgrades, closeUpgrades, drawUpgrades, completeUnlock, listed, fmt, get hold() { return hold; }, holdT, holdChecks, HOLD, ORDER, DOCK, CREAMERY_STEP, PLANT_TIERS, CREAMERY, CREAMERY_TIERS, applyUnlock, MILL, MILL_TIERS, PRODUCERS, itemValue, productionOf, totalProduction, state, setHero, village, traffic, walkers, props, critters, gardens,
+if (new URLSearchParams(location.search).has('debug')) window.PJ = { gardens, TRUCK_GOODS, goodVia, THREE, MUSIC, get actx() { return actx; }, get music() { return music; }, get song() { return song; }, makeItem, makeBuyer, dropPerson, animatePerson, get buyerKit() { return buyerKit; }, scene, camera, renderer, sun, payToWallet, DEFS, STALL_TYPES, BARNS, LANES, FIELD, FARM_LEVELS, GATES, plots, fieldMeshes, plotStage, plotProgress, updatePlots, get growTime() { return growTime; }, player, customers, lanes, workers, stalls, barns, get mill() { return mill; }, get creamery() { return creamery; }, get bakery() { return bakery; }, WORKER_LEVELS, WUP, colliders, get decoLeaving() { return leaving; }, BOUNDS, buyPads, syncWorkers, workerUnits, workerCap, WORKER_JOBS, BAKERY, BAKERY_STEP, BAKERY_TIERS, get truck() { return truck; }, get shop() { return shop; }, SHOP, upg, offerOf, buyUpgrade, openUpgrades, closeUpgrades, drawUpgrades, completeUnlock, listed, fmt, get hold() { return hold; }, holdT, holdChecks, HOLD, ORDER, DOCK, CREAMERY_STEP, PLANT_TIERS, CREAMERY, CREAMERY_TIERS, applyUnlock, MILL, MILL_TIERS, PRODUCERS, itemValue, productionOf, totalProduction, state, setHero, village, traffic, walkers, props, critters, gardens,
   PLACES, get farmStage() { return farmStage; }, layout: { DIRT, LANE_PLACES, HALL, ROAD_Z, SIDEWALK_Z, COOP, PASTURE, FIELD, FIELD_MAX, fieldSlot, FENCE_X0_MIN, VILLAGE_FRONT, VILLAGE_SPEC, VILLAGE_PAL, isLocked, isVisible, levelOf } };
 
 // ================= Main loop =================

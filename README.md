@@ -40,8 +40,9 @@ sampingnya untuk host yang tidak bisa melayani `.glb` (versi online). Kalau sebu
 - Kandang ayam `coop_1..5`: `tugas08A_v2`. Kandang sapi `barn_1..5`: `tugas08B`. Ban berjalan: `tugas08C`.
 - Lingkungan (balai desa, truk, pagar, tekstur tanah): `tugas09`. UFO Panen: `tugas20`.
 - Hiasan farm (`assets/models/tugas21/`): 33 model dengan satu palet. 18 di antaranya (pohon, semak, jerami, rumput, bunga, batu, lampu taman, bangku, sumur,
-  gerobak, sepeda, pot, bedeng sayur) menggantikan model lama di `tugas09` dan `tugas13`, juga di desa. Denah Lv8 dan Lv9 dari ChatGPT:
-  `Panen_Jaya_21_Peta.json`; denah Lv1–7: `Peta_Lv1-7.json`. `preview/uji_rute.js` memeriksa jalan pegawai terhadap hiasan.
+  gerobak, sepeda, pot, bedeng sayur) menggantikan model lama di `tugas09` dan `tugas13`, juga di desa. Denah dari ChatGPT:
+  `Panen_Jaya_23_Peta.json` (Lv1–9, upgrade hanya di papan, yang ditampilkan); untuk petak upgrade di tanah (`GROUND_PADS`) `Panen_Jaya_22_Peta.json` (Lv1–7) dan
+  `Panen_Jaya_21_Peta.json` (Lv8–9). `preview/uji_rute.js` memeriksa jalan pegawai dan pemain, `preview/uji_hiasan.js` pergantian taman saat bermain.
 - Desa di luar pagar dan hiasan (`assets/models/tugas13/`, paket lengkap 13A+13B+13C, satu salinan per model): rumah `house_1..6`,
   kendaraan `car_1..3` + `scooter`, satwa `bird`, `butterfly` (sayap mengepak).
 - Peta penempatan desa dan tanaman dalam farm dari ChatGPT: `assets/models/tugas14/Panen_Jaya_14_Peta.json`.

@@ -1,19 +1,30 @@
 # Catatan untuk sesi berikutnya
 
+## Hiasan versi papan TERPASANG (27 Des 2026) — versi online `VERSI`
+Gambar: `preview/53_hiasan_papan_lv1-9.jpg` (Lv1–9), `preview/54_hiasan_papan_hp.jpg` (Lv1, taman calon toko Lv4, bekas meja padi Lv5, lahan produk baru Lv9). **Belum dicek**: HP sungguhan.
+- **Tampil**: `Panen_Jaya_23_Peta.json` (Lv1–9). **Disimpan** untuk petak di tanah (`GROUND_PADS = true`): `Panen_Jaya_22_Peta.json` (Lv1–7) + `Panen_Jaya_21_Peta.json` (Lv8–9). Semuanya di
+  `assets/models/tugas21/`; peta sementara buatan Claude dihapus. Kedua ZIP lolos pemeriksa (0 pelanggaran).
+- **Tempat yang kosong sementara** (`decoLists` di `js/main.js`): `calon_toko_kecil` / `calon_toko_besar` sampai Penggilingan dibeli (tanah cokelatnya menjadi rumput, lihat `milled` di `DIRT`),
+  `bekas_meja_padi` sesudahnya, `sawah` per blok 4 petak yang belum dibeli (tanpa penghalang), `lahan_produk_baru` di Lv8–9 (hanya versi papan).
+- **Saat produk baru dibuat**: isi `newPlant()` supaya `lahan_produk_baru` hilang saat bangunannya dibeli, dan panggil `showDeco(farmShown, true)` di `applyUnlock`.
+- **Uji** (Chromium tanpa layar), kedua versi: `uji_rute.js` (sekarang juga Lv1–2, pilihan `tanpagiling`, dan apakah pemain sampai ke semua petak, sawah, dan taman); `uji_hiasan.js` (baru: beli Farm Lv1
+  sampai 9 saat bermain dengan `.glb` diblokir, lalu muat ulang) tanpa error, tidak ada penghalang tertinggal, tidak ada orang menembus taman. Penjualan versi papan sama dengan sebelumnya
+  (kasir per detik Lv4 1849 → 1840, Lv7 16.322 → 17.025). Draw call di layar HP: Lv4 349 → 360 (382 saat sawah baru 20 petak), Lv9 354 → 354.
+
 ## Keputusan pemilik + prompt 23 (27 Des 2026)
 - **Upgrade tetap di papan.** Kode petak di tanah JANGAN dihapus (`GROUND_PADS`, `withPads`/`noPads`): pemilik mungkin berubah pikiran.
-- **Hiasan dibuat dua versi**, dipilih oleh `GROUND_PADS`: petak di tanah = Lv8–9 dari tugas 21 + Lv1–7 dari tugas 22 (kata pemilik sudah jadi, ZIP-nya belum dikirim ke Claude);
-  hanya papan = tugas 23, Lv1–9 (`prompt_chatgpt/23_hiasan_papan.md`), MENUNGGU `Panen_Jaya_23.zip`. Periksa dengan `23_hiasan_papan/periksa_hiasan_23.py`.
+- **Hiasan dibuat dua versi**, dipilih oleh `GROUND_PADS`: petak di tanah = Lv8–9 dari tugas 21 + Lv1–7 dari tugas 22 (sudah diterima dan disimpan);
+  hanya papan = tugas 23, Lv1–9 (`prompt_chatgpt/23_hiasan_papan.md`), SUDAH DIPASANG (lihat atas). Periksa dengan `23_hiasan_papan/periksa_hiasan_23.py`.
   Daftar tambahan di tugas 23: `lahan_produk_baru` (Lv8–9, x 25,2..32, z −10,4..−2,4), tampil sampai bangunan produk baru dibeli.
 - **URUTAN (kata pemilik): pasang hiasan dulu, sesudah itu produk baru.**
-  1. Hiasan: `Panen_Jaya_23.zip` (papan saja) dipasang dan tampil; `Panen_Jaya_22.zip` (petak di tanah) disimpan sebagai versi kedua. Cara pasang: lihat bagian di bawah ini.
+  1. (SELESAI) Hiasan: `Panen_Jaya_23.zip` (papan saja) dipasang dan tampil; `Panen_Jaya_22.zip` (petak di tanah) disimpan sebagai versi kedua. Cara pasang: lihat bagian di bawah ini.
      Kalau baru salah satu yang dikirim, tanya pemilik dulu mana yang ditampilkan.
   2. Produk baru **harus membawa gameplay baru**, bukan pola lama (ambil dari peti, taruh di rak). Produknya belum dipilih (ditawarkan: madu, ikan, jagung). Usulkan dulu
      cara mainnya, level farm, tempat jual, dan denah; tunggu persetujuan sebelum mengubah kode atau menulis prompt model.
 - Desa yang tumbuh: pemilik ragu karena desa hampir tidak terlihat saat bermain. Saran Claude: ditunda.
 
 ## Pembeli acak, upgrade hanya di papan, truk (26 Des 2026) — versi online `1798297676-c86d`
-- **MENUNGGU: hasil tugas 22 dari ChatGPT** (`Panen_Jaya_22.zip`; prompt `prompt_chatgpt/22_hiasan_lv1-7.md`): denah hiasan Lv1–7, ditambah `calon_toko_kecil` / `calon_toko_besar`
+- (SUDAH DIPASANG, lihat atas) **Hasil tugas 22 dari ChatGPT** (`Panen_Jaya_22.zip`; prompt `prompt_chatgpt/22_hiasan_lv1-7.md`): denah hiasan Lv1–7, ditambah `calon_toko_kecil` / `calon_toko_besar`
   (sampai Penggilingan dibeli), `bekas_meja_padi` (sesudahnya), dan `sawah` (per blok 4 petak yang belum dibeli). Pemilik memilih tempat itu **dibiarkan kosong dulu**.
   Saat datang: periksa dengan `prompt_chatgpt/22_hiasan/periksa_hiasan_22.py`; ganti `Peta_Lv1-7.json`; di `showDeco` tambahkan daftar sesuai `milled()` dan `fieldPlots(lv)`, dan panggil
   lagi setelah `field2` dan `mill` dibeli; tiga baris DIRT plaza barat laut hanya tampil kalau `milled()`; benda di sawah tanpa collider. Lalu `uji_rute.js` Lv3–9.
