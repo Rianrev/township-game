@@ -11,14 +11,20 @@ Gambar: `preview/53_hiasan_papan_lv1-9.jpg` (Lv1–9), `preview/54_hiasan_papan_
   sampai 9 saat bermain dengan `.glb` diblokir, lalu muat ulang) tanpa error, tidak ada penghalang tertinggal, tidak ada orang menembus taman. Penjualan versi papan sama dengan sebelumnya
   (kasir per detik Lv4 1849 → 1840, Lv7 16.322 → 17.025). Draw call di layar HP: Lv4 349 → 360 (382 saat sawah baru 20 petak), Lv9 354 → 354.
 
-## Endgame (27 Des 2026): pemilik suka A dan B, rinciannya BELUM disetujui, kode belum diubah
-Simulasi 10 jam (`sim_tempo.js 10`): Farm Lv9 menit 148, UFO terakhir menit 305, sesudah itu tidak ada hal baru (jeda antar upgrade sampai ±7 menit). Tanpa prestise dan tanpa penghasilan offline.
-- **A. Tamat, "Festival Panen Raya"**: Panggung Panen Raya di Farm Lv9, 5 tahap, tiap tahap minta uang + semua jenis barang dan memberi hadiah tetap; tahap 5 = festival, layar tamat, lalu lanjut bermain.
-- **B. Farm kedua**: terbuka sesudah tamat, farm lama tetap menghasilkan. Usul Claude: pantai (ikan dengan lempar jaring, kelapa), uang terpisah supaya mulai dari kecil lagi.
-- Usul urutan: A dulu, lalu B. Menunggu jawaban pemilik: lama sampai tamat (usul ±5 jam), tema farm kedua, uang terpisah atau sama.
+## Endgame (27 Des 2026): festival dulu, lalu farm pantai dan gunung. Rincian festival MENUNGGU PERSETUJUAN, kode belum diubah
+**Kata pemilik**: suka A (tamat) dan B (farm kedua). Ikan di farm **pantai**, lebah di farm **gunung**; sekarang kerjakan **festival** dulu. Tanpa prestise dan tanpa penghasilan offline.
+Belum dijawab: uang farm kedua terpisah atau sama (usul Claude: terpisah, mulai dari kecil; farm lama tetap menghasilkan).
+**Usulan Festival Panen Raya**
+- Tempat: `lahan_produk_baru` (x 25,2..32, z −10,4..−2,4), mulai Farm Lv9; taman piknik di situ hilang saat tahap 1 mulai dibayar. Denah hiasan lain tidak berubah.
+- 5 tahap, uang 5 / 10 / 20 / 30 / 50 M (miliar) + beras, telur, susu, keju, kue: 150/200/150/30/40 di tahap 1 sampai 600/800/600/120/160 di tahap 5 (±1 sampai 4 menit produksi).
+  Dibayar sedikit-sedikit. Pemain mengantar barang, Pegawai Truk membantu saat tidak ada truk (robot dan drone hanya menyisakan ±20 barang di peti, jadi pemain sendirian terlalu lama).
+- Hadiah tiap tahap: semua harga jual +10% untuk seterusnya.
+- Simulasi (`sim_festival.js`): Farm Lv9 menit 148; tahap selesai menit ±177 / 204 / 239 / 271 / 307 kalau 40% penghasilan untuk festival (60%: tamat menit 297; 30%: 325).
+- Tahap 5 selesai: tombol mulai festival → malam, lampu, warga datang, kembang api (±60 dtk) → layar tamat (statistik) → lanjut bermain, festival bisa diputar lagi. Waktu main dan total panen
+  belum dicatat di simpanan, jadi harus mulai dihitung lebih dulu.
 
-## Usulan gameplay produk baru (27 Des 2026) — DITUNDA PEMILIK ("nanti dulu"), kode belum diubah
-Semua: Farm Lv8 (sekarang Lv8 hanya menambah lahan), bangunan di `lahan_produk_baru` (x 25,2..32, z −10,4..−2,4). Harga belum dihitung (pakai `sim_tempo.js`).
+## Usulan gameplay produk baru (27 Des 2026) — kata pemilik: ikan untuk farm PANTAI, lebah untuk farm GUNUNG (lihat Endgame), bukan di farm ini
+Usulan awalnya: Farm Lv8 (sekarang Lv8 hanya menambah lahan), bangunan di `lahan_produk_baru` (x 25,2..32, z −10,4..−2,4). Harga belum dihitung (pakai `sim_tempo.js`).
 - **A. Madu (disarankan Claude)**: petak AJAK LEBAH → kawanan lebah mengikuti pemain → lewat dekat bunga hiasan yang bersinar mengisi nektar tanpa berhenti → kembali ke Rumah Lebah,
   nektar menjadi botol madu. Bunga mekar lagi setelah beberapa detik; bunga beruntun memberi bonus; kadang ada bunga emas. Pemain tetap bisa membawa barang lain. Tanpa hukuman.
   Lebah mencari sendiri dengan pelan; Pegawai Madu hanya mengantar. Dijual di Toko Olahan (produk ke-4, papan stok masih muat).
