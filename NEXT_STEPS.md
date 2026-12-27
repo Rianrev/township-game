@@ -5,7 +5,11 @@
 - **Hiasan dibuat dua versi**, dipilih oleh `GROUND_PADS`: petak di tanah = Lv8–9 dari tugas 21 + Lv1–7 dari tugas 22 (kata pemilik sudah jadi, ZIP-nya belum dikirim ke Claude);
   hanya papan = tugas 23, Lv1–9 (`prompt_chatgpt/23_hiasan_papan.md`), MENUNGGU `Panen_Jaya_23.zip`. Periksa dengan `23_hiasan_papan/periksa_hiasan_23.py`.
   Daftar tambahan di tugas 23: `lahan_produk_baru` (Lv8–9, x 25,2..32, z −10,4..−2,4), tampil sampai bangunan produk baru dibeli.
-- **Pemilik mau produk baru**, belum dipilih. Usulan Claude: madu. Tanya dulu produk, level farm, dan tempat jualnya, lalu denah, baru prompt model.
+- **URUTAN (kata pemilik): pasang hiasan dulu, sesudah itu produk baru.**
+  1. Hiasan: `Panen_Jaya_23.zip` (papan saja) dipasang dan tampil; `Panen_Jaya_22.zip` (petak di tanah) disimpan sebagai versi kedua. Cara pasang: lihat bagian di bawah ini.
+     Kalau baru salah satu yang dikirim, tanya pemilik dulu mana yang ditampilkan.
+  2. Produk baru **harus membawa gameplay baru**, bukan pola lama (ambil dari peti, taruh di rak). Produknya belum dipilih (ditawarkan: madu, ikan, jagung). Usulkan dulu
+     cara mainnya, level farm, tempat jual, dan denah; tunggu persetujuan sebelum mengubah kode atau menulis prompt model.
 - Desa yang tumbuh: pemilik ragu karena desa hampir tidak terlihat saat bermain. Saran Claude: ditunda.
 
 ## Pembeli acak, upgrade hanya di papan, truk (26 Des 2026) — versi online `1798297676-c86d`
