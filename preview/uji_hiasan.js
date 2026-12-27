@@ -8,7 +8,7 @@ const { chromium } = require('playwright');
   const p = await b.newPage({ viewport: { width: 160, height: 160 } }), errs = []; p.on('pageerror', (e) => errs.push(e.message));
   await p.route('**/*.glb', (r) => r.abort());
   p.on('console', (m) => { if (/not loaded|not shown/.test(m.text())) errs.push(m.text()); });
-  await p.addInitScript((s) => { if (!localStorage.getItem('panen-jaya-v1')) localStorage.setItem('panen-jaya-v1', s); }, JSON.stringify({ money: 0, levels: { field2: 1, up_rice: 4 }, paid: {}, tables: {}, stack: [], pos: [-9.5, -8], hero: 'Nara', seenIntro: true, seenShop: true, layout: 10 }));
+  await p.addInitScript((s) => { if (!localStorage.getItem('panen-jaya-v1')) localStorage.setItem('panen-jaya-v1', s); }, JSON.stringify({ money: 0, levels: { field2: 1, up_rice: 4 }, paid: {}, tables: {}, stack: [], pos: [-9.5, -8], hero: 'Nara', seenIntro: true, seenShop: true, layout: 11 }));
   const open = async () => { await p.goto(`http://localhost:${port}/index.html?debug`); await p.waitForFunction(() => window.PJ && PJ.gardens.size && document.querySelector('#loading.gone'), null, { timeout: 60000 }); };
   const look = () => p.evaluate(() => {
     const box = [...PJ.gardens.values()].flatMap((g) => g.boxes), n = box.filter((q) => !PJ.colliders.includes(q)).length;

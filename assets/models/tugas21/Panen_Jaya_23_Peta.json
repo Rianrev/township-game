@@ -5552,7 +5552,7 @@
     {
       "model": "windmill",
       "x": 30.87,
-      "z": 23.32,
+      "z": 23.98,
       "rotasi": 0.0,
       "skala": 1.05,
       "area": "Bukit Kincir"
@@ -5576,7 +5576,7 @@
     {
       "model": "flower_bed",
       "x": 30.95,
-      "z": 25.23,
+      "z": 25.55,
       "rotasi": 0.0,
       "skala": 0.93,
       "area": "Bukit Kincir"
@@ -6127,32 +6127,32 @@
     },
     {
       "model": "hay",
-      "x": 23.66,
-      "z": 21.72,
+      "x": 26.6,
+      "z": 10.75,
       "rotasi": 14.0,
       "skala": 1.08,
       "area": "Pakan Sapi"
     },
     {
       "model": "hay",
-      "x": 25.06,
-      "z": 21.93,
+      "x": 28.0,
+      "z": 10.95,
       "rotasi": -11.0,
       "skala": 1.11,
       "area": "Pakan Sapi"
     },
     {
       "model": "flower_bed",
-      "x": 27.29,
-      "z": 21.89,
+      "x": 30.3,
+      "z": 10.9,
       "rotasi": 4.0,
       "skala": 1.05,
       "area": "Pakan Sapi"
     },
     {
       "model": "garden_fence",
-      "x": 26.2,
-      "z": 22.87,
+      "x": 29.2,
+      "z": 11.85,
       "rotasi": 0.0,
       "skala": 1.12,
       "area": "Pakan Sapi"

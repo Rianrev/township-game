@@ -12,7 +12,7 @@ const { chromium } = require('playwright');
   if (N >= 7 && !noMill) Object.assign(L, { bakery: 1, up_kue: 5, worker_bakery: 1, crew_coop: 1 });
   const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
   const p = await b.newPage({ viewport: { width: 200, height: 200 } }), errs = []; p.on('pageerror', (e) => errs.push(e.message));
-  await p.addInitScript((s) => localStorage.setItem('panen-jaya-v1', s), JSON.stringify({ money: 0, levels: L, paid: {}, tables: {}, stack: [], pos: [-1, 2.2], hero: 'Nara', seenIntro: true, seenShop: true, layout: 10 }));
+  await p.addInitScript((s) => localStorage.setItem('panen-jaya-v1', s), JSON.stringify({ money: 0, levels: L, paid: {}, tables: {}, stack: [], pos: [-1, 2.2], hero: 'Nara', seenIntro: true, seenShop: true, layout: 11 }));
   await p.goto(`http://localhost:${port}/index.html?debug`);
   await p.waitForFunction(() => window.PJ && PJ.gardens.size, null, { timeout: 60000 });
   const out = await p.evaluate(() => {

@@ -11,17 +11,23 @@ Gambar: `preview/53_hiasan_papan_lv1-9.jpg` (Lv1–9), `preview/54_hiasan_papan_
   sampai 9 saat bermain dengan `.glb` diblokir, lalu muat ulang) tanpa error, tidak ada penghalang tertinggal, tidak ada orang menembus taman. Penjualan versi papan sama dengan sebelumnya
   (kasir per detik Lv4 1849 → 1840, Lv7 16.322 → 17.025). Draw call di layar HP: Lv4 349 → 360 (382 saat sawah baru 20 petak), Lv9 354 → 354.
 
-## Endgame (27 Des 2026): festival → rumah petani → farm pantai dan gunung. Festival disetujui, letaknya diubah pemilik (lihat PERUBAHAN); kode belum diubah
+## Endgame (27 Des 2026): festival → rumah petani → farm pantai dan gunung. festival DISETUJUI, menunggu model tugas 24; kode festival belum ada
 **Kata pemilik**: suka A (tamat) dan B (farm kedua). Ikan di farm **pantai**, lebah di farm **gunung**; kerjakan **festival** dulu. Sesudah festival, lahan yang sama menjadi **rumah petani**, dari rumah kecil
 sampai rumah mewah, tiap upgrade memberi bonus ke farm ("bagian dari endgame di desa"); modelnya dibuat nanti. Tanpa prestise dan tanpa penghasilan offline.
 Belum dijawab: uang farm kedua terpisah atau sama (usul Claude: terpisah, mulai dari kecil; farm lama tetap menghasilkan).
-- **PERUBAHAN PEMILIK (sesudah prompt 24 dibuat)**: Pabrik Keju digeser ke kiri (barat) dan diperbesar; festival memakai **kebun berbentuk L** (Saung Teratai + Piknik Jeruk + Kebun Jeruk), dan rumah nanti
-  sebesar itu juga. Gambar: `preview/56_usulan_festival_kebun_L.jpg`. MENUNGGU PERSETUJUAN rinciannya. **Prompt dan ZIP tugas 24 sudah tidak cocok ukurannya: buat ulang sesudah disetujui.**
-  - L (hanya Lv9): x 12,2..35,5 z −10,5..−2,2 dan x 25..35,5 z −2,2..9,4. Panggung ±10 × 5 m di sudut timur laut (tengah x 30,2), warga di depannya, stan di kedua lengan.
-  - Pabrik Keju di Lv9: ±3,5 m ke barat, skala 1,35 → 1,7. Yang ikut: `PLACES.keju` tahap 9, `DIRT`, rute pegawai dan drone, `BIG`, `LAYOUT_VERSION`, denah hiasan Lv9; uji lagi `uji_rute.js 9`.
+- **DISETUJUI PEMILIK: kebun L** ("Iya benar, kolam dan saungnya hilang sementara saja"). Festival memakai Saung Teratai + Piknik Jeruk (`lahan_produk_baru`) + Kebun Jeruk; ketiganya hilang sementara selama
+  festival, dan baru hilang saat pemain memilih "Adakan Festival". Gambar: `preview/56_usulan_festival_kebun_L.jpg`.
+  - L (hanya Lv9): x 12,2..35,5 z −10,5..−2,2 dan x 24,9..35,5 z −2,2..9,4. Panggung ±10 × 4,4 m di sudut timur laut: tengah x 30,2, tepi depan z −6,0. Petak FESTIVAL (23,9 −1,2) dengan papannya di utaranya,
+    petak TARUH (27,2 3,6), warga z −2,8..1, stan di lengan barat (z −9,2 dan −3,6) dan sisi timur (x 34).
   - Rumah: bangunan di sudut yang sama, halaman (jalan, kolam renang, bunga) di lengan selatan, Saung Teratai kembali sebagai taman rumah.
-- (UKURAN LAMA, akan diganti) `Panen_Jaya_24.zip` (prompt `prompt_chatgpt/24_panggung_festival.md`, ZIP: `buat_paket.py 24`): `stage_1..5`, `festival_board`, ikon `festival` dan `gong`. Gambar letak: `preview/55_usulan_festival_rumah.jpg`.
-- Letak di game: panggung berpusat x 28,6, tepi depan z −6,2; papan (25,4 −2,5), petak FESTIVAL (25,4 −1,15), petak TARUH (29,8 −3,2) yang hilang selama acara.
+- **MENUNGGU `Panen_Jaya_24.zip`** (prompt `prompt_chatgpt/24_panggung_festival.md`, versi panggung besar; ZIP: `buat_paket.py 24`): `stage_1..5`, `stall_1..3`, `festival_board`, ikon `festival` dan `gong`.
+  ZIP pertama (panggung kecil 7,6 × 4,8) sudah tidak berlaku; kalau hasil ChatGPT seukuran itu, minta ulang.
+- **TERPASANG di Farm Lv9 (27 Des 2026, permintaan pemilik)**, Lv1-8 tetap:
+  - Pabrik Keju 3,5 m ke barat, `CREAMERY` (16,8 4,6), skala 1,35 → 1,7 (`BIG.last`), OLAH (20,8 8,2).
+  - Kandang sapi 2 m ke selatan supaya tidak dekat dengan pabrik, `PASTURE` (21,5 17,5). Taman Pakan Sapi pindah ke utara kandang, kincir 0,66 m dan satu petak bunga 0,3 m ke selatan: disunting langsung di
+    `Panen_Jaya_23_Peta.json` (lv9). `LAYOUT_VERSION` 11.
+  - Uji: `uji_rute.js` 8 dan 9 bebas; `uji_hiasan.js` tanpa error; `uji_pembeli.js 9` 162 → 171 rb/detik; tabrakan drone 0,7 → 0,8% waktu; berjalan kaki 5,66 → 5,67 jt per 180 detik game.
+  - Versi petak di tanah (`GROUND_PADS`, peta 22) di Lv9 BELUM disesuaikan dengan letak ini; kerjakan kalau versi itu dipakai lagi.
 - **Usulan Rumah Petani (MENUNGGU PERSETUJUAN)**: panggung tetap berdiri sampai pemain memilih "Bangun Rumah" di papan (yang menjadi Papan Rumah). 5 tingkat, 60 / 120 / 200 / 350 / 600 M; bonus penghasilan
   +15 / 20 / 25 / 30 / 50%. Simulasi dengan 40% penghasilan (`sim_festival.js 14`, `gift` boleh daftar): selesai menit ±338 / 387 / 428 / 469 / 515, jadi rumah mewah sekitar jam 8,5. Farm pantai diusulkan
   terbuka sesudah festival, tidak menunggu rumah mewah.
@@ -106,7 +112,7 @@ Gambar: `preview/50_farm_besar_terpasang.jpg` (Lv8, Lv9, lalu tampilan HP keduan
 Hiasan dan UFO sudah dipasang, lihat bagian di atas.
 
 **Letak** (`PLACES` di `js/main.js`, tahap mulai Farm Lv1, 6, 8, 9; `farmStage`, `setPlaces`, `movePens`)
-- Lv8 / Lv9: `COOP` (10,2 9) / (11,5 15,2); `PASTURE` (18,8 12) / (21,5 15,5); `CREAMERY` (17,8 1,6) / (20,3 4,6). Lv6-7 tetap.
+- Lv8 / Lv9: `COOP` (10,2 9) / (11,5 15,2); `PASTURE` (18,8 12) / (21,5 15,5); `CREAMERY` (17,8 1,6) / (20,3 4,6). Lv6-7 tetap. (Lv9 sejak 27 Des: `PASTURE` (21,5 17,5), `CREAMERY` (16,8 4,6).)
 - Skala `BIG` mulai Lv8: kandang 1,5 (pagar 1,4 dan 1,35), Pabrik Keju dan Dapur Kue 1,35, Penggilingan dan Toko Olahan 1,15.
 - Pad yang bergeser supaya tidak tertutup bangunan besar: `wup_field` ke (-1,2 13,6), `crew_field` 0,8 ke barat, dan **`creamery_lv` serta `worker_creamery` ke barat pabrik** (`d.late`, tidak ada di usulan).
 - `askFarm`: pesan sebelum membeli Lv8 dan Lv9 (`#farmAsk`), "Nanti dulu" tidak membeli. Pemain di dalam kandang yang bergeser didorong keluar. `LAYOUT_VERSION` 10.
