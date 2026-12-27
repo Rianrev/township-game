@@ -396,14 +396,14 @@ const PLACE0 = { egg: [COOP.x, COOP.z], milk: [PASTURE.x, PASTURE.z], keju: [CRE
 // Levels 5-8 (stall_5..8, a big kiosk up to a market hall) have a wider counter (`big`) and
 // buyers who want more (`want`).
 const STALL_LEVELS = [
-  { cap: 12, queue: 3, rate: 1, want: 8 },
-  { cap: 20, queue: 4, rate: 0.8, want: 8 },
-  { cap: 30, queue: 5, rate: 0.65, want: 8 },
-  { cap: 42, queue: 6, rate: 0.52, want: 8 },
-  { cap: 70, queue: 7, rate: 0.45, want: 10, big: true, name: 'Kios Besar' },
-  { cap: 110, queue: 7, rate: 0.4, want: 12, big: true, name: 'Kios Beratap' },
-  { cap: 170, queue: 8, rate: 0.35, want: 14, big: true, name: 'Los Pasar' },
-  { cap: 250, queue: 8, rate: 0.3, want: 16, big: true, name: 'Los Pasar Besar' },
+  { cap: 12, rate: 1, want: 8 },
+  { cap: 20, rate: 0.8, want: 8 },
+  { cap: 30, rate: 0.65, want: 8 },
+  { cap: 42, rate: 0.52, want: 8 },
+  { cap: 70, rate: 0.45, want: 10, big: true, name: 'Kios Besar' },
+  { cap: 110, rate: 0.4, want: 12, big: true, name: 'Kios Beratap' },
+  { cap: 170, rate: 0.35, want: 14, big: true, name: 'Los Pasar' },
+  { cap: 250, rate: 0.3, want: 16, big: true, name: 'Los Pasar Besar' },
 ];
 const stallTier = (lvl) => STALL_LEVELS[Math.min(lvl, STALL_LEVELS.length) - 1];
 // pitch = [dx, dz] between the items on the counter (`bigPitch` on the wide counter of levels 5-8); as many
@@ -1311,7 +1311,7 @@ function tidyLabels() {
     kept.push({ x: el._x, y, hw: el._w / 2, h: el._h });
   }
 }
-// "🌾 ×87" above stalls and crates, only when some items are hidden (see Stack.maxShown). A label with a `head` belongs to
+// "🥚 ×87" above crates (not at the stalls: owner, 27 Dec 2026), only when some items are hidden (see Stack.maxShown). A label with a `head` belongs to
 // a person: it keeps their load inside the screen (updateCarryLimits), and only the player's is ever shown ("PENUH")
 const stackLabels = [];
 const ICONS = { rice: '🌾', beras: '🍚', egg: '🥚', milk: '🥛', keju: '🧀', kue: '🍰' };
@@ -1354,7 +1354,7 @@ function updateStackLabels() {
     if (!st.count || !show) { l.el.style.display = 'none'; continue; }
     setLabelText(l.el, l.head ? 'PENUH' : `${l.icon} ×${fmt(st.count)}`);
     if (l.head) placeLabel(l.el, _tmp.copy(l.head.position).setY(CARRY_LABEL_Y));
-    else placeLabel(l.el, l.at || st.anchor.localToWorld(_tmp.set(0, st.topY + 0.3, 0)));
+    else placeLabel(l.el, st.anchor.localToWorld(_tmp.set(0, st.topY + 0.3, 0)));
   }
 }
 const popups = [];
@@ -3170,6 +3170,7 @@ class Shelf {
   get price() { return itemValue(this.item); }
   // buyers stand in rows of `row`; only the front row takes things (and has a badge), the rows behind wait their turn
   get row() { return this.rack ? 4 : 3; }
+  get room() { return this.rack ? 20 : 15; } // five rows: more would reach the checkouts, or the Papan Upgrade in front of the shop
   // what a buyer wants at most: more on bigger stalls
   maxWant(u) {
     const n = randInt(1, Math.min(this.stats.want, 2 + Math.floor(u / 4) + Math.min(this.level, STALL_LEVELS.length) - 1));
@@ -3186,9 +3187,6 @@ class Stall extends Shelf {
     Object.assign(this, { type, item: type, def, icon: def.icon, name: def.name, face: 1, x: def.x, z: 0, level: 0, model: null, modelN: 0, modelToken: 0, tpl: null, paint: null, sign: null, signLevel: 0, shoppers: [], sellT: 0, playerOn: false });
     this.group = new THREE.Group(); this.group.position.set(def.x, 0, this.z); scene.add(this.group);
     this.table = new Stack(scene, new V3(def.x, 0.9, this.z), 12); // y = StackBase of the model (0.9 game)
-    this.table.label = stackLabel(this.table, this.icon, true);
-    this.table.label.el.classList.add('stock');
-    this.table.label.at = new V3(def.x, 0.1, this.z + 0.85); // in front of the counter, so the name board stays readable
     this.sellPad = new Pad({ x: def.x, z: this.z + 1.6, w: 1.6, d: 1.2, icon: itemIcon(this.item), text: 'TARUH' });
     this.collider = {}; colliders.push(this.collider);
     this.setLevel(1 + levelOf('up_' + type), false);
@@ -3236,7 +3234,6 @@ class Stall extends Shelf {
     this.dropModel();
     scene.remove(this.group, this.table.anchor);
     this.sellPad.dispose();
-    this.table.label.el.remove(); stackLabels.splice(stackLabels.indexOf(this.table.label), 1);
     colliders.splice(colliders.indexOf(this.collider), 1);
     if (animate) burst(new V3(this.x, 1.0, this.z));
   }
@@ -4991,15 +4988,19 @@ const customers = [];
 function unlockedCount() { return DEFS.reduce((s, d) => s + (state.levels[d.id] || 0), 0); }
 // Every product is as likely as any other, and so is the shelf they go to first (owner, 26 Dec 2026: they always came to the padi
 // or beras first, and more often the fuller its shelf was, so the player only carried that). The racks of the Toko Olahan
-// are one stop. They may queue at an empty shelf as long as it takes (owner): filling it is the player's work. A shelf that is
-// empty with EMPTY_QUEUE of them in front of it gets no more; null: that goes for every shelf.
-const EMPTY_QUEUE = 6, CROWD = 1.5;
-const hasStock = (o) => o.stall.table.count > 0;
-const goingTo = (st) => customers.filter((c) => (c.state === 'enter' || c.state === 'shop') && c.list[c.li].stall === st).length;
+// are one stop. They may queue at an empty shelf as long as it takes (owner): filling it is the player's work.
+// BUYERS_MAX of them on the farm at once, whatever its level, then nobody new comes (owner, 27 Dec 2026: a fixed number, "misalkan 100"; with 100 the lines
+// went through the fence onto the road, over the Papan Upgrade and into the field, and no more was sold). As many as fit stand in front of one
+// shelf (`Shelf.room`) and at one checkout (LANE_MAX). While other shelves have things, EMPTY_QUEUE of them at an empty one are enough, or all 50 would wait there.
+const EMPTY_QUEUE = 6, BUYERS_MAX = 50, LANE_MAX = 6;
+const goingTo = (st) => customers.filter((c) => (c.state === 'enter' || c.state === 'shop') && c.list.some((e) => e.stall === st && e.got < e.want)).length; // everybody who still wants it, also later
+const lineAt = (st) => customers.filter((c) => (c.state === 'enter' || c.state === 'shop') && c.list[c.li].stall.shoppers === st.shoppers).length; // the racks of the shop share one line
 function shoppingList(u) {
   const mix = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = randInt(0, i); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-  const pool = mix(stallList().filter((s) => s.table.count > 0 || goingTo(s) < EMPTY_QUEUE));
-  if (!pool.length) return null;
+  const free = mix(stallList().filter((s) => lineAt(s) < s.room));
+  if (!free.length) return null;
+  let pool = free.filter((s) => s.table.count > 0 || goingTo(s) < EMPTY_QUEUE);
+  if (!pool.length) pool = [free.reduce((a, b) => (goingTo(b) < goingTo(a) ? b : a))]; // nothing anywhere: to the shortest line
   const picked = pool.slice(0, randInt(1, Math.min(3, pool.length)));
   const stops = mix([picked.filter((s) => s.rack), ...picked.filter((s) => !s.rack).map((s) => [s])]);
   return stops.flat().map((stall) => ({ stall, want: stall.maxWant(u), got: 0 }));
@@ -5009,7 +5010,7 @@ class Customer {
     this.person = makeBuyer();
     this.list = list;
     this.want = this.list.reduce((s, e) => s + e.want, 0);
-    this.li = 0; this.visited = new Set();
+    this.li = 0;
     this.pos = new V3(-22, 0, SIDEWALK_Z - 0.25); // along the pavement (cars use the road)
     this.off = rand(-0.35, 0.35); // not all in one line through the gates
     this.path = [new V3(AISLE_X + this.off, 0, SIDEWALK_Z - 0.25), new V3(AISLE_X + this.off, 0, this.list[0].stall.rack ? SHOP.buyers.z + 0.3 : SHOP_Z)];
@@ -5021,7 +5022,6 @@ class Customer {
     scene.add(this.person.root);
   }
   get basket() { return this.stack.count + this.stack.incoming; }
-  get stuck() { return this.state === 'shop' && !this.list.some((o) => o.got < o.want && hasStock(o)); } // everything they still want is out
   update(dt) {
     let r = { speed: 0, dx: 0, dz: 0 };
     if (this.path.length && this.state === 'leave' && this.pos.z < FENCE.z0 && truck?.stops(this.pos.x, 1)) { /* wait for the order truck */ }
@@ -5061,28 +5061,32 @@ class Customer {
         sfx('pop');
       }
     } else if (e.got < e.want) this.waitT += dt;
-    // move on once everything is taken, or after waiting at an empty shelf: with something in the basket,
-    // or when another shelf on the list has stock (with nothing anywhere they keep waiting)
-    const elsewhere = this.list.some((o, j) => j !== this.li && o.got < o.want && o.stall.table.count > 0);
-    if (e.got >= e.want || (this.waitT > 2.5 && (this.basket > 0 || elsewhere))) this.nextShelf();
+    // move on once everything is taken, never before (owner, 27 Dec 2026: they walked off after waiting 2.5 s at an empty shelf). In the shop they
+    // take what is there first, without leaving their place.
+    if (e.got >= e.want) this.nextShelf();
+    else if (st.rack && this.waitT > 0.6) {
+      const k = this.list.findIndex((o) => o.stall.rack && o.got < o.want && o.stall.table.count > 0);
+      if (k >= 0) { this.li = k; this.waitT = 0; }
+    }
     return r;
   }
   nextShelf() {
     const st = this.list[this.li].stall;
     const leave = () => st.shoppers.splice(st.shoppers.indexOf(this), 1);
-    this.visited.add(this.li);
     this.waitT = 0;
-    let k = this.list.findIndex((o, j) => !this.visited.has(j));
-    if (k < 0 && !this.basket) k = this.list.findIndex((o, j) => j !== this.li && o.got < o.want && o.stall.table.count > 0);
+    const need = (o) => o.got < o.want;
+    let k = st.rack ? this.list.findIndex((o) => need(o) && o.stall.rack) : -1; // everything from the shop before they walk on
+    if (k < 0) k = this.list.findIndex(need);
     if (k >= 0) {
       this.li = k;
       if (this.list[k].stall.shoppers !== st.shoppers) leave(); // the next rack of the shop: they stay where they are
       return;
     }
-    leave();
-    // to the checkout lane with the shortest queue
+    // to the checkout lane with the shortest queue; they stay at the shelf while all of them are full
     let best = null;
     for (const l of lanes) if (!best || l.queue.length < best.queue.length) best = l;
+    if (best.queue.length >= LANE_MAX) return;
+    leave();
     this.lane = best; best.queue.push(this);
     if (st.rack && best.i > 0) this.path = [new V3(best.x, 0, -3.2)]; // from the shop round the other queues, not through their counters
     this.state = 'queue';
@@ -5144,16 +5148,12 @@ class Customer {
     customers.splice(customers.indexOf(this), 1);
   }
 }
-// more buyers with more checkout lanes and bigger stalls (each stall level lets a few more in). Those who wait for something that
-// is out do not count, or one empty shelf would keep everybody away from the full ones; but never more than CROWD times the
-// limit, so nobody can fill the farm with buyers by leaving them alone (owner, 26 Dec 2026).
+// new buyers, until BUYERS_MAX are on the farm (those who have paid and walk home do not count)
 let spawnT = 1;
 function updateCustomers(dt) {
   const u = unlockedCount(), all = stallList();
-  const cap = Math.min(2 + 5 * lanes.length, 1 + all.reduce((s, st) => s + st.stats.queue, 0));
   spawnT -= dt;
-  const here = spawnT <= 0 ? customers.filter((c) => c.state !== 'leave') : [];
-  const list = spawnT <= 0 && here.length < Math.round(cap * CROWD) && here.filter((c) => !c.stuck).length < cap && shoppingList(u);
+  const list = spawnT <= 0 && customers.filter((c) => c.state !== 'leave').length < BUYERS_MAX && shoppingList(u);
   if (list) {
     // as often as every stall used to bring its own buyers, but each buyer now visits (m + 1) / 2 shelves
     const perSec = all.reduce((s, st) => s + 1 / (Math.max(1.1, 3.4 - u * 0.12) * st.stats.rate), 0);

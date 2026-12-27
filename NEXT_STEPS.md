@@ -1,6 +1,16 @@
 # Catatan untuk sesi berikutnya
 
 
+
+## Pembeli: batas tetap 50, menunggu sampai dapat, tanpa label stok di meja (27 Des 2026)
+Menggantikan aturan "Batas pembeli" (`CROWD`, `stuck`) tanggal 26 Des di bawah. Permintaan pemilik:
+- **Batas tetap** ("misalkan 100"): `BUYERS_MAX` = 50 di semua level, yang pulang tidak dihitung. Dengan 100 antrean menembus pagar sampai ke jalan, menutupi Papan Upgrade dan masuk
+  ke sawah, dan penjualan tidak naik (dibatasi produksi). Antrean tiap tempat paling banyak `Shelf.room` (meja 15, toko 20) dan kasir `LANE_MAX` (6), jadi di awal permainan yang datang lebih sedikit dari 50.
+- **Menunggu**: dulu setelah 2,5 detik di rak kosong mereka pindah ke rak lain atau ke kasir dengan belanja belum lengkap. Sekarang menunggu sampai jumlahnya lengkap; di toko mereka
+  mengambil dulu produk yang ada tanpa pindah tempat. `EMPTY_QUEUE` (6) menghitung semua yang masih ingin barang itu, jadi satu barang yang habis tidak menghentikan rak lain.
+- **Label "🌾 ×87"** di depan meja dihapus untuk semua meja (dulu hanya muncul kalau sebagian barang tidak tergambar, jadi seringnya di padi). Label peti di kandang tetap.
+- Uji `uji_pembeli.js` per detik, lama → baru: Lv4 1745 → 1743, Lv7 15.033 → 14.117, Lv9 153 → 160 rb; Lv4 tanpa susu 1000 detik 1253 → 1238. `uji_batas_pembeli.js` dan `uji_tunggu.js` lolos.
+
 ## Harga Farm Lv5 sampai Lv9 lebih murah (27 Des 2026)
 Pemilik, setelah main di Netlify: "Farm Lv5 sampai Lv9 sudah terasa lama sekali". Harga antara ±1.200 dan ±100 jt jadi sekitar setengah, Farm Lv5-9 seperempat sampai 0,6 kali,
 dan meja, pupuk serta pakan naik 0,05 lebih pelan per tingkat (`DEFS`, `WUP`). Harga festival dan rumah tetap.
