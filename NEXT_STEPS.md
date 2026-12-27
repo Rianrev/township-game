@@ -47,7 +47,7 @@ Belum dijawab: uang farm kedua terpisah atau sama (usul Claude: terpisah, mulai 
     tumpeng 38 (gendang berhenti, langit kosong), puncak 42, ledakan terakhir 57,5 (pukulan terakhir lagu), layar tamat 59,2. Tarian dan setiap ledakan jatuh pada ketukan.
   - Acara mengikuti jam lagu (`festMusic`), jadi tetap cocok di HP yang tersendat. Lagu farm mengecil sampai diam, lalu kembali saat layar tamat atau saat dilewati. Suara mati: acara jalan dengan jamnya sendiri. Lagu gagal dimuat: lagu farm tetap main.
   - Uji: `preview/uji_festival.js lagu | lagumacet | bisu | gagal`. Bisa juga dijalankan pada salinan versi online.
-- **HUTAN DAN BUKIT DI BELAKANG DESA TERPASANG (27 Des 2026)**, versi online `VERSI` (`js/forest.js`, gambar `preview/65_hutan_bukit.jpg`). Pilihan pemilik: hutan dan bukit, memakai **gambar 2D dengan ilusi 3D**, bukit yang **tinggi**
+- **HUTAN DAN BUKIT DI BELAKANG DESA TERPASANG (27 Des 2026)**, versi online `1798368406-9356` (`js/forest.js`, gambar `preview/65_hutan_bukit.jpg`). Pilihan pemilik: hutan dan bukit, memakai **gambar 2D dengan ilusi 3D**, bukit yang **tinggi**
   ("Bukit yang tinggi malah bagus"; jangan direndahkan). **Belum dicek**: HP sungguhan.
   - Enam lapis gambar (pohon, tajuk hutan, bukit, bukit pucat di ujung) di z −41 sampai −118, miring 18° dan berulang ke samping dengan lebar berbeda; bergeser satu sama lain saat kamera bergerak. Satu draw call. Malam: warnanya ikut `setNight`.
   - Gambarnya `assets/forest/hutan.png` + `hutan.json`, dipotret dari model pohon game oleh `preview/buat_hutan.js` (tinggi bukit, kerapatan, dan warna di `LAYERS`). Jangan sunting langsung; jalankan ulang skripnya.
