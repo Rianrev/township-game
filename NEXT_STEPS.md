@@ -11,11 +11,19 @@ Gambar: `preview/53_hiasan_papan_lv1-9.jpg` (Lv1–9), `preview/54_hiasan_papan_
   sampai 9 saat bermain dengan `.glb` diblokir, lalu muat ulang) tanpa error, tidak ada penghalang tertinggal, tidak ada orang menembus taman. Penjualan versi papan sama dengan sebelumnya
   (kasir per detik Lv4 1849 → 1840, Lv7 16.322 → 17.025). Draw call di layar HP: Lv4 349 → 360 (382 saat sawah baru 20 petak), Lv9 354 → 354.
 
-## Usulan gameplay produk baru (27 Des 2026) — MENUNGGU PILIHAN PEMILIK, kode belum diubah
+## Endgame (27 Des 2026): pemilik suka A dan B, rinciannya BELUM disetujui, kode belum diubah
+Simulasi 10 jam (`sim_tempo.js 10`): Farm Lv9 menit 148, UFO terakhir menit 305, sesudah itu tidak ada hal baru (jeda antar upgrade sampai ±7 menit). Tanpa prestise dan tanpa penghasilan offline.
+- **A. Tamat, "Festival Panen Raya"**: Panggung Panen Raya di Farm Lv9, 5 tahap, tiap tahap minta uang + semua jenis barang dan memberi hadiah tetap; tahap 5 = festival, layar tamat, lalu lanjut bermain.
+- **B. Farm kedua**: terbuka sesudah tamat, farm lama tetap menghasilkan. Usul Claude: pantai (ikan dengan lempar jaring, kelapa), uang terpisah supaya mulai dari kecil lagi.
+- Usul urutan: A dulu, lalu B. Menunggu jawaban pemilik: lama sampai tamat (usul ±5 jam), tema farm kedua, uang terpisah atau sama.
+
+## Usulan gameplay produk baru (27 Des 2026) — DITUNDA PEMILIK ("nanti dulu"), kode belum diubah
 Semua: Farm Lv8 (sekarang Lv8 hanya menambah lahan), bangunan di `lahan_produk_baru` (x 25,2..32, z −10,4..−2,4). Harga belum dihitung (pakai `sim_tempo.js`).
 - **A. Madu (disarankan Claude)**: petak AJAK LEBAH → kawanan lebah mengikuti pemain → lewat dekat bunga hiasan yang bersinar mengisi nektar tanpa berhenti → kembali ke Rumah Lebah,
   nektar menjadi botol madu. Bunga mekar lagi setelah beberapa detik; bunga beruntun memberi bonus; kadang ada bunga emas. Pemain tetap bisa membawa barang lain. Tanpa hukuman.
   Lebah mencari sendiri dengan pelan; Pegawai Madu hanya mengantar. Dijual di Toko Olahan (produk ke-4, papan stok masih muat).
+  Diubah setelah pemilik khawatir produksinya lama: Rumah Lebah berproduksi sendiri terus, lebah ikut otomatis (tanpa petak), bunga yang dilewati langsung menambah madu (tanpa menyetor),
+  bunga beruntun = produksi ngebut sebentar, bunga di dekat Rumah Lebah ditambah.
 - **B. Ikan**: kolam dengan bayangan ikan yang berenang; berdiri di dermaga, lempar jaring saat kawanan lewat. Meja Ikan di bekas meja padi (Sapa Panen hilang).
 - **C. Jagung → berondong**: isi mesin sampai penuh, lalu berondong meledak dan pemain berlari memungutnya selama 10 detik. Dijual di Toko Olahan.
 
