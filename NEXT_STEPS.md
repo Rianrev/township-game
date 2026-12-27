@@ -317,7 +317,8 @@ Gambar: `preview/39_toko_olahan_terpasang.jpg`. Kode: `SHOP`, `SHOP_GOODS`, `loa
 - Purwarupa: `preview/purwarupa_17/patch.py` mengubah SALINAN `js/main.js` (denah pertama, dengan Meja Kue terpisah), `patch2.py` +
   `mock.js` untuk gambar usulan kedua, `flow.js` mengukur aliran telur/kue, `sim.js` simulasi. Alamat port dan path di dalamnya
   milik sesi itu.
-- Cabang utama repo = `claude/lucid-meitner-k0c5ga` (tidak ada cabang bernama `main`).
+- Cabang utama repo = `main` (dibuat 27 Des 2026 atas permintaan pemilik, untuk deploy di Netlify). Merge ke `main` saja; `claude/lucid-meitner-k0c5ga` adalah cabang utama lama, jangan dipakai lagi.
+  Netlify: tanpa build command, publish directory `.`; setiap push ke `main` memperbarui situsnya. Pemilik perlu menjadikan `main` default branch di GitHub (cek dengan `gh api repos/Rianrev/township-game --jq .default_branch`).
 
 ## Usulan truk + papan upgrade + hambatan (26 Des 2026) — DISETUJUI PEMILIK, dikerjakan sesi 26 Des 2026
 **Toko Olahan: tetap menghadap ke selatan** (keputusan terakhir pemilik), papan stok **menempel di muka toko** (`StockArea`) seperti prompt 18 semula dan uji
