@@ -1,0 +1,645 @@
+{
+  "units": "m",
+  "up": "+Y",
+  "front": "+Z",
+  "assets": {
+    "stage_1": {
+      "file": "GLB/stage_1.glb",
+      "material": [
+        "Fixed"
+      ],
+      "sizeXYZ": [
+        11.2,
+        3.55,
+        5.997
+      ],
+      "minXYZ": [
+        -5.6,
+        0.0,
+        -5.2
+      ],
+      "maxXYZ": [
+        5.6,
+        3.55,
+        0.797
+      ],
+      "triangles": 1290,
+      "limit": 2000,
+      "trianglesPerMesh": {
+        "stage_1_mesh": 1290
+      },
+      "localMarkers": {
+        "Stage_1": [
+          -4.6,
+          0.8,
+          -0.7
+        ],
+        "Stage_2": [
+          -3.2,
+          0.8,
+          -0.7
+        ],
+        "Stage_3": [
+          -1.9,
+          0.8,
+          -0.7
+        ],
+        "Stage_4": [
+          1.9,
+          0.8,
+          -0.7
+        ],
+        "Stage_5": [
+          3.0,
+          0.8,
+          -0.7
+        ]
+      }
+    },
+    "stage_2": {
+      "file": "GLB/stage_2.glb",
+      "material": [
+        "Fixed"
+      ],
+      "sizeXYZ": [
+        11.73875,
+        5.188939,
+        5.997
+      ],
+      "minXYZ": [
+        -5.869375,
+        0.0,
+        -5.2
+      ],
+      "maxXYZ": [
+        5.869375,
+        5.188939,
+        0.797
+      ],
+      "triangles": 2794,
+      "limit": 3500,
+      "trianglesPerMesh": {
+        "Curtain_L": 192,
+        "Curtain_R": 192,
+        "SignArea": 2,
+        "stage_2_mesh": 2408
+      },
+      "localMarkers": {
+        "Curtain_L": [
+          -5.12,
+          2.27,
+          -4.43
+        ],
+        "Curtain_R": [
+          5.12,
+          2.27,
+          -4.43
+        ],
+        "SignArea": [
+          0.0,
+          4.4,
+          -2.539
+        ],
+        "Stage_1": [
+          -4.6,
+          0.8,
+          -0.7
+        ],
+        "Stage_2": [
+          -3.2,
+          0.8,
+          -0.7
+        ],
+        "Stage_3": [
+          -1.9,
+          0.8,
+          -0.7
+        ],
+        "Stage_4": [
+          1.9,
+          0.8,
+          -0.7
+        ],
+        "Stage_5": [
+          3.0,
+          0.8,
+          -0.7
+        ]
+      },
+      "signAreaWH": [
+        5,
+        1.1
+      ],
+      "signAreaTiltDeg": 23,
+      "signAreaNormal": [
+        0,
+        0.390731,
+        0.920505
+      ]
+    },
+    "stage_3": {
+      "file": "GLB/stage_3.glb",
+      "material": [
+        "Fixed",
+        "Lamp"
+      ],
+      "sizeXYZ": [
+        11.73875,
+        5.77049,
+        5.997
+      ],
+      "minXYZ": [
+        -5.869375,
+        0.0,
+        -5.2
+      ],
+      "maxXYZ": [
+        5.869375,
+        5.77049,
+        0.797
+      ],
+      "triangles": 4352,
+      "limit": 5000,
+      "trianglesPerMesh": {
+        "Curtain_L": 192,
+        "Curtain_R": 192,
+        "Lamps": 624,
+        "SignArea": 2,
+        "stage_3_mesh": 3342
+      },
+      "localMarkers": {
+        "Curtain_L": [
+          -5.12,
+          2.27,
+          -4.43
+        ],
+        "Curtain_R": [
+          5.12,
+          2.27,
+          -4.43
+        ],
+        "Lamps": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "SignArea": [
+          0.0,
+          4.4,
+          -2.539
+        ],
+        "Stage_1": [
+          -4.6,
+          0.8,
+          -0.7
+        ],
+        "Stage_2": [
+          -3.2,
+          0.8,
+          -0.7
+        ],
+        "Stage_3": [
+          -1.9,
+          0.8,
+          -0.7
+        ],
+        "Stage_4": [
+          1.9,
+          0.8,
+          -0.7
+        ],
+        "Stage_5": [
+          3.0,
+          0.8,
+          -0.7
+        ]
+      },
+      "signAreaWH": [
+        5,
+        1.1
+      ],
+      "signAreaTiltDeg": 23,
+      "signAreaNormal": [
+        0,
+        0.390731,
+        0.920505
+      ]
+    },
+    "stage_4": {
+      "file": "GLB/stage_4.glb",
+      "material": [
+        "Fixed",
+        "Lamp"
+      ],
+      "sizeXYZ": [
+        11.73875,
+        5.77049,
+        5.997
+      ],
+      "minXYZ": [
+        -5.869375,
+        0.0,
+        -5.2
+      ],
+      "maxXYZ": [
+        5.869375,
+        5.77049,
+        0.797
+      ],
+      "triangles": 5464,
+      "limit": 6000,
+      "trianglesPerMesh": {
+        "Curtain_L": 192,
+        "Curtain_R": 192,
+        "Gong": 356,
+        "Lamps": 624,
+        "SignArea": 2,
+        "stage_4_mesh": 4098
+      },
+      "localMarkers": {
+        "Curtain_L": [
+          -5.12,
+          2.27,
+          -4.43
+        ],
+        "Curtain_R": [
+          5.12,
+          2.27,
+          -4.43
+        ],
+        "Gong": [
+          4.3,
+          2.81,
+          -2.0
+        ],
+        "GongPoint": [
+          4.3,
+          0.8,
+          -0.6
+        ],
+        "Lamps": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "SignArea": [
+          0.0,
+          4.4,
+          -2.539
+        ],
+        "Stage_1": [
+          -4.6,
+          0.8,
+          -0.7
+        ],
+        "Stage_2": [
+          -3.2,
+          0.8,
+          -0.7
+        ],
+        "Stage_3": [
+          -1.9,
+          0.8,
+          -0.7
+        ],
+        "Stage_4": [
+          1.9,
+          0.8,
+          -0.7
+        ],
+        "Stage_5": [
+          3.0,
+          0.8,
+          -0.7
+        ]
+      },
+      "signAreaWH": [
+        5,
+        1.1
+      ],
+      "signAreaTiltDeg": 23,
+      "signAreaNormal": [
+        0,
+        0.390731,
+        0.920505
+      ]
+    },
+    "stage_5": {
+      "file": "GLB/stage_5.glb",
+      "material": [
+        "Fixed",
+        "Lamp"
+      ],
+      "sizeXYZ": [
+        11.73875,
+        6.198,
+        6.0
+      ],
+      "minXYZ": [
+        -5.869375,
+        0.0,
+        -5.2
+      ],
+      "maxXYZ": [
+        5.869375,
+        6.198,
+        0.8
+      ],
+      "triangles": 7565,
+      "limit": 8000,
+      "trianglesPerMesh": {
+        "Curtain_L": 192,
+        "Curtain_R": 192,
+        "Gong": 356,
+        "Lamps": 624,
+        "SignArea": 2,
+        "stage_5_mesh": 5373,
+        "Tumpeng": 826
+      },
+      "localMarkers": {
+        "Curtain_L": [
+          -5.12,
+          2.27,
+          -4.43
+        ],
+        "Curtain_R": [
+          5.12,
+          2.27,
+          -4.43
+        ],
+        "Firework_1": [
+          -5.64,
+          5.6,
+          -2.0
+        ],
+        "Firework_2": [
+          -4.52,
+          5.705,
+          -3.89
+        ],
+        "Firework_3": [
+          -0.315,
+          5.974,
+          -3.82
+        ],
+        "Firework_4": [
+          0.315,
+          5.974,
+          -3.82
+        ],
+        "Firework_5": [
+          4.52,
+          5.705,
+          -3.89
+        ],
+        "Firework_6": [
+          5.64,
+          5.6,
+          -2.0
+        ],
+        "Gong": [
+          4.3,
+          2.81,
+          -2.0
+        ],
+        "GongPoint": [
+          4.3,
+          0.8,
+          -0.6
+        ],
+        "Lamps": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "SignArea": [
+          0.0,
+          4.4,
+          -2.539
+        ],
+        "Stage_1": [
+          -4.6,
+          0.8,
+          -0.7
+        ],
+        "Stage_2": [
+          -3.2,
+          0.8,
+          -0.7
+        ],
+        "Stage_3": [
+          -1.9,
+          0.8,
+          -0.7
+        ],
+        "Stage_4": [
+          1.9,
+          0.8,
+          -0.7
+        ],
+        "Stage_5": [
+          3.0,
+          0.8,
+          -0.7
+        ],
+        "Tumpeng": [
+          0.0,
+          0.8,
+          -2.4
+        ]
+      },
+      "signAreaWH": [
+        5,
+        1.1
+      ],
+      "signAreaTiltDeg": 23,
+      "signAreaNormal": [
+        0,
+        0.390731,
+        0.920505
+      ]
+    },
+    "stall_1": {
+      "file": "GLB/stall_1.glb",
+      "material": [
+        "Lamp",
+        "Fixed"
+      ],
+      "sizeXYZ": [
+        2.574,
+        2.374,
+        1.683
+      ],
+      "minXYZ": [
+        -1.287,
+        0.0,
+        -0.843
+      ],
+      "maxXYZ": [
+        1.287,
+        2.374,
+        0.84
+      ],
+      "triangles": 691,
+      "limit": 700,
+      "trianglesPerMesh": {
+        "Lamps": 42,
+        "stall_1_mesh": 649
+      },
+      "localMarkers": {
+        "Lamps": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "lampCenterXYZ": [
+        0.946,
+        1.536,
+        0.036
+      ]
+    },
+    "stall_2": {
+      "file": "GLB/stall_2.glb",
+      "material": [
+        "Lamp",
+        "Fixed"
+      ],
+      "sizeXYZ": [
+        2.574,
+        2.374,
+        1.683
+      ],
+      "minXYZ": [
+        -1.287,
+        0.0,
+        -0.843
+      ],
+      "maxXYZ": [
+        1.287,
+        2.374,
+        0.84
+      ],
+      "triangles": 690,
+      "limit": 700,
+      "trianglesPerMesh": {
+        "Lamps": 42,
+        "stall_2_mesh": 648
+      },
+      "localMarkers": {
+        "Lamps": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "lampCenterXYZ": [
+        0.946,
+        1.536,
+        0.036
+      ]
+    },
+    "stall_3": {
+      "file": "GLB/stall_3.glb",
+      "material": [
+        "Lamp",
+        "Fixed"
+      ],
+      "sizeXYZ": [
+        2.574,
+        2.374,
+        1.683
+      ],
+      "minXYZ": [
+        -1.287,
+        0.0,
+        -0.843
+      ],
+      "maxXYZ": [
+        1.287,
+        2.374,
+        0.84
+      ],
+      "triangles": 681,
+      "limit": 700,
+      "trianglesPerMesh": {
+        "Lamps": 42,
+        "stall_3_mesh": 639
+      },
+      "localMarkers": {
+        "Lamps": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "lampCenterXYZ": [
+        0.946,
+        1.536,
+        0.036
+      ]
+    },
+    "festival_board": {
+      "file": "GLB/festival_board.glb",
+      "material": [
+        "Fixed"
+      ],
+      "sizeXYZ": [
+        3.162,
+        2.5585,
+        0.709213
+      ],
+      "minXYZ": [
+        -1.581,
+        0.0,
+        -0.396
+      ],
+      "maxXYZ": [
+        1.581,
+        2.5585,
+        0.313213
+      ],
+      "triangles": 532,
+      "limit": 600,
+      "trianglesPerMesh": {
+        "festival_board_mesh": 530,
+        "SignArea": 2
+      },
+      "localMarkers": {
+        "SignArea": [
+          0.0,
+          1.303,
+          0.107
+        ]
+      },
+      "signAreaWH": [
+        2.5,
+        1.3
+      ],
+      "signAreaTiltDeg": 18,
+      "signAreaNormal": [
+        0,
+        0.309017,
+        0.951057
+      ]
+    }
+  },
+  "icons": {
+    "festival": {
+      "file": "Ikon/festival.png",
+      "size": [
+        256,
+        256
+      ],
+      "alpha": true
+    },
+    "gong": {
+      "file": "Ikon/gong.png",
+      "size": [
+        256,
+        256
+      ],
+      "alpha": true
+    }
+  }
+}

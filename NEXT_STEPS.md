@@ -11,7 +11,7 @@ Gambar: `preview/53_hiasan_papan_lv1-9.jpg` (Lv1–9), `preview/54_hiasan_papan_
   sampai 9 saat bermain dengan `.glb` diblokir, lalu muat ulang) tanpa error, tidak ada penghalang tertinggal, tidak ada orang menembus taman. Penjualan versi papan sama dengan sebelumnya
   (kasir per detik Lv4 1849 → 1840, Lv7 16.322 → 17.025). Draw call di layar HP: Lv4 349 → 360 (382 saat sawah baru 20 petak), Lv9 354 → 354.
 
-## Endgame (27 Des 2026): festival → rumah petani → farm pantai dan gunung. festival DISETUJUI, menunggu model tugas 24; kode festival belum ada
+## Endgame (27 Des 2026): festival → rumah petani → farm pantai dan gunung. festival TERPASANG (27 Des 2026); berikutnya rumah petani (tugas 25)
 **Kata pemilik**: suka A (tamat) dan B (farm kedua). Ikan di farm **pantai**, lebah di farm **gunung**; kerjakan **festival** dulu. Sesudah festival, lahan yang sama menjadi **rumah petani**, dari rumah kecil
 sampai rumah mewah, tiap upgrade memberi bonus ke farm ("bagian dari endgame di desa"); modelnya dibuat nanti. Tanpa prestise dan tanpa penghasilan offline.
 Belum dijawab: uang farm kedua terpisah atau sama (usul Claude: terpisah, mulai dari kecil; farm lama tetap menghasilkan).
@@ -20,22 +20,27 @@ Belum dijawab: uang farm kedua terpisah atau sama (usul Claude: terpisah, mulai 
   - L (hanya Lv9): x 12,2..35,5 z −10,5..−2,2 dan x 24,9..35,5 z −2,2..9,4. Panggung ±10 × 4,4 m di sudut timur laut: tengah x 30,2, tepi depan z −6,0. Petak FESTIVAL (23,9 −1,2) dengan papannya di utaranya,
     petak TARUH (27,2 3,6), warga z −2,8..1, stan di lengan barat (z −9,2 dan −3,6) dan sisi timur (x 34).
   - Rumah: bangunan di sudut yang sama, halaman (jalan, kolam renang, bunga) di lengan selatan, Saung Teratai kembali sebagai taman rumah.
-- **MENUNGGU `Panen_Jaya_24.zip`** (prompt `prompt_chatgpt/24_panggung_festival.md`, versi panggung besar; ZIP: `buat_paket.py 24`): `stage_1..5`, `stall_1..3`, `festival_board`, ikon `festival` dan `gong`.
-  ZIP pertama (panggung kecil 7,6 × 4,8) sudah tidak berlaku; kalau hasil ChatGPT seukuran itu, minta ulang.
+- **FESTIVAL TERPASANG** (`js/festival.js`, model `assets/models/tugas24/`, sambungan di `main.js`: cari `festival.`):
+  - Simpanan: `state.fest` (tahap, uang, barang, bantuan, sudah tamat) dan `state.stats` (waktu main, panen, uang; simpanan lama dihitung sejak pembaruan ini). Harga dan barang tiap tahap: `FEST_STAGES`.
+  - Hadiah: `GIFT` 1,1 per tahap di `stallMult`. Taman L diganti di `decoLists` (`FEST_GARDENS`, `festival.deco()`).
+  - Pegawai Truk: pesanan truk didahulukan; kalau tidak ada yang bisa dibawa ke truk, mereka membawa ke festival barang yang tidak dibutuhkan pesanan (`fest`, `FEST_VIA`). Awalnya hanya saat tidak ada truk,
+    tetapi truk hampir selalu menunggu, jadi bantuannya tidak pernah terjadi.
+  - Acara ±40 detik (`T`), malam lewat `setNight` (lampu yang sama, tanpa lampu tambahan), kamera sendiri (`festival.camera`), tombol Lewati, layar tamat, lalu "Adakan Lagi".
+  - Uji: `preview/uji_festival.js bangun | bantu | acara` (`.glb` diblokir seperti online). Belum dicoba di HP sungguhan.
+  - Saat rumah dipasang: papan menjadi Papan Rumah, `festival.land()` tetap true sampai rumah dibangun, panggung dan stan harus bisa dilepas (`build`).
 - **TERPASANG di Farm Lv9 (27 Des 2026, permintaan pemilik)**, Lv1-8 tetap:
   - Pabrik Keju 3,5 m ke barat, `CREAMERY` (16,8 4,6), skala 1,35 → 1,7 (`BIG.last`), OLAH (20,8 8,2).
   - Kandang sapi 2 m ke selatan supaya tidak dekat dengan pabrik, `PASTURE` (21,5 17,5). Taman Pakan Sapi pindah ke utara kandang, kincir 0,66 m dan satu petak bunga 0,3 m ke selatan: disunting langsung di
     `Panen_Jaya_23_Peta.json` (lv9). `LAYOUT_VERSION` 11.
   - Uji: `uji_rute.js` 8 dan 9 bebas; `uji_hiasan.js` tanpa error; `uji_pembeli.js 9` 162 → 171 rb/detik; tabrakan drone 0,7 → 0,8% waktu; berjalan kaki 5,66 → 5,67 jt per 180 detik game.
   - Versi petak di tanah (`GROUND_PADS`, peta 22) di Lv9 BELUM disesuaikan dengan letak ini; kerjakan kalau versi itu dipakai lagi.
-- **Prompt panggung (tugas 24) sudah dikirim pemilik ke ChatGPT.** Belum pasti ZIP yang mana; periksa ukuran hasilnya (panggung besar: lantai 11,2 × 5,2).
 - **MENUNGGU `Panen_Jaya_25.zip`** (prompt `prompt_chatgpt/25_rumah_petani.md`, ZIP: `buat_paket.py 25`; dikirim sesudah panggung selesai): `farmhouse_1..5`, `yard_1..5`, `house_board`, ikon `farmhouse` dan `mansion`.
   Titik asal rumah dan halaman di game: (30,2 −5,0); petak RUMAH (23,9 −1,2) tepat di jalan masuk barat (z paket 3,3..5,7). Kotak penghalang halaman ada di `Ukuran.json` (`halangan`).
 - **Usulan harga dan bonus Rumah Petani (MENUNGGU PERSETUJUAN)**: panggung tetap berdiri sampai pemain memilih "Bangun Rumah" di papan (yang menjadi Papan Rumah). 5 tingkat, 60 / 120 / 200 / 350 / 600 M; bonus penghasilan
   +15 / 20 / 25 / 30 / 50%. Simulasi dengan 40% penghasilan (`sim_festival.js 14`, `gift` boleh daftar): selesai menit ±338 / 387 / 428 / 469 / 515, jadi rumah mewah sekitar jam 8,5. Farm pantai diusulkan
   terbuka sesudah festival, tidak menunggu rumah mewah.
 
-**Usulan Festival Panen Raya**
+**Rancangan Festival Panen Raya (disetujui, sudah dibuat)**
 - Tempat: kebun L (lihat di atas), mulai Farm Lv9.
 - 5 tahap, uang 5 / 10 / 20 / 30 / 50 M (miliar) + beras, telur, susu, keju, kue: 150/200/150/30/40 di tahap 1 sampai 600/800/600/120/160 di tahap 5 (±1 sampai 4 menit produksi).
   Dibayar sedikit-sedikit. Pemain mengantar barang, Pegawai Truk membantu saat tidak ada truk (robot dan drone hanya menyisakan ±20 barang di peti, jadi pemain sendirian terlalu lama).

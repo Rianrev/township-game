@@ -4,6 +4,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { loadBuyerKit } from './buyers.js';
+import { createFestival, GIFT } from './festival.js';
 
 const V3 = THREE.Vector3;
 const $ = (id) => document.getElementById(id);
@@ -528,7 +529,7 @@ const RAW = { beras: 'rice', keju: 'milk', kue: 'egg' }; // what a processed pro
 const PRODUCED_BY = { rice: () => true, egg: () => levelOf('coop') > 0, milk: () => levelOf('cow') > 0, keju: creameryOpen, kue: bakeryOpen };
 const producing = (type) => PRODUCED_BY[type]();
 const STALL_KEY = { beras: 'rice' }; // Rak Beras keeps the levels of Meja Padi
-function stallMult(type) { const k = 'up_' + (STALL_KEY[type] || type); return (1 + 0.25 * levelOf(k)) * msMult(k) * BROUGHT_BY[type].reduce((n, w) => n * workerBonus(w), 1); }
+function stallMult(type) { const k = 'up_' + (STALL_KEY[type] || type); return (1 + 0.25 * levelOf(k)) * msMult(k) * GIFT ** (state.fest?.stage || 0) * BROUGHT_BY[type].reduce((n, w) => n * workerBonus(w), 1); }
 // money per second a product makes if everything is sold; with the mill open the rice column sells sacks: as many
 // as the field's padi make, up to what the mill turns out
 function productionOf(type) {
@@ -660,10 +661,12 @@ const canvas = $('game');
 const isMobile = matchMedia('(pointer: coarse)').matches;
 const LIGHT = { exposure: 0.85, sky: 0xfff4e2, ground: 0xb4cf86, skyI: 2.1, sun: 0xffe9cc, sunI: 2.2, shadow: 0.72 };
 function addLights(sc) {
-  sc.add(new THREE.HemisphereLight(LIGHT.sky, LIGHT.ground, LIGHT.skyI));
+  const sky = new THREE.HemisphereLight(LIGHT.sky, LIGHT.ground, LIGHT.skyI);
+  sc.add(sky);
   const sun = new THREE.DirectionalLight(LIGHT.sun, LIGHT.sunI);
   sun.shadow.intensity = LIGHT.shadow; // lighter shadows, as in the renders
   sc.add(sun);
+  sun.userData.sky = sky;
   return sun;
 }
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
@@ -683,6 +686,15 @@ const camera = new THREE.PerspectiveCamera(36, 1, 0.5, 260);
 
 const sun = addLights(scene);
 sun.castShadow = true;
+// the evening of the festival: k = 0 day .. 1 night. Only the same two lights change, so no shader is built again
+const NIGHT = { back: new THREE.Color(0x16234f), sky: new THREE.Color(0x8fa6ff), ground: new THREE.Color(0x4a5a86), sun: new THREE.Color(0xa9bcff), skyI: 0.95, sunI: 0.55 };
+const DAY = { back: scene.background.clone(), sky: new THREE.Color(LIGHT.sky), ground: new THREE.Color(LIGHT.ground), sun: new THREE.Color(LIGHT.sun) };
+function setNight(k) {
+  const h = sun.userData.sky, mix = (a, b) => a + (b - a) * k;
+  scene.background.lerpColors(DAY.back, NIGHT.back, k);
+  h.color.lerpColors(DAY.sky, NIGHT.sky, k); h.groundColor.lerpColors(DAY.ground, NIGHT.ground, k); h.intensity = mix(LIGHT.skyI, NIGHT.skyI);
+  sun.color.lerpColors(DAY.sun, NIGHT.sun, k); sun.intensity = mix(LIGHT.sunI, NIGHT.sunI);
+}
 sun.shadow.mapSize.set(isMobile ? 1024 : 2048, isMobile ? 1024 : 2048);
 Object.assign(sun.shadow.camera, { left: -16, right: 16, top: 16, bottom: -16, near: 1, far: 60 });
 sun.shadow.bias = -0.0005;
@@ -1340,10 +1352,11 @@ const ICON_18 = ['upgrade', 'shop']; // task 18 icons
 const ICON_17 = ['cake', 'bakery', 'bakery_speed']; // task 17 icons
 const ICON_19 = ['worker_cart', 'worker_bike', 'worker_tractor', 'worker_robot', 'worker_drone', 'worker_drone_gold']; // task 19 icons (the golden one is a recoloured copy)
 const ICON_20 = ['worker_ufo']; // task 20 icon
+const ICON_24 = ['festival', 'gong']; // task 24 icons
 const ICON_IMG = {};
-await Promise.all([...ICON_NAMES, ...ICON_15, ...ICON_16, ...ICON_17, ...ICON_18, ...ICON_19, ...ICON_20].map(async (n) => {
+await Promise.all([...ICON_NAMES, ...ICON_15, ...ICON_16, ...ICON_17, ...ICON_18, ...ICON_19, ...ICON_20, ...ICON_24].map(async (n) => {
   const img = new Image();
-  img.src = ICON_15.includes(n) ? `${MILL_DIR}Ikon/${n}.png` : ICON_16.includes(n) ? `${CREAMERY_DIR}Ikon/${n}.png` : ICON_17.includes(n) ? `${BAKERY_DIR}Ikon/${n}.png` : ICON_18.includes(n) ? `${SHOP_DIR}Ikon/${n}.png` : ICON_19.includes(n) ? `assets/models/tugas19/Ikon/${n}.png` : ICON_20.includes(n) ? `${UFO_DIR}Ikon/${n}.png` : `assets/models/tugas10/Ikon/${n}.png`;
+  img.src = ICON_15.includes(n) ? `${MILL_DIR}Ikon/${n}.png` : ICON_16.includes(n) ? `${CREAMERY_DIR}Ikon/${n}.png` : ICON_17.includes(n) ? `${BAKERY_DIR}Ikon/${n}.png` : ICON_18.includes(n) ? `${SHOP_DIR}Ikon/${n}.png` : ICON_19.includes(n) ? `assets/models/tugas19/Ikon/${n}.png` : ICON_20.includes(n) ? `${UFO_DIR}Ikon/${n}.png` : ICON_24.includes(n) ? `assets/models/tugas24/Ikon/${n}.png` : `assets/models/tugas10/Ikon/${n}.png`;
   try { await img.decode(); ICON_IMG[n] = img; } catch (e) { console.warn('icon not loaded', n); }
 }));
 // icons ChatGPT didn't make: small SVGs in the same colours
@@ -2081,7 +2094,7 @@ const DIRT = [
   // the ways to the pens of Farm Lv8 and Lv9
   [8, 16.1, 13.0, 2.2, 13.0, 9], [8, 5.6, 4.9, 4.4, 6.6, 9], [8, 13.0, 5.0, 10.0, 3.4, 9],
   [9, 5.0, 8.0, 2.8, 13.5], [9, 12.6, 11.0, 17.0, 2.8], [9, 18.6, 17.4, 2.6, 12.0], [9, 18.6, 9.4, 3.2, 4.4],
-  [6, 17.6, -5.7, 14.8, 9.4, 8], [8, 16.8, 0.7, 14.8, 10.2, 9], [9, 18.2, 3.7, 12.6, 10.2], // cheese factory: the building, its pallet, AMBIL KEJU, OLAH and its two rows of upgrades
+  [6, 17.6, -5.7, 14.8, 9.4, 8], [8, 16.8, 0.7, 14.8, 10.2, 9], [9, 18.2, 3.7, 12.6, 10.2], [9, 23.76, -1.5, 3.4, 2.6], // cheese factory: the building, its pallet, AMBIL KEJU, OLAH and its two rows of upgrades
   [4, 6.0, -5.6, 3.6, 6.0], // to the order truck, east of checkout 4
   [4, 8.9, -8.6, 5.6, 4.7], // ...its pad ISI TRUK, the order board and the truck
   [4, gateX(GATES.truck), -10.9, 2.6, 2.4], // ...the way out to the road
@@ -2651,13 +2664,16 @@ function updateCritters(dt) {
 // the same on the next level stays, the others sink into the ground and grow out of it.
 const GARDENS = Object.assign({}, ...await Promise.all((GROUND_PADS ? ['Panen_Jaya_21_Peta', 'Panen_Jaya_22_Peta'] : ['Panen_Jaya_23_Peta']).map((f) => fetch(`${DECO_DIR}${f}.json`).then((r) => r.json()).catch((e) => { console.warn('decoration map not loaded', e); return {}; }))));
 const newPlant = () => false; // is the building of the next product bought? (not in the game yet; it will stand on `lahan_produk_baru`)
+const FEST_GARDENS = new Set(['Saung Teratai', 'Kebun Jeruk']);
 // the lists to show at farm level `lv`, by name
 function decoLists(lv) {
-  const lists = { ['lv' + lv]: GARDENS['lv' + lv] };
+  const fest = lv >= FARM_LEVELS.length && festival.land(); // the festival stands where these gardens are
+  const lists = { ['lv' + lv]: fest ? (GARDENS['lv' + lv] || []).filter((it) => !FEST_GARDENS.has(it.area)) : GARDENS['lv' + lv] };
+  if (fest) lists.festival = festival.deco();
   const add = (k) => { lists[k] = GARDENS[k]; };
   if (milled()) add('bekas_meja_padi'); // where Meja Padi stood
   else add(lv < 3 ? 'calon_toko_kecil' : 'calon_toko_besar'); // where the Toko Olahan will stand
-  if (lv >= 8 && !newPlant()) add('lahan_produk_baru');
+  if (lv >= 8 && !newPlant() && !fest) add('lahan_produk_baru');
   // the plots that are not bought yet: block n = the plots of the n-th Perluas Sawah. Of a block that only partly fits on
   // the land (Lv3), only the things on the plots that fit
   const has = fieldPlots(lv), slots = Array.from({ length: FIELD_CAPS[lv - 1] }, (_, k) => fieldSlot(k));
@@ -3010,6 +3026,7 @@ function updatePlots(dt) {
   }
 }
 function harvest(p, stack) {
+  count('rice');
   setPlotRipe(p, false);
   p.t = 0; p.reserved = null; // back to Sprout at once
   const item = makeItem('rice');
@@ -3852,6 +3869,7 @@ class Barn {
         this.emitT = rand(0.85, 1.15) * P.every / P.shown;
         this.stack.incoming++;
         const it = makeItem(this.type);
+        count(this.type);
         it.position.set(this.exit.x * this.scaleNow, BELT_Y, this.beltStart() + 0.04);
         this.group.add(it);
         popIn(it, 0.3);
@@ -4530,11 +4548,14 @@ class Worker {
   }
 }
 
+// what the farm has made so far, for the end of the festival
+function count(what, n = 1) { if (state.stats) state.stats[what] = (state.stats[what] || 0) + n; }
 // What a buyer pays goes straight into the wallet: a few bills fly from the counter to the wallet at the top
 // of the screen and each adds its share when it lands. `pendingMoney` is still in the air (saved with the money).
 let pendingMoney = 0, flyingBills = 0;
 function payToWallet(value, from) {
   if (value <= 0) return;
+  count('money', value);
   _proj.copy(from).project(camera);
   const sx = (_proj.x * 0.5 + 0.5) * innerWidth, sy = (-_proj.y * 0.5 + 0.5) * innerHeight;
   const r = moneyBox.getBoundingClientRect(), tx = r.left + 22, ty = r.top + r.height / 2;
@@ -4779,38 +4800,46 @@ class OrderTruck {
     if (this.drawT <= 0) { this.drawT = 0.25; this.drawBoard(); this.drawCard(); }
   }
 }
-// Pegawai Truk: while an order waits, takes what it still misses from the crates and pallets (padi from the shelf) to
+// the way from TRUCK_HUB to the festival's TARUH pad, on foot
+const FEST_VIA = v3s([[9.4, -1.9], [21.6, -0.4], [24.9, 1.6]]);
+// Pegawai Truk: when the order has nothing for them to bring and the player wants it (Papan Festival), they bring goods to the festival (`fest`).
+// While an order waits, takes what it still misses from the crates and pallets (padi from the shelf) to
 // the truck. What no longer fits (the order was filled, or the truck left) goes back where it came from.
 class TruckWorker extends Worker {
   beside(spot) { return this.fly && this.item ? slotOf(atStage(DRONES.truck.load[this.item]), this.idx, spot) : super.beside(spot); }
   rejoin() {}
-  constructor(kind) { super(kind); this.at = null; this.item = null; this.state = 'idle'; this.path = []; }
+  constructor(kind) { super(kind); this.at = null; this.item = null; this.fest = false; this.state = 'idle'; this.path = []; }
   home() { const g = TRUCK_GOODS[this.item]; return g?.open() ? g.src() : null; }
-  // walk to a product's pick-up spot (null = to the truck), round the shelves
+  // walk to a product's pick-up spot (null = to the truck, 'fest' = to the festival), round the shelves
   route(item) {
-    const from = this.at;
-    this.path = item === from || this.fly ? [] : [...(from ? goodVia(from) : []), ...(item ? goodVia(item).reverse() : [])];
+    const from = this.at, way = (k) => (k === 'fest' ? [...FEST_VIA].reverse() : goodVia(k));
+    this.path = item === from || this.fly ? [] : [...(from ? way(from) : []), ...(item ? way(item).reverse() : [])];
     this.at = item;
   }
   // what the order still misses and no other robot or drone is bringing
-  missing(item) {
-    const l = truck.line(item);
-    if (!l) return 0;
-    let n = l.stack.space;
-    for (const w of workers) if (w.kind === 'truck' && w !== this && w.item === item && w.state !== 'return') n -= w.stack.count + w.stack.incoming;
+  missing(item, fest = this.fest) {
+    const l = fest ? null : truck.line(item);
+    if (!l && !fest) return 0;
+    let n = fest ? festival.need(item) : l.stack.space;
+    for (const w of workers) if (w.kind === 'truck' && w !== this && w.fest === fest && w.item === item && w.state !== 'return') n -= w.stack.count + w.stack.incoming;
     return Math.max(0, n);
   }
   pick() {
     let best = null, most = 0;
     for (const l of truck.phase === 'here' ? truck.lines : []) {
-      const g = TRUCK_GOODS[l.item], n = g.open() ? Math.min(this.missing(l.item), g.src().count) : 0;
+      const g = TRUCK_GOODS[l.item], n = g.open() ? Math.min(this.missing(l.item, false), g.src().count) : 0;
       if (n > most) { most = n; best = l.item; }
+    }
+    this.fest = !best && festival.helping; // the order first; meanwhile what it does not miss
+    if (this.fest) for (const [k, g] of Object.entries(TRUCK_GOODS)) {
+      const n = g.open() && !(truck.phase === 'here' && truck.line(k)?.stack.space) ? Math.min(this.missing(k), g.src().count, this.stack.cap) : 0;
+      if (n > most) { most = n; best = k; }
     }
     return best;
   }
   update(dt) {
     let r = { speed: 0, dx: 0, dz: 0 };
-    const spd = this.speed, st = this.stack, carried = st.count + st.incoming, lane = this.fly && this.item ? atStage(DRONES.truck.lane[this.item]) : undefined;
+    const spd = this.speed, st = this.stack, carried = st.count + st.incoming, lane = this.fly && this.item && !this.fest ? atStage(DRONES.truck.lane[this.item]) : undefined;
     this.timer -= dt;
     if (this.path.length) {
       r = moveTowards(this.pos, this.path[0], spd, dt, true);
@@ -4835,19 +4864,19 @@ class TruckWorker extends Worker {
           if (left <= 0 || !src || this.wait > (carried ? 1 : 3)) {
             this.wait = 0;
             if (!carried) this.state = 'idle';
-            else if (this.missing(this.item)) { this.route(null); this.state = 'deliver'; }
+            else if (this.missing(this.item)) { this.route(this.fest ? 'fest' : null); this.state = 'deliver'; }
             else this.state = 'return';
           }
         }
       }
     } else if (this.state === 'deliver') {
-      const P = DOCK.pad, drop = this.fly ? slotOf(DRONES.truck.drop, this.idx, P) : new V3(P.x - 0.5 + this.off * 0.6, 0, P.z + 0.35 + Math.abs(this.off) * 0.3);
+      const P = this.fest ? festival.dropPad : DOCK.pad, drop = this.fly ? slotOf(DRONES.truck.drop, this.idx, P) : new V3(P.x - 0.5 + this.off * 0.6, 0, P.z + 0.35 + Math.abs(this.off) * 0.3);
       r = this.go(drop, dt, lane);
       if (r.arrived || (!this.fly && this.pos.distanceTo(drop) < 0.35)) {
-        r.speed = 0; faceTowards(this.root, 1, -0.3, dt);
-        if (this.timer <= 0 && truck.load(st, batch(st.cap))) { this.timer = 0.1; sfx('drop'); }
+        r.speed = 0; faceTowards(this.root, 1, this.fest ? -2 : -0.3, dt);
+        if (this.timer <= 0 && (this.fest ? festival.giveFrom(st, batch(st.cap)) : truck.load(st, batch(st.cap)))) { this.timer = 0.1; sfx('drop'); }
         else if (!carried) this.state = 'idle';
-        else if (!st.incoming && !truck.wants(st)) { this.route(this.item); this.state = 'return'; }
+        else if (!st.incoming && !(this.fest ? festival.need(this.item) : truck.wants(st))) { this.route(this.item); this.state = 'return'; }
       }
     } else { // return
       const g = TRUCK_GOODS[this.item], src = g.open() ? g.src() : null, spot = g.open() ? this.beside(g.spot()) : this.pos;
@@ -4855,7 +4884,7 @@ class TruckWorker extends Worker {
       if (r.arrived || (!this.fly && this.pos.distanceTo(spot) < 0.35)) {
         r.speed = 0;
         if (!carried) this.state = 'idle';
-        else if (this.missing(this.item) && !st.incoming) { this.route(null); this.state = 'deliver'; }
+        else if (this.missing(this.item) && !st.incoming) { this.route(this.fest ? 'fest' : null); this.state = 'deliver'; }
         else if (!src) { while (st.count) scene.remove(st.takeTop()); } // padi after the mill opened: not sold any more
         else if (this.timer <= 0 && transfer(st, src, { dur: 0.25, arc: 0.8 }, batch(st.cap))) this.timer = 0.12;
       }
@@ -5550,6 +5579,7 @@ function guideTarget() {
     }
   }
   if (best) return { pos: new V3(best.x, 0, best.z), pad: best };
+  if (festival.guide) return { pos: new V3(festival.guide.x, 0, festival.guide.z), pad: festival.guide };
   if (newOnBoard()) {
     if (!state.seenBoard) { state.seenBoard = true; toast('Uangmu cukup! Buka Papan Upgrade untuk membeli ⬆️', 3.2); }
     return { pos: new V3(upg.pad.x, 0, upg.pad.z), pad: upg.pad };
@@ -5589,7 +5619,7 @@ function guideTarget() {
   return null;
 }
 function updateGuide(dt) {
-  const g = guideTarget();
+  const g = festival.busy ? null : guideTarget();
   const now = performance.now() / 1000;
   if (!g || (g.pad && g.pad.contains(player.pos))) { guide3d.visible = false; groundArrow.visible = false; return; }
   guide3d.visible = true;
@@ -5615,7 +5645,7 @@ const joyEl = $('joy'), knobEl = $('joyKnob');
 const joy = { active: false, id: null, ox: 0, oy: 0, dx: 0, dy: 0 };
 const JOY_R = 50;
 addEventListener('pointerdown', (e) => {
-  if (e.target.closest('#buttons, #menu, #pick, #upgrades .sheet, #holdClose, #shopInfo, #farmAsk')) return;
+  if (e.target.closest('#buttons, #menu, #pick, #upgrades .sheet, #holdClose, #shopInfo, #farmAsk, #festival .sheet, #festEnd, #festSkip')) return;
   unlockAudio();
   Object.assign(joy, { active: true, id: e.pointerId, ox: e.clientX, oy: e.clientY, dx: 0, dy: 0 });
   joyEl.style.display = 'block'; joyEl.style.left = e.clientX + 'px'; joyEl.style.top = e.clientY + 'px';
@@ -5657,6 +5687,7 @@ function swayStack(stack, target, dt) {
   stack.bend();
 }
 function updatePlayer(dt) {
+  if (festival.busy) return; // the festival moves the player
   const inp = farmAnim ? { x: 0, z: 0 } : readInput();
   const mag = Math.hypot(inp.x, inp.z);
   const p = player.pos;
@@ -5785,7 +5816,9 @@ function updateCamera(dt) {
     camera.position.x += rand(-k, k); camera.position.y += rand(-k, k) * 0.5;
     if (shakeT <= 0) shakeAmp = 0;
   }
-  camera.lookAt(_look.x, 0.6, _look.z);
+  const fc = festival.camera(dt, camera); // the festival's own view
+  if (fc) { camera.position.lerp(fc.eye, fc.k); _look.setY(0.6).lerp(fc.look, fc.k); }
+  camera.lookAt(_look.x, fc ? _look.y : 0.6, _look.z);
   sun.position.set(_look.x + 7, 18, _look.z + 5);
   sun.target.position.set(_look.x, 0, _look.z);
   const ss = 16 * Math.max(1, zoom * 0.85);
@@ -5888,6 +5921,14 @@ $('btnReset').addEventListener('click', (e) => {
   location.reload();
 });
 
+// ================= Festival Panen Raya =================
+const festival = createFestival({
+  scene, state, $, fmt, colliders, clamp, rand, levelOf, loadPack, boardCanvas, boardTexture, boardMat, boardOn, fitFont, outlined, drawIcon, iconImg, popIn, fly, burst, shake, sfx, toast,
+  player, Pad, transferType, batch, pushOut, moveTowards, faceTowards, makePerson, makeBuyer, dropPerson, animatePerson, makeLabel, placeLabel, setLabelText, ICONS, save, setNight,
+  showDeco: (animate) => showDeco(farmShown, animate).catch((e) => console.warn('decoration not shown', e)),
+  farmShown: () => farmShown, moving: () => !!farmAnim, still: () => stillT, audio: () => (muted ? null : actx),
+});
+
 // ================= Init =================
 buildWorld();
 { const f = FARM_LEVELS[farmLevel() - 1]; setFence(f.x0, f.x1, f.z1); showLand(farmLevel(), false); }
@@ -5936,7 +5977,7 @@ loadTraffic().catch((e) => console.warn('traffic not loaded', e)).finally(() => 
 loadCritters(flowerSpots).catch((e) => console.warn('birds and butterflies not loaded', e));
 
 // for automated checks only: index.html?debug exposes the game objects
-if (new URLSearchParams(location.search).has('debug')) window.PJ = { gardens, TRUCK_GOODS, goodVia, THREE, MUSIC, get actx() { return actx; }, get music() { return music; }, get song() { return song; }, makeItem, makeBuyer, dropPerson, animatePerson, get buyerKit() { return buyerKit; }, scene, camera, renderer, sun, payToWallet, DEFS, STALL_TYPES, BARNS, LANES, FIELD, FARM_LEVELS, GATES, plots, fieldMeshes, plotStage, plotProgress, updatePlots, get growTime() { return growTime; }, player, customers, lanes, workers, stalls, barns, get mill() { return mill; }, get creamery() { return creamery; }, get bakery() { return bakery; }, WORKER_LEVELS, WUP, colliders, get decoLeaving() { return leaving; }, BOUNDS, buyPads, syncWorkers, workerUnits, workerCap, WORKER_JOBS, BAKERY, BAKERY_STEP, BAKERY_TIERS, get truck() { return truck; }, get shop() { return shop; }, SHOP, upg, offerOf, buyUpgrade, openUpgrades, closeUpgrades, drawUpgrades, completeUnlock, listed, fmt, get hold() { return hold; }, holdT, holdChecks, HOLD, ORDER, DOCK, CREAMERY_STEP, PLANT_TIERS, CREAMERY, CREAMERY_TIERS, applyUnlock, MILL, MILL_TIERS, PRODUCERS, itemValue, productionOf, totalProduction, state, setHero, village, traffic, walkers, props, critters, gardens,
+if (new URLSearchParams(location.search).has('debug')) window.PJ = { festival, gardens, TRUCK_GOODS, goodVia, THREE, MUSIC, get actx() { return actx; }, get music() { return music; }, get song() { return song; }, makeItem, makeBuyer, dropPerson, animatePerson, get buyerKit() { return buyerKit; }, scene, camera, renderer, sun, payToWallet, DEFS, STALL_TYPES, BARNS, LANES, FIELD, FARM_LEVELS, GATES, plots, fieldMeshes, plotStage, plotProgress, updatePlots, get growTime() { return growTime; }, player, customers, lanes, workers, stalls, barns, get mill() { return mill; }, get creamery() { return creamery; }, get bakery() { return bakery; }, WORKER_LEVELS, WUP, colliders, get decoLeaving() { return leaving; }, BOUNDS, buyPads, syncWorkers, workerUnits, workerCap, WORKER_JOBS, BAKERY, BAKERY_STEP, BAKERY_TIERS, get truck() { return truck; }, get shop() { return shop; }, SHOP, upg, offerOf, buyUpgrade, openUpgrades, closeUpgrades, drawUpgrades, completeUnlock, listed, fmt, get hold() { return hold; }, holdT, holdChecks, HOLD, ORDER, DOCK, CREAMERY_STEP, PLANT_TIERS, CREAMERY, CREAMERY_TIERS, applyUnlock, MILL, MILL_TIERS, PRODUCERS, itemValue, productionOf, totalProduction, state, setHero, village, traffic, walkers, props, critters, gardens,
   PLACES, get farmStage() { return farmStage; }, layout: { DIRT, LANE_PLACES, HALL, ROAD_Z, SIDEWALK_Z, COOP, PASTURE, FIELD, FIELD_MAX, fieldSlot, FENCE_X0_MIN, VILLAGE_FRONT, VILLAGE_SPEC, VILLAGE_PAL, isLocked, isVisible, levelOf } };
 
 // ================= Main loop =================
@@ -5973,6 +6014,7 @@ function step(dt) {
   updateConfetti(dt);
   updatePads(dt);
   updateUpgrades(dt);
+  festival.update(dt);
   updateHold(dt);
   updateShopPopup(dt);
   updateGuide(dt);

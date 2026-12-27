@@ -247,3 +247,64 @@ html, body {
 #farmAskList li img { width: 38px; height: 38px; object-fit: contain; flex: none; }
 #farmAskList li.warn { background: #fff0c9; }
 #farmAsk .big.plain { background: #ece6d8; color: #4a4a4a; box-shadow: 0 4px 0 #cfc5ae; }
+
+/* Festival Panen Raya (js/festival.js makes these elements) */
+#festival { position: fixed; inset: 0; z-index: 8; pointer-events: none; display: flex; justify-content: center; align-items: flex-start; font-family: "Poppins", "Trebuchet MS", sans-serif; }
+#festival.hidden, #festEnd.hidden, #festPart.hidden { display: none; }
+#festival .sheet {
+  pointer-events: auto; display: flex; flex-direction: column; color: #4a2f1c; background: #fff9e9;
+  width: min(440px, calc(100vw - 20px)); margin-top: calc(env(safe-area-inset-top) + 76px);
+  max-height: calc(100dvh - 76px - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  border: 3px solid #fff; border-radius: 20px; box-shadow: 0 8px 30px rgba(0,0,0,.4); overflow: hidden;
+}
+#festival button, #festSkip { font: 700 15px "Poppins", "Trebuchet MS", sans-serif; border: 0; cursor: pointer; touch-action: manipulation; }
+#festival .head { display: flex; justify-content: space-between; align-items: center; padding: 6px 6px 0 16px; }
+#festival h2 { margin: 0; font-size: 20px; }
+#festClose { width: 44px; height: 44px; background: none; font-size: 20px !important; color: #4a2f1c; }
+#festBody { overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; padding: 0 16px 14px; -webkit-overflow-scrolling: touch; }
+#festBody p { margin: 4px 0 8px; font-size: 14px; line-height: 1.4; }
+#festBody .note { font-size: 12.5px; opacity: .85; }
+#festBody .warn { background: #fff0c9; border-radius: 10px; padding: 7px 10px; font-weight: 700; font-size: 13px; }
+#festBody ol { list-style: none; margin: 0 0 8px; padding: 0; }
+#festBody li { display: flex; gap: 10px; align-items: flex-start; padding: 6px 0; border-top: 1px solid #ead9b8; font-size: 14px; }
+#festBody li > b { flex: none; width: 26px; height: 26px; border-radius: 50%; background: #ecd49b; display: grid; place-items: center; font-size: 13px; }
+#festBody li.done > b { background: #2f8f4a; color: #fff; }
+#festBody li.now > b { background: #c4372f; color: #fff; }
+#festBody li > div { flex: 1; min-width: 0; }
+#festBody li small { float: right; font-size: 13px; font-weight: 700; }
+#festBody .goods { display: flex; flex-wrap: wrap; gap: 1px 9px; font-size: 12.5px; }
+#festBody .goods span { display: inline-flex; align-items: center; gap: 2px; }
+#festBody .goods img { width: 19px; height: 19px; object-fit: contain; }
+#festBody .btns { display: flex; gap: 8px; margin-top: 10px; }
+#festBody .btns button { flex: 1; min-height: 50px; border-radius: 13px; color: #fff; background: #c4372f; line-height: 1.2; }
+#festBody .btns button.plain { background: #ece0c6; color: #4a2f1c; }
+#festBody .btns button.alt { background: #2f8f4a; }
+#festBody .btns.pay { margin: 4px 0 8px; }
+#festBody .btns.pay button { min-height: 46px; background: #2f8f4a; }
+#festBody .btns small { display: block; font-weight: 400; font-size: 11.5px; }
+#festBody button:disabled { background: #a9a294; cursor: default; }
+#festBody button:active:not(:disabled) { transform: translateY(2px); }
+.fbar { display: flex; align-items: center; gap: 9px; padding: 4px 0; }
+.fbar > img { width: 30px; height: 30px; object-fit: contain; }
+.fbar > div { flex: 1; }
+.fbar .t { display: flex; justify-content: space-between; font-size: 13px; }
+.fbar i { display: block; height: 9px; border-radius: 5px; background: #ecdfc0; overflow: hidden; }
+.fbar u { display: block; height: 100%; border-radius: 5px; background: #f0a030; }
+.fbar.full u { background: #2f8f4a; }
+#festBody .switch { display: flex; width: 100%; min-height: 50px; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 12px; border-radius: 13px; background: #fdf1d3; color: #4a2f1c; text-align: left; font-size: 14px; }
+#festBody .switch small { display: block; font-weight: 400; font-size: 12px; }
+#festBody .switch i { flex: none; width: 46px; height: 26px; border-radius: 13px; background: #b9b09c; position: relative; }
+#festBody .switch i::after { content: ""; position: absolute; left: 3px; top: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: left .15s; }
+#festBody .switch.on i { background: #2f8f4a; }
+#festBody .switch.on i::after { left: 23px; }
+#festSkip { display: none; position: fixed; z-index: 7; right: 14px; bottom: calc(18px + env(safe-area-inset-bottom)); min-width: 88px; min-height: 44px; border-radius: 22px; color: #fff; background: rgba(20,24,50,.6); }
+.festnight:not(.festended) #festSkip { display: block; }
+.festnight #hint, .festnight #truckCard, .festnight #holdUp, .festnight #labels, .festnight #buttons, .festnight #joy { visibility: hidden; }
+#festEnd { position: fixed; inset: 0; z-index: 10; display: flex; align-items: flex-end; justify-content: center; padding: 16px 16px calc(24px + env(safe-area-inset-bottom)); font-family: "Poppins", "Trebuchet MS", sans-serif; }
+#festEnd small { font-weight: 700; letter-spacing: 3px; color: #c4372f; }
+#festEnd h2 { font-size: 28px; color: #a8302a; }
+#festEnd p { margin: 0 0 10px; font-size: 14px; line-height: 1.4; color: #4a4a4a; }
+#festStats { list-style: none; margin: 0 0 10px; padding: 0; display: grid; gap: 5px; }
+#festStats li { display: flex; align-items: center; gap: 9px; padding: 4px 12px 4px 8px; border-radius: 12px; background: #f6ead0; font-size: 14px; color: #3a3a3a; }
+#festStats img { width: 30px; height: 30px; object-fit: contain; }
+#festStats b { margin-left: auto; }
