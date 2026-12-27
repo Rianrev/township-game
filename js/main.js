@@ -487,7 +487,10 @@ const msMult = (id) => 2 ** milestoneCount(shownLevel(DEF_BY_ID[id]));
 const RICE_GROW = 7, EGG_EVERY = 3, MILK_EVERY = 3.5;
 // items per second that actually come out of the building: the real rate up to this limit (before 20 Dec 2026 it
 // stopped at 10 hens / 5 cows at ×2 speed = 4 eggs / 1.5 milk per second, so most upgrades only raised the price)
-const PHYS_MAX = { egg: 8, milk: 6 };
+// 27 Dec 2026 (owner: the workers for eggs and milk are too slow and bring too little, "rak dagangnya kosong terus"): Pegawai Kandang / Sapi carry `load` times as
+// much (2.7 of 8 eggs a second reached a buyer at Farm Lv5), and once the bakery / cheese factory takes its half 12 / 9 a second come out, each worth less so that
+// the farm makes the same
+const PHYS_MAX = { get egg() { return bakeryOpen() ? 12 : 8; }, get milk() { return creameryOpen() ? 9 : 6; } };
 // plots bought (level L of Perluas Sawah), limited by the room the farm has (old saves may hold more levels)
 const plotsAt = (L) => Math.min(FIELD_MAX, FIELD.start + FIELD.add * L);
 const fieldPlots = (lv = farmLevel()) => Math.min(plotsAt(levelOf('field2')), FIELD_CAPS[lv - 1]);
@@ -1046,6 +1049,7 @@ class Stack {
     parent.add(this.anchor);
     this.items = [];
     this.incoming = 0;
+    this.got = 0; // how many it was ever given (Shelf.tick)
     this.cap = cap;
     this.layout = layout;
     this.maxShown = maxShown; this.maxH = maxH;
@@ -1145,6 +1149,7 @@ class Stack {
   }
   // send an object (already in the world) flying into this stack
   catch(obj, opts = {}) {
+    this.got++;
     const idx = this.items.length + this.incoming;
     this.incoming++;
     const type = obj.userData.type;
@@ -3176,11 +3181,19 @@ class Shelf {
   // buyers stand in rows of `row`; only the front row takes things (and has a badge), the rows behind wait their turn
   get row() { return this.rack ? 4 : 3; }
   get room() { return this.rack ? 20 : 15; } // five rows: more would reach the checkouts, or the Papan Upgrade in front of the shop
+  // items a second it was given lately (30 s)
+  flow = 0; seen = 0;
+  tick(dt) {
+    this.flow = this.flow * Math.exp(-dt / 30) + (this.table.got - this.seen) / 30;
+    this.seen = this.table.got;
+  }
   // what a buyer wants at most: more on bigger stalls
   maxWant(u) {
     const n = randInt(1, Math.min(this.stats.want, 2 + Math.floor(u / 4) + Math.min(this.level, STALL_LEVELS.length) - 1));
     const plant = plantList().find((m) => m.cfg.item === this.item);
-    if (!plant) return n;
+    // eggs, milk, padi: about what reaches the shelf in 2 s (`flow`), so that a crowd asking for 9 each does not keep it empty (owner, 27 Dec 2026);
+    // a shelf with plenty on it sells as much as ever
+    if (!plant) return this.table.count >= 3 * n ? n : randInt(1, Math.min(n, Math.max(2, Math.round(this.flow * 2))));
     const k = Math.max(1, Math.round(n / PRODUCERS[this.item]().q)); // a sack / wheel holding q items' worth counts as q
     // 1-2 while the plant is new, as at a padi table of level 1; more with its level and its speed upgrade (owner, 27 Dec 2026), but no more than it
     // makes in 5 s. A rack that is full of them sells as much as any other.
@@ -4203,8 +4216,8 @@ const plantList = () => [mill, creamery, bakery].filter(Boolean);
 // once the pens stand further away (PLACES), so as many items arrive as before (Pegawai Sapi: 119 a minute before, 103 without it, 121 with it).
 const WORKER_JOBS = {
   field: { type: 'rice', who: 'Pegawai_Sawah', color: 0xf28c28, start: new V3(-3.6, 0, 3.0), via: [] },
-  coop: { type: 'egg', who: 'Pegawai_Ayam', color: 0x7cb342, start: new V3(2.6, 0, 3.0), get via() { return COOP_TO_SHELF[farmStage]; } },
-  cow: { type: 'milk', who: 'Pegawai_Sapi', color: 0x8e6bd6, start: new V3(8.4, 0, 2.4), get via() { return COW_TO_SHELF[farmStage]; }, pace: 1.35 },
+  coop: { type: 'egg', who: 'Pegawai_Ayam', color: 0x7cb342, start: new V3(2.6, 0, 3.0), get via() { return COOP_TO_SHELF[farmStage]; }, pace: 1.2, load: 3 },
+  cow: { type: 'milk', who: 'Pegawai_Sapi', color: 0x8e6bd6, start: new V3(8.4, 0, 2.4), get via() { return COW_TO_SHELF[farmStage]; }, pace: 1.35, load: 3 },
   // the mill's worker carries sacks from the pallet to the Toko Olahan (Pegawai Sawah's model for now, owner 20 Dec 2026)
   // Pegawai Giling: the same model in blue (look `job`, 20 Dec 2026), so it is not taken for a Pegawai Sawah
   mill: { type: 'beras', stall: 'rice', who: 'Pegawai_Sawah', look: { job: '#3f8ed8' }, color: 0x3f8ed8, start: new V3(-14.2, 0, 4.6), via: [new V3(-13.6, 0, 3.6), new V3(-12.4, 0, -1.6)], pace: 1.35, load: 4 },
@@ -6078,6 +6091,7 @@ function step(dt) {
   updatePlayer(dt);
   for (const b of Object.values(barns)) b.update(dt);
   for (const m of plantList()) m.update(dt);
+  for (const st of stallList()) st.tick(dt);
   truck?.update(dt);
   shop?.update(dt);
   spreadDrones(dt);

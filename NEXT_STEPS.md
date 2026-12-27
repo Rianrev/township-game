@@ -5,6 +5,17 @@
 
 
 
+
+## Rak telur dan susu yang kosong terus (27 Des 2026)
+Pemilik: "pegawai telur dan susu terlalu lambat dan terlalu sedikit item yang dibawanya, jadi rak dagangnya kosong terus", lalu "kamu jangan mengetes dengan situasi ideal saja".
+- Pegawai Kandang dan Sapi: `load` 3 (muat 3 kali), Pegawai Kandang juga `pace` 1,2.
+- `PHYS_MAX` 12 telur / 9 susu per detik (dulu 8 / 6) setelah dapur kue / pabrik keju dibuka; nilai per buah turun sebanding.
+- **Pesanan** telur, susu, padi: paling banyak yang sampai di rak dalam 2 detik (`Shelf.flow`, dihitung dari `Stack.got`), minimal 2. Rak yang banyak isinya menjual seperti biasa.
+- **Uji baru `preview/uji_rak.js`**: farm yang upgrade-nya timpang (pegawai Lv1 dengan kandang besar, ternak sedikit, awal permainan, Farm Lv9 dengan pegawai tertinggal), pemain diam. **Pakai ini
+  untuk setiap perubahan pegawai, rak, atau pembeli**, jangan hanya farm yang seimbang. Rak telur kosong dulu 87-96% waktu di semua kondisi, sekarang 0-49%; susu dulu 93-98%, sekarang 11-55%,
+  kecuali `ternakSedikit` (79%: hanya 0,9 susu per detik yang dihasilkan).
+- `sim_tempo.js`: Farm Lv9 menit 70 (78).
+
 ## Penggilingan, lanjutan: pengangkutan yang lambat, bukan mesinnya (27 Des 2026)
 Pemilik mengirim gambar (Farm Lv5, Rumah Giling, Pegawai Sawah Lv6, Pegawai Giling Lv3): "Kecepatan giling sangat lambat, ini saya masih numpuk pembelinya". Ditiru dengan level yang sama:
 mesin jalan 22% waktu, hanya 6 dari 27 padi per detik terangkut, dan satu karung memakan 6 padi (akibat `q` yang dinaikkan di bagian bawah ini). Yang berlaku sekarang:
