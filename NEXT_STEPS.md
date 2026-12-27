@@ -18,6 +18,9 @@ Belum dijawab: uang farm kedua terpisah atau sama (usul Claude: terpisah, mulai 
 - Tempat: `lahan_produk_baru` (x 25,2..32, z −10,4..−2,4), mulai Farm Lv9; taman piknik di situ hilang saat tahap 1 mulai dibayar. Denah hiasan lain tidak berubah.
 - 5 tahap, uang 5 / 10 / 20 / 30 / 50 M (miliar) + beras, telur, susu, keju, kue: 150/200/150/30/40 di tahap 1 sampai 600/800/600/120/160 di tahap 5 (±1 sampai 4 menit produksi).
   Dibayar sedikit-sedikit. Pemain mengantar barang, Pegawai Truk membantu saat tidak ada truk (robot dan drone hanya menyisakan ±20 barang di peti, jadi pemain sendirian terlalu lama).
+- **Permintaan pemilik**: festival tidak boleh mulai sendiri. Pemain memilih lewat area seperti Papan Upgrade. Usul Claude (MENUNGGU PERSETUJUAN): Papan Festival + petak FESTIVAL di depan lahan itu sejak
+  Farm Lv9, membuka daftar tahap dengan tombol "Adakan Festival" / "Nanti dulu"; sebelum dipilih taman piknik tetap ada dan tidak ada yang diambil. Tiap tahap dan acara puncak juga dimulai pemain,
+  bantuan Pegawai Truk bisa dinyalakan atau dimatikan di papan itu.
 - Hadiah tiap tahap: semua harga jual +10% untuk seterusnya.
 - Simulasi (`sim_festival.js`): Farm Lv9 menit 148; tahap selesai menit ±177 / 204 / 239 / 271 / 307 kalau 40% penghasilan untuk festival (60%: tamat menit 297; 30%: 325).
 - Tahap 5 selesai: tombol mulai festival → malam, lampu, warga datang, kembang api (±60 dtk) → layar tamat (statistik) → lanjut bermain, festival bisa diputar lagi. Waktu main dan total panen
