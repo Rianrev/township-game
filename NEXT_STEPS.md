@@ -7,6 +7,17 @@
 
 
 
+## Tambah ternak = lebih banyak telur/susu, pakan = harga (28 Des 2026)
+Pemilik: "kalau secara logika nambah ayam sapi harusnya naik juga produksinya dan pakan mungkin hanya harga produknya". Dulu keduanya mempercepat sampai batas 8 telur / 6 susu per detik (12 / 9
+setelah pabrik), sesudah itu hanya harga.
+- `PHYS_OUT` di `js/main.js`: telur 8 per detik di 24 ayam, 10 di 50, 12,5 di 100, 16 di 250; susu 6,3 di 16 sapi, 9 di 50, 12 di 100. Selalu naik tiap ekor, lebih pelan di kandang besar, sisanya
+  menjadi harga. Pakan hanya menaikkan harga. Penghasilan per detik (`productionOf`) tidak berubah.
+- Sapi menghasilkan susu tiap 2,55 detik (3,5) dengan harga dasar 4 (5,5), keju 24 (33): nilai per sapi sama, susunya lebih banyak. Pegawai Kandang dan Sapi `load` 4 (3).
+- Papan Upgrade: Tambah Ayam/Sapi menampilkan jumlah per menit, Pakan menampilkan harga dalam persen. Uji: `preview/uji_pakan.js`.
+- Kurva yang lebih curam (12 di 50, 20 di 250) dicoba dan ditolak: pegawai tidak sempat mengangkut, uang turun sekitar 20%.
+- `uji_rak.js` lama → baru: susu terjual di level pemilik 4,0 → 5,3 per detik, uang sama; `timpang` (86 ayam, pegawai Lv1) uang -20%, karena pegawainya kewalahan.
+- `uji_main_penuh.js` (`FEST=2`, seed 1): Farm Lv9 menit 55-77, tamat 169-183, Rumah Mewah 266-284; hampir sama dengan sebelumnya.
+
 ## Keseimbangan seluruh game, dimainkan dari awal sampai Rumah Mewah (28 Des 2026)
 Pemilik: "lakukan balancing pada game, real tes dari yang paling perfect sampai ke pemain biasa tapi tidak ceroboh juga"; tamat lebih dari 2 jam, "mungkin tambah jadi 5 jam deh"; festival boleh
 grindy "namun jangan terlalu". Diartikan: layar TAMAT festival sekitar 3 jam, Rumah Mewah sekitar 5 jam.

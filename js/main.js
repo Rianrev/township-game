@@ -22,11 +22,11 @@ const ITEMS = {
   // w × d = footprint in x × z (task 05 Aset.json × 0.85), used to fit the stall counters
   rice: { value: 2, h: 0.2635, w: 0.612, d: 0.2788 },
   egg: { value: 3, h: 0.2975, w: 0.2749, d: 0.2737 },
-  milk: { value: 5.5, h: 0.357, w: 0.2516, d: 0.2516 },
+  milk: { value: 4, h: 0.357, w: 0.2516, d: 0.2516 },
   // rice sack from the mill (task 15B rice_sack: 0.34 × 0.36 × 0.31 package units); `value` = 2 padi × 3
   beras: { value: 12, h: 0.306, w: 0.289, d: 0.2635 },
   // cheese wheel from the cheese factory (task 16B cheese: 0.338 × 0.2 × 0.338 package units); `value` = 2 milk × 3
-  keju: { value: 33, h: 0.17, w: 0.2873, d: 0.2873 },
+  keju: { value: 24, h: 0.17, w: 0.2873, d: 0.2873 },
   // cake from the bakery (task 17 cake: 0.336 × 0.22 × 0.336 package units); `value` = 2 eggs × 3
   kue: { value: 18, h: 0.187, w: 0.2856, d: 0.2856 },
 };
@@ -219,7 +219,7 @@ const MILL_UP = (z) => ({ x: -15.8, z, w: 2.2, d: 1.7 }); // the mill's upgrade 
 // Not turned: its front (the milk vat, the board of level 5) faces the camera, the product door west. x, z = the product
 // door; the conveyor runs west to the pallet (`palletAt` m from the door), AMBIL KEJU west of the pallet, OLAH in front
 // of the vat. Milk is still sold raw (owner): cheese is sold in the Toko Olahan, and Pegawai Sapi takes half
-// of the milk to OLAH. Same rules as the mill: 2 milk make a wheel worth 33 (milk 5.5), the
+// of the milk to OLAH. Same rules as the mill: 2 milk make a wheel worth 24 (milk 4), the
 // building level and Kecepatan Olah raise what a wheel brings; a wheel holds 2q milk and brings q× the value.
 const CREAMERY = { x: 18.6, z: -4.6, palletAt: 1.91, pad: { x: 21.0, z: -2.0, w: 1.4, d: 1.8 }, take: { x: 15.75, z: -4.6, w: 1.0, d: 1.6 } };
 const CREAMERY_RATIO = 2;
@@ -320,10 +320,10 @@ const DEFS = [
   { id: 'up_milk', name: 'Meja Susu', icon: '🏪', base: 1100, growth: 1.69, inf: true, prod: 'milk', off: 1, req: ['cow'], board: true, stall: 'milk' },
   // `capBy`: adds animals only up to what the building of that product holds (BARNS); `tier`: the building upgrade
   { id: 'more_hen', pen: 'egg', name: 'Tambah Ayam', icon: '🐔', base: 100, growth: 1.15, inf: true, prod: 'egg', capBy: 'egg', req: ['coop'], x: COOP.x - 3.0, z: 10.9, w: 2.2, d: 1.7, toast: 'Ayam bertambah! Telur makin banyak 🐔' },
-  { id: 'hen_feed', pen: 'egg', name: 'Pakan Ayam', icon: '🌽', base: 200, growth: 1.74, inf: true, prod: 'egg', req: ['more_hen'], x: COOP.x, z: 10.9, w: 2.2, d: 1.7, toast: 'Ayam bertelur lebih cepat! 🌽' },
+  { id: 'hen_feed', pen: 'egg', name: 'Pakan Ayam', icon: '🌽', base: 200, growth: 1.74, inf: true, prod: 'egg', req: ['more_hen'], x: COOP.x, z: 10.9, w: 2.2, d: 1.7, toast: 'Telur makin bagus, harganya naik! 🌽' },
   { id: 'coop_lv', pen: 'egg', name: 'Kandang Ayam', icon: '🏠', prices: [600, 7000, 1.5e5, 1.5e7], tier: 'egg', req: ['more_hen'], x: COOP.x + 3.0, z: 10.9, w: 2.2, d: 1.7 },
   { id: 'more_cow', pen: 'milk', name: 'Tambah Sapi', icon: '🐄', base: 180, growth: 1.15, inf: true, prod: 'milk', capBy: 'milk', req: ['cow'], x: PASTURE.x + 0.5, z: 9.6, w: 2.2, d: 1.7, toast: 'Sapi bertambah! Susu makin banyak 🐄' },
-  { id: 'cow_feed', pen: 'milk', name: 'Pakan Sapi', icon: '🌾', base: 1100, growth: 1.66, inf: true, prod: 'milk', req: ['more_cow'], x: PASTURE.x + 3.5, z: 9.6, w: 2.2, d: 1.7, toast: 'Sapi menghasilkan susu lebih cepat! 🌾' },
+  { id: 'cow_feed', pen: 'milk', name: 'Pakan Sapi', icon: '🌾', base: 1100, growth: 1.66, inf: true, prod: 'milk', req: ['more_cow'], x: PASTURE.x + 3.5, z: 9.6, w: 2.2, d: 1.7, toast: 'Susu makin bagus, harganya naik! 🌾' },
   { id: 'barn_lv', pen: 'milk', name: 'Kandang Sapi', icon: '🏠', prices: [1200, 1e4, 1.2e5, 2e6], tier: 'milk', req: ['more_cow'], x: PASTURE.x + 6.5, z: 9.6, w: 2.2, d: 1.7 },
   { id: 'worker_cow', name: 'Pegawai Sapi', icon: '🧑‍🌾', price: 450, req: ['cow'], board: true, toast: 'Pegawai sapi mulai kerja! 🧑‍🌾' },
   // worker upgrades: in a row behind their place (south of the field, of the coop's upgrade pads, of the barn's),
@@ -490,14 +490,18 @@ function nextMilestone(lv) {
 const shownLevel = (d) => levelOf(d.id) + (d.off || 0);
 const msMult = (id) => 2 ** milestoneCount(shownLevel(DEF_BY_ID[id]));
 // balance of 20 Dec 2026 (owner: many buyers, eggs and milk far too slow): a hen lays every 3 s (was 5), a cow
-// gives milk every 3.5 s (was 6.5), with item values lowered to match (5 → 3, 10 → 5.5) so money per animal stays the same
-const RICE_GROW = 7, EGG_EVERY = 3, MILK_EVERY = 3.5;
-// items per second that actually come out of the building: the real rate up to this limit (before 20 Dec 2026 it
-// stopped at 10 hens / 5 cows at ×2 speed = 4 eggs / 1.5 milk per second, so most upgrades only raised the price)
-// 27 Dec 2026 (owner: the workers for eggs and milk are too slow and bring too little, "rak dagangnya kosong terus"): Pegawai Kandang / Sapi carry `load` times as
-// much (2.7 of 8 eggs a second reached a buyer at Farm Lv5), and once the bakery / cheese factory takes its half 12 / 9 a second come out, each worth less so that
-// the farm makes the same
-const PHYS_MAX = { get egg() { return bakeryOpen() ? 12 : 8; }, get milk() { return creameryOpen() ? 9 : 6; } };
+// gives milk every 3.5 s (was 6.5), with item values lowered to match (5 → 3, 10 → 5.5) so money per animal stays the same; 28 Dec 2026: milk
+// every 2.55 s and 4 (cheese 24, was 33), for feed does not add any milk now (see PHYS_OUT)
+const RICE_GROW = 7, EGG_EVERY = 3, MILK_EVERY = 3.5 * 4 / 5.5;
+// Eggs / milk per second that come out of the building, by the number of animals: every animal bought adds some, feed only raises the price (owner, 28 Dec 2026:
+// "nambah ayam sapi harusnya naik juga produksinya dan pakan mungkin hanya harga produknya"). The first ones add their full share (1 / EGG_EVERY); in a big barn an
+// animal adds less, or the phone would have 80 eggs a second to draw and carry, and the rest of its share goes into the price (rate / phys in itemValue).
+// [animals, items per second], straight lines between them
+const PHYS_OUT = { egg: [[0, 0], [24, 8], [50, 10], [100, 12.5], [250, 16]], milk: [[0, 0], [16, 16 / MILK_EVERY], [50, 9], [100, 12]] };
+function physOut(type, n) {
+  const P = PHYS_OUT[type], at = P.findIndex(([k]) => n <= k), i = at < 0 ? P.length - 1 : Math.max(1, at), [a, u] = P[i - 1], [b, v] = P[i];
+  return u + (v - u) * Math.min(1, (n - a) / (b - a));
+}
 // plots bought (level L of Perluas Sawah), limited by the room the farm has (old saves may hold more levels)
 const plotsAt = (L) => Math.min(FIELD_MAX, FIELD.start + FIELD.add * L);
 const fieldPlots = (lv = farmLevel()) => Math.min(plotsAt(levelOf('field2')), FIELD_CAPS[lv - 1]);
@@ -510,12 +514,12 @@ const PRODUCERS = {
   },
   egg() {
     const n = animalCount('egg'), shown = Math.min(n, 10); // shown = how many hens walk around on screen
-    const speed = 1 + 0.25 * levelOf('hen_feed'), rate = n * speed / EGG_EVERY, phys = Math.min(rate, PHYS_MAX.egg);
+    const speed = 1 + 0.25 * levelOf('hen_feed'), rate = n * speed / EGG_EVERY, phys = physOut('egg', n);
     return { count: n, shown, rate, phys, every: shown / phys, mult: msMult('more_hen') * msMult('hen_feed') };
   },
   milk() {
     const n = animalCount('milk'), shown = Math.min(n, 5);
-    const speed = 1 + 0.25 * levelOf('cow_feed'), rate = n * speed / MILK_EVERY, phys = Math.min(rate, PHYS_MAX.milk);
+    const speed = 1 + 0.25 * levelOf('cow_feed'), rate = n * speed / MILK_EVERY, phys = physOut('milk', n);
     return { count: n, shown, rate, phys, every: shown / phys, mult: msMult('more_cow') * msMult('cow_feed') };
   },
 };
@@ -4224,8 +4228,8 @@ const plantList = () => [mill, creamery, bakery].filter(Boolean);
 // once the pens stand further away (PLACES), so as many items arrive as before (Pegawai Sapi: 119 a minute before, 103 without it, 121 with it).
 const WORKER_JOBS = {
   field: { type: 'rice', who: 'Pegawai_Sawah', color: 0xf28c28, start: new V3(-3.6, 0, 3.0), via: [] },
-  coop: { type: 'egg', who: 'Pegawai_Ayam', color: 0x7cb342, start: new V3(2.6, 0, 3.0), get via() { return COOP_TO_SHELF[farmStage]; }, pace: 1.2, load: 3 },
-  cow: { type: 'milk', who: 'Pegawai_Sapi', color: 0x8e6bd6, start: new V3(8.4, 0, 2.4), get via() { return COW_TO_SHELF[farmStage]; }, pace: 1.35, load: 3 },
+  coop: { type: 'egg', who: 'Pegawai_Ayam', color: 0x7cb342, start: new V3(2.6, 0, 3.0), get via() { return COOP_TO_SHELF[farmStage]; }, pace: 1.2, load: 4 },
+  cow: { type: 'milk', who: 'Pegawai_Sapi', color: 0x8e6bd6, start: new V3(8.4, 0, 2.4), get via() { return COW_TO_SHELF[farmStage]; }, pace: 1.35, load: 4 },
   // the mill's worker carries sacks from the pallet to the Toko Olahan (Pegawai Sawah's model for now, owner 20 Dec 2026)
   // Pegawai Giling: the same model in blue (look `job`, 20 Dec 2026), so it is not taken for a Pegawai Sawah
   mill: { type: 'beras', stall: 'rice', who: 'Pegawai_Sawah', look: { job: '#3f8ed8' }, color: 0x3f8ed8, start: new V3(-14.2, 0, 4.6), via: [new V3(-13.6, 0, 3.6), new V3(-12.4, 0, -1.6)], pace: 1.35, load: 4 },
@@ -5372,7 +5376,7 @@ function completeUnlock(d, n = 1) {
   } else if (d.inf && milestoneCount(lv) > milestoneCount(lv - n)) {
     sfx('unlock');
     burst(PRODUCT_SPOTS[d.prod]());
-    toast(`${d.name} Lv ${lv}! Produksi ${PRODUCT_NAMES[d.prod]} ×${2 ** (milestoneCount(lv) - milestoneCount(lv - n))} 🎉`, 3);
+    toast(`${d.name} Lv ${lv}! ${FEED_OF[d.id] ? 'Harga' : 'Produksi'} ${PRODUCT_NAMES[d.prod]} ×${2 ** (milestoneCount(lv) - milestoneCount(lv - n))} 🎉`, 3);
   } else if (d.stall && lv <= STALL_LEVELS.length) {
     const t = stallTier(lv);
     toast(`${d.name} Lv ${lv}! ${t.name && !stalls[d.stall].rack ? t.name + ' · ' : ''}Muat ${t.cap}, pembeli makin ramai ⭐`, 3);
@@ -5418,6 +5422,7 @@ function offerOf(d, mult) {
   if (had) state.levels[d.id] = L0; else delete state.levels[d.id];
   return { n, cost: Math.max(0, cost), before, gain: gain > before * 1e-12 ? gain : 0, L0, L1: L0 + n };
 }
+const FEED_OF = { hen_feed: 'egg', cow_feed: 'milk' }; // feed raises the price, the animals the number (PHYS_OUT)
 function effectOf(d, o) {
   const { L0, L1 } = o;
   if (d.worker) return workerChange(d.worker, L0, L1);
@@ -5429,6 +5434,8 @@ function effectOf(d, o) {
   if (d.crew) return [`${1 + L0} pegawai`, `${1 + L1} pegawai`];
   if (d.tier) { const b = BARNS[d.tier]; return [`muat ${b.tiers[L0].cap}`, `muat ${b.tiers[L1].cap} ${b.unit}`]; }
   if (d.plantTier) { const t = PLANT_TIERS[d.plantTier]; return [t[L0].name, t[L1].name]; }
+  if (d.capBy) { const b = BARNS[d.capBy], at = (L) => Math.round(60 * physOut(d.capBy, Math.min(b.start + L, tierOf(d.capBy).cap))); return [`${at(L0)}`, `${at(L1)} ${b.item} per menit`]; }
+  if (FEED_OF[d.id]) { const at = (L) => (1 + 0.25 * L) * 2 ** milestoneCount(L); return ['', `harga ${PRODUCT_NAMES[FEED_OF[d.id]]} +${Math.round(100 * (at(L1) / at(L0) - 1))}%`]; }
   if (d.id === 'kasir') return ['', 'Kasir 1 dilayani pegawai'];
   if (d.id === 'worker_truck') return ['', 'Membantu mengisi truk'];
   if (d.id.startsWith('worker_')) return ['', 'Barang diantar otomatis'];
