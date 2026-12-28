@@ -9,7 +9,7 @@ const { chromium } = require('playwright');
   p.on('pageerror', (e) => errs.push(e.message)); p.on('console', (m) => { if (m.type() === 'error' && !/ERR_FAILED/.test(m.text())) errs.push(m.text().slice(0, 500)); });
   await p.route('**/*.glb', (r) => r.abort());
   const ok = (what, v, more = '') => { if (!v) bad++; console.log(v ? 'ok   ' : 'SALAH', what, more); };
-  await p.addInitScript((s) => { if (!localStorage.getItem('panen-jaya-v1')) localStorage.setItem('panen-jaya-v1', s); }, JSON.stringify({ money: 50, levels: {}, paid: {}, tables: {}, stack: [], pos: [0, 3], hero: 'Nara', seenIntro: true, layout: 11 }));
+  await p.addInitScript((s) => { if (!localStorage.getItem('panen-jaya-v1')) localStorage.setItem('panen-jaya-v1', s); }, JSON.stringify({ money: 50, levels: {}, paid: {}, tables: {}, stack: [], pos: [0, 3], hero: 'Nara', seenIntro: true, layout: 12 }));
   const open = async () => { await p.goto(`http://localhost:${port}/index.html?debug`); await p.waitForFunction(() => window.PJ && document.querySelector('#loading.gone'), null, { timeout: 90000 }); await p.waitForTimeout(3000); };
   // the game stands still and the same picture is drawn again: 96 x 208 pixels of it, and how far two of them are apart (0-255)
   const still = () => p.evaluate(() => { PJ._r ??= PJ.renderer.render; PJ.steps = -1; }); // 0 would count as 1

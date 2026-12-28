@@ -18,7 +18,7 @@ const { chromium } = require('playwright');
   for (const k of ['field', 'coop', 'cow', 'mill', 'creamery', 'bakery']) if (L['worker_' + k]) L['wup_' + k] = Math.min(18, 2 * N);
   const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
   const p = await b.newPage({ viewport: { width: 160, height: 160 } }), errs = []; p.on('pageerror', (e) => errs.push(e.message));
-  await p.addInitScript((s) => localStorage.setItem('panen-jaya-v1', s), JSON.stringify({ money: 0, levels: L, paid: {}, tables: {}, stack: [], pos: [-1, 2.2], hero: 'Nara', seenIntro: true, seenShop: true, layout: 11 }));
+  await p.addInitScript((s) => localStorage.setItem('panen-jaya-v1', s), JSON.stringify({ money: 0, levels: L, paid: {}, tables: {}, stack: [], pos: [-1, 2.2], hero: 'Nara', seenIntro: true, seenShop: true, layout: 12 }));
   await p.goto(`http://localhost:${port}/index.html?debug`);
   await p.waitForFunction(() => window.PJ && document.querySelector('#loading.gone'), null, { timeout: 60000 });
   const r = await p.evaluate((S) => new Promise((done) => {

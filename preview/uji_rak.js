@@ -24,7 +24,7 @@ const { chromium } = require('playwright');const fs=require('fs');
  const [from,ch]=CASES[key];if(process.env.EXTRA)Object.assign(ch,JSON.parse(process.env.EXTRA)); // e.g. EXTRA='{"crew_cow":1}'
  L=Object.assign(typeof from==='number'?mk(from):{...BASE[from]},ch);}
  const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});const p=await b.newPage({viewport:{width:160,height:160}});p.on('pageerror',e=>console.log(e.message));
- await p.addInitScript(s=>localStorage.setItem('panen-jaya-v1',s),JSON.stringify({money:0,levels:L,paid:{},tables:{},stack:[],pos:[-1,2.2],hero:'Nara',seenIntro:true,seenShop:true,layout:11}));
+ await p.addInitScript(s=>localStorage.setItem('panen-jaya-v1',s),JSON.stringify({money:0,levels:L,paid:{},tables:{},stack:[],pos:[-1,2.2],hero:'Nara',seenIntro:true,seenShop:true,layout:12}));
  await p.goto('http://localhost:'+(process.env.PORT||8765)+'/index.html?debug');await p.waitForFunction(()=>window.PJ&&document.querySelector('#loading.gone'),null,{timeout:60000});
  const r=await p.evaluate(S=>new Promise(done=>{PJ.renderer.render=()=>{};PJ.steps=12;const PLANT=k=>k==='keju'?PJ.creamery:k==='kue'?PJ.bakery:null;const R={};for(const k of ['egg','milk','keju','kue']){const s=PJ.stalls[k];if(!s)continue;const o=R[k]={sold:0,empty:0,wait:0,want:0,wn:0,hop:0,pal:0};const tt=s.table.takeTop.bind(s.table);s.table.takeTop=()=>{o.sold++;return tt()};}
  let warm=0,t=0,last=0,n=0,cash=0;const seen=new Set(),paid=new Set();const f=now=>{const dt=last?Math.min(.05,(now-last)/1000)*12:0;t+=dt;last=now;if(t>30&&!warm){warm=1;n=0;cash=0;paid.clear();for(const k in R)Object.assign(R[k],{sold:0,empty:0,wait:0,want:0,wn:0,hop:0,pal:0});}n++;

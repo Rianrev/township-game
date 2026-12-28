@@ -22,16 +22,16 @@ export const FEST_STAGES = [
 ];
 const DIR = 'assets/models/tugas24/', S = 0.85, V3 = THREE.Vector3;
 const AT = { x: 30.2, z: -6.0 }, FLOOR = 0.8 * S; // the middle of the stage's front edge; its floor
-const BOARD = { x: 23.76, z: -2.8, pad: { x: 23.76, z: -1.35, w: 2.0, d: 1.3 } };
-const VIA = [[9.4, -1.9], [21.6, -0.4], [24.9, 1.6]].map(([x, z]) => new THREE.Vector3(x, 0, z)); // the way to the TARUH pad, on foot
+const BOARD = { x: 23.24, z: -2.55, pad: { x: 23.24, z: -1.05, w: 2.0, d: 1.3 } };
+const VIA = [[16.6, -1.6], [21.4, 1.0], [24.9, 1.8]].map(([x, z]) => new THREE.Vector3(x, 0, z)); // the way to the TARUH pad, on foot
 const DROP = { x: 26.7, z: 3.4, w: 1.9, d: 1.5 }, DROP_HOUSE = { x: 26.3, z: -1.2, w: 1.9, d: 1.5 }; // the house's is on the way into the yard, which is free at every level
 // the food stalls, in the order they come: [model, x, z, turn], and how many stand after each stage
-const STALLS = [[1, 14.6, -9.7, 0], [2, 34.1, -1.8, -90], [3, 17.4, -9.7, 0], [1, 34.1, 1.1, -90], [2, 20.1, -9.7, 0], [3, 34.1, 4.0, -90], [1, 22.9, -9.7, 0], [3, 16.1, -4.8, 0], [2, 20.3, -4.8, 0]];
+const STALLS = [[1, 18.25, -9.85, 0], [2, 34.8, 0.09, -90], [3, 20.8, -9.85, 0], [1, 34.8, 2.85, -90], [2, 23.35, -9.85, 0], [3, 34.8, 5.61, -90], [1, 34.8, 8.37, -90], [3, 20.52, -4.5, 0], [2, 23.14, -4.5, 0]]; // places: task 26
 const STALLS_AT = [0, 0, 2, 4, 9, 9];
 // what else stands on the land, as in the decoration maps: a marked-out plot before the first stage, then things along the edges
 const deco = (list) => list.map(([model, x, z, rotasi = 0, skala = 1]) => ({ model, x, z, rotasi, skala, area: 'Festival' }));
-const PLOT = deco([['banner_pole', 25.8, -10.1], ['banner_pole', 34.7, -10.1], ['banner_pole', 25.8, -5.6], ['banner_pole', 34.7, -5.6], ['hay', 28.4, -8.4, 12], ['hay', 29.7, -8.0, -8], ['fruit_crates', 32.3, -8.2, 6], ['cart', 15.4, -8.6, 14], ['bench', 19.6, -9.6]]);
-const EDGE = deco([['flower_bed', 27.0, 8.7], ['flower_bed', 29.6, 8.7], ['flower_bed', 32.2, 8.7], ['bench', 28.3, 7.6, 180], ['bench', 31.0, 7.6, 180], ['fruit_crates', 25.8, 7.0, 8], ['lamp_post', 25.5, 8.8], ['lamp_post', 34.7, 8.8], ['lamp_post', 24.6, -9.9], ['lamp_post', 12.9, -9.9], ['flower_bed', 13.6, -3.0], ['fruit_crates', 18.2, -4.7, -10]]);
+const PLOT = deco([['banner_pole', 25.8, -10.1], ['banner_pole', 34.7, -10.1], ['banner_pole', 25.8, -5.6], ['banner_pole', 34.7, -5.6], ['hay', 28.4, -8.4, 12], ['hay', 29.7, -8.0, -8], ['fruit_crates', 32.3, -8.2, 6], ['cart', 19.2, -8.6, 14], ['bench', 21.6, -9.6]]);
+const EDGE = deco([['bench', 28.3, 8.6, 180], ['bench', 31.0, 8.6, 180], ['fruit_crates', 25.4, 8.4, 8], ['lamp_post', 24.9, 9.4], ['lamp_post', 32.6, 9.4], ['lamp_post', 24.75, -10.0], ['lamp_post', 17.3, -3.4], ['fruit_crates', 18.2, -4.7, -10]]);
 
 export function createFestival(G) {
   const { scene, state, $, fmt, colliders, clamp, rand } = G;
@@ -298,7 +298,7 @@ export function createFestival(G) {
     });
     for (let i = 0; i < 18; i++) {
       const c = i % 6, r = Math.floor(i / 6), x = 27.0 + c * 1.12 + (r % 2) * 0.35, z = -4.0 + r * 1.25, west = i % 2;
-      const from = west ? [12.6 + rand(0, 5), -7.0 + rand(-0.5, 0.5)] : [26 + rand(0, 6), 6.6 + rand(-0.6, 0.6)];
+      const from = west ? [17.2 + rand(0, 5), -7.0 + rand(-0.5, 0.5)] : [26 + rand(0, 6), 6.6 + rand(-0.6, 0.6)];
       actors.push(actor(G.makeBuyer(), from, west ? [[24.8, -7.0], [25.0, -4.6 + r * 1.25], [x, z]] : [[x, z + 1.6], [x, z]], [AT.x - x, -4], rand(2.8, 3.4)));
     }
     ev = { t: 0, actors, struck: 0, sky: 0, fire: 0, flow: 0, back: p.pos.clone(), path: [new V3(26.0, 0, -2.0), new V3(...[STAIRS[0][0], 0, STAIRS[0][1]]), new V3(STAIRS[1][0], 0, STAIRS[1][1]), gong], ended: false, out: 0, swing: 0, swingV: 0 };

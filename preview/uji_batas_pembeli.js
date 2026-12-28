@@ -7,7 +7,7 @@ const { chromium } = require('playwright');
   const ok = (what, v, more = '') => { if (!v) bad++; console.log(v ? 'ok   ' : 'SALAH', what, more); };
   const open = async (levels, tables) => {
     const c = await b.newContext({ viewport: { width: 300, height: 600 } }), p = await c.newPage(); p.on('pageerror', (e) => errs.push(e.message));
-    await p.addInitScript((s) => localStorage.setItem('panen-jaya-v1', s), JSON.stringify({ money: 0, levels, paid: {}, tables, stack: [], pos: [1, 5], hero: 'Nara', seenIntro: true, seenShop: true, layout: 11 }));
+    await p.addInitScript((s) => localStorage.setItem('panen-jaya-v1', s), JSON.stringify({ money: 0, levels, paid: {}, tables, stack: [], pos: [1, 5], hero: 'Nara', seenIntro: true, seenShop: true, layout: 12 }));
     await p.goto(`http://localhost:${process.argv[2] || 8765}/index.html?debug`); await p.waitForFunction(() => window.PJ && document.querySelector('#loading.gone'), null, { timeout: 60000 });
     await p.evaluate(() => { PJ.renderer.render = () => {}; PJ.steps = 24; }); return p;
   };

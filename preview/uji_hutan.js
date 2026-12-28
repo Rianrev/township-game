@@ -10,7 +10,7 @@ const { chromium } = require('playwright');
     const p = await b.newPage({ viewport: { width: w, height: h } }), errs = [];
     p.on('pageerror', (e) => errs.push(e.message)); p.on('console', (m) => { if (/not loaded|not shown|error/i.test(m.text()) && !/ERR_FAILED/.test(m.text())) errs.push(m.text()); });
     await p.route('**/*.glb', (r) => r.abort());
-    await p.addInitScript((s) => localStorage.setItem('panen-jaya-v1', s), JSON.stringify({ money: 1e9, levels: { farm: farm - 1, field2: 5 }, paid: {}, tables: {}, stack: [], pos: [22, -0.2], hero: 'Nara', seenIntro: true, seenShop: true, layout: 11, fest: { on: true, stage: 5, open: false, cash: 0, got: {}, help: true, told: true, seen: true } }));
+    await p.addInitScript((s) => localStorage.setItem('panen-jaya-v1', s), JSON.stringify({ money: 1e9, levels: { farm: farm - 1, field2: 5 }, paid: {}, tables: {}, stack: [], pos: [22, -0.2], hero: 'Nara', seenIntro: true, seenShop: true, layout: 12, fest: { on: true, stage: 5, open: false, cash: 0, got: {}, help: true, told: true, seen: true } }));
     await p.goto(`http://localhost:${port}/index.html?debug`); await p.waitForFunction(() => window.PJ && document.querySelector('#loading.gone') && PJ.scene.getObjectByName('village_n0_fixed'), null, { timeout: 60000 }); await p.waitForTimeout(2500);
     if (farm < 9) { ok(`Farm Lv${farm}: belum dibuat`, await p.evaluate(() => !PJ.forest)); } else {
       await p.waitForFunction(() => PJ.scene.getObjectByName('forest_pictures') && PJ.scene.getObjectByName('stage_5_mesh'), null, { timeout: 40000 });

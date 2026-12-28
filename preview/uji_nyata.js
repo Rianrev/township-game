@@ -7,7 +7,7 @@
 const { chromium } = require('playwright'), fs = require('fs');
 const BASE = JSON.parse(fs.readFileSync(__dirname + '/uji_rak.js', 'utf8').match(/^const BASE = (.*);$/m)[1]);
 const [mode, seed = '1', mins = '8', without] = process.argv.slice(2), URL = `http://localhost:${process.env.PORT || 8765}/index.html?debug`;
-const save = (L, more) => JSON.stringify({ money: 0, levels: L, paid: {}, tables: {}, stack: [], pos: [-1, 2.2], hero: 'Nara', seenIntro: true, seenShop: true, layout: 11, ...more });
+const save = (L, more) => JSON.stringify({ money: 0, levels: L, paid: {}, tables: {}, stack: [], pos: [-1, 2.2], hero: 'Nara', seenIntro: true, seenShop: true, layout: 12, ...more });
 const ready = (p) => p.waitForFunction(() => window.PJ && document.querySelector('#loading.gone'), null, { timeout: 90000 });
 let bad = 0; const ok = (c, t, x = '') => { console.log(c ? 'ok   ' : 'SALAH', t, x === '' ? '' : JSON.stringify(x)); if (!c) bad++; };
 const launch = () => chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
@@ -33,7 +33,7 @@ async function beli() {
     await touch('touchEnd');
     return p.evaluate(([x, z]) => Math.hypot(PJ.player.pos.x - x, PJ.player.pos.z - z), [x, z]);
   };
-  await walk(-6.2, 1.9); let far = await walk(-8.1, 1.2); if (far > 0.6) far = await walk(-8.1, 1.2, 0.3); // (few frames a second here: the first try may walk past it)
+  await walk(-6.2, 2.4); let far = await walk(-7.75, 0.1); if (far > 0.6) far = await walk(-7.75, 0.1, 0.3); // (few frames a second here: the first try may walk past it)
   ok(await p.evaluate(() => PJ.upg.pad.contains(PJ.player.pos)), 'berjalan dengan jari sampai ke petak Papan Upgrade', +far.toFixed(2));
   await p.waitForFunction(() => PJ.upg.open, null, { timeout: 40000 }).catch(() => {});
   ok(await p.evaluate(() => PJ.upg.open), 'papan terbuka sendiri');
@@ -47,7 +47,7 @@ async function beli() {
   ok(s.lv === 1 && s.n === 2 && !s.still && s.money < m0 - 1e5, 'sekali ketuk membeli satu, lalu hilang dari papan', s);
   await p.tap('#upgradeClose');
   // a while on the farm with everything drawn; the player stands in the way, at the milk crate
-  await walk(-3, 1.4); await walk(4.5, 1.6);
+  await walk(-5, 3.2); await walk(8, 5.6);
   const seen = await p.evaluate((S) => new Promise((done) => {
     const draw = PJ.renderer.render.bind(PJ.renderer); let fr = 0; PJ.renderer.render = (...a) => { if (fr++ % 8 === 0) draw(...a); }; // drawing takes this machine 0.2 s
     PJ.steps = 8; let t = 0, last = 0; const to = { olah: 0, meja: 0 }, h = []; const was = new Map();

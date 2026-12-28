@@ -5,7 +5,7 @@ const { chromium } = require('playwright');
 (async () => {
   const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }), p = await b.newPage({ viewport: { width: 200, height: 200 } }), errs = []; let bad = 0;
   p.on('pageerror', (e) => errs.push(e.message)); const ok = (what, v, more = '') => { if (!v) bad++; console.log(v ? 'ok   ' : 'SALAH', what, more); };
-  await p.addInitScript((s) => { if (!localStorage.getItem('panen-jaya-v1')) localStorage.setItem('panen-jaya-v1', s); }, JSON.stringify({ money: 1000, levels: { farm: 4, field2: 9, up_rice: 5, coop: 1, more_hen: 3, up_egg: 4, kasir: 1, worker_field: 1, worker_coop: 1, cow: 1, more_cow: 2, worker_cow: 1 }, paid: { mill: 12000, farm: 45000, coop_lv: 100, wup_coop: 100 }, tables: {}, stack: [], pos: [-1, 2.2], hero: 'Nara', seenIntro: true, seenShop: true, layout: 11 }));
+  await p.addInitScript((s) => { if (!localStorage.getItem('panen-jaya-v1')) localStorage.setItem('panen-jaya-v1', s); }, JSON.stringify({ money: 1000, levels: { farm: 4, field2: 9, up_rice: 5, coop: 1, more_hen: 3, up_egg: 4, kasir: 1, worker_field: 1, worker_coop: 1, cow: 1, more_cow: 2, worker_cow: 1 }, paid: { mill: 12000, farm: 45000, coop_lv: 100, wup_coop: 100 }, tables: {}, stack: [], pos: [-1, 2.2], hero: 'Nara', seenIntro: true, seenShop: true, layout: 12 }));
   const open = async () => { await p.goto(`http://localhost:${process.argv[2] || 8765}/index.html?debug`); await p.waitForFunction(() => window.PJ && document.querySelector('#loading.gone'), null, { timeout: 60000 }); };
   await open(); await p.evaluate(() => { PJ.renderer.render = () => {}; PJ.steps = 4; });
   const s = await p.evaluate(() => ({ money: PJ.state.money, paid: PJ.state.paid }));
@@ -16,7 +16,7 @@ const { chromium } = require('playwright');
   // the festival, half paid at the old price of 2 M: only once, and the goods stay
   const c2 = await b.newContext({ viewport: { width: 200, height: 200 } }), q = await c2.newPage(); q.on('pageerror', (e) => errs.push(e.message));
   await q.addInitScript((s) => { if (!localStorage.getItem('panen-jaya-v1')) localStorage.setItem('panen-jaya-v1', s); }, JSON.stringify({ money: 1000, levels: { farm: 8, field2: 9, up_rice: 5, coop: 1, more_hen: 3, up_egg: 4, kasir: 1, worker_field: 1, worker_coop: 1, cow: 1, more_cow: 2, worker_cow: 1, mill: 1, creamery: 1, bakery: 1 },
-    paid: {}, tables: {}, stack: [], pos: [-1, 2.2], hero: 'Nara', seenIntro: true, seenShop: true, layout: 11, fest: { on: true, stage: 0, open: true, cash: 1.7e9, got: { egg: 40 }, help: false, told: true, seen: true, done: false } }));
+    paid: {}, tables: {}, stack: [], pos: [-1, 2.2], hero: 'Nara', seenIntro: true, seenShop: true, layout: 12, fest: { on: true, stage: 0, open: true, cash: 1.7e9, got: { egg: 40 }, help: false, told: true, seen: true, done: false } }));
   const again = async () => { await q.goto(`http://localhost:${process.argv[2] || 8765}/index.html?debug`); await q.waitForFunction(() => window.PJ && document.querySelector('#loading.gone'), null, { timeout: 60000 }); await q.waitForTimeout(1500); return q.evaluate(() => { PJ.save?.(); return { money: PJ.state.money, cash: PJ.state.fest.cash, egg: PJ.state.fest.got.egg }; }); };
   for (const n of ['uang festival yang berlebih kembali', 'sama setelah dimuat ulang']) { const f = await again(); await q.waitForTimeout(4500); ok(n, f.cash === 1.5e8 && f.egg === 40 && Math.abs(f.money - 1.55e9) < 1e6, JSON.stringify(f)); }
   ok('tanpa error', !errs.length, errs.join(' '));

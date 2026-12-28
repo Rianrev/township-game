@@ -118,7 +118,7 @@ const PLAYERS = { // react = s before each new thing, tap = s per tap, look = s 
       // the festival (FEST=1): now and then to its board with the money, unless an upgrade pays back soon
       const F = S.fest || {};
       if (FEST && lv('farm') >= 8 && (F.done ? FEST > 1 && !((S.house?.lv || 0) >= 5) : true) && t - festT > 60 + P.look && !PJ.festival.busy) { const o = PJ.DEFS.filter((d) => PJ.listed(d)).map((d) => { PJ.upg.mult = 1; const q = PJ.offerOf(d, 1); return q.n ? pays(d, q, I) : 1e9; }).sort((a, b) => a - b)[0];
-        if (!F.on || !(F.done ? S.house?.open : F.open) || o > (P.best > 0.6 ? 900 : 420) || rnd() < 0.3) return { kind: 'festival', to: { x: 23.76, z: -1.35 } }; festT = t; }
+        if (!F.on || !(F.done ? S.house?.open : F.open) || o > (P.best > 0.6 ? 900 : 420) || rnd() < 0.3) return { kind: 'festival', to: { x: 23.24, z: -1.05 } }; festT = t; }
       if (!jobs.length) return null;
       jobs.sort((a, b) => b.worth - a.worth);
       // the best one, or one of the three best

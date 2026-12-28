@@ -18,7 +18,7 @@ const { chromium } = require('playwright');
   if (part === 'bisu') await p.addInitScript(() => localStorage.setItem('panen-jaya-v1-mute', '1'));
   const L = { farm: 8, field2: 9, up_rice: 8, up_egg: 8, up_milk: 8, up_keju: 8, up_kue: 8, coop: 1, cow: 1, coop_lv: 4, barn_lv: 4, more_hen: 30, more_cow: 20, kasir: 1, lanes: 3, mill: 1, creamery: 1, bakery: 1, truck: 1, bag: 9, shoes: 3,
     worker_field: 1, worker_coop: 1, worker_cow: 1, worker_mill: 1, worker_creamery: 1, worker_bakery: 1, worker_truck: 1 };
-  await p.addInitScript((s) => { if (!localStorage.getItem('panen-jaya-v1')) localStorage.setItem('panen-jaya-v1', s); }, JSON.stringify({ money: 2e11, levels: L, paid: {}, tables: {}, stack: [], pos: [22, -0.2], hero: 'Nara', seenIntro: true, seenShop: true, layout: 11, ...(/^rumah/.test(part) ? { fest: { on: true, stage: 5, open: false, cash: 0, got: {}, help: true, told: true, seen: true, done: true }, house: { lv: +part[5], open: true, cash: 0, got: {}, help: false, seen: true, told: true } } : part === 'bantu' ? { fest: { on: true, stage: 0, open: true, cash: 0, got: {}, help: false, told: true, seen: true } } : part === 'acara' || song ? { fest: { on: true, stage: 5, open: false, cash: 0, got: {}, help: true, told: true, seen: true } } : {}) }));
+  await p.addInitScript((s) => { if (!localStorage.getItem('panen-jaya-v1')) localStorage.setItem('panen-jaya-v1', s); }, JSON.stringify({ money: 2e11, levels: L, paid: {}, tables: {}, stack: [], pos: [22, -0.2], hero: 'Nara', seenIntro: true, seenShop: true, layout: 12, ...(/^rumah/.test(part) ? { fest: { on: true, stage: 5, open: false, cash: 0, got: {}, help: true, told: true, seen: true, done: true }, house: { lv: +part[5], open: true, cash: 0, got: {}, help: false, seen: true, told: true } } : part === 'bantu' ? { fest: { on: true, stage: 0, open: true, cash: 0, got: {}, help: false, told: true, seen: true } } : part === 'acara' || song ? { fest: { on: true, stage: 5, open: false, cash: 0, got: {}, help: true, told: true, seen: true } } : {}) }));
   const open = async () => { await p.goto(`http://localhost:${port}/index.html?debug`); await p.waitForFunction(() => window.PJ && PJ.gardens.size && document.querySelector('#loading.gone'), null, { timeout: 90000 }); };
   const ok = (what, v, more = '') => { if (!v) bad++; console.log(v ? 'ok   ' : 'SALAH', what, more); };
   const shot = async (n) => { if (dir) { await p.evaluate(() => { PJ.steps = 1; PJ.renderer.render = PJ._r || PJ.renderer.render; }); await p.waitForTimeout(700); await p.screenshot({ path: `${dir}/fest_${n}.png` }); } await fast(); };
@@ -33,12 +33,12 @@ const { chromium } = require('playwright');
   if (part === 'bangun') {
   const m0 = await g(() => PJ.state.fest), a0 = await areas();
   ok('festival belum diadakan', !m0.on && m0.stage === 0, JSON.stringify(m0));
-  ok('taman masih ada', ['Saung Teratai', 'Kebun Jeruk', 'lahan_produk_baru'].every((k) => a0.includes(k)));
+  ok('taman masih ada', ['Taman Truk', 'Taman Timur'].every((k) => a0.includes(k)));
   await shot('papan');
-  await stand(23.76, -1.35); ok('daftar terbuka', await p.isVisible('#festival')); await shot('daftar');
+  await stand(23.24, -1.05); ok('daftar terbuka', await p.isVisible('#festival')); await shot('daftar');
   await click('later'); ok('Nanti dulu menutup dan tidak mengubah apa pun', !(await p.isVisible('#festival')) && !(await g(() => PJ.state.fest.on)));
-  await stand(22, 0.6); await stand(23.76, -1.35); await click('hold'); await p.waitForTimeout(1800);
-  const a1 = await areas(); ok('taman L hilang, tempat festival muncul', !a1.includes('Saung Teratai') && !a1.includes('Kebun Jeruk') && !a1.includes('lahan_produk_baru') && a1.includes('festival'));
+  await stand(22, 0.6); await stand(23.24, -1.05); await click('hold'); await p.waitForTimeout(1800);
+  const a1 = await areas(); ok('taman L hilang, tempat festival muncul', !a1.includes('Taman Truk') && !a1.includes('Taman Timur') && a1.includes('festival'));
   await shot('tahap1');
   const before = await g(() => PJ.state.money); await click('pay'); const paid = await g(() => PJ.state.fest.cash); ok('Bayar sedikit', paid === 1e7, `${paid} (uang ${before})`);
   await click('payall'); ok('Bayar sisanya', await g(() => PJ.state.fest.cash) === 1.5e8);
@@ -46,7 +46,7 @@ const { chromium } = require('playwright');
   for (let s = 0; s < 5; s++) {
     const st = await g(() => PJ.state.fest.stage);
     if (st !== s) { ok('tahap ' + (s + 1), false, 'stage ' + st); break; }
-    if (s) { ok(`tahap ${s + 1} menunggu`, !(await g(() => PJ.state.fest.open))); await stand(22, 0.6); await stand(23.76, -1.35); if (s === 1) await shot('mulai2'); await click('stage'); await click('payall'); }
+    if (s) { ok(`tahap ${s + 1} menunggu`, !(await g(() => PJ.state.fest.open))); await stand(22, 0.6); await stand(23.24, -1.05); if (s === 1) await shot('mulai2'); await click('stage'); await click('payall'); }
     for (const item of ['beras', 'egg', 'milk', 'keju', 'kue']) for (let k = 0; k < 40 && await g((i) => PJ.festival.need(i), item); k++) {
       await g((i) => { const st = PJ.player.stack; while (st.space > 0) st.place(PJ.makeItem(i)); PJ.player.pos.set(26.7, 0, 3.4); }, item); await p.waitForTimeout(700);
       if (s === 1 && item === 'milk' && !k) await shot('taruh');
@@ -68,7 +68,7 @@ const { chromium } = require('playwright');
   // the helper is off: nobody brings anything
   await stand(20, 0.6); await p.waitForTimeout(6000);
   ok('bantuan mati: tidak ada barang diantar', await g((k) => Object.keys(PJ.state[k].got).length, key) === 0);
-  await stand(23.76, -1.35); await click('help'); await stand(20, 0.6);
+  await stand(23.24, -1.05); await click('help'); await stand(20, 0.6);
   // up to 10 minutes of the game, looking all the time whether they walk through something on the way
   await fast(12);
   const { got, hit } = await g((key) => new Promise((done) => {
@@ -85,7 +85,7 @@ const { chromium } = require('playwright');
   if (part === 'acara') {
   await g(() => { const st = PJ.player.stack; while (st.count) PJ.scene.remove(st.takeTop()); });
   const col0 = await g(() => PJ.colliders.length);
-  await stand(22, 0.6); await stand(23.76, -1.35); await shot('siap'); await click('event');
+  await stand(22, 0.6); await stand(23.24, -1.05); await shot('siap'); await click('event');
   await fast(3);
   const till = async (t) => { await p.waitForFunction((t) => !PJ.festival.event || PJ.festival.event.t >= t, t, { timeout: 60000, polling: 30 }); };
   for (const [t, n] of [[6, 'senja'], [10.4, 'gong1'], [15, 'gong2'], [18.4, 'gong3'], [21, 'tirai'], [22.3, 'kembang'], [30, 'tema'], [38.4, 'tumpeng'], [43.5, 'puncak'], [57.7, 'terakhir']]) { await till(t); if (dir) await shot('acara_' + n); await fast(3); }
@@ -93,7 +93,7 @@ const { chromium } = require('playwright');
   await p.click('#festEndOk'); await p.waitForFunction(() => !PJ.festival.event, null, { timeout: 30000 }); await p.waitForTimeout(1500);
   const e = await g(() => ({ y: PJ.player.person.root.position.y, col: PJ.colliders.length, bg: PJ.scene.background.getHexString(), done: PJ.state.fest.done, night: document.body.classList.contains('festnight') }));
   ok('kembali siang, pemain bebas', !e.night && e.done && e.col === col0 && e.bg === '9ad8ff' && Math.abs(e.y) < 0.01, JSON.stringify(e));
-  await stand(22, 0.6); await stand(23.76, -1.35); ok('Festival Lagi (dari Papan Rumah)', /Festival Lagi/.test(await p.innerText('#festBody'))); await click('event'); await p.waitForTimeout(600);
+  await stand(22, 0.6); await stand(23.24, -1.05); ok('Festival Lagi (dari Papan Rumah)', /Festival Lagi/.test(await p.innerText('#festBody'))); await click('event'); await p.waitForTimeout(600);
   await g(() => document.getElementById('festSkip').click()); await p.waitForTimeout(500); ok('Lewati langsung ke tamat', await p.isVisible('#festEnd')); await p.click('#festEndOk'); await p.waitForFunction(() => !PJ.festival.event, null, { timeout: 30000 });
   await g(() => PJ.save?.()); await p.waitForTimeout(4500);
   const v = await g(() => JSON.stringify([PJ.state.fest.stage, PJ.state.fest.done, PJ.itemValue('kue')]));
@@ -102,7 +102,7 @@ const { chromium } = require('playwright');
   await shot('ulang');
   }
   if (song) {
-  await p.mouse.click(195, 300); await fast(1); await stand(22, 0.6); await stand(23.76, -1.35); await p.waitForTimeout(3000);
+  await p.mouse.click(195, 300); await fast(1); await stand(22, 0.6); await stand(23.24, -1.05); await p.waitForTimeout(3000);
   if (part !== 'bisu') ok('lagu farm berbunyi', await g(() => PJ.music?.gain.gain.value > 0.15));
   // every gong, rocket and tumpeng on the clock of the song that is heard (or of the event, without a song)
   await g((slow) => {

@@ -12,7 +12,7 @@ const { chromium } = require('playwright');
   if (N >= 7 && !noMill) Object.assign(L, { bakery: 1, up_kue: 5, worker_bakery: 1, crew_coop: 1 });
   const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
   const p = await b.newPage({ viewport: { width: 200, height: 200 } }), errs = []; p.on('pageerror', (e) => errs.push(e.message));
-  await p.addInitScript((s) => localStorage.setItem('panen-jaya-v1', s), JSON.stringify({ money: 0, levels: L, paid: {}, tables: {}, stack: [], pos: [-1, 2.2], hero: 'Nara', seenIntro: true, seenShop: true, layout: 11 }));
+  await p.addInitScript((s) => localStorage.setItem('panen-jaya-v1', s), JSON.stringify({ money: 0, levels: L, paid: {}, tables: {}, stack: [], pos: [-1, 2.2], hero: 'Nara', seenIntro: true, seenShop: true, layout: 12 }));
   await p.goto(`http://localhost:${port}/index.html?debug`);
   await p.waitForFunction(() => window.PJ && PJ.gardens.size, null, { timeout: 60000 });
   const out = await p.evaluate(() => {
@@ -32,10 +32,10 @@ const { chromium } = require('playwright');
         for (const [k, g] of Object.entries(PJ.TRUCK_GOODS)) if (g.open()) line('truk ' + k, [g.spot(), ...PJ.goodVia(k), w.job.start]);
         continue;
       }
-      if (w.kind === 'field') { const d = PJ.stalls.rice.dropSpot(w.off), t = PJ.mill ? PJ.mill.cfg.at.pad : d; for (const q of PJ.plots) line('sawah', [q, t]); continue; }
+      if (w.kind === 'field') { const d = PJ.stalls.rice.dropSpot(w.off), t = PJ.mill ? PJ.mill.cfg.at.pad : d; for (const q of PJ.plots) line('sawah', [q, ...w.job.via, t]); continue; }
       const from = w.beside(w.pickSpot()), stall = PJ.stalls[w.job.stall || w.job.type];
       line(w.kind, [from, ...w.job.via, stall.dropSpot(w.off)]);
-      if (w.extra) { const q = w.extra.cfg.at.pad; line(w.kind + ' ke olahan', [from, ...w.extraVia, { x: q.x + w.off, z: q.z }]); }
+      if (w.extra) { const q = w.extra.cfg.at.pad; line(w.kind + ' ke olahan', [from, { x: q.x + w.off, z: q.z }]); }
     }
     // the player: a flood over a 0.1 m grid with everything that stops people
     const B = PJ.BOUNDS, S = 0.1, W = Math.floor((B.x1 - B.x0) / S), H = Math.floor((B.z1 - B.z0) / S), free = new Uint8Array(W * H).fill(1), seen = new Uint8Array(W * H);

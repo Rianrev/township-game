@@ -10,7 +10,7 @@ const { chromium } = require('playwright');
   const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
   const p = await b.newPage({ viewport: { width: 160, height: 160 } }), errs = []; p.on('pageerror', (e) => errs.push(e.message));
   const fest = i < 5 ? { on: true, stage: i, open: mode !== 'uang', cash: 0, got: {}, help: mode === 'bantu' || mode === 'pemain', told: true, seen: true } : { on: true, stage: 5, open: false, cash: 0, got: {}, help: true, told: true, seen: true, done: true };
-  await p.addInitScript((s) => localStorage.setItem('panen-jaya-v1', s), JSON.stringify({ money: 0, levels: L, paid: {}, tables: {}, stack: [], pos: [20, 0.6], hero: 'Nara', seenIntro: true, seenShop: true, layout: 11, fest, ...(i > 4 ? { house: { lv: i - 5, seen: true, told: true, open: i < 10 && mode !== 'uang', cash: 0, got: {}, help: mode === 'bantu' || mode === 'pemain' } } : {}) }));
+  await p.addInitScript((s) => localStorage.setItem('panen-jaya-v1', s), JSON.stringify({ money: 0, levels: L, paid: {}, tables: {}, stack: [], pos: [20, 0.6], hero: 'Nara', seenIntro: true, seenShop: true, layout: 12, fest, ...(i > 4 ? { house: { lv: i - 5, seen: true, told: true, open: i < 10 && mode !== 'uang', cash: 0, got: {}, help: mode === 'bantu' || mode === 'pemain' } } : {}) }));
   await p.goto('http://localhost:8765/index.html?debug');
   await p.waitForFunction(() => window.PJ?.truck && document.querySelector('#loading.gone'), null, { timeout: 90000 });
   const r = await p.evaluate(([S, mode, goods]) => new Promise(async (done) => {
