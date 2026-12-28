@@ -13,7 +13,7 @@ truk di antara kasir dan rumah.
   (`mirror`), pembeli toko antre di sisi timurnya, jalan tanah per level (`DIRT`, `showDirt`), rute pegawai dan drone. Petak upgrade di tanah (`GROUND_PADS`) dihapus, semua upgrade di papan. `LAYOUT_VERSION` 12:
   simpanan lama tetap jalan, pemain dipindah ke tempat mulai. Stan festival pindah di `js/festival.js`.
 - Hiasan per level dibuat oleh `preview/buat_hiasan_26.py` menjadi `Panen_Jaya_26_Peta.json`; skrip itu juga memeriksa tabrakan. Ubah di sana, jangan di JSON.
-- **Hasil uji** (`uji_main_penuh.js`, `FEST=2`), harga tidak diubah karena tetap di sasaran:
+- **Hasil uji** (`uji_main_penuh.js`, `FEST=2`), harga tidak diubah karena tetap di sasaran (sebelum perbaikan robot):
 
   | Pemain | Farm Lv9 | Tamat | Rumah Mewah |
   |---|---|---|---|
@@ -25,6 +25,13 @@ truk di antara kasir dan rumah.
 
   Tidak ada yang tersangkut. `uji_pembeli.js 9` (50 pembeli): 146 rb/detik, peta lama 148 rb. Lolos juga: rute Lv1-9 dengan dan tanpa penggilingan, tunggu, batas pembeli, hiasan, simpanan harga, festival (bangun,
   acara, bantu), rumah, `uji_nyata.js` beli dan acak.
+- **Tanggapan pemilik setelah mencoba (28 Des 2026)**: "jalannya terlalu sempit dan terlalu jauh dibanding yang awal, dan banyak robot pekerja yang nyangkut", "cuman ngambil dikit telur lalu ke stall padahal
+  di kandang telurnya masih banyak".
+  - Robot: SUDAH diperbaiki. Tempat berdiri robot ke-2 dan seterusnya jatuh di dalam palet, peti atau hiasan (giling, sapi, sawah, truk), jadi mendorong selamanya; `standAt` sekarang mencari tempat kosong. Peti
+    disisakan 8 (dulu 20, `kept`), dan robot menunggu sampai 3 detik untuk muatan 24 (`LOAD_MIN`, `LOAD_WAIT`). Uji baru `preview/uji_macet.js`; `uji_rute.js` hanya melihat pegawai pertama tiap jenis.
+  - Jalan: BELUM diubah, menunggu pilihan pemilik. Jarak lama → baru: Papan Upgrade ke sawah 2 → 17 m dan ke telur 10 → 19 m (Lv7), telur ke meja 3 → 12 m (Lv7), telur ke truk 15 → 27 m (Lv7).
+    Yang lebih dekat dari dulu: kue ke toko 22 → 6 m, keju ke toko 27 → 18 m, telur ke ADON 18 → 5 m.
+    Tersempit di jalan Papan Upgrade ke telur: 0,7 m (di sekitar x -2, z 10, Lv7-9).
 - Bahan asli: `prompt_chatgpt/26_peta_tumbuh.md`, `prompt_chatgpt/26_peta_hasil/` (denah dan suasana), `draf_26.json`.
 
 ## Tambah ternak = lebih banyak telur/susu, pakan = harga (28 Des 2026)
