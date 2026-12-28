@@ -1,23 +1,31 @@
 # Catatan untuk sesi berikutnya
 
-## Peta baru yang tumbuh bertahap, tugas 26: hasil ChatGPT sudah ada, BELUM DIPASANG (28 Des 2026)
-Pemilik menyetujui denah V4 dari ChatGPT untuk Farm Lv9 dan memilih: "Pakai peta tumbuh bertahap, dan setuju truknya dipindah". Pasar di tempat akhirnya sejak Lv1, sawah dan kandang mulai dekat lalu
-mundur ke selatan, truk di antara kasir dan rumah. **Kode game belum diubah.**
-- **Pasang di cabang terpisah `peta-baru` (dibuat dari `main`). JANGAN digabung ke `main` sebelum pemilik mencobanya dan bilang boleh.** Pemilik: "pemasangannya di bedakan jangan di gabung main dulu jadi di
-  tes dulu saya main". Jangan menimpa versi claude.ai yang lama (`4451e95d-...`); terbitkan versi uji sebagai artifact baru, "Panen Jaya - Uji Peta Baru", tanpa `sw.js` dan `js/pwa.js`. Simpanannya terpisah dari game
-  utama, jadi sediakan cara mencoba beberapa level tanpa mulai dari nol, misalnya tombol pilih Farm Lv1/3/5/7/9 yang hanya ada di versi uji.
-- Permintaannya `prompt_chatgpt/26_peta_tumbuh.md`, lampirannya `prompt_chatgpt/26_peta/`, ZIP-nya `python3 prompt_chatgpt/buat_paket.py 26 <keluaran.zip>`. Ukuran benda diambil dari game dengan
-  `preview/denah_usulan/zona_26.js`, lalu `ukuran_26.py`.
-- **Hasilnya `prompt_chatgpt/26_peta_hasil/`**: `Panen_Jaya_26_Denah.json`, denah Lv1-9 dan suasana Lv1, 5, 9 (gambar diperkecil). Lolos `periksa_denah_26.py` dari repo ini. Sawah pindah di Lv5, sapi di Lv6,
-  ayam di Lv7. Yang perlu diatur saat memasang:
-  - Pembeli Toko Olahan ditaruh di utara (belakang) toko, padahal loketnya di selatan dan toko setinggi 4,5 m menutupinya dari kamera. Usul: berdiri di timur toko, x 0,9-3,1, z -3,7 sampai 0,4, dan periksa
-    jalur masuk di x 1,3-3,9.
-  - Di Lv3-6 petak ambil telur hanya 2 m dari petak taruhnya (susu 3 m di Lv4-5). Periksa apakah pegawainya jadi terlalu cepat atau pemain bisa berdiri di keduanya.
-  - Hiasan hanya ada di gambar, tidak ada di JSON. Susun ulang dengan model tugas 21 menurut gambar suasana.
-- `draf_26.json` adalah draf saya yang lolos pemeriksa (sawah pindah di Lv5, sapi di Lv6, ayam di Lv7). Kalau hasil ChatGPT tidak cocok, draf ini bisa jadi dasar.
-- Pasang di `js/main.js`: `FARM_LEVELS`, `GATES`, `LANES`, `SHOP`, `MILL`, `CREAMERY`, `BAKERY`, `DOCK`, `COOP`, `PASTURE`, `PLACES`, `FIELD` (sawah belum
-  bisa pindah), rute pegawai, jalur drone, jalan tanah, hiasan (peta tugas 23 tidak cocok lagi), stan festival, dan simpanan lama (posisi pemain).
-- Sesudah itu uji antrean 50 pembeli dan hitung ulang ekonominya dengan `preview/uji_main_penuh.js`, karena banyak antaran jadi lebih pendek. Target tetap: tamat sekitar 3 jam, Rumah Mewah 4,5-5 jam.
+## Peta baru yang tumbuh bertahap, tugas 26: TERPASANG di cabang `peta-baru`, menunggu dicoba pemilik (28 Des 2026)
+Pemilik memilih: "Pakai peta tumbuh bertahap, dan setuju truknya dipindah". Pasar di tempat akhirnya sejak Lv1, sawah dan kandang mulai dekat lalu mundur ke selatan (sawah Lv5, sapi Lv6, ayam Lv7),
+truk di antara kasir dan rumah.
+- **JANGAN digabung ke `main` sebelum pemilik mencobanya dan bilang boleh.** `main`, Netlify dan versi claude.ai lama (`4451e95d-...`) tidak disentuh.
+- **Versi uji**: artifact "Panen Jaya - Uji Peta Baru", https://claude.ai/artifact/Udx6sTcHMGTM7Zm8NboV7j (slug `dfcf7a13-cef2-4c65-88a2-19c182deeca6`, versi `1798441157-2851`, 231 file). Simpanannya sendiri
+  (`panen-jaya-uji-peta`), tombol "🧪 Pilih level" untuk Lv1-9, Festival dan Rumah Mewah.
+  - Buat ulang: `python3 preview/buat_versi_uji.py <folder di luar repo> [hasil uji_main_penuh.json]`, lalu `publish_files` mode patch untuk file yang berubah saja (biasanya `js/main.js`, `js/festival.js`,
+    `assets/models/tugas21/Panen_Jaya_26_Peta.json`). Isi tiap level dari `preview/uji_simpanan_level.json`. Peta 21-23 di folder itu tidak perlu diunggah.
+- Kalau pemilik setuju: gabungkan ke `main`, naikkan versi `sw.js` bila perlu, lalu perbarui artifact lama. Belum dicoba di HP sungguhan dan belum diperiksa di artifact langsung.
+- **Yang berubah di `js/main.js`**: letak semua bangunan (`FARM_LEVELS`, `PLACES`, `GATES`, `LANES`, `SHOP`, `MILL`, `CREAMERY`, `BAKERY`, `DOCK`), sawah bisa pindah (`moveField`), penggilingan dicerminkan
+  (`mirror`), pembeli toko antre di sisi timurnya, jalan tanah per level (`DIRT`, `showDirt`), rute pegawai dan drone. Petak upgrade di tanah (`GROUND_PADS`) dihapus, semua upgrade di papan. `LAYOUT_VERSION` 12:
+  simpanan lama tetap jalan, pemain dipindah ke tempat mulai. Stan festival pindah di `js/festival.js`.
+- Hiasan per level dibuat oleh `preview/buat_hiasan_26.py` menjadi `Panen_Jaya_26_Peta.json`; skrip itu juga memeriksa tabrakan. Ubah di sana, jangan di JSON.
+- **Hasil uji** (`uji_main_penuh.js`, `FEST=2`), harga tidak diubah karena tetap di sasaran:
+
+  | Pemain | Farm Lv9 | Tamat | Rumah Mewah |
+  |---|---|---|---|
+  | biasa, seed 1 (peta lama) | mnt 66 | 180 | 266 |
+  | biasa, seed 1 | 70 | 180 | 272 |
+  | biasa, seed 2 | 70 | 184 | 267 |
+  | santai | 82 | 193 | 303 |
+  | sempurna | 60 | 182 | 274 |
+
+  Tidak ada yang tersangkut. `uji_pembeli.js 9` (50 pembeli): 146 rb/detik, peta lama 148 rb. Lolos juga: rute Lv1-9 dengan dan tanpa penggilingan, tunggu, batas pembeli, hiasan, simpanan harga, festival (bangun,
+  acara, bantu), rumah, `uji_nyata.js` beli dan acak.
+- Bahan asli: `prompt_chatgpt/26_peta_tumbuh.md`, `prompt_chatgpt/26_peta_hasil/` (denah dan suasana), `draf_26.json`.
 
 ## Tambah ternak = lebih banyak telur/susu, pakan = harga (28 Des 2026)
 Pemilik: "kalau secara logika nambah ayam sapi harusnya naik juga produksinya dan pakan mungkin hanya harga produknya". Dulu keduanya mempercepat sampai batas 8 telur / 6 susu per detik (12 / 9

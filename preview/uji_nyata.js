@@ -25,7 +25,7 @@ async function beli() {
   // walk with the finger: down in the middle, pulled towards the place, let go when there
   const walk = async (x, z, r = 0.45) => {
     await touch('touchStart', 206, 560);
-    for (const t0 = Date.now(); Date.now() - t0 < 40000;) {
+    for (const t0 = Date.now(); Date.now() - t0 < 20000;) {
       const q = await p.evaluate(() => [PJ.player.pos.x, PJ.player.pos.z]), dx = x - q[0], dz = z - q[1], d = Math.hypot(dx, dz);
       if (d < r) break;
       await touch('touchMove', 206 + 60 * dx / d, 560 + 60 * dz / d); await p.waitForTimeout(60);
