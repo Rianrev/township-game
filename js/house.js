@@ -7,11 +7,11 @@ import * as THREE from 'three';
 
 // prices tested with preview/sim_festival.js and in the game with preview/uji_rumah.js harga (owner: "jangan terlalu mahal")
 export const HOUSE_LEVELS = [
-  { name: 'Rumah Kecil', price: 2.5e10, gift: 1.15, goods: { beras: 1000, egg: 1500, milk: 1000, keju: 200, kue: 300 }, yard: 'Kebun sayur dan jemuran' },
-  { name: 'Rumah Kayu', price: 4e10, gift: 1.2, goods: { beras: 1300, egg: 1900, milk: 1300, keju: 260, kue: 380 }, yard: 'Teras, pagar, pompa air' },
-  { name: 'Rumah Keluarga', price: 6e10, gift: 1.25, goods: { beras: 1600, egg: 2300, milk: 1600, keju: 320, kue: 460 }, yard: 'Ayunan dan meja kebun' },
-  { name: 'Rumah Besar', price: 9e10, gift: 1.3, goods: { beras: 1900, egg: 2700, milk: 1900, keju: 380, kue: 540 }, yard: 'Kolam ikan dan mobil bak' },
-  { name: 'Rumah Mewah', price: 1.4e11, gift: 1.5, goods: { beras: 2300, egg: 3200, milk: 2300, keju: 460, kue: 640 }, yard: 'Kolam renang, air mancur' },
+  { name: 'Rumah Kecil', price: 4e9, gift: 1.15, goods: { beras: 800, egg: 1200, milk: 800, keju: 160, kue: 240 }, yard: 'Kebun sayur dan jemuran' },
+  { name: 'Rumah Kayu', price: 8e9, gift: 1.2, goods: { beras: 1000, egg: 1500, milk: 1000, keju: 200, kue: 300 }, yard: 'Teras, pagar, pompa air' },
+  { name: 'Rumah Keluarga', price: 1.6e10, gift: 1.25, goods: { beras: 1300, egg: 1900, milk: 1300, keju: 260, kue: 380 }, yard: 'Ayunan dan meja kebun' },
+  { name: 'Rumah Besar', price: 3e10, gift: 1.3, goods: { beras: 1600, egg: 2300, milk: 1600, keju: 320, kue: 460 }, yard: 'Kolam ikan dan mobil bak' },
+  { name: 'Rumah Mewah', price: 6e10, gift: 1.5, goods: { beras: 1900, egg: 2700, milk: 1900, keju: 380, kue: 540 }, yard: 'Kolam renang, air mancur' },
 ];
 export const houseMult = (state) => HOUSE_LEVELS.slice(0, state.house?.lv || 0).reduce((n, l) => n * l.gift, 1);
 const DIR = 'assets/models/tugas25/', S = 0.85, V3 = THREE.Vector3;

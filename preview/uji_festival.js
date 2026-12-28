@@ -40,8 +40,8 @@ const { chromium } = require('playwright');
   await stand(22, 0.6); await stand(23.76, -1.35); await click('hold'); await p.waitForTimeout(1800);
   const a1 = await areas(); ok('taman L hilang, tempat festival muncul', !a1.includes('Saung Teratai') && !a1.includes('Kebun Jeruk') && !a1.includes('lahan_produk_baru') && a1.includes('festival'));
   await shot('tahap1');
-  const before = await g(() => PJ.state.money); await click('pay'); const paid = await g(() => PJ.state.fest.cash); ok('Bayar sedikit', paid === 2e8, `${paid} (uang ${before})`);
-  await click('payall'); ok('Bayar sisanya', await g(() => PJ.state.fest.cash) === 2e9);
+  const before = await g(() => PJ.state.money); await click('pay'); const paid = await g(() => PJ.state.fest.cash); ok('Bayar sedikit', paid === 1e7, `${paid} (uang ${before})`);
+  await click('payall'); ok('Bayar sisanya', await g(() => PJ.state.fest.cash) === 1.5e8);
   // the player brings the rest: too much of it, only what is missing is taken
   for (let s = 0; s < 5; s++) {
     const st = await g(() => PJ.state.fest.stage);

@@ -7,6 +7,28 @@
 
 
 
+## Keseimbangan seluruh game, dimainkan dari awal sampai Rumah Mewah (28 Des 2026)
+Pemilik: "lakukan balancing pada game, real tes dari yang paling perfect sampai ke pemain biasa tapi tidak ceroboh juga"; tamat lebih dari 2 jam, "mungkin tambah jadi 5 jam deh"; festival boleh
+grindy "namun jangan terlalu". Diartikan: layar TAMAT festival sekitar 3 jam, Rumah Mewah sekitar 5 jam.
+- **Uji baru `preview/uji_main_penuh.js <sempurna|mahir|biasa|santai> [seed] [menit]`**: bermain dari farm kosong (berjalan, panen, mengantar, kasir, membeli) dalam waktu yang dipercepat.
+  `FEST=1` sampai tamat, `FEST=2` sampai Rumah Mewah (± 6 menit nyata), `OV` mencoba harga lain tanpa mengubah kode. **Pakai ini untuk setiap perubahan harga.**
+- Yang ditemukan: Farm Lv4 berhenti di tempat, pabrik keju dan dapur kue baru terbeli 1-2 menit sebelum Farm berikutnya, Farm Lv8 dua kali lebih lama dari yang lain, dan **tahap 1 festival baru
+  selesai menit 136-143**, tahap 2 tidak selesai sampai menit 230.
+- Harga: Farm Lv3 50, Lv4 250, Lv5 1.500, Lv6 15 rb, Lv7 600 rb, Lv8 8 jt, Lv9 30 jt. Penggilingan 3.500, Pabrik Keju 80 rb, Dapur Kue 900 rb, pegawai dan pengantarnya ikut turun; sapi, pakan dan meja
+  awalnya lebih murah, naiknya sedikit lebih tajam. Pesanan sekarang paling banyak barang yang datang ke rak dalam 1,5 detik, mulai 1.
+- Festival 150 jt sampai 2,4 M (dulu 2 M sampai 14 M), barangnya setengah di tahap 1 sampai ±80% di tahap 5. Rumah 4 M sampai 60 M (dulu 25 M sampai 140 M), barang ±80%. Uang festival yang sudah
+  dibayar melebihi harga baru dikembalikan saat game dibuka.
+- Hasil (menit, dua percobaan tiap pemain):
+
+  | Pemain | Farm Lv9 | Tahap 1 | Tamat | Rumah Mewah |
+  | --- | --- | --- | --- | --- |
+  | sempurna | 54-56 | 83-88 | 168-170 | 277-279 |
+  | mahir | 59-60 | 86-97 | 170-176 | 266-270 |
+  | biasa | 67 | 92 | 176-180 | 275-280 |
+  | santai | 74-78 | 96-103 | 185-187 | 300-302 |
+
+- Rak di `uji_rak.js` pemilik dan timpang sama dengan versi sebelumnya (dibandingkan bersamaan). Belum dicoba di HP.
+
 ## Pengantar Susu dan Pengantar Telur (27 Des 2026)
 Pemilik: "Oke, lakukan real tes bukan tes dengan kondisi ideal".
 - **Pengantar Susu** (`crew_cow`, Rp150 rb, Farm Lv6, tab Keju): Pegawai Sapi ke-2 yang hanya mengantar ke Pabrik Keju. `crew_coop` sekarang bernama **Pengantar Telur** (tab Kue). Keduanya ikut

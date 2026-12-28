@@ -14,11 +14,11 @@ export const GIFT = 1.1;
 export const FEST_FARM = 9;
 // tested in the game with preview/uji_harga.js (owner, 27 Dec 2026: more goods, a third of the money of before)
 export const FEST_STAGES = [
-  { name: 'Panggung kayu', price: 2e9, goods: { beras: 900, egg: 1200, milk: 900, keju: 180, kue: 240 } },
-  { name: 'Atap dan tirai', price: 3.5e9, goods: { beras: 1500, egg: 2000, milk: 1500, keju: 300, kue: 400 } },
-  { name: 'Lampu dan umbul-umbul', price: 6e9, goods: { beras: 1800, egg: 2500, milk: 1800, keju: 360, kue: 500 } },
-  { name: 'Stan makanan dan gong', price: 9e9, goods: { beras: 2200, egg: 3200, milk: 2200, keju: 440, kue: 640 } },
-  { name: 'Tumpeng raksasa', price: 1.4e10, goods: { beras: 2600, egg: 3600, milk: 2600, keju: 520, kue: 720 } },
+  { name: 'Panggung kayu', price: 1.5e8, goods: { beras: 450, egg: 600, milk: 450, keju: 90, kue: 120 } },
+  { name: 'Atap dan tirai', price: 3e8, goods: { beras: 900, egg: 1200, milk: 900, keju: 180, kue: 240 } },
+  { name: 'Lampu dan umbul-umbul', price: 6e8, goods: { beras: 1300, egg: 1800, milk: 1300, keju: 260, kue: 350 } },
+  { name: 'Stan makanan dan gong', price: 1.2e9, goods: { beras: 1700, egg: 2400, milk: 1700, keju: 340, kue: 470 } },
+  { name: 'Tumpeng raksasa', price: 2.4e9, goods: { beras: 2100, egg: 3000, milk: 2100, keju: 420, kue: 580 } },
 ];
 const DIR = 'assets/models/tugas24/', S = 0.85, V3 = THREE.Vector3;
 const AT = { x: 30.2, z: -6.0 }, FLOOR = 0.8 * S; // the middle of the stage's front edge; its floor
@@ -49,6 +49,7 @@ export function createFestival(G) {
   const ready = () => ['mill', 'creamery', 'bakery', 'coop', 'cow'].filter((id) => !G.levelOf(id));
   const running = () => (atHouse() ? !!state.house?.open && !!now() : !!state.fest?.on && state.fest.open && stage() < FEST_STAGES.length);
   const need = (item) => (running() ? Math.max(0, (now().goods[item] || 0) - (book().got[item] || 0)) : 0);
+  if (running() && book().cash > now().price) { state.money += book().cash - now().price; book().cash = now().price; } // a save from before prices went down (28 Dec 2026)
   const share = () => { // how far the stage is, 0..1: half the money, half the goods
     const s = now(); if (!s || !running()) return 0;
     const g = Object.entries(s.goods);

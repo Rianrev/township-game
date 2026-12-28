@@ -41,7 +41,7 @@ const { chromium } = require('playwright');
   ok('festival masih bisa diulang', await p.isVisible('#festBody [data-act="event"]')); await click('event'); await p.waitForTimeout(500);
   await g(() => document.getElementById('festSkip').click()); await p.waitForTimeout(500); await p.click('#festEndOk'); await p.waitForFunction(() => !PJ.festival.event, null, { timeout: 30000 });
   const items = ['beras', 'egg', 'milk', 'keju', 'kue'], need = (k) => g((k) => PJ.festival.need(k), k), pad = await g(() => ({ x: 26.3, z: -1.2 }));
-  const prices = [2.5e10, 4e10, 6e10, 9e10, 1.4e11], gifts = [1.15, 1.2, 1.25, 1.3, 1.5]; let mult = 1;
+  const prices = [4e9, 8e9, 1.6e10, 3e10, 6e10], gifts = [1.15, 1.2, 1.25, 1.3, 1.5]; let mult = 1;
   for (let i = 0; i < 5; i++) {
     await stand(22, 0.6); await g((v) => { PJ.state.money = v; }, prices[i] + 1e9); await stand(23.76, -1.35); if (i === 2) await shot('daftar3');
     await click('house'); await p.waitForTimeout(300); const goods = Object.fromEntries(await Promise.all(items.map(async (k) => [k, await need(k)])));
