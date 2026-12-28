@@ -1,12 +1,18 @@
 # Catatan untuk sesi berikutnya
 
-## Peta baru yang tumbuh bertahap: menunggu ChatGPT, tugas 26 (28 Des 2026)
+## Peta baru yang tumbuh bertahap, tugas 26: hasil ChatGPT sudah ada, BELUM DIPASANG (28 Des 2026)
 Pemilik menyetujui denah V4 dari ChatGPT untuk Farm Lv9 dan memilih: "Pakai peta tumbuh bertahap, dan setuju truknya dipindah". Pasar di tempat akhirnya sejak Lv1, sawah dan kandang mulai dekat lalu
 mundur ke selatan, truk di antara kasir dan rumah. **Kode game belum diubah.**
 - Permintaannya `prompt_chatgpt/26_peta_tumbuh.md`, lampirannya `prompt_chatgpt/26_peta/`, ZIP-nya `python3 prompt_chatgpt/buat_paket.py 26 <keluaran.zip>`. Ukuran benda diambil dari game dengan
   `preview/denah_usulan/zona_26.js`, lalu `ukuran_26.py`.
+- **Hasilnya `prompt_chatgpt/26_peta_hasil/`**: `Panen_Jaya_26_Denah.json`, denah Lv1-9 dan suasana Lv1, 5, 9 (gambar diperkecil). Lolos `periksa_denah_26.py` dari repo ini. Sawah pindah di Lv5, sapi di Lv6,
+  ayam di Lv7. Yang perlu diatur saat memasang:
+  - Pembeli Toko Olahan ditaruh di utara (belakang) toko, padahal loketnya di selatan dan toko setinggi 4,5 m menutupinya dari kamera. Usul: berdiri di timur toko, x 0,9-3,1, z -3,7 sampai 0,4, dan periksa
+    jalur masuk di x 1,3-3,9.
+  - Di Lv3-6 petak ambil telur hanya 2 m dari petak taruhnya (susu 3 m di Lv4-5). Periksa apakah pegawainya jadi terlalu cepat atau pemain bisa berdiri di keduanya.
+  - Hiasan hanya ada di gambar, tidak ada di JSON. Susun ulang dengan model tugas 21 menurut gambar suasana.
 - `draf_26.json` adalah draf saya yang lolos pemeriksa (sawah pindah di Lv5, sapi di Lv6, ayam di Lv7). Kalau hasil ChatGPT tidak cocok, draf ini bisa jadi dasar.
-- Saat hasilnya datang: jalankan `periksa_denah_26.py`, lalu pasang di `js/main.js`: `FARM_LEVELS`, `GATES`, `LANES`, `SHOP`, `MILL`, `CREAMERY`, `BAKERY`, `DOCK`, `COOP`, `PASTURE`, `PLACES`, `FIELD` (sawah belum
+- Pasang di `js/main.js`: `FARM_LEVELS`, `GATES`, `LANES`, `SHOP`, `MILL`, `CREAMERY`, `BAKERY`, `DOCK`, `COOP`, `PASTURE`, `PLACES`, `FIELD` (sawah belum
   bisa pindah), rute pegawai, jalur drone, jalan tanah, hiasan (peta tugas 23 tidak cocok lagi), stan festival, dan simpanan lama (posisi pemain).
 - Sesudah itu uji antrean 50 pembeli dan hitung ulang ekonominya dengan `preview/uji_main_penuh.js`, karena banyak antaran jadi lebih pendek. Target tetap: tamat sekitar 3 jam, Rumah Mewah 4,5-5 jam.
 
