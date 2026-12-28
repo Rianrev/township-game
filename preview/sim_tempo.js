@@ -43,7 +43,7 @@ const { chromium } = require('playwright');
         if (!lv(kind)) continue;
         const e = PRODUCERS[raw]().phys, K = Math.min(e, carry(kind)), open = lv(site);
         sell(raw, open ? e / 2 : e, open ? K / 2 : K);
-        if (open) { const m = PRODUCERS[item](); sell(item, Math.min(m.phys, K / 2 / m.use), carry(w)); }
+        if (open) { const m = PRODUCERS[item](); sell(item, Math.min(m.phys, Math.min(e / 2, K / 2 * (lv('crew_' + kind) ? 2 : 1)) / m.use), carry(w)); /* the Pengantar carries twice as much */ }
       }
       for (const [val, left] of jobs.sort((a, b) => b[0] - a[0])) { const n = Math.min(hand, left); sum += n * val; hand -= n; }
       // order truck: the reward of ORDER (goods in seconds of production per farm level, measured 26 Dec 2026), one truck in about

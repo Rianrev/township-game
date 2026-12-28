@@ -7,10 +7,16 @@
 
 
 
-## Keju dan kue: diukur, usulan menunggu jawaban pemilik (27 Des 2026)
-Pemilik bertanya apakah lebih baik ada pegawai khusus untuk keju dan kue. Diukur dengan `uji_rak.js` (sekarang juga keju dan kue; `EXTRA` mengubah tingkat): wadah pabrik terisi 0-5%, peti susu
-sampai 98%, jadi yang kurang adalah pengantar bahan, bukan Pegawai Keju / Kue. Dicoba di salinan (`crew_cow`, seperti `crew_coop`): Pegawai Sapi ke-2 khusus pabrik menaikkan keju yang laku
-0,28 → 0,58, 0,51 → 1,04, 0,67 → 1,11 per detik. Kue sudah punya (`crew_coop`: 0,56 → 1,19); yang ke-3 hampir tidak menambah. **Belum ada kode game yang diubah.**
+## Pengantar Susu dan Pengantar Telur (27 Des 2026)
+Pemilik: "Oke, lakukan real tes bukan tes dengan kondisi ideal".
+- **Pengantar Susu** (`crew_cow`, Rp150 rb, Farm Lv6, tab Keju): Pegawai Sapi ke-2 yang hanya mengantar ke Pabrik Keju. `crew_coop` sekarang bernama **Pengantar Telur** (tab Kue). Keduanya ikut
+  Upgrade Pegawai Sapi / Kandang dan membawa **2 kali** muatan (`Worker.bag`, `brings`). Saat bahan sedikit, pabrik mendapat sekitar 60% (`ahead`); bagi rata menurunkan uang Farm Lv9 seperlima.
+- Pegawai Keju dan Kue: `load` 5 (dulu 3). Upgrade-nya lebih murah: keju Lv3 200 rb (500 rb), Lv4 800 rb (3 jt), Lv5 2 jt (4 jt), Lv6 4 jt (5 jt); kue Lv3 1 jt (1,5 jt), Lv4 3 jt (8 jt),
+  Lv5 6 jt (10 jt), Lv6 10 jt (12 jt).
+- **Uji baru `preview/uji_nyata.js`**, pakai untuk setiap perubahan ekonomi atau pegawai: `beli` (layar HP, jari, membeli di papan, tutup lalu buka lagi) dan `acak <seed> <menit> [tanpa]` (pemain
+  ceroboh, belanja acak, HP tersendat; `FARM=kue` untuk Farm Lv7). Versi pertama (muatan biasa) lolos di farm yang rapi, tetapi di sini tidak lebih baik daripada memakai uangnya untuk upgrade lain.
+- Diukur (rata-rata 3 pemain, 3 menit): Farm Lv6 keju 29 → 89 per menit, rak keju kosong 83% → 59%, uang 75 → 92 rb/detik. Farm Lv7 tanpa → dengan kedua Pengantar: kue 38 → 81, keju 24 → 56,
+  uang 98 → 145 rb/detik. `sim_tempo.js`: Farm Lv9 menit 69 (70).
 
 ## Rak telur dan susu yang kosong terus (27 Des 2026)
 Pemilik: "pegawai telur dan susu terlalu lambat dan terlalu sedikit item yang dibawanya, jadi rak dagangnya kosong terus", lalu "kamu jangan mengetes dengan situasi ideal saja".
