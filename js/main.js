@@ -4409,10 +4409,11 @@ class CargoStack extends Stack {
   place(o) { this.fit(o.userData.type); super.place(o); }
 }
 // robots and drones would empty a crate at once: some stay in it for the player (owner, 26 Dec 2026), and for the truck
-// while its order misses them
+// while its order misses them. 8, not 20 (28 Dec 2026): they walked off nearly empty while the crate still looked full
+const LOAD_MIN = 24, LOAD_WAIT = 3;
 function kept(type, src) {
   const l = levelOf('worker_truck') ? truck?.line(type) : null;
-  return Math.max(Math.min(20, Math.floor(src.cap * 0.35)), l ? Math.min(30, l.stack.space) : 0);
+  return Math.max(Math.min(8, Math.floor(src.cap * 0.35)), l ? Math.min(30, l.stack.space) : 0);
 }
 const workers = [];
 const ahead = { coop: 0, cow: 0 }; // eggs / milk the shelf's worker took more than the factory's
@@ -4567,7 +4568,24 @@ class Worker {
   // several at one pick-up pad stand side by side; drones wait outside it, so the player sees the pad and can use it
   beside(spot) {
     if (this.fly) return slotOf(atStage(DRONES[this.kind].load), this.idx, spot);
-    return this.idx ? new V3(spot.x + this.off * (this.form ? 0.8 : 1), 0, spot.z) : spot;
+    return this.idx ? this.standAt(spot, this.off * (this.form ? 0.8 : 1)) : spot;
+  }
+  // `off` m east of `spot`, or where there is room if that is inside something: a robot used to push against the pallet for good (owner, 28 Dec 2026). Kept until
+  // the spot or what stands around it changes
+  standAt(spot, off) {
+    const c = this.stood;
+    if (c && c.x === spot.x && c.z === spot.z && c.off === off && c.n === colliders.length) return c.at;
+    const free = (x, z) => !colliders.some((q) => Math.hypot(x - clamp(x, q.x0, q.x1), z - clamp(z, q.z0, q.z1)) < 0.31), a = Math.abs(off);
+    let at = null;
+    for (const [i, j] of [[off, 0], [-off, 0], [0, a], [0, -a], [off, a], [-off, a], [off, -a], [-off, -a], [0, 0]]) {
+      let ok = true;
+      for (let k = 1; k <= 4 && ok; k++) ok = free(spot.x + i * k / 4, spot.z + j * k / 4); // and nothing between it and the spot
+      // another one of the same kind that had to look for room as well may have it already
+      if (ok && !(i === off && !j) && workers.some((w) => w !== this && w.kind === this.kind && w.stood?.at && Math.hypot(w.stood.at.x - spot.x - i, w.stood.at.z - spot.z - j) < 0.5)) ok = false;
+      if (ok) { at = new V3(spot.x + i, 0, spot.z + j); break; }
+    }
+    this.stood = { x: spot.x, z: spot.z, off, n: colliders.length, at: at || new V3(spot.x, 0, spot.z) };
+    return this.stood.at;
   }
   // where Pegawai Sapi / Kandang take what they do not bring to the shelf, and the way there
   get extra() { return this.kind === 'cow' ? creamery : this.kind === 'coop' ? bakery : null; }
@@ -4640,7 +4658,10 @@ class Worker {
           const more = this.brings ? -ahead[this.kind] : ahead[this.kind], other = this.brings ? stalls[this.job.type].table : this.extra?.hopper;
           const wait = this.shared && src.count < src.cap / 2 && other.space > 0 && more >= Math.min(this.stack.cap, 40);
           const some = src.count - (this.form >= 3 ? kept(this.job.type, src) : 0);
-          if ((some <= 0 || wait) && this.stack.count > 0) this.setState('deliver');
+          // robots and drones do not leave with a handful: they wait a moment for a decent load
+          this.waited = some > 0 ? this.waited || 0 : (this.waited || 0) + dt;
+          const few = this.form >= 3 && !wait && this.stack.count < Math.min(this.stack.cap / 2, LOAD_MIN) && this.waited < LOAD_WAIT;
+          if ((some <= 0 || wait) && this.stack.count > 0 && !few) { this.waited = 0; this.setState('deliver'); }
           else if (!wait && some > 0 && this.timer <= 0) {
             const n = transfer(src, this.stack, { dur: 0.25, arc: 0.8 }, Math.min(some, batch(this.stack.cap)));
             if (this.shared) ahead[this.kind] = clamp(ahead[this.kind] + (this.idx % 2 ? -n * 0.6 : n), -2 * this.stack.cap, 2 * this.stack.cap);
@@ -4655,7 +4676,7 @@ class Worker {
       const pad = plant?.cfg.at.pad;
       const D = DRONES[this.kind];
       const drop = this.fly ? this.toPlant ? slotOf(D.plant, this.idx, pad) : plant || stall.rack ? slotOf(D.drop, this.idx) : stall.dropSpot([0, -1.55, 1.55][(this.idx >> (this.shared ? 1 : 0)) % 3])
-        : plant ? new V3(pad.x + (plant === mill ? 0 : this.off), 0, pad.z + (plant === mill ? this.off : 0)) : stall.dropSpot(this.off), dest = plant ? plant.hopper : stall.table;
+        : plant ? plant === mill ? new V3(pad.x, 0, pad.z + this.off) : this.standAt(pad, this.off) : stall.dropSpot(this.off), dest = plant ? plant.hopper : stall.table;
       r = this.go(drop, dt, this.fly && this.lane);
       if (this.fly ? r.arrived : this.pos.distanceTo(drop) < 0.35) {
         r.speed = 0;

@@ -1,5 +1,20 @@
 # Catatan untuk sesi berikutnya
 
+## BERIKUTNYA: kandang ayam dan sapi tambahan untuk pabrik (permintaan pemilik, 28 Des 2026, BELUM DIKERJAKAN)
+Pemilik: "di sesi baru saya mau menambahkan kandang ayam dan sapi agar mereka tidak rebutan untuk pabrik olahan". Sekarang satu kandang mengisi dua tujuan: telur ke meja telur dan ADON (dapur kue), susu
+ke meja susu dan OLAH (pabrik keju), dibagi `ahead`, `wantsPlant`, `CHEESE_SHARE`, `CAKE_SHARE`. Pahami dulu lalu tanyakan sebelum mengubah kode:
+- Dipasang di peta sekarang (`main`) atau di peta baru (`peta-baru`)? Letaknya berbeda, jadi ini menentukan tempat kandangnya.
+- Kandang kedua terpisah yang khusus pabrik (terbuka bersama Pabrik Keju dan Dapur Kue)? Upgradenya sendiri atau ikut kandang pertama? Nasib Pengantar Susu dan Pengantar Telur?
+- Sesudahnya wajib `preview/uji_main_penuh.js` (bahan bertambah, jadi harga keju dan kue perlu dihitung ulang), `uji_macet.js`, `uji_rak.js`.
+
+## Robot pegawai tersangkut dan pergi hampir kosong, DIPERBAIKI (28 Des 2026)
+Pemilik: "banyak robot pekerja yang nyangkut pada saat mengambil produk, jadi dia cuman ngambil dikit telur padahal di kandang telurnya masih banyak banget".
+- Tempat berdiri robot ke-3 jatuh di dalam pagar atau peti, jadi ia mendorong terus (sapi ke-3: selamanya). `standAt` mencari tempat kosong di sekitarnya.
+- Robot dan drone menyisakan 8 barang di peti (dulu 20; untuk pesanan truk tetap sampai 30, `kept`) dan menunggu sampai 3 detik untuk muatan 24 (`LOAD_MIN`, `LOAD_WAIT`).
+- Uji baru `preview/uji_macet.js <farm> <level pegawai> [port]`: semua pegawai, bukan hanya yang pertama tiap jenis seperti `uji_rute.js`.
+- Hasil di peta ini: `uji_macet.js` 0% macet di Lv4-9; pemain bot biasa tamat menit 179 dan Rumah Mewah 256, santai 193 dan 277. Harga tidak diubah.
+- Peta baru tugas 26 TIDAK ikut: tetap di cabang `peta-baru`, dengan catatannya sendiri di sana. Pemilik (28 Des): "Untuk peta jangan dulu dimasukan ke main".
+
 ## Peta baru yang tumbuh bertahap, tugas 26: hasil ChatGPT sudah ada, BELUM DIPASANG (28 Des 2026)
 Pemilik menyetujui denah V4 dari ChatGPT untuk Farm Lv9 dan memilih: "Pakai peta tumbuh bertahap, dan setuju truknya dipindah". Pasar di tempat akhirnya sejak Lv1, sawah dan kandang mulai dekat lalu
 mundur ke selatan, truk di antara kasir dan rumah. **Kode game belum diubah.**
@@ -319,7 +334,7 @@ Pemilik: penempatan portal aneh dan "malah mempersulit untuk membawa item oleh p
 Gambar: `preview/45_drone_emas.jpg`. Bagian di bawah yang menyebut portal sudah tidak berlaku.
 - **Drone Emas** (Lv16–18): model drone yang sama, emas, 1,25× lebih besar, baling-baling tetap berwarna pegawai, bintang berkelip. Harga jual barang yang diantarnya
   +50 / 60 / 75% (`WORKER_LEVELS[i][2]`, `workerBonus`, `BROUGHT_BY`). Pegawai Sawah juga menaikkan harga beras (padi masuk penggilingan); Pegawai Truk menaikkan hadiah truk.
-- Robot dan drone menyisakan sampai 20 barang (paling banyak 35% isi) di peti dan palet untuk pemain (`kept`). Drone menunggu di luar petak ambil, bukan di atasnya.
+- Robot dan drone menyisakan sampai 8 barang (dulu 20; paling banyak 35% isi) di peti dan palet untuk pemain (`kept`). Drone menunggu di luar petak ambil, bukan di atasnya.
 - Simulasi: Drone Emas pertama ±menit 142 (Sawah), terakhir ±231 (Kue); jeda terpanjang 3 jam pertama 4,7 menit, jam ke-3 sampai ke-5 ±6 menit (dulu 8).
 - Model portal tetap ada di repo (`worker_portal`), tidak dipakai dan sudah dihapus dari versi online.
 - (SUDAH DIPASANG, lihat atas) UFO Panen, Lv19 setelah pemilik mengirim `Panen_Jaya_20.zip` (prompt `prompt_chatgpt/20_ufo_panen.md`). Rencana: harga jual 2×; barang terangkat lewat
