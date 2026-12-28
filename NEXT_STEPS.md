@@ -3,6 +3,9 @@
 ## Peta baru yang tumbuh bertahap, tugas 26: hasil ChatGPT sudah ada, BELUM DIPASANG (28 Des 2026)
 Pemilik menyetujui denah V4 dari ChatGPT untuk Farm Lv9 dan memilih: "Pakai peta tumbuh bertahap, dan setuju truknya dipindah". Pasar di tempat akhirnya sejak Lv1, sawah dan kandang mulai dekat lalu
 mundur ke selatan, truk di antara kasir dan rumah. **Kode game belum diubah.**
+- **Pasang di cabang terpisah `peta-baru` (dibuat dari `main`). JANGAN digabung ke `main` sebelum pemilik mencobanya dan bilang boleh.** Pemilik: "pemasangannya di bedakan jangan di gabung main dulu jadi di
+  tes dulu saya main". Jangan menimpa versi claude.ai yang lama (`4451e95d-...`); terbitkan versi uji sebagai artifact baru, "Panen Jaya - Uji Peta Baru", tanpa `sw.js` dan `js/pwa.js`. Simpanannya terpisah dari game
+  utama, jadi sediakan cara mencoba beberapa level tanpa mulai dari nol, misalnya tombol pilih Farm Lv1/3/5/7/9 yang hanya ada di versi uji.
 - Permintaannya `prompt_chatgpt/26_peta_tumbuh.md`, lampirannya `prompt_chatgpt/26_peta/`, ZIP-nya `python3 prompt_chatgpt/buat_paket.py 26 <keluaran.zip>`. Ukuran benda diambil dari game dengan
   `preview/denah_usulan/zona_26.js`, lalu `ukuran_26.py`.
 - **Hasilnya `prompt_chatgpt/26_peta_hasil/`**: `Panen_Jaya_26_Denah.json`, denah Lv1-9 dan suasana Lv1, 5, 9 (gambar diperkecil). Lolos `periksa_denah_26.py` dari repo ini. Sawah pindah di Lv5, sapi di Lv6,
