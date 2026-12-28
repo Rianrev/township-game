@@ -4,7 +4,7 @@
 Pemilik memilih: "Pakai peta tumbuh bertahap, dan setuju truknya dipindah". Pasar di tempat akhirnya sejak Lv1, sawah dan kandang mulai dekat lalu mundur ke selatan (sawah Lv5, sapi Lv6, ayam Lv7),
 truk di antara kasir dan rumah.
 - **JANGAN digabung ke `main` sebelum pemilik mencobanya dan bilang boleh.** `main`, Netlify dan versi claude.ai lama (`4451e95d-...`) tidak disentuh.
-- **Versi uji**: artifact "Panen Jaya - Uji Peta Baru", https://claude.ai/artifact/Udx6sTcHMGTM7Zm8NboV7j (slug `dfcf7a13-cef2-4c65-88a2-19c182deeca6`, versi `1798441157-2851`, 231 file). Simpanannya sendiri
+- **Versi uji**: artifact "Panen Jaya - Uji Peta Baru", https://claude.ai/artifact/Udx6sTcHMGTM7Zm8NboV7j (slug `dfcf7a13-cef2-4c65-88a2-19c182deeca6`, versi `1798442723-0678`, 231 file). Simpanannya sendiri
   (`panen-jaya-uji-peta`), tombol "🧪 Pilih level" untuk Lv1-9, Festival dan Rumah Mewah.
   - Buat ulang: `python3 preview/buat_versi_uji.py <folder di luar repo> [hasil uji_main_penuh.json]`, lalu `publish_files` mode patch untuk file yang berubah saja (biasanya `js/main.js`, `js/festival.js`,
     `assets/models/tugas21/Panen_Jaya_26_Peta.json`). Isi tiap level dari `preview/uji_simpanan_level.json`. Peta 21-23 di folder itu tidak perlu diunggah.
@@ -29,6 +29,7 @@ truk di antara kasir dan rumah.
   di kandang telurnya masih banyak".
   - Robot: SUDAH diperbaiki. Tempat berdiri robot ke-2 dan seterusnya jatuh di dalam palet, peti atau hiasan (giling, sapi, sawah, truk), jadi mendorong selamanya; `standAt` sekarang mencari tempat kosong. Peti
     disisakan 8 (dulu 20, `kept`), dan robot menunggu sampai 3 detik untuk muatan 24 (`LOAD_MIN`, `LOAD_WAIT`). Uji baru `preview/uji_macet.js`; `uji_rute.js` hanya melihat pegawai pertama tiap jenis.
+    Ekonomi sesudahnya: biasa tamat 187, Rumah Mewah 271; santai 198 dan 296.
   - Jalan: BELUM diubah, menunggu pilihan pemilik. Jarak lama → baru: Papan Upgrade ke sawah 2 → 17 m dan ke telur 10 → 19 m (Lv7), telur ke meja 3 → 12 m (Lv7), telur ke truk 15 → 27 m (Lv7).
     Yang lebih dekat dari dulu: kue ke toko 22 → 6 m, keju ke toko 27 → 18 m, telur ke ADON 18 → 5 m.
     Tersempit di jalan Papan Upgrade ke telur: 0,7 m (di sekitar x -2, z 10, Lv7-9).
