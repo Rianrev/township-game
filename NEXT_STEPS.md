@@ -1,5 +1,13 @@
 # Catatan untuk sesi berikutnya
 
+## Keadaan 28 Des 2026 sore: baca ini dulu
+- Pemilik: "Untuk peta jangan dulu dimasukan ke main". Cabang ini tetap terpisah. Perbaikan robotnya saja sudah ada di `main` (`7171063`) dan di versi online claude.ai (`4451e95d-...`, versi `1798472343-439a`).
+  Saat nanti digabung, `beside`, `standAt` dan antaran ke pabrik di `js/main.js` akan bentrok: pakai versi cabang ini.
+- Pemilik juga bilang: di Farm Lv1 "jarak dari stall ke kasir itu jauh banget" (9,3 m di peta lama, 11,2 m di sini, geser ke samping 1,9 → 7,2 m).
+- Usul merapatkan peta, BELUM disetujui pemilik: (1) stall padi Lv1-4 di depan kasir 1, sekitar 6 m dan lurus; (2) meja telur dan susu lebih dekat ke kasir, sejauh antrean muat; (3) sawah dan kandang ayam tidak
+  mundur sejauh sekarang; (4) Papan Upgrade di tengah, antara pasar dan sawah; (5) jalan utama minimal 3 m, kurangi pagar tanaman, lampu dan pot.
+- Permintaan berikutnya (kandang ayam dan sapi tambahan untuk pabrik) dicatat di `NEXT_STEPS.md` cabang `main`.
+
 ## Peta baru yang tumbuh bertahap, tugas 26: TERPASANG di cabang `peta-baru`, menunggu dicoba pemilik (28 Des 2026)
 Pemilik memilih: "Pakai peta tumbuh bertahap, dan setuju truknya dipindah". Pasar di tempat akhirnya sejak Lv1, sawah dan kandang mulai dekat lalu mundur ke selatan (sawah Lv5, sapi Lv6, ayam Lv7),
 truk di antara kasir dan rumah.
