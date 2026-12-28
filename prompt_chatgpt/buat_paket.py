@@ -1,8 +1,8 @@
-"""Satu ZIP untuk ChatGPT: prompt (BACA_DULU.md) dan semua lampiran. Pakai: python3 prompt_chatgpt/buat_paket.py <22 | 23 | 24 | 25> <keluaran.zip>
+"""Satu ZIP untuk ChatGPT: prompt (BACA_DULU.md) dan semua lampiran. Pakai: python3 prompt_chatgpt/buat_paket.py <22 | 23 | 24 | 25 | 26> <keluaran.zip>
 Untuk tugas baru, tambahkan ke TUGAS, dan ke MODEL kalau tugasnya membuat model (lampirannya lain daripada tugas hiasan)."""
 import glob, os, sys, zipfile
 R = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
-TUGAS = {'22': ('22_hiasan_lv1-7.md', '22_hiasan'), '23': ('23_hiasan_papan.md', '23_hiasan_papan'), '24': ('24_panggung_festival.md', '24_panggung'), '25': ('25_rumah_petani.md', '25_rumah')} # prompt, folder lampiran
+TUGAS = {'22': ('22_hiasan_lv1-7.md', '22_hiasan'), '23': ('23_hiasan_papan.md', '23_hiasan_papan'), '24': ('24_panggung_festival.md', '24_panggung'), '25': ('25_rumah_petani.md', '25_rumah'), '26': ('26_peta_tumbuh.md', '26_peta')} # prompt, folder lampiran
 NO = sys.argv[1]; PROMPT = 'prompt_chatgpt/' + TUGAS[NO][0]
 LAMPIRAN = {'': [f'prompt_chatgpt/{TUGAS[NO][1]}/*', 'assets/models/tugas21/Palet_21.png', 'assets/models/tugas21/Panen_Jaya_21_Peta.json'], 'GLB/': ['assets/models/tugas21/GLB/*.glb']}
 NAMA_LAIN = {'preview/51_hiasan_semua_level.jpg': 'hiasan_sekarang.jpg'}
@@ -43,6 +43,9 @@ Kamera: perspektif dari selatan, condong 53°, jarak ±24 m, FOV 36°.
 ---
 
 '''
+if NO == '26': # tugas tata letak: hanya folder lampirannya
+    LAMPIRAN, NAMA_LAIN = {'': ['prompt_chatgpt/26_peta/*']}, {}
+    PENGANTAR = PENGANTAR.replace('buka gambar dan `zona_26.json`', 'buka gambar dan `ukuran_26.json`').replace('penata taman dan level designer-nya', 'level designer-nya')
 with zipfile.ZipFile(sys.argv[2], 'w', zipfile.ZIP_DEFLATED) as z:
     z.writestr('BACA_DULU.md', PENGANTAR + open(f'{R}/{PROMPT}', encoding='utf8').read())
     for d, pola in LAMPIRAN.items():

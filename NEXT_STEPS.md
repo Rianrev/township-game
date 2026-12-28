@@ -1,11 +1,14 @@
 # Catatan untuk sesi berikutnya
 
-
-
-
-
-
-
+## Peta baru yang tumbuh bertahap: menunggu ChatGPT, tugas 26 (28 Des 2026)
+Pemilik menyetujui denah V4 dari ChatGPT untuk Farm Lv9 dan memilih: "Pakai peta tumbuh bertahap, dan setuju truknya dipindah". Pasar di tempat akhirnya sejak Lv1, sawah dan kandang mulai dekat lalu
+mundur ke selatan, truk di antara kasir dan rumah. **Kode game belum diubah.**
+- Permintaannya `prompt_chatgpt/26_peta_tumbuh.md`, lampirannya `prompt_chatgpt/26_peta/`, ZIP-nya `python3 prompt_chatgpt/buat_paket.py 26 <keluaran.zip>`. Ukuran benda diambil dari game dengan
+  `preview/denah_usulan/zona_26.js`, lalu `ukuran_26.py`.
+- `draf_26.json` adalah draf saya yang lolos pemeriksa (sawah pindah di Lv5, sapi di Lv6, ayam di Lv7). Kalau hasil ChatGPT tidak cocok, draf ini bisa jadi dasar.
+- Saat hasilnya datang: jalankan `periksa_denah_26.py`, lalu pasang di `js/main.js`: `FARM_LEVELS`, `GATES`, `LANES`, `SHOP`, `MILL`, `CREAMERY`, `BAKERY`, `DOCK`, `COOP`, `PASTURE`, `PLACES`, `FIELD` (sawah belum
+  bisa pindah), rute pegawai, jalur drone, jalan tanah, hiasan (peta tugas 23 tidak cocok lagi), stan festival, dan simpanan lama (posisi pemain).
+- Sesudah itu uji antrean 50 pembeli dan hitung ulang ekonominya dengan `preview/uji_main_penuh.js`, karena banyak antaran jadi lebih pendek. Target tetap: tamat sekitar 3 jam, Rumah Mewah 4,5-5 jam.
 
 ## Tambah ternak = lebih banyak telur/susu, pakan = harga (28 Des 2026)
 Pemilik: "kalau secara logika nambah ayam sapi harusnya naik juga produksinya dan pakan mungkin hanya harga produknya". Dulu keduanya mempercepat sampai batas 8 telur / 6 susu per detik (12 / 9
