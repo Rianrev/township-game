@@ -7,8 +7,10 @@ sekarang (`main`), bukan di peta baru. Lalu: "coba buat promptnya untuk chatgpt 
   Datanya dari game: `preview/denah_usulan/zona_27.js` lalu `data_27.py`. Hasilnya diperiksa dengan `periksa_denah_27.py`; `draf_27.json` lolos (sapi pindah di Lv8 dan Lv9, ayam tidak pindah).
 - Ukuran dan level farm tiap tingkat kandang baru: `tingkat_27.json`. Bangunannya model yang sama tanpa diperbesar di Lv8-9. Sapi tingkat 4 butuh Farm Lv8 dan tingkat 5 Lv9 (kandang lama Lv7 dan Lv8), karena di Lv7 tidak muat.
   Sapi dengan pintu timur perlu model yang dicerminkan (`home.scale`).
+- **Diputuskan pemilik (29 Des)**: "Kandang baru mengikuti level pakan kandang lama namun punya upgrade sendiri". Diartikan: Pakan Ayam dan Pakan Sapi tetap satu dan berlaku untuk kedua kandang;
+  Tambah Ayam/Sapi dan Upgrade Kandang milik kandang baru terpisah, mulai dari tingkat 1.
 - **Usul saya, BELUM DIJAWAB pemilik** (tanyakan sebelum mengubah kode): (1) kandang lama mengisi meja jual dulu, hanya sisanya saat meja penuh yang ke pabrik, supaya keju dan kue tidak turun saat kandang baru
-  masih kecil; (2) Pengantar Susu dan Pengantar Telur menjadi pegawai kandang baru, yang sudah dibeli tetap; (3) kandang baru tidak punya Pakan sendiri, harga keju dan kue tetap mengikuti Pakan yang ada.
+  masih kecil; (2) Pengantar Susu dan Pengantar Telur menjadi pegawai kandang baru, yang sudah dibeli tetap.
 - Sesudah dipasang wajib `preview/uji_main_penuh.js` (bahan bertambah, jadi harga keju dan kue perlu dihitung ulang), `uji_macet.js`, `uji_rak.js`, `uji_rute.js`.
 
 ## Robot pegawai tersangkut dan pergi hampir kosong, DIPERBAIKI (28 Des 2026)
