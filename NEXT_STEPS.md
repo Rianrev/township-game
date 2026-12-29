@@ -1,6 +1,6 @@
 # Catatan untuk sesi berikutnya
 
-## Kandang ayam dan sapi khusus pabrik TERPASANG (29 Des 2026), digabung ke `main` atas izin pemilik; versi claude.ai `1798514219-3d1a`
+## Kandang ayam dan sapi khusus pabrik TERPASANG (29 Des 2026), digabung ke `main` atas izin pemilik; versi claude.ai sekarang `1798518203-f6b1`
 Pemilik: "tambahkan kandang ayam dan sapi khusus pabrik olahan, letakan pada tempat yang masih kosong dekat pabrik, dan upgrade dari level 1 jangan mengikuti level kandang yang sudah ada".
 Awalnya letak Pilihan B dari ChatGPT (tugas 27, `prompt_chatgpt/27_kandang_hasil/`), lalu diubah. Gambar: `preview/66_kandang_pabrik.jpg`, denah dari game: `preview/67_denah_kandang_pabrik.jpg`.
 - **Kandang lama dikecilkan dan tata letaknya diubah (29 Des, setelah melihat denah)**. Pemilik: "kalau mau kecilkan saja ukuran kandang lama", "kecilkan di Farm Lv6 sampai Lv9, lalu ubah tata letak kandangnya agar
@@ -42,7 +42,7 @@ Pemilik: "banyak robot pekerja yang nyangkut pada saat mengambil produk, jadi di
   (`wait` di `Worker.update`) memotong muatan di tengah jalan: Lv7, 15 dari 45 perjalanan membawa 4 dari 48 telur dan meninggalkan 69. Sekarang giliran hanya berlaku saat stok kurang dari satu muatan dan sebelum mulai mengisi.
   Uji `preview/uji_muatan.js <farm> <level pegawai> [port] [1 = tanpa kandang pabrik]`: BURUK harus 0. Memaksa menunggu sampai penuh saat stok kosong dicoba dan TIDAK dipakai: barang per menit hampir sama.
 - **29 Des 2026, pemilik**: "setiap upgrade pegawai ditambahkan juga kecepatan ambil barang ... agar tidak terlalu lama diam". `loadTime`: muatan penuh 3 detik di Lv1, 1,9 di Lv10, 0,84 di Lv19 (dulu 3 di semua level),
-  menaruh ikut lebih cepat, juga Pegawai Truk. Tertulis "ambil X dtk" di Papan Upgrade. Lama bermain dengan semua perubahan 29 Des ini (Rumah Mewah, menit): mahir 257, biasa 258, santai 285. Belum di `main` dan belum online.
+  menaruh ikut lebih cepat, juga Pegawai Truk. Tertulis "ambil X dtk" di Papan Upgrade. Lama bermain dengan semua perubahan 29 Des ini (Rumah Mewah, menit): mahir 257, biasa 258, santai 285. Sudah di `main` dan di claude.ai.
 - **Mutu Beras / Keju / Kue (29 Des 2026, pilihan pemilik)**: nama baru Kecepatan Giling / Olah / Panggang (`mill_spd`, `creamery_spd`, `bakery_spd` di simpanan tetap), hanya menaikkan harga dan tertulis "harga beras +X%".
   Kecepatan mesin sekarang dari tingkat bangunan (`phys` di `MILL_TIERS` dan seterusnya: 7, 8, 9, 10, 12 per detik, tertulis di Papan Upgrade).
 - **Selalu 2 bahan jadi 1 produk** (pemilik: "terlalu mahal untuk bahan dasarnya ... mau sebanyak apapun dimasukan pasti langsung habis"). Dulu sampai 6 di bangunan terbesar (`q` 3, sekarang selalu 1). Nilai per bahan tetap,
