@@ -9,8 +9,9 @@ sekarang (`main`), bukan di peta baru. Lalu: "coba buat promptnya untuk chatgpt 
   Sapi dengan pintu timur perlu model yang dicerminkan (`home.scale`).
 - **Diputuskan pemilik (29 Des)**: "Kandang baru mengikuti level pakan kandang lama namun punya upgrade sendiri". Diartikan: Pakan Ayam dan Pakan Sapi tetap satu dan berlaku untuk kedua kandang;
   Tambah Ayam/Sapi dan Upgrade Kandang milik kandang baru terpisah, mulai dari tingkat 1.
-- **Usul saya, BELUM DIJAWAB pemilik** (tanyakan sebelum mengubah kode): (1) kandang lama mengisi meja jual dulu, hanya sisanya saat meja penuh yang ke pabrik, supaya keju dan kue tidak turun saat kandang baru
-  masih kecil; (2) Pengantar Susu dan Pengantar Telur menjadi pegawai kandang baru, yang sudah dibeli tetap.
+- **Disetujui pemilik (29 Des, "Iya benar, setuju dengan kedua saran itu")**: (1) setelah kandang baru dibeli, kandang lama mengisi meja jual dulu, hanya sisanya saat meja penuh yang ke pabrik; (2) Pengantar
+  Susu dan Pengantar Telur menjadi pegawai kandang baru, yang sudah dibeli dan levelnya tetap. Sebelum kandang baru dibeli, pembagiannya seperti sekarang.
+- **Aturannya sudah lengkap, tinggal letaknya**: tunggu hasil tugas 27 dari ChatGPT dan pilihan pemilik (A atau B), lalu pasang.
 - Sesudah dipasang wajib `preview/uji_main_penuh.js` (bahan bertambah, jadi harga keju dan kue perlu dihitung ulang), `uji_macet.js`, `uji_rak.js`, `uji_rute.js`.
 
 ## Robot pegawai tersangkut dan pergi hampir kosong, DIPERBAIKI (28 Des 2026)
