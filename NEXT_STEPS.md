@@ -42,14 +42,14 @@ Pemilik: "banyak robot pekerja yang nyangkut pada saat mengambil produk, jadi di
   (`wait` di `Worker.update`) memotong muatan di tengah jalan: Lv7, 15 dari 45 perjalanan membawa 4 dari 48 telur dan meninggalkan 69. Sekarang giliran hanya berlaku saat stok kurang dari satu muatan dan sebelum mulai mengisi.
   Uji `preview/uji_muatan.js <farm> <level pegawai> [port] [1 = tanpa kandang pabrik]`: BURUK harus 0. Memaksa menunggu sampai penuh saat stok kosong dicoba dan TIDAK dipakai: barang per menit hampir sama.
 - **29 Des 2026, pemilik**: "setiap upgrade pegawai ditambahkan juga kecepatan ambil barang ... agar tidak terlalu lama diam". `loadTime`: muatan penuh 3 detik di Lv1, 1,9 di Lv10, 0,84 di Lv19 (dulu 3 di semua level),
-  menaruh ikut lebih cepat, juga Pegawai Truk. Tertulis "ambil X dtk" di Papan Upgrade. Lama bermain dengan semua perubahan 29 Des ini (Rumah Mewah, menit): mahir 257, biasa 258, santai 285. Sudah di `main` dan di claude.ai.
+  menaruh ikut lebih cepat, juga Pegawai Truk. Tertulis "ambil X dtk" di Papan Upgrade. Lama bermain dengan semua perubahan 29 Des ini (Rumah Mewah, menit): mahir 248, biasa 257, santai 269 (diuji ulang setelah beras, keju, dan kue diseimbangkan)..
 - **Mutu Beras / Keju / Kue (29 Des 2026, pilihan pemilik)**: nama baru Kecepatan Giling / Olah / Panggang (`mill_spd`, `creamery_spd`, `bakery_spd` di simpanan tetap), hanya menaikkan harga dan tertulis "harga beras +X%".
   Kecepatan mesin dari tingkat bangunan (`phys`; keju dan kue 7-12 per detik, beras 5-6), tertulis per menit di Papan Upgrade.
 - **Bahan per produk** (pemilik: "terlalu mahal untuk bahan dasarnya", lalu setelah 2 bahan jadi 1 produk: "produksi beras banyak banget namun keju dan kue malah sedikit"): 2 padi jadi 1 karung, 1 susu jadi 1 keju,
   1 telur jadi 1 kue. Nilai: beras 10, keju 15, kue 11. Beras dibatasi mesinnya, keju dan kue dibatasi susu dan telur. Diukur dengan level pemilik (Farm Lv8, 43 sapi dan 39 ayam pabrik; level beras ditebak), per menit:
   beras 603 → 357, keju 195 → 387, kue 211 → 372.
 - **Padi yang tidak muat digiling masuk ke harga beras** (`overfull`), seperti `PHYS_OUT` pada ternak. Tanpa itu Pupuk dan Perluas Sawah tidak menambah uang begitu mesinnya selalu penuh, padahal Papan Upgrade menulis "naik +X".
-- Barang festival dan rumah ikut disesuaikan (`js/festival.js`, `js/house.js`).
+- Barang festival dan rumah naik lagi: telur dan susu 1,25 kali, keju dan kue sekitar 2 kali, beras hampir tetap (`js/festival.js`, `js/house.js`). Yang mengatur lamanya sekarang barang, bukan uang.
 
 ## Pindah ke Vercel (29 Des 2026)
 
