@@ -1,6 +1,6 @@
 // Panen Jaya offline (27 Dec 2026). The game is answered from the phone's cache, whole versions at a time: a new version is downloaded next to the running one (only the
 // files whose content changed) and takes over when the player taps "Perbarui" (js/pwa.js) or has closed the game. `pwa/buat_sw.js` writes the file list on every
-// Netlify deploy (netlify.toml); without a list (the repo as it is) this worker does nothing and everything comes from the network.
+// Netlify or Vercel deploy (netlify.toml, vercel.json); without a list (the repo as it is) this worker does nothing and everything comes from the network.
 const FILES = null; // { path: hash of its content }
 const CACHE = 'panen-jaya', ROOT = new URL('./', self.location).href;
 const keyOf = (path) => `${ROOT}${path}?isi=${FILES[path]}`;

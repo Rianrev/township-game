@@ -12,13 +12,13 @@ import { createFestBuild } from './festbuild.js';
 
 export const GIFT = 1.1;
 export const FEST_FARM = 9;
-// tested in the game with preview/uji_harga.js (owner, 27 Dec 2026: more goods, a third of the money of before; 29 Dec: 35% more of the barns' goods, the factories have their own barns now, and 1.4 × the beras, 2 × the keju and kue, as many more come out of 2 raw goods each)
+// tested in the game with preview/uji_harga.js (owner, 27 Dec 2026: more goods, a third of the money of before; 29 Dec: the goods set the pace now, not the money: about 1.7 × the eggs and milk, 1.3 × the beras, 4 × the keju and kue, for the factories have their own barns and 1 milk / egg makes one)
 export const FEST_STAGES = [
-  { name: 'Panggung kayu', price: 1.5e8, goods: { beras: 630, egg: 810, milk: 610, keju: 240, kue: 320 } },
-  { name: 'Atap dan tirai', price: 3e8, goods: { beras: 1260, egg: 1620, milk: 1220, keju: 480, kue: 640 } },
-  { name: 'Lampu dan umbul-umbul', price: 6e8, goods: { beras: 1820, egg: 2430, milk: 1760, keju: 700, kue: 940 } },
-  { name: 'Stan makanan dan gong', price: 1.2e9, goods: { beras: 2380, egg: 3240, milk: 2300, keju: 920, kue: 1260 } },
-  { name: 'Tumpeng raksasa', price: 2.4e9, goods: { beras: 2940, egg: 4050, milk: 2840, keju: 1140, kue: 1560 } },
+  { name: 'Panggung kayu', price: 1.5e8, goods: { beras: 610, egg: 1010, milk: 760, keju: 530, kue: 660 } },
+  { name: 'Atap dan tirai', price: 3e8, goods: { beras: 1220, egg: 2020, milk: 1520, keju: 1070, kue: 1330 } },
+  { name: 'Lampu dan umbul-umbul', price: 6e8, goods: { beras: 1770, egg: 3040, milk: 2200, keju: 1550, kue: 1950 } },
+  { name: 'Stan makanan dan gong', price: 1.2e9, goods: { beras: 2310, egg: 4050, milk: 2880, keju: 2030, kue: 2630 } },
+  { name: 'Tumpeng raksasa', price: 2.4e9, goods: { beras: 2860, egg: 5060, milk: 3550, keju: 2520, kue: 3250 } },
 ];
 const DIR = 'assets/models/tugas24/', S = 0.85, V3 = THREE.Vector3;
 const AT = { x: 30.2, z: -6.0 }, FLOOR = 0.8 * S; // the middle of the stage's front edge; its floor

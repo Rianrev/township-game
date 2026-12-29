@@ -1,0 +1,9 @@
+# What the game never asks for on the web: notes, tests, prompts, Blender files
+/preview
+/prompt_chatgpt
+/NEXT_STEPS.md
+/README.md
+/CLAUDE.md
+/netlify.toml
+*.blend
+*.py

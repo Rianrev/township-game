@@ -44,10 +44,21 @@ Pemilik: "banyak robot pekerja yang nyangkut pada saat mengambil produk, jadi di
 - **29 Des 2026, pemilik**: "setiap upgrade pegawai ditambahkan juga kecepatan ambil barang ... agar tidak terlalu lama diam". `loadTime`: muatan penuh 3 detik di Lv1, 1,9 di Lv10, 0,84 di Lv19 (dulu 3 di semua level),
   menaruh ikut lebih cepat, juga Pegawai Truk. Tertulis "ambil X dtk" di Papan Upgrade. Lama bermain dengan semua perubahan 29 Des ini (Rumah Mewah, menit): mahir 257, biasa 258, santai 285. Sudah di `main` dan di claude.ai.
 - **Mutu Beras / Keju / Kue (29 Des 2026, pilihan pemilik)**: nama baru Kecepatan Giling / Olah / Panggang (`mill_spd`, `creamery_spd`, `bakery_spd` di simpanan tetap), hanya menaikkan harga dan tertulis "harga beras +X%".
-  Kecepatan mesin sekarang dari tingkat bangunan (`phys` di `MILL_TIERS` dan seterusnya: 7, 8, 9, 10, 12 per detik, tertulis di Papan Upgrade).
-- **Selalu 2 bahan jadi 1 produk** (pemilik: "terlalu mahal untuk bahan dasarnya ... mau sebanyak apapun dimasukan pasti langsung habis"). Dulu sampai 6 di bangunan terbesar (`q` 3, sekarang selalu 1). Nilai per bahan tetap,
-  jadi satu produk lebih murah tetapi lebih banyak. Diukur pada Farm Lv9 (4 menit): keju 86 → 172, kue 103 → 227, beras 350 → 486 per menit, uang 187 → 194 rb per detik. 1 bahan jadi 1 produk dicoba dan ditolak: pembeli
-  tidak sanggup membeli semuanya, uang turun sekitar 20%. Palet jadi 60-200. Barang festival dan rumah: beras 1,4 kali, keju dan kue 2 kali.
+  Kecepatan mesin dari tingkat bangunan (`phys`; keju dan kue 7-12 per detik, beras 5-6), tertulis per menit di Papan Upgrade.
+- **Bahan per produk** (pemilik: "terlalu mahal untuk bahan dasarnya", lalu setelah 2 bahan jadi 1 produk: "produksi beras banyak banget namun keju dan kue malah sedikit"): 2 padi jadi 1 karung, 1 susu jadi 1 keju,
+  1 telur jadi 1 kue. Nilai: beras 10, keju 15, kue 11. Beras dibatasi mesinnya, keju dan kue dibatasi susu dan telur. Diukur dengan level pemilik (Farm Lv8, 43 sapi dan 39 ayam pabrik; level beras ditebak), per menit:
+  beras 603 → 357, keju 195 → 387, kue 211 → 372.
+- **Padi yang tidak muat digiling masuk ke harga beras** (`overfull`), seperti `PHYS_OUT` pada ternak. Tanpa itu Pupuk dan Perluas Sawah tidak menambah uang begitu mesinnya selalu penuh, padahal Papan Upgrade menulis "naik +X".
+- Barang festival dan rumah ikut disesuaikan (`js/festival.js`, `js/house.js`).
+
+## Pindah ke Vercel (29 Des 2026)
+
+- Pemilik memilih Vercel karena lencana Netlify terkunci dan jatah terbitnya sedikit. `vercel.json` menjalankan `node pwa/buat_sw.js` (sama seperti `netlify.toml`), dan `.vercelignore` menahan `preview/`, `prompt_chatgpt/`, berkas Blender,
+  dan catatan. Pemilik sendiri yang menyambungkan repo di vercel.com. Belum pernah diuji di Vercel sungguhan. Netlify tetap jalan sampai pemilik bilang pindah.
+- **Salin / Tempel Progres** di Menu (`js/progres.js`, uji: `preview/uji_progres.js`), karena simpanan terikat pada alamat situs. Kode berisi simpanan dan angka pemeriksa; kode yang terpotong ditolak, dan game bertanya dulu sebelum mengganti.
+
+## Pegawai dan bot: uji
+
 - Uji baru `preview/uji_macet.js <farm> <level pegawai> [port]`: semua pegawai, bukan hanya yang pertama tiap jenis seperti `uji_rute.js`.
 - Hasil di peta ini: `uji_macet.js` 0% macet di Lv4-9; pemain bot biasa tamat menit 179 dan Rumah Mewah 256, santai 193 dan 277. Harga tidak diubah.
 - Peta baru tugas 26 TIDAK ikut: tetap di cabang `peta-baru`, dengan catatannya sendiri di sana. Pemilik (28 Des): "Untuk peta jangan dulu dimasukan ke main".

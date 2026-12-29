@@ -7,11 +7,11 @@ import * as THREE from 'three';
 
 // prices tested with preview/sim_festival.js and in the game with preview/uji_rumah.js harga (owner: "jangan terlalu mahal"); 29 Dec 2026: 80% more of the barns' goods, the factories have their own barns now
 export const HOUSE_LEVELS = [
-  { name: 'Rumah Kecil', price: 4e9, gift: 1.15, goods: { beras: 1120, egg: 2160, milk: 1440, keju: 580, kue: 860 }, yard: 'Kebun sayur dan jemuran' },
-  { name: 'Rumah Kayu', price: 8e9, gift: 1.2, goods: { beras: 1400, egg: 2700, milk: 1800, keju: 720, kue: 1080 }, yard: 'Teras, pagar, pompa air' },
-  { name: 'Rumah Keluarga', price: 1.6e10, gift: 1.25, goods: { beras: 1820, egg: 3420, milk: 2340, keju: 940, kue: 1360 }, yard: 'Ayunan dan meja kebun' },
-  { name: 'Rumah Besar', price: 3e10, gift: 1.3, goods: { beras: 2240, egg: 4140, milk: 2880, keju: 1160, kue: 1660 }, yard: 'Kolam ikan dan mobil bak' },
-  { name: 'Rumah Mewah', price: 6e10, gift: 1.5, goods: { beras: 2660, egg: 4860, milk: 3420, keju: 1360, kue: 1940 }, yard: 'Kolam renang, air mancur' },
+  { name: 'Rumah Kecil', price: 4e9, gift: 1.15, goods: { beras: 1090, egg: 2700, milk: 1800, keju: 1290, kue: 1790 }, yard: 'Kebun sayur dan jemuran' },
+  { name: 'Rumah Kayu', price: 8e9, gift: 1.2, goods: { beras: 1360, egg: 3380, milk: 2250, keju: 1590, kue: 2250 }, yard: 'Teras, pagar, pompa air' },
+  { name: 'Rumah Keluarga', price: 1.6e10, gift: 1.25, goods: { beras: 1770, egg: 4280, milk: 2920, keju: 2080, kue: 2830 }, yard: 'Ayunan dan meja kebun' },
+  { name: 'Rumah Besar', price: 3e10, gift: 1.3, goods: { beras: 2180, egg: 5180, milk: 3600, keju: 2560, kue: 3460 }, yard: 'Kolam ikan dan mobil bak' },
+  { name: 'Rumah Mewah', price: 6e10, gift: 1.5, goods: { beras: 2600, egg: 6080, milk: 4280, keju: 3000, kue: 4030 }, yard: 'Kolam renang, air mancur' },
 ];
 export const houseMult = (state) => HOUSE_LEVELS.slice(0, state.house?.lv || 0).reduce((n, l) => n * l.gift, 1);
 const DIR = 'assets/models/tugas25/', S = 0.85, V3 = THREE.Vector3;

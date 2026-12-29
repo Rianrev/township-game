@@ -331,6 +331,14 @@ html, body {
 #gfxAll { margin: 8px 12px 12px; min-height: 44px; border: 0; border-radius: 13px; background: #ecdfc3; color: #4a2f1c; font: 700 15px "Poppins", "Trebuchet MS", sans-serif; cursor: pointer; }
 #fps { display: none; position: fixed; left: calc(env(safe-area-inset-left) + 10px); bottom: calc(env(safe-area-inset-bottom) + 10px); z-index: 10; pointer-events: none; padding: 2px 9px; border-radius: 9px; background: rgba(0,0,0,.6); color: #fff; font: 700 13px "Poppins", "Trebuchet MS", sans-serif; }
 #fps.show { display: block; }
+/* js/progres.js: Salin / Tempel Progres */
+.big.plain { background: #ece6d8; color: #4a4a4a; box-shadow: 0 4px 0 #cfc5ae; }
+.two { display: flex; gap: 10px; }
+.two .big { margin: 0 0 10px; padding: 10px 6px; font-size: 15px; min-height: 44px; }
+#progres { position: fixed; inset: 0; z-index: 10; background: rgba(0,0,0,.45); display: flex; align-items: center; justify-content: center; }
+#progres.hidden { display: none; }
+#progres textarea { width: 100%; box-sizing: border-box; resize: none; padding: 10px; border: 2px solid #d8c9a6; border-radius: 12px; background: #fff; color: #4a2f1c; font: 16px monospace; word-break: break-all; user-select: text; -webkit-user-select: text; touch-action: auto; }
+#progres p { margin: 6px 0; }
 /* js/pwa.js: install button in the menu, bar for a new version */
 .big.install { background: #f0a030; box-shadow: 0 4px 0 #b56f12; }
 .big.install[hidden] { display: none; }

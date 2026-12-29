@@ -1,4 +1,4 @@
-// Writes the list of the game's files, each with a hash of its content, into sw.js. Netlify runs it on every deploy (netlify.toml), so nobody has to remember it and the
+// Writes the list of the game's files, each with a hash of its content, into sw.js. Netlify and Vercel run it on every deploy (netlify.toml, vercel.json), so nobody has to remember it and the
 // version in the repo stays without a list. Left out: what the game never asks for on the web (Blender files, notes, the .json copies of .glb files for claude.ai).
 // usage: node pwa/buat_sw.js [folder]
 const fs = require('fs'), path = require('path'), { createHash } = require('crypto');

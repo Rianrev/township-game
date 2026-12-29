@@ -8,6 +8,7 @@ import { createFestival, GIFT } from './festival.js';
 import { createForest } from './forest.js';
 import { houseMult } from './house.js';
 import { createGfx, patch as gfxPatch } from './gfx.js';
+import { createProgres } from './progres.js';
 
 const V3 = THREE.Vector3;
 const $ = (id) => document.getElementById(id);
@@ -24,11 +25,11 @@ const ITEMS = {
   egg: { value: 3, h: 0.2975, w: 0.2749, d: 0.2737 },
   milk: { value: 4, h: 0.357, w: 0.2516, d: 0.2516 },
   // rice sack from the mill (task 15B rice_sack: 0.34 × 0.36 × 0.31 package units); `value` = 2 padi × 3
-  beras: { value: 12, h: 0.306, w: 0.289, d: 0.2635 },
+  beras: { value: 10, h: 0.306, w: 0.289, d: 0.2635 },
   // cheese wheel from the cheese factory (task 16B cheese: 0.338 × 0.2 × 0.338 package units); `value` = 2 milk × 3
-  keju: { value: 24, h: 0.17, w: 0.2873, d: 0.2873 },
+  keju: { value: 15, h: 0.17, w: 0.2873, d: 0.2873 },
   // cake from the bakery (task 17 cake: 0.336 × 0.22 × 0.336 package units); `value` = 2 eggs × 3
-  kue: { value: 18, h: 0.187, w: 0.2856, d: 0.2856 },
+  kue: { value: 11, h: 0.187, w: 0.2856, d: 0.2856 },
 };
 const BAG_CAPS = [8, 12, 16, 22, 30, 45, 65, 90, 120, 150];
 const SPEEDS = [4.2, 5.0, 5.8, 6.6];
@@ -201,13 +202,15 @@ const shopGoods = () => SHOP_GOODS.filter((g) => g.open());
 // runs south to the pallet, the pick-up pad (AMBIL BERAS) is south of the pallet, the drop pad (GILING) east of the
 // hopper. Once the mill is open padi is no longer sold: the padi shelf goes and beras is sold in the Toko Olahan.
 const MILL = { x: -15.45, z: 2.2, palletZ: 3.8, pad: { x: -13.1, z: -0.2, w: 1.4, d: 1.8 }, take: { x: -15.45, z: 4.95, w: 1.6, d: 1.0 } };
-// 2 padi make one sack worth 12 (padi 2): each padi brings 3× as much once milled. The building level (`speed`) and
+// 2 padi make one sack worth 10 (padi 2): each padi brings 2.5× as much once milled. The building level (`speed`) and
 // Mutu Beras (+25% a level, ×2 at the milestones) raise what a sack brings, as Pupuk does for padi. Prices from
 // the simulation of 20 Dec 2026 (see NEXT_STEPS.md): steeper than Pupuk, so the game is about as fast as before up to
 // Farm Lv8 and beras ends up level with eggs, not far above them. On screen the mill turns out up to `phys` sacks
 // a second. 2 padi are a sack at every level of the building (29 Dec 2026, owner: "mau sebanyak apapun dimasukan pasti langsung habis, jadi yang diproduksi cuman
 // sedikit": a sack took up to 6). A sack brings a third of what it did in the factory and there are more of them: in preview/uji_pembeli.js the same money, twice as much
-// cheese and cake, half as much more beras. With 1 padi a sack the buyers could not take it all and the farm earned a fifth less. `q` (sacks' worth in one sack) stays 1.
+// cheese and cake, half as much more beras. Later that day ("produksi beras banyak banget namun keju dan kue malah sedikit", he made 720 sacks and 250 wheels a minute): the mill
+// turns out 5-6 sacks a second and what the field grows over that goes into the price (overfull); 1 milk makes a wheel, 1 egg a cake (preview/uji_pembeli.js, his farm: beras 603 → 357, keju 195 → 387,
+// kue 211 → 372 a minute). `q` (sacks' worth in one sack) stays 1.
 // ref = Mutu Beras level at which the building has grown to full size; spin = rad/s of its Spin node
 // 27 Dec 2026 (owner: "waktu pertama kali dibuka kecepatannya pelan sekali", he could not keep up with the orders; also for cheese and cake): the field made 29 padi a second
 // and the new mill took 6, with a pallet of 16 sacks for a bag of 65. Now there is room for 48 and more, the machines make `phys` a second, more
@@ -216,21 +219,21 @@ const MILL = { x: -15.45, z: 2.2, palletZ: 3.8, pad: { x: -13.1, z: -0.2, w: 1.4
 // sack takes 2 again up to the Rumah Giling, Pegawai Sawah cut plots next to theirs too (FIELD_MORE) and Pegawai Giling carry four times as much and walk faster.
 const MILL_RATIO = 2;
 const MILL_TIERS = [
-  { name: 'Gubuk Giling', speed: 1, q: 1, phys: 7, hopper: 60, pallet: 60, farm: 5, ref: 3, spin: 2.4 },
-  { name: 'Rumah Giling', speed: 1.2, q: 1, phys: 8, hopper: 90, pallet: 90, farm: 5, ref: 6, spin: 2.0 },
-  { name: 'Kincir Air', speed: 1.4, q: 1, phys: 9, hopper: 120, pallet: 120, farm: 6, ref: 10, spin: 1.3 },
-  { name: 'Kincir Angin', speed: 1.6, q: 1, phys: 10, hopper: 160, pallet: 160, farm: 7, ref: 15, spin: 1.1 },
-  { name: 'Pabrik Beras', speed: 1.8, q: 1, phys: 12, hopper: 220, pallet: 200, farm: 8, ref: 22, spin: 6.0 },
+  { name: 'Gubuk Giling', speed: 1, q: 1, phys: 5, hopper: 60, pallet: 60, farm: 5, ref: 3, spin: 2.4 },
+  { name: 'Rumah Giling', speed: 1.2, q: 1, phys: 5.25, hopper: 90, pallet: 90, farm: 5, ref: 6, spin: 2.0 },
+  { name: 'Kincir Air', speed: 1.4, q: 1, phys: 5.5, hopper: 120, pallet: 120, farm: 6, ref: 10, spin: 1.3 },
+  { name: 'Kincir Angin', speed: 1.6, q: 1, phys: 5.75, hopper: 160, pallet: 160, farm: 7, ref: 15, spin: 1.1 },
+  { name: 'Pabrik Beras', speed: 1.8, q: 1, phys: 6, hopper: 220, pallet: 200, farm: 8, ref: 22, spin: 6.0 },
 ];
 const MILL_UP = (z) => ({ x: -15.8, z, w: 2.2, d: 1.7 }); // the mill's upgrade pads, in a row south of the pallet
 // Cheese factory (pabrik keju, ChatGPT task 16, owner 20 Dec 2026): on the grass north of the pasture, opens at Farm Lv6.
 // Not turned: its front (the milk vat, the board of level 5) faces the camera, the product door west. x, z = the product
 // door; the conveyor runs west to the pallet (`palletAt` m from the door), AMBIL KEJU west of the pallet, OLAH in front
 // of the vat. Milk is still sold raw (owner): cheese is sold in the Toko Olahan, and Pegawai Sapi takes half
-// of the milk to OLAH. Same rules as the mill: 2 milk make a wheel worth 24 (milk 4), the
+// of the milk to OLAH. Same rules as the mill, but 1 milk makes a wheel worth 15 (milk 4), the
 // building level and Mutu Keju raise what a wheel brings.
 const CREAMERY = { x: 18.6, z: -4.6, palletAt: 1.91, pad: { x: 21.0, z: -2.0, w: 1.4, d: 1.8 }, take: { x: 15.75, z: -4.6, w: 1.0, d: 1.6 } };
-const CREAMERY_RATIO = 2;
+const CREAMERY_RATIO = 1;
 // Balance of 20 Dec 2026 (preview/sim_seimbang.js, 6 h): with the mill's numbers (levels ×1-1.8, Mutu Keju +25% a level)
 // cheese made 55 jt/s against beras 3.3 jt (raw milk is as strong as eggs, the factory multiplied it again), so the levels
 // add less (×1-1.6), Mutu Keju +10% a level and ×3 a level dearer, Rak Keju ×2.2 a level dearer: at hour 6 cheese
@@ -249,10 +252,10 @@ const CREAMERY_UP = (i) => ({ x: [19.2, 16.4, 13.6][i % 3], z: i < 3 ? -7.6 : -9
 const CHEESE_SHARE = 0.5;
 // Bakery (Dapur Kue, ChatGPT task 17, owner 26 Dec 2026): south of the field, opens at Farm Lv7. Stands as the cheese factory
 // does: front (the mixing bowl) to the camera, product door west, pallet and AMBIL KUE west of it, ADON in front of the bowl.
-// 2 eggs make a cake worth 18 (egg 3), sold in the Toko Olahan; eggs are still sold raw too. Pegawai Kandang brings every
+// 1 egg makes a cake worth 11 (egg 3), sold in the Toko Olahan; eggs are still sold raw too. Pegawai Kandang brings every
 // other bag to ADON until Pengantar Telur is hired for it. Prices from the simulation, see NEXT_STEPS.md.
 const BAKERY = { x: -9.0, z: 17.2, palletAt: 1.91, pad: { x: -6.4, z: 19.6, w: 1.8, d: 1.4 }, take: { x: -11.85, z: 17.2, w: 1.0, d: 1.6 } };
-const BAKERY_RATIO = 2;
+const BAKERY_RATIO = 1;
 const BAKERY_TIERS = [
   { name: 'Tungku Kue', speed: 1, q: 1, phys: 7, hopper: 60, pallet: 60, farm: 7, ref: 3, spin: 2.6, axis: 'y' },
   { name: 'Rumah Kue', speed: 1.1, q: 1, phys: 8, hopper: 90, pallet: 90, farm: 7, ref: 6, spin: 1.6, axis: 'z' },
@@ -546,7 +549,7 @@ const shownLevel = (d) => levelOf(d.id) + (d.off || 0);
 const msMult = (id) => 2 ** milestoneCount(shownLevel(DEF_BY_ID[id]));
 // balance of 20 Dec 2026 (owner: many buyers, eggs and milk far too slow): a hen lays every 3 s (was 5), a cow
 // gives milk every 3.5 s (was 6.5), with item values lowered to match (5 → 3, 10 → 5.5) so money per animal stays the same; 28 Dec 2026: milk
-// every 2.55 s and 4 (cheese 24, was 33), for feed does not add any milk now (see PHYS_OUT)
+// every 2.55 s and 4, for feed does not add any milk now (see PHYS_OUT)
 const RICE_GROW = 7, EGG_EVERY = 3, MILK_EVERY = 3.5 * 4 / 5.5;
 // Eggs / milk per second that come out of the building, by the number of animals: every animal bought adds some, feed only raises the price (owner, 28 Dec 2026:
 // "nambah ayam sapi harusnya naik juga produksinya dan pakan mungkin hanya harga produknya"). The first ones add their full share (1 / EGG_EVERY); in a big barn an
@@ -609,6 +612,9 @@ PRODUCERS.kue = () => {
   const t = BAKERY_TIERS[bakeryTier()], mult = t.speed * (1 + BAKERY_STEP.spd * levelOf('bakery_spd')) * msMult('bakery_spd');
   return { q: t.q, use: BAKERY_RATIO * t.q, phys: t.phys, mult };
 };
+// padi a second the field grows over what the mill can take, as a factor (1 = the mill takes it all). It goes into the price of a sack, as with the animals (PHYS_OUT), or
+// Pupuk and Perluas Sawah would add nothing once the mill is always busy
+const overfull = () => { const m = PRODUCERS.beras(); return Math.max(1, PRODUCERS.rice().phys / (m.phys * m.use)); };
 const RAW = { beras: 'rice', keju: 'milk', kue: 'egg' }; // what a processed product is made of
 const PRODUCED_BY = { rice: () => true, egg: () => levelOf('coop') > 0, milk: () => levelOf('cow') > 0, keju: creameryOpen, kue: bakeryOpen };
 const producing = (type) => PRODUCED_BY[type]();
@@ -627,7 +633,7 @@ function rawFlow(type) {
 // house 55 minutes earlier in preview/uji_main_penuh.js, because the shelves also get twice as many eggs and milk now)
 const OWN_WORTH = 0.35;
 function rawWorth(type) {
-  const r = PRODUCERS[RAW[type]](), own = OWN_PEN[type], worth = r.mult * r.rate / r.phys;
+  const r = PRODUCERS[RAW[type]](), own = OWN_PEN[type], worth = r.mult * r.rate / r.phys * (type === 'beras' ? overfull() : 1);
   if (!own || !hasPen(own)) return worth;
   const o = PRODUCERS[own](), feed = type === 'keju' ? 'cow_feed' : 'hen_feed';
   return worth + OWN_WORTH * (o.mult * o.rate / o.phys - msMult(feed) * (1 + 0.25 * levelOf(feed)));
@@ -637,7 +643,7 @@ function rawWorth(type) {
 function productionOf(type) {
   if (!producing(type)) return 0;
   const s = PRODUCERS[type]();
-  if (type === 'rice' && milled()) return s.rate / MILL_RATIO * ITEMS.beras.value * s.mult * PRODUCERS.beras().mult * stallMult('beras');
+  if (type === 'rice' && milled()) return s.phys / overfull() / MILL_RATIO * itemValue('beras');
   // milk and cheese: CHEESE_SHARE of the milk goes to the factory once it is open; eggs and cake the same
   if (type === 'keju' || type === 'kue') {
     return rawFlow(type) * rawWorth(type) / (type === 'keju' ? CREAMERY_RATIO : BAKERY_RATIO) * ITEMS[type].value * s.mult * stallMult(type);
@@ -5582,7 +5588,7 @@ function effectOf(d, o) {
   if (d.to) return ['', d.to];
   if (d.crew) return [`${1 + L0} pegawai`, `${1 + L1} pegawai`];
   if (d.tier) { const b = BARNS[d.tier]; return [`muat ${b.tiers[L0].cap}`, `muat ${b.tiers[L1].cap} ${b.unit}`]; }
-  if (d.plantTier) { const t = PLANT_TIERS[d.plantTier]; return [`${t[L0].phys} per detik`, `${t[L1].phys} per detik · ${t[L1].name}`]; }
+  if (d.plantTier) { const t = PLANT_TIERS[d.plantTier]; return [`${t[L0].phys * 60} per menit`, `${t[L1].phys * 60} per menit · ${t[L1].name}`]; }
   if (d.capBy) { const b = BARNS[d.capBy], at = (L) => Math.round(60 * physOut(d.capBy, Math.min(b.start + L, tierOf(d.capBy).cap))); return [`${at(L0)}`, `${at(L1)} ${b.item} per menit`]; }
   if (FEED_OF[d.id]) { const at = (L) => (1 + 0.25 * L) * 2 ** milestoneCount(L); return ['', `harga ${PRODUCT_NAMES[FEED_OF[d.id]]} +${Math.round(100 * (at(L1) / at(L0) - 1))}%`]; }
   if (QUALITY_OF[d.id]) { const [k, step] = QUALITY_OF[d.id], at = (L) => (1 + step() * L) * 2 ** milestoneCount(L); return ['', `harga ${k} +${Math.round(100 * (at(L1) / at(L0) - 1))}%`]; }
@@ -6191,6 +6197,11 @@ $('btnReset').addEventListener('click', (e) => {
   resetting = true;
   localStorage.removeItem(SAVE_KEY);
   location.reload();
+});
+
+createProgres({
+  fmt, current: () => { save(); return { ...state, money: state.money + pendingMoney }; },
+  load(s) { resetting = true; localStorage.setItem(SAVE_KEY, JSON.stringify(s)); location.reload(); }, // resetting: the game that goes away does not save over it
 });
 
 // ================= Festival Panen Raya =================
