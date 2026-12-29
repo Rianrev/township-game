@@ -109,7 +109,7 @@ const PASTURE = { x: 10.0, z: 4.6 }; // 1 m further east than before 19 Dec 2026
 // side become the festival's land. And the barn's pen went 2 m south at Lv9, away from it (its garden Pakan Sapi is north of it now).
 const PLACES = {
   farms: [1, 6, 8, 9],
-  egg: [[0, 0, 0], [1.2, 0, 0], [9.0, 4.4, 2], [4.3, 10.6, 2]], // (Farm Lv9: 6 m west since 29 Dec 2026, straight below the egg shelf and next to the bakery's coop: owner)
+  egg: [[0, 0, 0], [1.2, 0, 0], [0.3, 2.0, 0], [0.3, 2.0, 0]], // (since 29 Dec 2026 it stays 2 m further below the egg shelf at Farm Lv8-9; the garden Taman Pancuran went where it stood: owner)
   milk: [[0, 0, 0], [1.0, -3.0, 0], [8.8, 10.3, 1.3], [11.5, 16.3, 1.3]], // (Farm Lv6-7: 3 m west and 4 m north of where it stood until 29 Dec 2026, room for the new barn)
   egg2: [[0, 0, 0], [0, 0, 0], [0.5, 5.0, 0], [0.5, 5.0, 0]],
   milk2: [[-0.3, -1.0, 0], [-0.3, -1.0, 0], [1.3, 0.55, 0], [4.0, 6.3, 0]], // from Farm Lv8 on north of the old barn, on the land that one had before it got smaller: right below OLAH
@@ -2220,11 +2220,11 @@ const DIRT = [
   [1, -3.1, 1.6, 3.8, 2.4], // in front of the rice shelf: its TARUH pad
   [3, 1.2, 1.6, 5.0, 2.4], // ...the egg shelf's
   [4, 5.8, 1.6, 4.2, 2.4], // ...the milk shelf's
-  [3, 0.4, 3.9, 3.8, 1.8, 6], [6, 1.6, 3.9, 3.8, 1.8, 8], [8, 9.4, 7.7, 6.2, 3.4, 9], [9, 4.7, 13.9, 6.2, 3.4], // between the egg shelf and the coop: crate and (west of it) the pick-up pad
+  [3, 0.4, 3.9, 3.8, 1.8, 6], [6, 1.6, 3.9, 3.8, 1.8, 8], [8, 1.0, 4.6, 5.0, 4.4], // between the egg shelf and the coop: crate and (west of it) the pick-up pad
   [4, 8.65, 3.6, 2.5, 4.0, 6], [6, 9.75, 1.6, 2.5, 4.0, 8], [8, 17.5, 11.6, 2.6, 9.8, 9], [9, 20.15, 16.6, 2.6, 11.2], [6, 9.6, 1.9, 7.4, 2.6], // west of the barn: crate and pick-up pad
   [3, -3.4, 7.6, 1.8, 9.2], [6, -2.9, 7.6, 2.8, 9.2], // between the field and the coop, down to the rows behind them
-  [3, COOP.x, 10.9, 9.6, 2.1, 6, withPads], [6, COOP.x + 1.2, 10.9, 9.6, 2.1, 8, withPads], [8, 10.2, 17.3, 9.6, 2.1, 9, withPads], [9, 5.5, 23.5, 9.6, 2.1, 0, withPads], // coop upgrades
-  [4, -4.6, 13.55, 13.6, 2.1, 0, withPads], [6, -3.6, 13.55, 14.8, 2.1, 8, withPads], [8, -4.4, 13.55, 14.0, 2.1, 0, withPads], [8, 10.2, 19.9, 6.6, 2.1, 9, withPads], [9, 5.5, 26.1, 6.6, 2.1, 0, withPads], // worker upgrades behind the field and the coop
+  [3, COOP.x, 10.9, 9.6, 2.1, 6, withPads], [6, COOP.x + 1.2, 10.9, 9.6, 2.1, 0, withPads], // coop upgrades
+  [4, -4.6, 13.55, 13.6, 2.1, 0, withPads], [6, -3.6, 13.55, 14.8, 2.1, 8, withPads], [8, -4.4, 13.55, 14.0, 2.1, 0, withPads], // worker upgrades behind the field and the coop
   [4, 6.9, 7.1, 1.8, 8.2, 6, withPads], [6, 8.9, 7.6, 3.4, 9.2, 8, withPads], // east of the coop, down to the barn's upgrades
   [4, 12.15, 9.6, 12.3, 2.1, 6, withPads], [6, 15.4, 10.6, 14.0, 2.1, 8, withPads], [8, 20.2, 18.3, 14.0, 2.1, 9, withPads], [9, 22.9, 23.8, 14.0, 2.1, 0, withPads], // barn upgrades
   [4, PASTURE.x + 3.5, 12.1, 3.6, 2.1, 6, withPads], [6, PASTURE.x + 7.5, 13.1, 3.6, 2.1, 8, withPads], [8, 22.3, 20.8, 3.6, 2.1, 9, withPads], [9, 25.0, 26.3, 3.6, 2.1, 0, withPads], // barn worker upgrades
@@ -2244,14 +2244,14 @@ const DIRT = [
   [5, -13.6, -0.2, 2.6, 2.6], // ...the GILING pad, joined to the plaza
   // the ways to the pens of Farm Lv8 and Lv9
   [8, 16.1, 13.0, 2.2, 13.0, 9], [8, 5.6, 4.9, 4.4, 6.6, 9], [8, 13.0, 5.0, 10.0, 3.4, 9],
-  [9, 5.0, 8.0, 2.8, 13.5], [9, 12.6, 11.0, 17.0, 2.8], [9, 18.6, 17.4, 2.6, 12.0], [9, 17.4, 9.7, 8.6, 3.8],
+  [9, 5.1, 7.0, 3.8, 11.0], [9, 12.6, 11.0, 17.0, 2.8], [9, 18.6, 17.4, 2.6, 12.0], [9, 17.4, 9.7, 8.6, 3.8],
   [6, 17.6, -5.7, 14.8, 9.4, 8], [8, 16.8, 0.7, 14.8, 10.2, 9], [9, 18.2, 3.7, 12.6, 10.2], [9, 23.76, -1.5, 3.4, 2.6], // cheese factory: the building, its pallet, AMBIL KEJU, OLAH and its two rows of upgrades
   [4, 6.0, -5.6, 3.6, 6.0], // to the order truck, east of checkout 4
   [4, 8.9, -8.6, 5.6, 4.7], // ...its pad ISI TRUK, the order board and the truck
   [4, gateX(GATES.truck), -10.9, 2.6, 2.4], // ...the way out to the road
   [6, 9.2, -4.0, 4.6, 5.8], // ...the way of Pegawai Keju to the Toko Olahan
   [7, -8.7, 18.1, 10.8, 5.2], // bakery: the building, its pallet, AMBIL KUE (joined to the mill's yard) and ADON
-  [7, -2.9, 16.8, 2.8, 7.0], // ...the way down from the coop
+  [7, -2.9, 15.0, 2.8, 10.6], // ...the way down from the coop
   [7, 1.9, 17.5, 9.0, 4.2, 0, withPads], // ...its two rows of upgrades
   // the factories' own pens: crate, pick-up pad and the way to OLAH / ADON, once they are bought
   [6, 19.0, 6.7, 2.8, 4.0, 8, () => hasPen('milk2')], [6, 20.6, 3.0, 2.2, 9.6, 8, () => hasPen('milk2')],
@@ -4335,10 +4335,10 @@ const WORKER_JOBS = {
 // Kandang on the way to ADON, round the coop and the bakery (all routes keep clear of the gardens, see preview/uji_rute.js)
 const v3s = (pts) => pts.map(([x, z]) => new V3(x, 0, z));
 // ...and to their shelves, round the gardens of Farm Lv8 and Lv9
-const COOP_TO_SHELF = [[], [], [[3.7, 3.2]], [[4.6, 12.0], [4.6, 3.2]]].map(v3s);
+const COOP_TO_SHELF = [[], [], [], []].map(v3s);
 const COW_TO_SHELF = [[], [[7.0, 1.5]], [[16.4, 10.6], [14.6, 7.4]], [[17.8, 14.6], [12.1, 8.6], [11.8, 3.4]]].map(v3s);
 const COW_TO_CREAMERY = [[[13.0, 0.6]], [[10.2, -2.9], [19.4, -2.9]], [[16.9, 12.4], [16.9, 6.8], [18.8, 5.8]], [[19.6, 17.6], [19.6, 11.6]]].map(v3s);
-const COOP_TO_BAKERY = [[[-2.9, 4.4], [-2.9, 19.4]], [[-2.9, 4.4], [-3.0, 13.6], [-5.6, 15.4], [-5.5, 19.4]], [[4.9, 8.6], [4.6, 11.6], [-2.6, 14.9], [-2.7, 19.3]], [[-2.4, 14.4], [-2.7, 19.3]]].map(v3s);
+const COOP_TO_BAKERY = [[[-2.9, 4.4], [-2.9, 19.4]], [[-2.9, 4.4], [-3.0, 13.6], [-5.6, 15.4], [-5.5, 19.4]], [[-2.9, 6.4], [-2.7, 19.3]], [[-2.9, 6.4], [-2.7, 19.3]]].map(v3s);
 
 // ...and Pengantar Susu / Telur from the factory's own pen to OLAH / ADON
 const PEN_TO_PLANT = { cow: [[], [[20.4, 6.4], [20.8, 0.4]], [[18.3, 6.2]], []].map(v3s), coop: [[], [[-5.4, 15.6], [-5.5, 19.4]], [], []].map(v3s) };
@@ -4354,9 +4354,9 @@ const atStage = (v) => v[Math.max(0, farmStage - 1)] ?? v[v.length - 1], NO_MIDS
 const DRONES = {
   field: { drop: [[-11.8, 0.4], [-11.8, 2.3], [-10.1, 0.7], [-10.1, 2.4], [-8.4, 2.6]], lane: [[[-8.6, 2.6]]] },
   mill: { load: [[[0, 1.9], [1.6, 1.9], [-1.5, 1.9]]], drop: [[-12.3, -4.3], [-13.9, -4.6], [-14.1, -6.3]], lane: [[[-13.4, 3.6], [-13.0, 0.4]]] },
-  coop: { load: [[[-2.5, 0], [-2.5, 1.6], [-2.5, 3.2], [-2.5, 4.8]], [[-1.9, -1.7], [-1.9, 0], [-0.2, -2.3], [-3.6, -1.7]]], lane: [[[-0.6, 2.6]], [[4.6, 5.0]], [[5.4, 9.0]]],
+  coop: { load: [[[-2.5, 0], [-2.5, 1.6], [-2.5, 3.2], [-2.5, 4.8]]], lane: [[[-0.6, 2.6]]],
     plant: [[-1.7, 0.3], [0, 1.7], [1.5, 0.3], [1.2, -1.3]], pen: { load: [[[-1.9, 0], [-1.9, -1.7]], [[-1.9, -0.2], [-1.9, 1.6]]], lane: [[]] },
-    plantLane: [[[-2.6, 8.0], [-2.2, 14.0], [-3.0, 18.0]], [[3.4, 10.6], [0, 14.0], [-2.4, 17.6]], [[3.0, 14.0], [-2.4, 17.0]]] },
+    plantLane: [[[-2.6, 8.0], [-2.2, 14.0], [-3.0, 18.0]]] },
   cow: { load: [[[0, -1.9], [-1.6, -1.9], [-3.2, -1.9]]], lane: [[[9.5, 1.6]], [[12.4, 5.2]], [[14.0, 7.4]]],
     pen: { load: [[[1.7, 0], [1.7, -1.7]], [[-1.7, 0.4], [-1.7, -1.3]]], lane: [[]] },
     plant: [[-1.5, 0.4], [-3.1, 0.4], [1.5, 0.4], [0, 1.9]], plantLane: [[[13.0, -2.6], [18.0, -2.4]], []] },
@@ -4366,10 +4366,10 @@ const DRONES = {
   truck: {
     rest: [[7.6, -4.6], [6.0, -4.6], [9.2, -4.6]], drop: [[-0.3, 1.5], [-1.9, 1.2], [-1.9, -0.4]],
     load: {
-      rice: [[[2.0, 1.4], [3.6, 1.4], [2.0, 3.0]]], beras: [[[2.35, 0.25], [1.6, 3.6], [0, 3.6]]], egg: [[[-3.6, -1.9], [-5.2, -1.9], [-2.0, -1.9]], [[1.5, -2.3], [3.2, -2.3], [1.5, -4.0]]],
+      rice: [[[2.0, 1.4], [3.6, 1.4], [2.0, 3.0]]], beras: [[[2.35, 0.25], [1.6, 3.6], [0, 3.6]]], egg: [[[-3.6, -1.9], [-5.2, -1.9], [-2.0, -1.9]]],
       milk: [[[-2.6, 0.3], [-2.6, 1.9], [-2.6, 3.5]]], keju: [[[-0.15, 2.4], [-1.75, 3.3], [1.45, 2.6]]], kue: [[[0, -2.4], [0, 2.5], [-1.7, -3.2]]],
     },
-    lane: { rice: [[]], beras: [[[-4.5, 0.3]]], egg: [[[3.6, 0.4]], [[7.4, -1.0]]], milk: [[[9.0, -1.6]], [[13.0, -2.0]]], keju: [[]], kue: [[[-4.4, 8.0]]] },
+    lane: { rice: [[]], beras: [[[-4.5, 0.3]]], egg: [[[3.6, 0.4]]], milk: [[[9.0, -1.6]], [[13.0, -2.0]]], keju: [[]], kue: [[[-4.4, 8.0]]] },
   },
 };
 const slotOf = (list, i, at) => { const [x, z, y = FLY.rest] = list[i % list.length]; return new V3(x + (at?.x || 0), y, z + (at?.z || 0)); };
@@ -4842,7 +4842,7 @@ const TRUCK_HUB = new V3(6.4, 0, -5.4);
 const TRUCK_GOODS = {
   rice: { open: () => !milled(), src: () => stalls.rice.table, spot: () => stalls.rice.dropSpot(0.5), via: [[-1.1, 1.8], [-1.1, -1.9], [6.4, -3.6]], rate: () => PRODUCERS.rice().phys },
   beras: { open: () => !!mill, src: () => mill.stack, spot: () => mill.takeSpot, via: [[-13.7, 4.2], [-5.8, 1.7], [-5.8, -1.9], [6.4, -3.6]], rate: () => Math.min(PRODUCERS.beras().phys, PRODUCERS.rice().phys / PRODUCERS.beras().use) },
-  egg: { open: () => !!tray, src: () => tray, spot: () => barns.egg.padSpot, get via() { return farmStage < 2 ? [[0.2, 2.7], [3.5, 2.4], [3.5, -1.9]] : farmStage < 3 ? [[8.0, 6.0], [8.6, -0.8]] : [[5.2, 9.4], [5.2, 3.0], [9.6, 2.4], [8.6, -0.8]]; }, rate: () => PRODUCERS.egg().phys },
+  egg: { open: () => !!tray, src: () => tray, spot: () => barns.egg.padSpot, via: [[0.2, 2.7], [3.5, 2.4], [3.5, -1.9]], rate: () => PRODUCERS.egg().phys },
   milk: { open: () => !!crate, src: () => crate, spot: () => barns.milk.padSpot, get via() { return farmStage < 1 ? [[8.3, 1.2], [8.0, 0], [6.8, -2.4]] : farmStage < 2 ? [[9.4, -1.4], [6.8, -2.8]] : [...(farmStage < 3 ? [[16.4, 10.6], [14.6, 7.4]] : [[17.4, 14.2], [12.2, 3.2]]), [8.8, 0], [6.8, -2.4]]; }, rate: () => PRODUCERS.milk().phys },
   keju: { open: () => !!creamery, src: () => creamery.stack, spot: () => creamery.takeSpot, get via() { return farmStage < 2 ? [[11.7, -6.5], [8.4, -6.5]] : [[9.2, -2.2], [8.2, -6.0]]; }, direct: true, rate: () => Math.min(PRODUCERS.keju().phys, rawFlow('keju') / PRODUCERS.keju().use) },
   kue: { open: () => !!bakery, src: () => bakery.stack, spot: () => bakery.takeSpot, via: [[-12.0, 14.6], [-3.4, 14.0], [-3.0, 3.0], [-1.1, 1.8], [-1.1, -1.9], [6.4, -3.6]], rate: () => Math.min(PRODUCERS.kue().phys, rawFlow('kue') / PRODUCERS.kue().use) },
@@ -5630,11 +5630,11 @@ function drawUpgrades(sort) {
 }
 // Farm Lv8 and Lv9 move the pens far away, which makes the workers' ways longer: say so first (owner, 26 Dec 2026)
 function askFarm(d, o) {
-  const lv = o.L1 + 1, slow = [['coop', 'Kandang'], ['cow', 'Sapi'], ['creamery', 'Keju']].filter(([k]) => workerCrew(k) && formOf(workerLevel(k)) < 3).map(([, n]) => n);
+  const lv = o.L1 + 1, slow = [['cow', 'Sapi'], ['creamery', 'Keju']].filter(([k]) => workerCrew(k) && formOf(workerLevel(k)) < 3).map(([, n]) => n);
   $('farmAskTitle').textContent = `Perluas ke Farm Lv ${lv}?`;
   $('farmAskList').innerHTML = [
     ['farm', `<b>${FARM_LEVELS[lv - 1].note}</b>`],
-    ['chicken', `<b>Kandang ayam dan sapi ${farmStage >= BIG.from ? 'lebih jauh lagi' : 'pindah jauh'}</b> dari meja jual`],
+    ['cow', `<b>Kandang sapi ${farmStage >= BIG.from ? 'lebih jauh lagi' : 'pindah jauh'}</b> dari meja jual`],
     ...(farmStage < BIG.from ? [['creamery', '<b>Pabrik lebih besar</b>']] : creamery ? [['creamery', '<b>Pabrik Keju lebih besar</b>']] : []),
     ['worker_drone', slow.length ? `Pegawai ${slow.join(', ').replace(/, ([^,]*)$/, ' dan $1')} yang belum jadi robot atau drone akan <b>mengantar lebih sedikit</b>` : 'Robot dan drone tetap mengantar'],
   ].map(([ic, t]) => `<li class="${ic === 'worker_drone' && slow.length ? 'warn' : ''}">${iconImg(ic)}<span>${t}</span></li>`).join('');

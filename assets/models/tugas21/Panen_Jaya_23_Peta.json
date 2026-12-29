@@ -4063,80 +4063,80 @@
   "lv8": [
     {
       "model": "hedge",
-      "x": -0.36,
-      "z": 3.55,
+      "x": 8.84,
+      "z": 8.95,
       "rotasi": 0,
       "skala": 1,
       "area": "Taman Pancuran"
     },
     {
       "model": "hedge",
-      "x": 1.68,
-      "z": 3.55,
+      "x": 10.88,
+      "z": 8.95,
       "rotasi": 0,
       "skala": 1,
       "area": "Taman Pancuran"
     },
     {
       "model": "fountain",
-      "x": 0.99,
-      "z": 6.0,
+      "x": 10.19,
+      "z": 11.4,
       "rotasi": 0.0,
       "skala": 1.09,
       "area": "Taman Pancuran"
     },
     {
       "model": "bench",
-      "x": -1.0,
-      "z": 6.0,
+      "x": 8.2,
+      "z": 11.4,
       "rotasi": 90.0,
       "skala": 1,
       "area": "Taman Pancuran"
     },
     {
       "model": "bench",
-      "x": 3.02,
-      "z": 6.0,
+      "x": 12.22,
+      "z": 11.4,
       "rotasi": -90.0,
       "skala": 1,
       "area": "Taman Pancuran"
     },
     {
       "model": "flower_bed",
-      "x": -0.94,
-      "z": 8.45,
+      "x": 8.26,
+      "z": 13.85,
       "rotasi": 90.0,
       "skala": 0.89,
       "area": "Taman Pancuran"
     },
     {
       "model": "lamp_post",
-      "x": 2.91,
-      "z": 7.73,
+      "x": 12.11,
+      "z": 13.13,
       "rotasi": 0,
       "skala": 1,
       "area": "Taman Pancuran"
     },
     {
       "model": "planter",
-      "x": 3.0,
-      "z": 8.63,
+      "x": 12.2,
+      "z": 14.03,
       "rotasi": 0.0,
       "skala": 1.2,
       "area": "Taman Pancuran"
     },
     {
       "model": "stepping_stones",
-      "x": 0.88,
-      "z": 8.29,
+      "x": 10.08,
+      "z": 13.69,
       "rotasi": 90.0,
       "skala": 0.86,
       "area": "Taman Pancuran"
     },
     {
       "model": "garden_arch",
-      "x": 0.88,
-      "z": 9.57,
+      "x": 10.08,
+      "z": 14.97,
       "rotasi": 0,
       "skala": 0.95,
       "area": "Taman Pancuran",
@@ -4144,8 +4144,8 @@
     },
     {
       "model": "garden_fence",
-      "x": -0.61,
-      "z": 9.57,
+      "x": 8.59,
+      "z": 14.97,
       "rotasi": 0.0,
       "skala": 0.81,
       "area": "Taman Pancuran",
@@ -4153,8 +4153,8 @@
     },
     {
       "model": "garden_fence",
-      "x": 2.4,
-      "z": 9.57,
+      "x": 11.6,
+      "z": 14.97,
       "rotasi": 0.0,
       "skala": 0.86,
       "area": "Taman Pancuran",
@@ -4162,16 +4162,16 @@
     },
     {
       "model": "flower_bed",
-      "x": 2.45,
-      "z": 10.34,
+      "x": 11.65,
+      "z": 15.74,
       "rotasi": 0.0,
       "skala": 0.82,
       "area": "Taman Pancuran"
     },
     {
       "model": "flower_bed",
-      "x": -0.65,
-      "z": 10.34,
+      "x": 8.55,
+      "z": 15.74,
       "rotasi": 0.0,
       "skala": 0.82,
       "area": "Taman Pancuran"
@@ -5020,80 +5020,80 @@
   "lv9": [
     {
       "model": "hedge",
-      "x": -0.36,
-      "z": 3.55,
+      "x": 4.14,
+      "z": 13.05,
       "rotasi": 0,
       "skala": 1,
       "area": "Taman Pancuran"
     },
     {
       "model": "hedge",
-      "x": 1.68,
-      "z": 3.55,
+      "x": 6.18,
+      "z": 13.05,
       "rotasi": 0,
       "skala": 1,
       "area": "Taman Pancuran"
     },
     {
       "model": "fountain",
-      "x": 0.99,
-      "z": 6.0,
+      "x": 5.49,
+      "z": 15.5,
       "rotasi": 0.0,
       "skala": 1.09,
       "area": "Taman Pancuran"
     },
     {
       "model": "bench",
-      "x": -1.0,
-      "z": 6.0,
+      "x": 3.5,
+      "z": 15.5,
       "rotasi": 90.0,
       "skala": 1,
       "area": "Taman Pancuran"
     },
     {
       "model": "bench",
-      "x": 3.02,
-      "z": 6.0,
+      "x": 7.52,
+      "z": 15.5,
       "rotasi": -90.0,
       "skala": 1,
       "area": "Taman Pancuran"
     },
     {
       "model": "flower_bed",
-      "x": -0.94,
-      "z": 8.45,
+      "x": 3.56,
+      "z": 17.95,
       "rotasi": 90.0,
       "skala": 0.89,
       "area": "Taman Pancuran"
     },
     {
       "model": "lamp_post",
-      "x": 2.91,
-      "z": 7.73,
+      "x": 7.41,
+      "z": 17.23,
       "rotasi": 0,
       "skala": 1,
       "area": "Taman Pancuran"
     },
     {
       "model": "planter",
-      "x": 3.0,
-      "z": 8.63,
+      "x": 7.5,
+      "z": 18.13,
       "rotasi": 0.0,
       "skala": 1.2,
       "area": "Taman Pancuran"
     },
     {
       "model": "stepping_stones",
-      "x": 0.88,
-      "z": 8.29,
+      "x": 5.38,
+      "z": 17.79,
       "rotasi": 90.0,
       "skala": 0.86,
       "area": "Taman Pancuran"
     },
     {
       "model": "garden_arch",
-      "x": 0.88,
-      "z": 9.57,
+      "x": 5.38,
+      "z": 19.07,
       "rotasi": 0,
       "skala": 0.95,
       "area": "Taman Pancuran",
@@ -5101,8 +5101,8 @@
     },
     {
       "model": "garden_fence",
-      "x": -0.61,
-      "z": 9.57,
+      "x": 3.89,
+      "z": 19.07,
       "rotasi": 0.0,
       "skala": 0.81,
       "area": "Taman Pancuran",
@@ -5110,8 +5110,8 @@
     },
     {
       "model": "garden_fence",
-      "x": 2.4,
-      "z": 9.57,
+      "x": 6.9,
+      "z": 19.07,
       "rotasi": 0.0,
       "skala": 0.86,
       "area": "Taman Pancuran",
@@ -5119,16 +5119,16 @@
     },
     {
       "model": "flower_bed",
-      "x": 2.45,
-      "z": 10.34,
+      "x": 6.95,
+      "z": 19.84,
       "rotasi": 0.0,
       "skala": 0.82,
       "area": "Taman Pancuran"
     },
     {
       "model": "flower_bed",
-      "x": -0.65,
-      "z": 10.34,
+      "x": 3.85,
+      "z": 19.84,
       "rotasi": 0.0,
       "skala": 0.82,
       "area": "Taman Pancuran"

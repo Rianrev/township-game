@@ -5,7 +5,10 @@ Pemilik: "tambahkan kandang ayam dan sapi khusus pabrik olahan, letakan pada tem
 Awalnya letak Pilihan B dari ChatGPT (tugas 27, `prompt_chatgpt/27_kandang_hasil/`), lalu diubah. Gambar: `preview/66_kandang_pabrik.jpg`, denah dari game: `preview/67_denah_kandang_pabrik.jpg`.
 - **Kandang lama dikecilkan dan tata letaknya diubah (29 Des, setelah melihat denah)**. Pemilik: "kalau mau kecilkan saja ukuran kandang lama", "kecilkan di Farm Lv6 sampai Lv9, lalu ubah tata letak kandangnya agar
   mengakomodasi kandang baru". Mulai Farm Lv6 kandang lama memakai ukuran kandang pabrik (`SMALL`, `penCfg`), tidak lagi 1,5 kali di Lv8-9. Farm Lv3-5 tetap.
-  - Lv8-9: kedua kandang sapi berdampingan di petak kandang sapi lama, sapi pabrik di utara, tepat di bawah OLAH. Kandang ayam lama hanya mengecil.
+  - Lv8-9: kedua kandang sapi berdampingan di petak kandang sapi lama, sapi pabrik di utara, tepat di bawah OLAH.
+  - Lv8-9: **kandang ayam lama tidak lagi pindah jauh**. Atas permintaan pemilik ia bertukar tempat dengan taman air mancur (Taman Pancuran), lalu turun 2 m supaya tidak terlalu dekat dengan Stan Telur
+    ("geser ke bawah sedikit"). Jadi hanya kandang sapi yang menjauh di Lv8-9, dan pesan sebelum membeli Lv8-9 (`askFarm`) ikut diubah.
+  - Jalan tanah dari samping sawah disambung sampai Dapur Kue mulai Lv7 ("jalur yang ini tolong digabungkan").
   - Lv6-7: sapi pabrik naik 1 m dan sejajar dengan kandang sapi lama.
   - Lahan produk baru di Lv8 utuh lagi. Hiasan untuk sapi kembali ke dekat tempat asalnya, beberapa hiasan baru di tanah yang kosong (`Pakan Sapi` di Lv8-9).
 - **Sapi Pabrik Keju** (`cow2`, Farm Lv6, sesudah Pabrik Keju) dan **Ayam Dapur Kue** (`coop2`, Farm Lv7, sesudah Dapur Kue). `BARNS.milk2` / `egg2`, letak di `PLACES`, sisi pintu di `BARN2`.
@@ -20,9 +23,9 @@ Awalnya letak Pilihan B dari ChatGPT (tugas 27, `prompt_chatgpt/27_kandang_hasil
 
   | Pemain (`FEST=2`) | Farm Lv9 | Festival tahap 5 | Rumah Mewah |
   | --- | --- | --- | --- |
-  | mahir | 58 | 173 | 251 |
-  | biasa, dua percobaan | 64-69 | 175-179 | 256-265 |
-  | santai | 83 | 202 | 292 |
+  | mahir | 57 | 172 | 253 |
+  | biasa | 68 | 184 | 273 |
+  | santai | 77 | 190 | 281 |
 
 - Uji: baru `preview/uji_kandang.js` (beli, upgrade, pindah di Lv8-9, simpan dan muat ulang); `uji_rute.js` (kandang ikut diperiksa) dan `uji_macet.js` bebas di Lv6-9; `uji_hiasan.js`, `uji_festival.js`, `uji_grafis.js`,
   `uji_pakan.js` lulus. **Belum dicek di HP sungguhan.**
