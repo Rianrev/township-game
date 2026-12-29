@@ -1,6 +1,6 @@
 # Catatan untuk sesi berikutnya
 
-## Kandang ayam dan sapi khusus pabrik TERPASANG (29 Des 2026), digabung ke `main` atas izin pemilik; versi claude.ai sekarang `1798518203-f6b1`
+## Kandang ayam dan sapi khusus pabrik TERPASANG (29 Des 2026), digabung ke `main` atas izin pemilik; versi claude.ai sekarang `1798538579-d952`
 Pemilik: "tambahkan kandang ayam dan sapi khusus pabrik olahan, letakan pada tempat yang masih kosong dekat pabrik, dan upgrade dari level 1 jangan mengikuti level kandang yang sudah ada".
 Awalnya letak Pilihan B dari ChatGPT (tugas 27, `prompt_chatgpt/27_kandang_hasil/`), lalu diubah. Gambar: `preview/66_kandang_pabrik.jpg`, denah dari game: `preview/67_denah_kandang_pabrik.jpg`.
 - **Kandang lama dikecilkan dan tata letaknya diubah (29 Des, setelah melihat denah)**. Pemilik: "kalau mau kecilkan saja ukuran kandang lama", "kecilkan di Farm Lv6 sampai Lv9, lalu ubah tata letak kandangnya agar
