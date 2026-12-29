@@ -4,7 +4,8 @@
 Pemilik: "tambahkan kandang ayam dan sapi khusus pabrik olahan, letakan pada tempat yang masih kosong dekat pabrik, dan upgrade dari level 1 jangan mengikuti level kandang yang sudah ada". Dipasang di peta
 sekarang (`main`), bukan di peta baru. Lalu: "coba buat promptnya untuk chatgpt membuat letak untuk kandang baru", "dengan memperhatikan jarak dan besar kandang waktu sudah di upgrade juga".
 - Permintaannya `prompt_chatgpt/27_kandang_pabrik.md`, lampirannya `prompt_chatgpt/27_kandang/`, ZIP-nya `python3 prompt_chatgpt/buat_paket.py 27 <keluaran.zip>`. Tahap 1 memberi dua pilihan, pemilik yang memilih.
-  Datanya dari game: `preview/denah_usulan/zona_27.js` lalu `data_27.py`. Hasilnya diperiksa dengan `periksa_denah_27.py`; `draf_27.json` lolos (sapi pindah di Lv8 dan Lv9, ayam tidak pindah).
+  Datanya dari game: `preview/denah_usulan/zona_27.js` lalu `data_27.py`. Hasilnya diperiksa dengan `periksa_denah_27.py`; `preview/denah_usulan/draf_27.json` lolos (sapi pindah di Lv8 dan Lv9, ayam tidak pindah).
+  **Draf itu dan saran letak tidak ikut ke ChatGPT**, permintaan pemilik: "kamu jangan kasih sugesti di prompnya".
 - Ukuran dan level farm tiap tingkat kandang baru: `tingkat_27.json`. Bangunannya model yang sama tanpa diperbesar di Lv8-9. Sapi tingkat 4 butuh Farm Lv8 dan tingkat 5 Lv9 (kandang lama Lv7 dan Lv8), karena di Lv7 tidak muat.
   Sapi dengan pintu timur perlu model yang dicerminkan (`home.scale`).
 - **Diputuskan pemilik (29 Des)**: "Kandang baru mengikuti level pakan kandang lama namun punya upgrade sendiri". Diartikan: Pakan Ayam dan Pakan Sapi tetap satu dan berlaku untuk kedua kandang;

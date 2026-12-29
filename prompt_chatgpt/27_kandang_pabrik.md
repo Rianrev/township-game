@@ -18,7 +18,6 @@ Isi ZIP ini:
 - `kandang_tingkat1-5.jpg`: kelima tingkat kandang dengan pagarnya, semuanya dalam skala yang sama.
 - `tingkat_27.json`: ukuran pagar dan bangunan tiap tingkat, dan level farm yang dibutuhkan.
 - `data_27.json`: letak semua benda, penghalang, dan hiasan di Farm Lv6 sampai Lv9, diukur dari game.
-- `draf_27.json`: draf kasar yang **sudah lolos pemeriksa**. Ini bukti bahwa aturannya bisa dipenuhi, bukan hasil yang saya mau. Cari letak yang lebih rapi.
 - `periksa_denah_27.py`: pemeriksa. `gambar_denah_27.py`: penggambar denah dari JSON (perlu Pillow).
 
 **Kerjakan bertahap. Setelah tiap tahap, berhenti dan tunggu sampai saya bilang "lanjut".**
@@ -48,10 +47,10 @@ Pagar dan bangunan = lebar (x) × dalam (z), dalam meter.
 
 ## B. Jarak
 Semua diukur pada ukuran terbesar di level itu.
-- Pagar dan peti kandang baru ke bangunan, kandang lama, peti, stan, dan ban berjalan: **minimal 1 m**; lebih baik 1,5 m atau lebih supaya tidak terasa sempit.
+- Pagar dan peti kandang baru ke bangunan, kandang lama, peti, stan, dan ban berjalan: **minimal 1 m**.
 - Ke petak mana pun (OLAH, ADON, TARUH, dan lainnya): minimal 0,6 m, supaya pemain tidak berdiri di dua petak sekaligus.
 - Ke pagar farm dan ke sawah: minimal 0,6 m.
-- Jalan kaki dari petak ambil ke pabriknya: sapi 3–12 m, ayam 3–14 m. Usahakan pendek dan lurus.
+- Jalan kaki dari petak ambil ke pabriknya: sapi 3–12 m, ayam 3–14 m.
 - Jalan angkut yang sudah ada tidak boleh buntu, dan paling banyak menjadi 2,5 m lebih jauh.
 
 ## C. Tempat yang tidak boleh dipakai
@@ -61,27 +60,25 @@ Semua diukur pada ukuran terbesar di level itu.
 
 ## D. Yang boleh dan tidak boleh diubah
 - **Tetap di tempatnya:** semua bangunan, kandang lama, stan, sawah, petak, dan pagar farm.
-- **Hiasan boleh dipindah** kalau terkena kandang baru. Pindahkan ke tempat yang tetap enak dilihat, sebaiknya di taman yang sama. Menghapus hiasan paling banyak 8 per level; memindah lebih baik daripada menghapus.
+- **Hiasan boleh dipindah** kalau terkena kandang baru. Menghapus hiasan paling banyak 8 per level.
 - Pabrik Keju pindah di Farm Lv8 dan Lv9, jadi **kandang sapi boleh ikut pindah di Lv8 dan Lv9**. Tidak boleh pindah di Lv7.
-- Dapur Kue tidak pernah pindah, jadi **kandang ayam sebaiknya tidak pindah**, paling banyak satu kali.
+- Dapur Kue tidak pernah pindah, jadi **kandang ayam boleh pindah paling banyak satu kali**, di Lv8 atau Lv9.
 
-## E. Enak dilihat dan dimainkan
+## E. Kamera
 - Kamera melihat dari selatan, condong 53°. Benda di belakang (utara) bangunan tinggi tertutup. Petak ambil tidak boleh tertutup bangunan, dan kandang baru tidak boleh menutupi petak lain.
-- Kandang harus jelas pasangannya: pemain langsung paham kandang ini milik Pabrik Keju, yang itu milik Dapur Kue.
-- Jangan menaruh kandang di tengah jalan tanah yang ramai kalau ada tempat lain yang lebih lega.
-- Layar HP tegak hanya memperlihatkan kira-kira 10 m lebar dan 20 m dalam. Usahakan kandang dan pabriknya terlihat bersamaan.
+- Layar HP tegak memperlihatkan kira-kira 10 m lebar dan 20 m dalam di sekitar pemain.
 
 ## F. Format `Panen_Jaya_27_Kandang.json`
 
 ```json
 { "level": {
-  "6": { "sapi": { "titik": [14.6, -2.2], "pintu": "timur", "petak": "selatan" }, "hiasan_pindah": {} },
-  "7": { "sapi": { "titik": [14.6, -2.2], "pintu": "timur", "petak": "selatan" },
-         "ayam": { "titik": [1.2, 13.0], "petak": "barat" },
-         "hiasan_pindah": { "12": [8.4, 20.1], "15": null } } } }
+  "6": { "sapi": { "titik": [x, z], "pintu": "barat | timur", "petak": "utara | selatan" }, "hiasan_pindah": {} },
+  "7": { "sapi": { "titik": [x, z], "pintu": "barat | timur", "petak": "utara | selatan" },
+         "ayam": { "titik": [x, z], "petak": "barat | timur" },
+         "hiasan_pindah": { "nomor": [x, z], "nomor lain": null } } } }
 ```
 
-- Angka di atas hanya contoh format. Meter game: **x ke timur, z ke selatan**.
+- Isi `x`, `z`, dan pilihannya sendiri. Meter game: **x ke timur, z ke selatan**.
 - `hiasan_pindah`: nomor hiasan (`no` di `data_27.json`, berlaku untuk level itu saja) → titik tengahnya yang baru `[x, z]`, atau `null` kalau dihapus. Arah hadapnya tidak berubah.
 - Isi keempat level: 6, 7, 8, dan 9.
 
