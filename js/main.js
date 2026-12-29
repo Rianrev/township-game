@@ -4529,6 +4529,10 @@ function kept(type, src) {
 }
 const workers = [];
 const ahead = { coop: 0, cow: 0 }; // eggs / milk the shelf's worker took more than the factory's
+// The player goes first (owner, 29 Dec 2026: "item yang di tas saya yang duluan diambil baru pegawai"): on a drop pad with this item in the bag, workers who bring the same
+// item there hold theirs until the bag has no more of it. Other items (the shop has one pad for three) go on
+const playerFirst = (pad, item) => !!pad && pad.contains(player.pos) && player.stack.has(item);
+
 class Worker {
   constructor(kind) {
     this.kind = kind;
@@ -4811,7 +4815,7 @@ class Worker {
       if (this.fly ? r.arrived : this.pos.distanceTo(drop) < 0.35) {
         r.speed = 0;
         faceTowards(this.root, plant === mill ? -1 : 0, plant === mill ? 0 : -1, dt);
-        const moved = this.timer <= 0 && transfer(this.stack, dest, { dur: 0.3, arc: 0.9 }, this.hands[0]);
+        const moved = this.timer <= 0 && !(plant ? playerFirst(plant.dropPad, plant.cfg.input) : playerFirst(stall.sellPad, stall.item)) && transfer(this.stack, dest, { dur: 0.3, arc: 0.9 }, this.hands[0]);
         if (moved) { this.timer = this.hands[1] * 0.83; sfx('drop'); }
         else if (this.timer <= 0 && !plant && dest.space <= 0 && this.stack.count && this.extra?.hopper.space > 0) {
           // the shelf filled up while unloading: the rest goes to OLAH / ADON
@@ -5148,7 +5152,7 @@ class TruckWorker extends Worker {
       r = this.go(drop, dt, lane);
       if (r.arrived || (!this.fly && this.pos.distanceTo(drop) < 0.35)) {
         r.speed = 0; faceTowards(this.root, 1, this.fest ? -2 : -0.3, dt);
-        if (this.timer <= 0 && (this.fest ? festival.giveFrom(st, this.hands[0]) : truck.load(st, this.hands[0]))) { this.timer = this.hands[1] * 0.83; sfx('drop'); }
+        if (this.timer <= 0 && !playerFirst(this.fest ? festival.dropPad : truck.pad, this.item) && (this.fest ? festival.giveFrom(st, this.hands[0]) : truck.load(st, this.hands[0]))) { this.timer = this.hands[1] * 0.83; sfx('drop'); }
         else if (!carried) this.state = 'idle';
         else if (!st.incoming && !(this.fest ? festival.need(this.item) : truck.wants(st))) { this.route(this.item); this.state = 'return'; }
       }

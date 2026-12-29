@@ -43,6 +43,8 @@ Pemilik: "banyak robot pekerja yang nyangkut pada saat mengambil produk, jadi di
   Uji `preview/uji_muatan.js <farm> <level pegawai> [port] [1 = tanpa kandang pabrik]`: BURUK harus 0. Memaksa menunggu sampai penuh saat stok kosong dicoba dan TIDAK dipakai: barang per menit hampir sama.
 - **29 Des 2026, pemilik**: "setiap upgrade pegawai ditambahkan juga kecepatan ambil barang ... agar tidak terlalu lama diam". `loadTime`: muatan penuh 3 detik di Lv1, 1,9 di Lv10, 0,84 di Lv19 (dulu 3 di semua level),
   menaruh ikut lebih cepat, juga Pegawai Truk. Tertulis "ambil X dtk" di Papan Upgrade. Lama bermain dengan semua perubahan 29 Des ini (Rumah Mewah, menit): mahir 248, biasa 257, santai 269 (diuji ulang setelah beras, keju, dan kue diseimbangkan)..
+- **29 Des 2026, pemilik**: "item yang di tas saya yang duluan diambil baru pegawai". `playerFirst`: selama pemain berdiri di petak taruh dan tasnya berisi barang itu, pegawai yang membawa barang yang sama menunggu (rak, toko, GILING, OLAH,
+  ADON, truk, festival). Uji `preview/uji_giliran.js <egg | milk | rice | shop | keju | kue | truk>`: `tasAda` harus 0. Sebelumnya di ADON 383 telur pegawai masuk dan hanya 179 dari tas dalam waktu yang sama.
 - **Mutu Beras / Keju / Kue (29 Des 2026, pilihan pemilik)**: nama baru Kecepatan Giling / Olah / Panggang (`mill_spd`, `creamery_spd`, `bakery_spd` di simpanan tetap), hanya menaikkan harga dan tertulis "harga beras +X%".
   Kecepatan mesin dari tingkat bangunan (`phys`; keju dan kue 7-12 per detik, beras 5-6), tertulis per menit di Papan Upgrade.
 - **Bahan per produk** (pemilik: "terlalu mahal untuk bahan dasarnya", lalu setelah 2 bahan jadi 1 produk: "produksi beras banyak banget namun keju dan kue malah sedikit"): 2 padi jadi 1 karung, 1 susu jadi 1 keju,
