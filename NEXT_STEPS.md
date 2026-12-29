@@ -43,8 +43,11 @@ Pemilik: "banyak robot pekerja yang nyangkut pada saat mengambil produk, jadi di
   Uji `preview/uji_muatan.js <farm> <level pegawai> [port] [1 = tanpa kandang pabrik]`: BURUK harus 0. Memaksa menunggu sampai penuh saat stok kosong dicoba dan TIDAK dipakai: barang per menit hampir sama.
 - **29 Des 2026, pemilik**: "setiap upgrade pegawai ditambahkan juga kecepatan ambil barang ... agar tidak terlalu lama diam". `loadTime`: muatan penuh 3 detik di Lv1, 1,9 di Lv10, 0,84 di Lv19 (dulu 3 di semua level),
   menaruh ikut lebih cepat, juga Pegawai Truk. Tertulis "ambil X dtk" di Papan Upgrade. Lama bermain (`uji_main_penuh.js`) sedang diuji ulang; belum di `main` dan belum online.
-- **BELUM DIJAWAB pemilik**: Kecepatan Giling / Olah / Panggang hanya mempercepat mesin 5% per tingkat sampai tingkat 8 (`PLANT_PHYS`), selebihnya harga (+25% / +10% / +10%). Pilihan A (saran): ganti nama jadi
-  Mutu Beras / Keju / Kue dengan tulisan harga; B: mesin benar-benar lebih cepat, ekonomi dihitung ulang.
+- **Mutu Beras / Keju / Kue (29 Des 2026, pilihan pemilik)**: nama baru Kecepatan Giling / Olah / Panggang (`mill_spd`, `creamery_spd`, `bakery_spd` di simpanan tetap), hanya menaikkan harga dan tertulis "harga beras +X%".
+  Kecepatan mesin sekarang dari tingkat bangunan (`phys` di `MILL_TIERS` dan seterusnya: 7, 8, 9, 10, 12 per detik, tertulis di Papan Upgrade).
+- **Selalu 2 bahan jadi 1 produk** (pemilik: "terlalu mahal untuk bahan dasarnya ... mau sebanyak apapun dimasukan pasti langsung habis"). Dulu sampai 6 di bangunan terbesar (`q` 3, sekarang selalu 1). Nilai per bahan tetap,
+  jadi satu produk lebih murah tetapi lebih banyak. Diukur pada Farm Lv9 (4 menit): keju 86 → 172, kue 103 → 227, beras 350 → 486 per menit, uang 187 → 194 rb per detik. 1 bahan jadi 1 produk dicoba dan ditolak: pembeli
+  tidak sanggup membeli semuanya, uang turun sekitar 20%. Palet jadi 60-200. Barang festival dan rumah: beras 1,4 kali, keju dan kue 2 kali.
 - Uji baru `preview/uji_macet.js <farm> <level pegawai> [port]`: semua pegawai, bukan hanya yang pertama tiap jenis seperti `uji_rute.js`.
 - Hasil di peta ini: `uji_macet.js` 0% macet di Lv4-9; pemain bot biasa tamat menit 179 dan Rumah Mewah 256, santai 193 dan 277. Harga tidak diubah.
 - Peta baru tugas 26 TIDAK ikut: tetap di cabang `peta-baru`, dengan catatannya sendiri di sana. Pemilik (28 Des): "Untuk peta jangan dulu dimasukan ke main".

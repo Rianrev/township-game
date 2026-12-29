@@ -202,26 +202,25 @@ const shopGoods = () => SHOP_GOODS.filter((g) => g.open());
 // hopper. Once the mill is open padi is no longer sold: the padi shelf goes and beras is sold in the Toko Olahan.
 const MILL = { x: -15.45, z: 2.2, palletZ: 3.8, pad: { x: -13.1, z: -0.2, w: 1.4, d: 1.8 }, take: { x: -15.45, z: 4.95, w: 1.6, d: 1.0 } };
 // 2 padi make one sack worth 12 (padi 2): each padi brings 3× as much once milled. The building level (`speed`) and
-// Kecepatan Giling (+25% a level, ×2 at the milestones) raise what a sack brings, as Pupuk does for padi. Prices from
+// Mutu Beras (+25% a level, ×2 at the milestones) raise what a sack brings, as Pupuk does for padi. Prices from
 // the simulation of 20 Dec 2026 (see NEXT_STEPS.md): steeper than Pupuk, so the game is about as fast as before up to
-// Farm Lv8 and beras ends up level with eggs, not far above them. On screen the mill turns out up to PLANT_PHYS sacks
-// a second; a sack holds 2q padi (`q` of the building level: 2 padi in the Gubuk and the Rumah Giling, 4 from the Kincir Air, 6 in the factory) and
-// brings q× the value: the same money per padi, so the mill keeps up with more padi without flooding the shelf.
-// Before 20 Dec 2026 (owner: "beras cukup pelan") q came from the field's size, so a sack held 8-10 padi and few came out.
-// ref = Kecepatan Giling level at which the building has grown to full size; spin = rad/s of its Spin node
+// Farm Lv8 and beras ends up level with eggs, not far above them. On screen the mill turns out up to `phys` sacks
+// a second. 2 padi are a sack at every level of the building (29 Dec 2026, owner: "mau sebanyak apapun dimasukan pasti langsung habis, jadi yang diproduksi cuman
+// sedikit": a sack took up to 6). A sack brings a third of what it did in the factory and there are more of them: in preview/uji_pembeli.js the same money, twice as much
+// cheese and cake, half as much more beras. With 1 padi a sack the buyers could not take it all and the farm earned a fifth less. `q` (sacks' worth in one sack) stays 1.
+// ref = Mutu Beras level at which the building has grown to full size; spin = rad/s of its Spin node
 // 27 Dec 2026 (owner: "waktu pertama kali dibuka kecepatannya pelan sekali", he could not keep up with the orders; also for cheese and cake): the field made 29 padi a second
-// and the new mill took 6, with a pallet of 16 sacks for a bag of 65. Now there is room for 48 and more, the machines make PLANT_PHYS a second and their
-// speed upgrade really makes them faster (before: only dearer goods), and buyers ask for what the plant can make (Shelf.maxWant). Later that day, from his screenshots
+// and the new mill took 6, with a pallet of 16 sacks for a bag of 65. Now there is room for 48 and more, the machines make `phys` a second, more
+// with every level of the building (Mutu Beras / Keju / Kue only raise the price, owner, 29 Dec 2026), and buyers ask for what the plant can make (Shelf.maxWant). Later that day, from his screenshots
 // (Farm Lv5, Rumah Giling, "masih numpuk pembelinya"): the mill stood still 78% of the time, three Pegawai Sawah brought 6 of 27 padi and a sack took 6 of them. So a
 // sack takes 2 again up to the Rumah Giling, Pegawai Sawah cut plots next to theirs too (FIELD_MORE) and Pegawai Giling carry four times as much and walk faster.
-const PLANT_PHYS = (lvl) => Math.min(7, 5 * (1 + 0.05 * lvl));
 const MILL_RATIO = 2;
 const MILL_TIERS = [
-  { name: 'Gubuk Giling', speed: 1, q: 1, hopper: 60, pallet: 48, farm: 5, ref: 3, spin: 2.4 },
-  { name: 'Rumah Giling', speed: 1.2, q: 1, hopper: 90, pallet: 64, farm: 5, ref: 6, spin: 2.0 },
-  { name: 'Kincir Air', speed: 1.4, q: 2, hopper: 120, pallet: 80, farm: 6, ref: 10, spin: 1.3 },
-  { name: 'Kincir Angin', speed: 1.6, q: 2, hopper: 160, pallet: 100, farm: 7, ref: 15, spin: 1.1 },
-  { name: 'Pabrik Beras', speed: 1.8, q: 3, hopper: 220, pallet: 120, farm: 8, ref: 22, spin: 6.0 },
+  { name: 'Gubuk Giling', speed: 1, q: 1, phys: 7, hopper: 60, pallet: 60, farm: 5, ref: 3, spin: 2.4 },
+  { name: 'Rumah Giling', speed: 1.2, q: 1, phys: 8, hopper: 90, pallet: 90, farm: 5, ref: 6, spin: 2.0 },
+  { name: 'Kincir Air', speed: 1.4, q: 1, phys: 9, hopper: 120, pallet: 120, farm: 6, ref: 10, spin: 1.3 },
+  { name: 'Kincir Angin', speed: 1.6, q: 1, phys: 10, hopper: 160, pallet: 160, farm: 7, ref: 15, spin: 1.1 },
+  { name: 'Pabrik Beras', speed: 1.8, q: 1, phys: 12, hopper: 220, pallet: 200, farm: 8, ref: 22, spin: 6.0 },
 ];
 const MILL_UP = (z) => ({ x: -15.8, z, w: 2.2, d: 1.7 }); // the mill's upgrade pads, in a row south of the pallet
 // Cheese factory (pabrik keju, ChatGPT task 16, owner 20 Dec 2026): on the grass north of the pasture, opens at Farm Lv6.
@@ -229,20 +228,20 @@ const MILL_UP = (z) => ({ x: -15.8, z, w: 2.2, d: 1.7 }); // the mill's upgrade 
 // door; the conveyor runs west to the pallet (`palletAt` m from the door), AMBIL KEJU west of the pallet, OLAH in front
 // of the vat. Milk is still sold raw (owner): cheese is sold in the Toko Olahan, and Pegawai Sapi takes half
 // of the milk to OLAH. Same rules as the mill: 2 milk make a wheel worth 24 (milk 4), the
-// building level and Kecepatan Olah raise what a wheel brings; a wheel holds 2q milk and brings q× the value.
+// building level and Mutu Keju raise what a wheel brings.
 const CREAMERY = { x: 18.6, z: -4.6, palletAt: 1.91, pad: { x: 21.0, z: -2.0, w: 1.4, d: 1.8 }, take: { x: 15.75, z: -4.6, w: 1.0, d: 1.6 } };
 const CREAMERY_RATIO = 2;
-// Balance of 20 Dec 2026 (preview/sim_seimbang.js, 6 h): with the mill's numbers (levels ×1-1.8, Kecepatan Olah +25% a level)
+// Balance of 20 Dec 2026 (preview/sim_seimbang.js, 6 h): with the mill's numbers (levels ×1-1.8, Mutu Keju +25% a level)
 // cheese made 55 jt/s against beras 3.3 jt (raw milk is as strong as eggs, the factory multiplied it again), so the levels
-// add less (×1-1.6), Kecepatan Olah +10% a level and ×3 a level dearer, Rak Keju ×2.2 a level dearer: at hour 6 cheese
+// add less (×1-1.6), Mutu Keju +10% a level and ×3 a level dearer, Rak Keju ×2.2 a level dearer: at hour 6 cheese
 // 6.1 jt/s, beras 3.3, eggs 2.3, milk 0.7 (without the factory 7.1 jt/s in all).
 // spin = rad/s of its Spin node, axis = the Spin node's own axis (task 16A Ukuran.json)
 const CREAMERY_TIERS = [
-  { name: 'Pondok Keju', speed: 1, q: 1, hopper: 60, pallet: 48, farm: 6, ref: 3, spin: 2.6, axis: 'y' },
-  { name: 'Rumah Keju', speed: 1.15, q: 2, hopper: 90, pallet: 64, farm: 6, ref: 6, spin: 1.6, axis: 'z' },
-  { name: 'Lumbung Keju', speed: 1.3, q: 2, hopper: 120, pallet: 80, farm: 7, ref: 10, spin: 2.2, axis: 'z' },
-  { name: 'Pabrik Susu', speed: 1.45, q: 2, hopper: 160, pallet: 100, farm: 8, ref: 15, spin: 6.0, axis: 'z' },
-  { name: 'Pabrik Keju', speed: 1.6, q: 3, hopper: 220, pallet: 120, farm: 9, ref: 22, spin: 6.0, axis: 'z' },
+  { name: 'Pondok Keju', speed: 1, q: 1, phys: 7, hopper: 60, pallet: 60, farm: 6, ref: 3, spin: 2.6, axis: 'y' },
+  { name: 'Rumah Keju', speed: 1.15, q: 1, phys: 8, hopper: 90, pallet: 90, farm: 6, ref: 6, spin: 1.6, axis: 'z' },
+  { name: 'Lumbung Keju', speed: 1.3, q: 1, phys: 9, hopper: 120, pallet: 120, farm: 7, ref: 10, spin: 2.2, axis: 'z' },
+  { name: 'Pabrik Susu', speed: 1.45, q: 1, phys: 10, hopper: 160, pallet: 160, farm: 8, ref: 15, spin: 6.0, axis: 'z' },
+  { name: 'Pabrik Keju', speed: 1.6, q: 1, phys: 12, hopper: 220, pallet: 200, farm: 9, ref: 22, spin: 6.0, axis: 'z' },
 ];
 // its upgrade pads: two rows of three north of the building (`late` in DEFS: further west once the building is bigger, or it hides them)
 const CREAMERY_UP = (i) => ({ x: [19.2, 16.4, 13.6][i % 3], z: i < 3 ? -7.6 : -9.5, w: 2.2, d: 1.7 });
@@ -255,11 +254,11 @@ const CHEESE_SHARE = 0.5;
 const BAKERY = { x: -9.0, z: 17.2, palletAt: 1.91, pad: { x: -6.4, z: 19.6, w: 1.8, d: 1.4 }, take: { x: -11.85, z: 17.2, w: 1.0, d: 1.6 } };
 const BAKERY_RATIO = 2;
 const BAKERY_TIERS = [
-  { name: 'Tungku Kue', speed: 1, q: 1, hopper: 60, pallet: 48, farm: 7, ref: 3, spin: 2.6, axis: 'y' },
-  { name: 'Rumah Kue', speed: 1.1, q: 2, hopper: 90, pallet: 64, farm: 7, ref: 6, spin: 1.6, axis: 'z' },
-  { name: 'Dapur Kue', speed: 1.2, q: 2, hopper: 120, pallet: 80, farm: 8, ref: 10, spin: 2.6, axis: 'y' },
-  { name: 'Toko Roti', speed: 1.3, q: 2, hopper: 160, pallet: 100, farm: 8, ref: 15, spin: 6.0, axis: 'z' },
-  { name: 'Pabrik Kue', speed: 1.4, q: 3, hopper: 220, pallet: 120, farm: 9, ref: 22, spin: 6.0, axis: 'z' },
+  { name: 'Tungku Kue', speed: 1, q: 1, phys: 7, hopper: 60, pallet: 60, farm: 7, ref: 3, spin: 2.6, axis: 'y' },
+  { name: 'Rumah Kue', speed: 1.1, q: 1, phys: 8, hopper: 90, pallet: 90, farm: 7, ref: 6, spin: 1.6, axis: 'z' },
+  { name: 'Dapur Kue', speed: 1.2, q: 1, phys: 9, hopper: 120, pallet: 120, farm: 8, ref: 10, spin: 2.6, axis: 'y' },
+  { name: 'Toko Roti', speed: 1.3, q: 1, phys: 10, hopper: 160, pallet: 160, farm: 8, ref: 15, spin: 6.0, axis: 'z' },
+  { name: 'Pabrik Kue', speed: 1.4, q: 1, phys: 12, hopper: 220, pallet: 200, farm: 9, ref: 22, spin: 6.0, axis: 'z' },
 ];
 // its upgrade pads: two rows of three east of the building, behind the ones of the coop
 const BAKERY_UP = (i) => ({ x: [-1.0, 1.9, 4.8][i % 3], z: i < 3 ? 16.2 : 18.4, w: 2.2, d: 1.7 });
@@ -295,7 +294,7 @@ const boardOnly = (d) => d.board || (!GROUND_PADS && !BUILDINGS.has(d.id));
 const DEFS = [
 // Balance of 20 Dec 2026 (owner: "lakukan balancing pada semuanya", preview/sim_seimbang.js): Farm Lv8/9 1e6/1e8 → 4e5/2e7,
 // Kandang Ayam Lv4/5 2e5/2e8 → 1e5/3e7, growth of the shelves 2 → 1.85 (milk 1.75), feed/fertiliser 1.9 → 1.8 (cow 1.7),
-// Kecepatan Giling 2.6 → 2.45: Farm Lv9 at min 73 (was 149), 1 jt/s at min 92 (was 141), milk no longer far behind.
+// Mutu Beras 2.6 → 2.45: Farm Lv9 at min 73 (was 149), 1 jt/s at min 92 (was 141), milk no longer far behind.
 // Balance of 26 Dec 2026 (owner: "agar pemain tidak upgrade terlalu cepat tapi gak terlalu lama", preview/sim_tempo.js, which
 // also counts what the workers can carry): what opens at Farm Lv5-7 costs more (there were 114 purchases in 10 minutes, now at most 54), the
 // growth of what is bought for hours is lower (the longest wait in the first three hours: 7.8 → 4.7 minutes).
@@ -344,7 +343,7 @@ const DEFS = [
   { id: 'mill', name: 'Penggilingan', icon: '🏭', price: 3500, req: ['worker_field'], farm: 5, x: MILL.x, z: -0.1, w: 2.6, d: 2.2, toast: 'Penggilingan dibuka! Beras dijual di Toko Olahan 🍚' },
   // prices lowered 20 Dec 2026 (owner asked if they were too dear; Pabrik Beras at 1,5e8 took ±80 min to pay back)
   { id: 'mill_lv', name: 'Penggilingan', icon: '🏠', prices: [3e4, 3e5, 2.5e6, 2e7], plantTier: 'mill', req: ['mill'], farm: 5, ...MILL_UP(6.8) },
-  { id: 'mill_spd', name: 'Kecepatan Giling', icon: '⚡', first: 3000, base: 1e4, growth: 2.1, inf: true, prod: 'beras', req: ['mill'], farm: 5, ...MILL_UP(8.9), toast: 'Penggilingan makin cepat! ⚡' },
+  { id: 'mill_spd', name: 'Mutu Beras', icon: '🍚', first: 3000, base: 1e4, growth: 2.1, inf: true, prod: 'beras', req: ['mill'], farm: 5, ...MILL_UP(8.9), toast: 'Mutu beras naik, harganya ikut naik! 🍚' },
   { id: 'worker_mill', name: 'Pegawai Giling', icon: '👨‍🌾', price: 2000, req: ['mill'], farm: 5, ...MILL_UP(11.0), toast: 'Pegawai giling mulai kerja! Beras diantar ke toko 🍚' },
   // named "… Giling" (owner, 20 Dec 2026): they stand near the Pegawai Sawah pads, which had the same names
   workerUpgrade('mill', 'giling', WUP.mill, [MILL_UP(0).x, 13.1], 5, ' Giling'),
@@ -355,7 +354,7 @@ const DEFS = [
   // cheese factory (north of the pasture, Farm Lv6): the building where it will stand, then its upgrades north of it
   { id: 'creamery', pen: 'keju', name: 'Pabrik Keju', icon: '🧀', price: 8e4, req: ['worker_cow'], farm: 6, x: CREAMERY.x + 2.1, z: CREAMERY.z, w: 2.6, d: 2.2, toast: () => `Pabrik keju dibuka! Keju dijual di Toko Olahan, Rak Keju mulai di Lv ${1 + levelOf('up_keju')} 🧀` },
   { id: 'creamery_lv', pen: 'keju', late: [-5.6, -1.9], name: 'Pabrik Keju', icon: '🏠', prices: [1e6, 4e6, 2e7, 2e8], plantTier: 'creamery', req: ['creamery'], farm: 6, ...CREAMERY_UP(0) },
-  { id: 'creamery_spd', pen: 'keju', name: 'Kecepatan Olah', icon: '⚡', first: 1e5, base: 2e5, growth: 2.15, inf: true, prod: 'keju', req: ['creamery'], farm: 6, ...CREAMERY_UP(1), toast: 'Pabrik keju makin cepat! ⚡' },
+  { id: 'creamery_spd', pen: 'keju', name: 'Mutu Keju', icon: '🧀', first: 1e5, base: 2e5, growth: 2.15, inf: true, prod: 'keju', req: ['creamery'], farm: 6, ...CREAMERY_UP(1), toast: 'Mutu keju naik, harganya ikut naik! 🧀' },
   { id: 'up_keju', pen: 'keju', name: 'Rak Keju', icon: '🏪', base: 1.2e4, growth: 1.85, inf: true, prod: 'keju', off: 1, req: ['creamery'], farm: 6, ...CREAMERY_UP(2), stall: 'keju' },
   { id: 'worker_creamery', pen: 'keju', late: [-2.8, 0], name: 'Pegawai Keju', icon: '👨‍🌾', price: 1e5, req: ['creamery'], farm: 6, ...CREAMERY_UP(3), toast: 'Pegawai keju mulai kerja! Keju diantar ke toko 🧀' },
   // `to`: a second worker who only brings what the factory needs (owner, 27 Dec 2026: "pegawai khusus untuk keju dan kue"; one Pegawai Sapi for both left it with 0-5% of
@@ -370,7 +369,7 @@ const DEFS = [
   // bakery (south of the field, Farm Lv7): the building where it will stand, then its upgrades east of it
   { id: 'bakery', name: 'Dapur Kue', icon: '🍰', price: 9e5, req: ['worker_coop'], farm: 7, x: BAKERY.x + 2.1, z: BAKERY.z, w: 2.6, d: 2.2, toast: () => `Dapur Kue dibuka! Kue dijual di Toko Olahan, Rak Kue mulai di Lv ${1 + levelOf('up_kue')} 🍰` },
   { id: 'bakery_lv', name: 'Dapur Kue', icon: '🏠', prices: [5e6, 2e7, 8e7, 4e8], plantTier: 'bakery', req: ['bakery'], farm: 7, ...BAKERY_UP(0) },
-  { id: 'bakery_spd', name: 'Kecepatan Panggang', icon: '⚡', first: 8e5, base: 1.5e6, growth: 2.05, inf: true, prod: 'kue', req: ['bakery'], farm: 7, ...BAKERY_UP(1), toast: 'Dapur Kue makin cepat! ⚡' },
+  { id: 'bakery_spd', name: 'Mutu Kue', icon: '🍰', first: 8e5, base: 1.5e6, growth: 2.05, inf: true, prod: 'kue', req: ['bakery'], farm: 7, ...BAKERY_UP(1), toast: 'Mutu kue naik, harganya ikut naik! 🍰' },
   { id: 'up_kue', name: 'Rak Kue', icon: '🏪', base: 6e4, growth: 1.8, inf: true, prod: 'kue', off: 1, req: ['bakery'], farm: 7, ...BAKERY_UP(2), stall: 'kue' },
   { id: 'worker_bakery', name: 'Pegawai Kue', icon: '👨‍🌾', price: 9e5, req: ['bakery'], farm: 7, ...BAKERY_UP(3), toast: 'Pegawai kue mulai kerja! Kue diantar ke toko 🍰' },
   workerUpgrade('bakery', 'kue', WUP.bakery, [BAKERY_UP(4).x, BAKERY_UP(4).z], 7, ' Kue'),
@@ -588,19 +587,19 @@ function penOutput(type, every, feed) {
 const milled = () => levelOf('mill') > 0;
 const millTier = () => Math.min(levelOf('mill_lv'), MILL_TIERS.length - 1);
 // q = sacks' worth in one sack on screen, use = padi it takes, phys = sacks a second on screen at full speed,
-// mult = the building level × Kecepatan Giling
+// mult = the building level × Mutu Beras
 PRODUCERS.beras = () => {
   const t = MILL_TIERS[millTier()], mult = t.speed * (1 + 0.25 * levelOf('mill_spd')) * msMult('mill_spd');
-  return { q: t.q, use: MILL_RATIO * t.q, phys: PLANT_PHYS(levelOf('mill_spd')), mult };
+  return { q: t.q, use: MILL_RATIO * t.q, phys: t.phys, mult };
 };
 // the cheese factory: wheels per second, as the mill
 const creameryOpen = () => levelOf('creamery') > 0;
 const creameryTier = () => Math.min(levelOf('creamery_lv'), CREAMERY_TIERS.length - 1);
-// what one level of Kecepatan Olah adds (an object so the balance check can try others): 10%, not the mill's 25%
+// what one level of Mutu Keju adds (an object so the balance check can try others): 10%, not the mill's 25%
 const CREAMERY_STEP = { spd: 0.1 };
 PRODUCERS.keju = () => {
   const t = CREAMERY_TIERS[creameryTier()], mult = t.speed * (1 + CREAMERY_STEP.spd * levelOf('creamery_spd')) * msMult('creamery_spd');
-  return { q: t.q, use: CREAMERY_RATIO * t.q, phys: PLANT_PHYS(levelOf('creamery_spd')), mult };
+  return { q: t.q, use: CREAMERY_RATIO * t.q, phys: t.phys, mult };
 };
 // the bakery: cakes per second, as the cheese factory
 const bakeryOpen = () => levelOf('bakery') > 0;
@@ -608,7 +607,7 @@ const bakeryTier = () => Math.min(levelOf('bakery_lv'), BAKERY_TIERS.length - 1)
 const BAKERY_STEP = { spd: 0.1 };
 PRODUCERS.kue = () => {
   const t = BAKERY_TIERS[bakeryTier()], mult = t.speed * (1 + BAKERY_STEP.spd * levelOf('bakery_spd')) * msMult('bakery_spd');
-  return { q: t.q, use: BAKERY_RATIO * t.q, phys: PLANT_PHYS(levelOf('bakery_spd')), mult };
+  return { q: t.q, use: BAKERY_RATIO * t.q, phys: t.phys, mult };
 };
 const RAW = { beras: 'rice', keju: 'milk', kue: 'egg' }; // what a processed product is made of
 const PRODUCED_BY = { rice: () => true, egg: () => levelOf('coop') > 0, milk: () => levelOf('cow') > 0, keju: creameryOpen, kue: bakeryOpen };
@@ -648,7 +647,7 @@ function productionOf(type) {
 }
 const totalProduction = () => ['rice', 'egg', 'milk', 'keju', 'kue'].reduce((t, k) => t + productionOf(k), 0);
 // what one item on screen sells for. A sack carries the value of the padi in it (q sacks' worth, with Perluas Sawah /
-// Pupuk and what a field faster than shown adds) times the mill's level and Kecepatan Giling
+// Pupuk and what a field faster than shown adds) times the mill's level and Mutu Beras
 function itemValue(type) {
   if (RAW[type]) {
     const m = PRODUCERS[type]();
@@ -1524,9 +1523,9 @@ const PAD_ICON = {
   farm: 'farm', field2: 'rice', up_rice: 'stall', coop: 'chicken', up_egg: 'stall', bag: 'bag', kasir: 'cashier', kasir_spd: 'speed',
   lanes: 'checkout', worker_field: 'worker_field', shoes: 'shoes', fert: 'fertilizer', worker_coop: 'worker_coop', cow: 'cow',
   up_milk: 'stall', more_hen: 'chicken', hen_feed: 'feed_chicken', coop_lv: 'barn', more_cow: 'cow', cow_feed: 'feed_cow',
-  barn_lv: 'barn', worker_cow: 'worker_cow', crew_field: 'worker_field', mill: 'mill', mill_lv: 'mill', mill_spd: 'mill_speed', worker_mill: 'worker_field',
-  creamery: 'creamery', creamery_lv: 'creamery', creamery_spd: 'creamery_speed', up_keju: 'stall', worker_creamery: 'worker_cow',
-  bakery: 'bakery', bakery_lv: 'bakery', bakery_spd: 'bakery_speed', up_kue: 'stall', worker_bakery: 'worker_field', crew_coop: 'worker_coop', crew_cow: 'worker_cow',
+  barn_lv: 'barn', worker_cow: 'worker_cow', crew_field: 'worker_field', mill: 'mill', mill_lv: 'mill', mill_spd: 'rice_sack', worker_mill: 'worker_field',
+  creamery: 'creamery', creamery_lv: 'creamery', creamery_spd: 'cheese', up_keju: 'stall', worker_creamery: 'worker_cow',
+  bakery: 'bakery', bakery_lv: 'bakery', bakery_spd: 'cake', up_kue: 'stall', worker_bakery: 'worker_field', crew_coop: 'worker_coop', crew_cow: 'worker_cow',
   cow2: 'cow', more_cow2: 'cow', barn2_lv: 'barn', coop2: 'chicken', more_hen2: 'chicken', coop2_lv: 'barn',
   truck: 'truck', worker_truck: 'worker_field',
 };
@@ -3290,7 +3289,7 @@ class Shelf {
     const k = Math.max(1, Math.round(n / PRODUCERS[this.item]().q)); // a sack / wheel holding q items' worth counts as q
     // 1-2 while the plant is new, as at a padi table of level 1; more with its level and its speed upgrade (owner, 27 Dec 2026), but no more than
     // comes. A rack that is full of them sells as much as any other.
-    const some = 2 + plant.tier + Math.floor(levelOf(plant.cfg.spd) / 3);
+    const some = 2 + 2 * plant.tier + Math.floor(levelOf(plant.cfg.spd) / 3);
     return this.table.count >= 4 * k ? k : randInt(1, Math.min(k, some, comes));
   }
 }
@@ -3811,9 +3810,9 @@ class Conveyor {
     while (this.legs.length < at.length) { const g = asset('conveyor_leg'); this.parent.add(g); this.legs.push(g); }
     this.legs.forEach((g, i) => { g.visible = i < at.length; if (g.visible) g.position.z = z0 + at[i] * PACK_SCALE; });
   }
-  update(dt) {
+  update(dt, speed = BELT.speed) {
     const L = this.len / PACK_SCALE;
-    this.phase = (this.phase + dt * BELT.speed / PACK_SCALE) % BELT.pitch;
+    this.phase = (this.phase + dt * speed / PACK_SCALE) % BELT.pitch;
     let k = 0;
     for (let c = this.phase; c <= L - 0.02 && k < this.slats.count; c += BELT.pitch) {
       if (c < 0.02) continue;
@@ -4118,7 +4117,7 @@ function buildBarn(type, animate) {
 // frame is turned -90° (`rot`): the model stands as made, front (vat, board) to the camera, door and conveyor west.
 // The bakery stands like the cheese factory. What is brought to the drop pad (GILING / OLAH / ADON) flies into the input and is only counted; `ratio` × q of it make one
 // item at the door, which rides the conveyor onto the pallet (pick-up pad beside it). Like the coop and the barn the
-// building grows within a level (Kecepatan Giling / Olah / Panggang). `rate` = its label in rateLabels; `title`, `verb`,
+// building grows within a level (Mutu Beras / Keju / Kue). `rate` = its label in rateLabels; `title`, `verb`,
 // `busy` = words for the pads and messages.
 let mill = null, creamery = null, bakery = null;
 const MILL_ROT = Math.PI / 2;
@@ -4228,7 +4227,7 @@ class Plant {
   }
   // the conveyor starts below ProductExit as the building is scaled now (the conveyor itself is not scaled)
   beltStart() { return this.exit.z * this.scaleNow; }
-  // grows from 0.82 to 1 within a level with the log of Kecepatan Giling / Olah (full size at the level's `ref`)
+  // grows from 0.82 to 1 within a level with the log of Mutu Beras / Keju (full size at the level's `ref`)
   targetScale() {
     const L = levelOf(this.cfg.spd), lo = this.tier > 0 ? this.cfg.tiers[this.tier - 1].ref : 0, hi = this.spec.ref;
     const f = (x) => Math.log(1 + 0.25 * x);
@@ -4257,9 +4256,10 @@ class Plant {
     } else this.work = Math.min(this.work, 1);
     this.spinV += ((working ? this.spec.spin : 0) - this.spinV) * Math.min(1, dt * 2);
     for (const o of this.spins) o.rotation[this.spinAxis] += this.spinV * dt;
+    const run = BELT.speed * P.phys / 7; // the more it makes, the faster its belt
     for (let i = this.belt.length - 1; i >= 0; i--) {
       const it = this.belt[i];
-      it.position.z += dt * BELT.speed;
+      it.position.z += dt * run;
       it.position.x *= 1 - Math.min(1, dt * 4);
       if (it.position.z >= this.beltEnd) {
         this.belt.splice(i, 1);
@@ -4268,7 +4268,7 @@ class Plant {
       }
     }
     this.conveyor.layout(this.beltStart(), this.beltEnd);
-    this.conveyor.update(dt);
+    this.conveyor.update(dt, run);
     this.fader.update(dt, this.model);
   }
   emit() {
@@ -5571,6 +5571,7 @@ function offerOf(d, mult) {
   return { n, cost: Math.max(0, cost), before, gain: gain > before * 1e-12 ? gain : 0, L0, L1: L0 + n };
 }
 const FEED_OF = { hen_feed: 'egg', cow_feed: 'milk' }; // feed raises the price, the animals the number (PHYS_OUT)
+const QUALITY_OF = { mill_spd: ['beras', () => 0.25], creamery_spd: ['keju', () => CREAMERY_STEP.spd], bakery_spd: ['kue', () => BAKERY_STEP.spd] }; // these too (owner, 29 Dec 2026: they were called Kecepatan)
 function effectOf(d, o) {
   const { L0, L1 } = o;
   if (d.worker) return workerChange(d.worker, L0, L1);
@@ -5581,9 +5582,10 @@ function effectOf(d, o) {
   if (d.to) return ['', d.to];
   if (d.crew) return [`${1 + L0} pegawai`, `${1 + L1} pegawai`];
   if (d.tier) { const b = BARNS[d.tier]; return [`muat ${b.tiers[L0].cap}`, `muat ${b.tiers[L1].cap} ${b.unit}`]; }
-  if (d.plantTier) { const t = PLANT_TIERS[d.plantTier]; return [t[L0].name, t[L1].name]; }
+  if (d.plantTier) { const t = PLANT_TIERS[d.plantTier]; return [`${t[L0].phys} per detik`, `${t[L1].phys} per detik · ${t[L1].name}`]; }
   if (d.capBy) { const b = BARNS[d.capBy], at = (L) => Math.round(60 * physOut(d.capBy, Math.min(b.start + L, tierOf(d.capBy).cap))); return [`${at(L0)}`, `${at(L1)} ${b.item} per menit`]; }
   if (FEED_OF[d.id]) { const at = (L) => (1 + 0.25 * L) * 2 ** milestoneCount(L); return ['', `harga ${PRODUCT_NAMES[FEED_OF[d.id]]} +${Math.round(100 * (at(L1) / at(L0) - 1))}%`]; }
+  if (QUALITY_OF[d.id]) { const [k, step] = QUALITY_OF[d.id], at = (L) => (1 + step() * L) * 2 ** milestoneCount(L); return ['', `harga ${k} +${Math.round(100 * (at(L1) / at(L0) - 1))}%`]; }
   if (d.id === 'kasir') return ['', 'Kasir 1 dilayani pegawai'];
   if (d.id === 'worker_truck') return ['', 'Membantu mengisi truk'];
   if (d.id.startsWith('worker_')) return ['', 'Barang diantar otomatis'];
