@@ -4531,7 +4531,7 @@ const workers = [];
 const ahead = { coop: 0, cow: 0 }; // eggs / milk the shelf's worker took more than the factory's
 // The player goes first (owner, 29 Dec 2026: "item yang di tas saya yang duluan diambil baru pegawai"): on a drop pad with this item in the bag, workers who bring the same
 // item there hold theirs until the bag has no more of it. Other items (the shop has one pad for three) go on
-const playerFirst = (pad, item) => !!pad && pad.contains(player.pos) && player.stack.has(item);
+const playerFirst = (pad, item) => !!pad && Pad.prototype.contains.call(pad, player.pos) && player.stack.has(item); // (the festival's is only { x, z, w, d })
 
 class Worker {
   constructor(kind) {
