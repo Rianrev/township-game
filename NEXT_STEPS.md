@@ -2,10 +2,15 @@
 
 ## Kandang ayam dan sapi khusus pabrik TERPASANG (29 Des 2026), di cabang `claude/intelligent-carson-qzl46t`, BELUM di `main` dan belum online
 Pemilik: "tambahkan kandang ayam dan sapi khusus pabrik olahan, letakan pada tempat yang masih kosong dekat pabrik, dan upgrade dari level 1 jangan mengikuti level kandang yang sudah ada".
-Letaknya Pilihan B dari ChatGPT (tugas 27, dipilih pemilik), berkasnya `prompt_chatgpt/27_kandang_hasil/`. Gambar: `preview/66_kandang_pabrik.jpg`.
+Awalnya letak Pilihan B dari ChatGPT (tugas 27, `prompt_chatgpt/27_kandang_hasil/`), lalu diubah. Gambar: `preview/66_kandang_pabrik.jpg`, denah dari game: `preview/67_denah_kandang_pabrik.jpg`.
+- **Kandang lama dikecilkan dan tata letaknya diubah (29 Des, setelah melihat denah)**. Pemilik: "kalau mau kecilkan saja ukuran kandang lama", "kecilkan di Farm Lv6 sampai Lv9, lalu ubah tata letak kandangnya agar
+  mengakomodasi kandang baru". Mulai Farm Lv6 kandang lama memakai ukuran kandang pabrik (`SMALL`, `penCfg`), tidak lagi 1,5 kali di Lv8-9. Farm Lv3-5 tetap.
+  - Lv8-9: kedua kandang sapi berdampingan di petak kandang sapi lama, sapi pabrik di utara, tepat di bawah OLAH. Kandang ayam lama hanya mengecil.
+  - Lv6-7: sapi pabrik naik 1 m dan sejajar dengan kandang sapi lama.
+  - Lahan produk baru di Lv8 utuh lagi. Hiasan untuk sapi kembali ke dekat tempat asalnya, beberapa hiasan baru di tanah yang kosong (`Pakan Sapi` di Lv8-9).
 - **Sapi Pabrik Keju** (`cow2`, Farm Lv6, sesudah Pabrik Keju) dan **Ayam Dapur Kue** (`coop2`, Farm Lv7, sesudah Dapur Kue). `BARNS.milk2` / `egg2`, letak di `PLACES`, sisi pintu di `BARN2`.
   Bangunan dengan pintu timur dicerminkan (`flip`). Ukuran tingkatnya dari tugas 27 dan tidak dibesarkan di Lv8-9; sapi tingkat 4 butuh Farm Lv8 dan tingkat 5 Lv9.
-- **Kandang sapi lama pindah 3 m ke barat dan 4 m ke utara di Farm Lv6-7**, supaya yang baru muat (bagian dari Pilihan B). 21 hiasan digeser. Di Lv8 lahan produk baru tinggal separuh utaranya.
+- **Kandang sapi lama pindah 3 m ke barat dan 4 m ke utara di Farm Lv6-7** (bagian dari Pilihan B).
 - Aturan pemilik: Pakan satu untuk kedua kandang; Tambah Ayam/Sapi dan Upgrade Kandang terpisah. Sesudah kandang baru dibeli, kandang lama mengisi meja dulu dan hanya sisanya yang ke pabrik (berkas ChatGPT menulis
   "hanya untuk dijual", yang dipakai kesepakatan dengan pemilik). Pengantar Susu dan Pengantar Telur pindah ke kandang baru (`Worker.pen`, jalur `PEN_TO_PLANT`, drone `DRONES.*.pen`).
 - Harga keju dan kue: `rawWorth`. Tidak turun saat kandang baru dibeli; hewan kandang baru menambah 35% (`OWN_WORTH`). `SPARE` (5%) hanya taksiran untuk angka penghasilan.

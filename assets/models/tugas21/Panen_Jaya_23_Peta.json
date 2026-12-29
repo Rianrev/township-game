@@ -3041,7 +3041,7 @@
     {
       "model": "hay",
       "x": 17.0,
-      "z": 13.0,
+      "z": 11.3,
       "rotasi": -13.0,
       "skala": 1.11,
       "area": "Pakan Sapi"
@@ -3065,7 +3065,7 @@
     {
       "model": "flower_bed",
       "x": 14.5,
-      "z": 12.5,
+      "z": 11.3,
       "rotasi": 5.0,
       "skala": 1.04,
       "area": "Pakan Sapi"
@@ -3926,7 +3926,7 @@
     {
       "model": "hay",
       "x": 17.0,
-      "z": 13.0,
+      "z": 11.3,
       "rotasi": -13.0,
       "skala": 1.11,
       "area": "Pakan Sapi"
@@ -3950,7 +3950,7 @@
     {
       "model": "flower_bed",
       "x": 14.5,
-      "z": 12.5,
+      "z": 11.3,
       "rotasi": 5.0,
       "skala": 1.04,
       "area": "Pakan Sapi"
@@ -4914,16 +4914,16 @@
     },
     {
       "model": "hay",
-      "x": 21.09,
-      "z": 18.38,
+      "x": 28.2,
+      "z": 8.2,
       "rotasi": 14.0,
       "skala": 1.08,
       "area": "Pakan Sapi"
     },
     {
       "model": "hay",
-      "x": 22.49,
-      "z": 18.59,
+      "x": 28.6,
+      "z": 9.7,
       "rotasi": -11.0,
       "skala": 1.11,
       "area": "Pakan Sapi"
@@ -4983,6 +4983,38 @@
       "rotasi": 0.0,
       "skala": 1.02,
       "area": "Tepi Kandang"
+    },
+    {
+      "model": "tree_2",
+      "x": 29.6,
+      "z": 12.4,
+      "rotasi": 20.0,
+      "skala": 1.05,
+      "area": "Pakan Sapi"
+    },
+    {
+      "model": "flower_bed",
+      "x": 29.2,
+      "z": 14.9,
+      "rotasi": 4.0,
+      "skala": 1.0,
+      "area": "Pakan Sapi"
+    },
+    {
+      "model": "bush_2",
+      "x": 28.2,
+      "z": 10.9,
+      "rotasi": 0.0,
+      "skala": 1.0,
+      "area": "Pakan Sapi"
+    },
+    {
+      "model": "flowers",
+      "x": 28.4,
+      "z": 13.4,
+      "rotasi": 0.0,
+      "skala": 1.0,
+      "area": "Pakan Sapi"
     }
   ],
   "lv9": [
@@ -5375,8 +5407,8 @@
     },
     {
       "model": "well",
-      "x": 3.0,
-      "z": 19.5,
+      "x": 13.2,
+      "z": 20.3,
       "rotasi": 0.0,
       "skala": 1.16,
       "area": "Pelataran Sumur"
@@ -5559,8 +5591,8 @@
     },
     {
       "model": "hay",
-      "x": 27.4,
-      "z": 23.86,
+      "x": 31.3,
+      "z": 13.6,
       "rotasi": 11.0,
       "skala": 0.94,
       "area": "Bukit Kincir"
@@ -5943,8 +5975,8 @@
     },
     {
       "model": "flower_bed",
-      "x": 15.0,
-      "z": 14.0,
+      "x": 10.29,
+      "z": 8.64,
       "rotasi": 0.0,
       "skala": 1.16,
       "area": "Taman Singgah"
@@ -6063,24 +6095,24 @@
     },
     {
       "model": "scarecrow",
-      "x": 2.14,
-      "z": 16.54,
+      "x": 13.4,
+      "z": 16.7,
       "rotasi": -15.0,
       "skala": 1.0,
       "area": "Kebun Bumbu"
     },
     {
       "model": "garden_fence",
-      "x": 2.72,
-      "z": 18.13,
+      "x": 11.6,
+      "z": 18.4,
       "rotasi": 0.0,
       "skala": 1.0,
       "area": "Kebun Bumbu"
     },
     {
       "model": "flower_bed",
-      "x": 4.21,
-      "z": 16.91,
+      "x": 11.2,
+      "z": 16.3,
       "rotasi": -9.0,
       "skala": 1.0,
       "area": "Kebun Bumbu"
@@ -6172,6 +6204,46 @@
       "rotasi": -11.0,
       "skala": 1.0,
       "area": "Tepi Gilingan"
+    },
+    {
+      "model": "tree_2",
+      "x": 32.2,
+      "z": 17.8,
+      "rotasi": 20.0,
+      "skala": 1.05,
+      "area": "Pakan Sapi"
+    },
+    {
+      "model": "flower_bed",
+      "x": 31.8,
+      "z": 20.3,
+      "rotasi": 4.0,
+      "skala": 1.0,
+      "area": "Pakan Sapi"
+    },
+    {
+      "model": "bush_2",
+      "x": 30.8,
+      "z": 16.8,
+      "rotasi": 0.0,
+      "skala": 1.0,
+      "area": "Pakan Sapi"
+    },
+    {
+      "model": "flowers",
+      "x": 31.0,
+      "z": 18.8,
+      "rotasi": 0.0,
+      "skala": 1.0,
+      "area": "Pakan Sapi"
+    },
+    {
+      "model": "tree_2",
+      "x": 11.0,
+      "z": 20.6,
+      "rotasi": 30.0,
+      "skala": 1.0,
+      "area": "Pelataran Sumur"
     }
   ],
   "calon_toko_kecil": [
