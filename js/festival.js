@@ -12,13 +12,13 @@ import { createFestBuild } from './festbuild.js';
 
 export const GIFT = 1.1;
 export const FEST_FARM = 9;
-// tested in the game with preview/uji_harga.js (owner, 27 Dec 2026: more goods, a third of the money of before)
+// tested in the game with preview/uji_harga.js (owner, 27 Dec 2026: more goods, a third of the money of before; 29 Dec: 35% more of the barns' goods, the factories have their own barns now)
 export const FEST_STAGES = [
-  { name: 'Panggung kayu', price: 1.5e8, goods: { beras: 450, egg: 600, milk: 450, keju: 90, kue: 120 } },
-  { name: 'Atap dan tirai', price: 3e8, goods: { beras: 900, egg: 1200, milk: 900, keju: 180, kue: 240 } },
-  { name: 'Lampu dan umbul-umbul', price: 6e8, goods: { beras: 1300, egg: 1800, milk: 1300, keju: 260, kue: 350 } },
-  { name: 'Stan makanan dan gong', price: 1.2e9, goods: { beras: 1700, egg: 2400, milk: 1700, keju: 340, kue: 470 } },
-  { name: 'Tumpeng raksasa', price: 2.4e9, goods: { beras: 2100, egg: 3000, milk: 2100, keju: 420, kue: 580 } },
+  { name: 'Panggung kayu', price: 1.5e8, goods: { beras: 450, egg: 810, milk: 610, keju: 120, kue: 160 } },
+  { name: 'Atap dan tirai', price: 3e8, goods: { beras: 900, egg: 1620, milk: 1220, keju: 240, kue: 320 } },
+  { name: 'Lampu dan umbul-umbul', price: 6e8, goods: { beras: 1300, egg: 2430, milk: 1760, keju: 350, kue: 470 } },
+  { name: 'Stan makanan dan gong', price: 1.2e9, goods: { beras: 1700, egg: 3240, milk: 2300, keju: 460, kue: 630 } },
+  { name: 'Tumpeng raksasa', price: 2.4e9, goods: { beras: 2100, egg: 4050, milk: 2840, keju: 570, kue: 780 } },
 ];
 const DIR = 'assets/models/tugas24/', S = 0.85, V3 = THREE.Vector3;
 const AT = { x: 30.2, z: -6.0 }, FLOOR = 0.8 * S; // the middle of the stage's front edge; its floor

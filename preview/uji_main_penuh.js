@@ -27,6 +27,8 @@ const PLAYERS = { // react = s before each new thing, tap = s per tap, look = s 
   await p.evaluate(async ([P, most, OV]) => {
     if (OV.stages) { const { FEST_STAGES } = await import('./js/festival.js'); OV.stages.forEach((v, i) => { FEST_STAGES[i].price = v; }); }
     if (OV.house) { const { HOUSE_LEVELS } = await import('./js/house.js'); OV.house.forEach((v, i) => { HOUSE_LEVELS[i].price = v; }); }
+    // how much more of the barns' goods the festival and the house ask for: OV='{"goods":[1.2,1.5]}'
+    if (OV.goods) { const { FEST_STAGES } = await import('./js/festival.js'), { HOUSE_LEVELS } = await import('./js/house.js'); [FEST_STAGES, HOUSE_LEVELS].forEach((l, i) => { for (const { goods } of l) for (const k in goods) if (k !== 'beras') goods[k] = Math.round(goods[k] * OV.goods[i] / 10) * 10; }); }
     for (const d of PJ.DEFS) if (OV[d.id]) Object.assign(d, OV[d.id]); // other prices to try: OV='{"farm":{"prices":[...]}}'
 
     PJ.renderer.render = () => {}; PJ.gfx.beforeRender = () => {};

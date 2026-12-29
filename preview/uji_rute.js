@@ -8,8 +8,8 @@ const { chromium } = require('playwright');
   if (N >= 3) Object.assign(L, { coop: 1, up_egg: 5, kasir: 1, lanes: 3, worker_field: 1, worker_coop: 1, more_hen: 1 });
   if (N >= 4) Object.assign(L, { cow: 1, up_milk: 5, more_cow: 1, worker_cow: 1, truck: 1, worker_truck: 1 });
   if (N >= 5 && !noMill) Object.assign(L, { mill: 1, worker_mill: 1 });
-  if (N >= 6 && !noMill) Object.assign(L, { creamery: 1, up_keju: 5, worker_creamery: 1 });
-  if (N >= 7 && !noMill) Object.assign(L, { bakery: 1, up_kue: 5, worker_bakery: 1, crew_coop: 1 });
+  if (N >= 6 && !noMill) Object.assign(L, { creamery: 1, up_keju: 5, worker_creamery: 1, crew_cow: 1, cow2: 1, more_cow2: 97, barn2_lv: N > 8 ? 4 : N > 7 ? 3 : 2 });
+  if (N >= 7 && !noMill) Object.assign(L, { bakery: 1, up_kue: 5, worker_bakery: 1, crew_coop: 1, coop2: 1, more_hen2: 244, coop2_lv: N > 8 ? 4 : 3 });
   const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
   const p = await b.newPage({ viewport: { width: 200, height: 200 } }), errs = []; p.on('pageerror', (e) => errs.push(e.message));
   await p.addInitScript((s) => localStorage.setItem('panen-jaya-v1', s), JSON.stringify({ money: 0, levels: L, paid: {}, tables: {}, stack: [], pos: [-1, 2.2], hero: 'Nara', seenIntro: true, seenShop: true, layout: 11 }));
@@ -17,6 +17,9 @@ const { chromium } = require('playwright');
   await p.waitForFunction(() => window.PJ && PJ.gardens.size, null, { timeout: 60000 });
   const out = await p.evaluate(() => {
     const boxes = [...PJ.gardens].flatMap(([k, g]) => g.boxes.map((q) => [k, q])), bad = [], R = 0.3;
+    for (const [k, b] of Object.entries(PJ.barns)) { const c = b.collider; // the pens: nothing of the gardens inside, no way through them
+      for (const [g, q] of boxes) if (q.x0 < c.x1 && q.x1 > c.x0 && q.z0 < c.z1 && q.z1 > c.z0) bad.push(`hiasan ${g} (${((q.x0 + q.x1) / 2).toFixed(1)}, ${((q.z0 + q.z1) / 2).toFixed(1)}) di dalam kandang ${k}`); }
+    for (const [k, b] of Object.entries(PJ.barns)) boxes.push(['kandang ' + k, b.collider]);
     const line = (name, pts) => {
       for (let i = 1; i < pts.length; i++) {
         const a = pts[i - 1], c = pts[i], n = Math.ceil(Math.hypot(c.x - a.x, c.z - a.z) / 0.05), hit = new Set();
@@ -34,8 +37,8 @@ const { chromium } = require('playwright');
       }
       if (w.kind === 'field') { const d = PJ.stalls.rice.dropSpot(w.off), t = PJ.mill ? PJ.mill.cfg.at.pad : d; for (const q of PJ.plots) line('sawah', [q, t]); continue; }
       const from = w.beside(w.pickSpot()), stall = PJ.stalls[w.job.stall || w.job.type];
-      line(w.kind, [from, ...w.job.via, stall.dropSpot(w.off)]);
-      if (w.extra) { const q = w.extra.cfg.at.pad; line(w.kind + ' ke olahan', [from, ...w.extraVia, { x: q.x + w.off, z: q.z }]); }
+      if (!w.pen) line(w.kind, [from, ...w.job.via, stall.dropSpot(w.off)]);
+      if (w.extra) { const q = w.extra.cfg.at.pad; line(w.kind + (w.pen ? ' kandang pabrik' : '') + ' ke olahan', [from, ...w.extraVia, { x: q.x + w.off, z: q.z }]); }
     }
     // the player: a flood over a 0.1 m grid with everything that stops people
     const B = PJ.BOUNDS, S = 0.1, W = Math.floor((B.x1 - B.x0) / S), H = Math.floor((B.z1 - B.z0) / S), free = new Uint8Array(W * H).fill(1), seen = new Uint8Array(W * H);

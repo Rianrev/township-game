@@ -3040,8 +3040,8 @@
     },
     {
       "model": "hay",
-      "x": 17.16,
-      "z": 10.5,
+      "x": 17.0,
+      "z": 13.0,
       "rotasi": -13.0,
       "skala": 1.11,
       "area": "Pakan Sapi"
@@ -3064,8 +3064,8 @@
     },
     {
       "model": "flower_bed",
-      "x": 14.8,
-      "z": 10.94,
+      "x": 14.5,
+      "z": 12.5,
       "rotasi": 5.0,
       "skala": 1.04,
       "area": "Pakan Sapi"
@@ -3925,8 +3925,8 @@
     },
     {
       "model": "hay",
-      "x": 17.16,
-      "z": 10.5,
+      "x": 17.0,
+      "z": 13.0,
       "rotasi": -13.0,
       "skala": 1.11,
       "area": "Pakan Sapi"
@@ -3949,8 +3949,8 @@
     },
     {
       "model": "flower_bed",
-      "x": 14.8,
-      "z": 10.94,
+      "x": 14.5,
+      "z": 12.5,
       "rotasi": 5.0,
       "skala": 1.04,
       "area": "Pakan Sapi"
@@ -4013,16 +4013,16 @@
     },
     {
       "model": "garden_bed",
-      "x": 0.31,
-      "z": 16.47,
+      "x": 0.5,
+      "z": 15.0,
       "rotasi": 0.0,
       "skala": 1.09,
       "area": "Kebun Bumbu"
     },
     {
       "model": "garden_bed",
-      "x": 0.31,
-      "z": 17.83,
+      "x": 3.0,
+      "z": 15.0,
       "rotasi": 0.0,
       "skala": 1.09,
       "area": "Kebun Bumbu"
@@ -4450,24 +4450,24 @@
     },
     {
       "model": "tree_5",
-      "x": -2.71,
-      "z": 22.03,
+      "x": -5.0,
+      "z": 22.0,
       "rotasi": 9.0,
       "skala": 0.94,
       "area": "Pelataran Sumur"
     },
     {
       "model": "well",
-      "x": -4.31,
-      "z": 23.54,
+      "x": 2.5,
+      "z": 23.0,
       "rotasi": 0.0,
       "skala": 1.16,
       "area": "Pelataran Sumur"
     },
     {
       "model": "stepping_stones",
-      "x": -2.36,
-      "z": 24.38,
+      "x": 3.5,
+      "z": 19.5,
       "rotasi": 12.0,
       "skala": 0.92,
       "area": "Pelataran Sumur"
@@ -4482,24 +4482,24 @@
     },
     {
       "model": "log_seat",
-      "x": 0.37,
-      "z": 23.34,
+      "x": 7.5,
+      "z": 23.5,
       "rotasi": 8.0,
       "skala": 1.07,
       "area": "Pelataran Sumur"
     },
     {
       "model": "flower_bed",
-      "x": 0.27,
-      "z": 21.49,
+      "x": 1.0,
+      "z": 20.0,
       "rotasi": -7.0,
       "skala": 1,
       "area": "Pelataran Sumur"
     },
     {
       "model": "garden_fence",
-      "x": 1.99,
-      "z": 24.93,
+      "x": 3.0,
+      "z": 25.5,
       "rotasi": 0.0,
       "skala": 1.06,
       "area": "Pelataran Sumur"
@@ -4546,8 +4546,8 @@
     },
     {
       "model": "flowers",
-      "x": -3.65,
-      "z": 24.59,
+      "x": -5.5,
+      "z": 23.5,
       "rotasi": 0.0,
       "skala": 1.21,
       "area": "Pelataran Sumur"
@@ -5367,24 +5367,24 @@
     },
     {
       "model": "tree_5",
-      "x": -2.71,
-      "z": 22.03,
+      "x": -1.0,
+      "z": 19.5,
       "rotasi": 9.0,
       "skala": 0.94,
       "area": "Pelataran Sumur"
     },
     {
       "model": "well",
-      "x": -4.31,
-      "z": 23.54,
+      "x": 3.0,
+      "z": 19.5,
       "rotasi": 0.0,
       "skala": 1.16,
       "area": "Pelataran Sumur"
     },
     {
       "model": "stepping_stones",
-      "x": -2.36,
-      "z": 24.38,
+      "x": -2.5,
+      "z": 27.0,
       "rotasi": 12.0,
       "skala": 0.92,
       "area": "Pelataran Sumur"
@@ -5399,24 +5399,24 @@
     },
     {
       "model": "log_seat",
-      "x": 0.37,
-      "z": 23.34,
+      "x": 3.5,
+      "z": 26.5,
       "rotasi": 8.0,
       "skala": 1.07,
       "area": "Pelataran Sumur"
     },
     {
       "model": "flower_bed",
-      "x": 0.27,
-      "z": 21.49,
+      "x": 1.0,
+      "z": 20.0,
       "rotasi": -7.0,
       "skala": 1,
       "area": "Pelataran Sumur"
     },
     {
       "model": "garden_fence",
-      "x": 1.99,
-      "z": 24.93,
+      "x": 1.0,
+      "z": 26.5,
       "rotasi": 0.0,
       "skala": 1.06,
       "area": "Pelataran Sumur"
@@ -5463,8 +5463,8 @@
     },
     {
       "model": "flowers",
-      "x": -3.65,
-      "z": 24.59,
+      "x": -4.0,
+      "z": 26.5,
       "rotasi": 0.0,
       "skala": 1.21,
       "area": "Pelataran Sumur"
@@ -5943,8 +5943,8 @@
     },
     {
       "model": "flower_bed",
-      "x": 10.29,
-      "z": 8.64,
+      "x": 15.0,
+      "z": 14.0,
       "rotasi": 0.0,
       "skala": 1.16,
       "area": "Taman Singgah"

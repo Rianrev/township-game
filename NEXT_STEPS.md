@@ -1,19 +1,30 @@
 # Catatan untuk sesi berikutnya
 
-## BERIKUTNYA: kandang ayam dan sapi khusus pabrik, letaknya dirancang ChatGPT (tugas 27, 29 Des 2026, KODE GAME BELUM DIUBAH)
-Pemilik: "tambahkan kandang ayam dan sapi khusus pabrik olahan, letakan pada tempat yang masih kosong dekat pabrik, dan upgrade dari level 1 jangan mengikuti level kandang yang sudah ada". Dipasang di peta
-sekarang (`main`), bukan di peta baru. Lalu: "coba buat promptnya untuk chatgpt membuat letak untuk kandang baru", "dengan memperhatikan jarak dan besar kandang waktu sudah di upgrade juga".
-- Permintaannya `prompt_chatgpt/27_kandang_pabrik.md`, lampirannya `prompt_chatgpt/27_kandang/`, ZIP-nya `python3 prompt_chatgpt/buat_paket.py 27 <keluaran.zip>`. Tahap 1 memberi dua pilihan, pemilik yang memilih.
-  Datanya dari game: `preview/denah_usulan/zona_27.js` lalu `data_27.py`. Hasilnya diperiksa dengan `periksa_denah_27.py`; `preview/denah_usulan/draf_27.json` lolos (sapi pindah di Lv8 dan Lv9, ayam tidak pindah).
-  **Draf itu dan saran letak tidak ikut ke ChatGPT**, permintaan pemilik: "kamu jangan kasih sugesti di prompnya".
-- Ukuran dan level farm tiap tingkat kandang baru: `tingkat_27.json`. Bangunannya model yang sama tanpa diperbesar di Lv8-9. Sapi tingkat 4 butuh Farm Lv8 dan tingkat 5 Lv9 (kandang lama Lv7 dan Lv8), karena di Lv7 tidak muat.
-  Sapi dengan pintu timur perlu model yang dicerminkan (`home.scale`).
-- **Diputuskan pemilik (29 Des)**: "Kandang baru mengikuti level pakan kandang lama namun punya upgrade sendiri". Diartikan: Pakan Ayam dan Pakan Sapi tetap satu dan berlaku untuk kedua kandang;
-  Tambah Ayam/Sapi dan Upgrade Kandang milik kandang baru terpisah, mulai dari tingkat 1.
-- **Disetujui pemilik (29 Des, "Iya benar, setuju dengan kedua saran itu")**: (1) setelah kandang baru dibeli, kandang lama mengisi meja jual dulu, hanya sisanya saat meja penuh yang ke pabrik; (2) Pengantar
-  Susu dan Pengantar Telur menjadi pegawai kandang baru, yang sudah dibeli dan levelnya tetap. Sebelum kandang baru dibeli, pembagiannya seperti sekarang.
-- **Aturannya sudah lengkap, tinggal letaknya**: tunggu hasil tugas 27 dari ChatGPT dan pilihan pemilik (A atau B), lalu pasang.
-- Sesudah dipasang wajib `preview/uji_main_penuh.js` (bahan bertambah, jadi harga keju dan kue perlu dihitung ulang), `uji_macet.js`, `uji_rak.js`, `uji_rute.js`.
+## Kandang ayam dan sapi khusus pabrik TERPASANG (29 Des 2026), di cabang `claude/intelligent-carson-qzl46t`, BELUM di `main` dan belum online
+Pemilik: "tambahkan kandang ayam dan sapi khusus pabrik olahan, letakan pada tempat yang masih kosong dekat pabrik, dan upgrade dari level 1 jangan mengikuti level kandang yang sudah ada".
+Letaknya Pilihan B dari ChatGPT (tugas 27, dipilih pemilik), berkasnya `prompt_chatgpt/27_kandang_hasil/`. Gambar: `preview/66_kandang_pabrik.jpg`.
+- **Sapi Pabrik Keju** (`cow2`, Farm Lv6, sesudah Pabrik Keju) dan **Ayam Dapur Kue** (`coop2`, Farm Lv7, sesudah Dapur Kue). `BARNS.milk2` / `egg2`, letak di `PLACES`, sisi pintu di `BARN2`.
+  Bangunan dengan pintu timur dicerminkan (`flip`). Ukuran tingkatnya dari tugas 27 dan tidak dibesarkan di Lv8-9; sapi tingkat 4 butuh Farm Lv8 dan tingkat 5 Lv9.
+- **Kandang sapi lama pindah 3 m ke barat dan 4 m ke utara di Farm Lv6-7**, supaya yang baru muat (bagian dari Pilihan B). 21 hiasan digeser. Di Lv8 lahan produk baru tinggal separuh utaranya.
+- Aturan pemilik: Pakan satu untuk kedua kandang; Tambah Ayam/Sapi dan Upgrade Kandang terpisah. Sesudah kandang baru dibeli, kandang lama mengisi meja dulu dan hanya sisanya yang ke pabrik (berkas ChatGPT menulis
+  "hanya untuk dijual", yang dipakai kesepakatan dengan pemilik). Pengantar Susu dan Pengantar Telur pindah ke kandang baru (`Worker.pen`, jalur `PEN_TO_PLANT`, drone `DRONES.*.pen`).
+- Harga keju dan kue: `rawWorth`. Tidak turun saat kandang baru dibeli; hewan kandang baru menambah 35% (`OWN_WORTH`). `SPARE` (5%) hanya taksiran untuk angka penghasilan.
+- Sesudah dibeli keju dan kue sempat berkurang (`uji_rak.js keju`: terjual 0,5 → 0,25 per detik), tetapi susu terjual 2,2 → 6 dan uang per detik hampir sama (90 → 88 rb). Naik lagi sesudah sapi ditambah.
+- **Keseimbangan**: kandang baru membuat game tamat terlalu cepat (Rumah Mewah menit 204, dulu 256). Harga kandang baru dinaikkan, dan **barang** telur, susu, keju, kue untuk festival ditambah 35% dan rumah 80%.
+  Uang dan beras untuk festival dan rumah tidak diubah. Mengubah harga uangnya hampir tidak berpengaruh, yang menentukan adalah barang. `OV='{"goods":[1.2,1.5]}'` di `uji_main_penuh.js` mencoba jumlah barang lain.
+
+  | Pemain (`FEST=2`) | Farm Lv9 | Festival tahap 5 | Rumah Mewah |
+  | --- | --- | --- | --- |
+  | mahir | 58 | 173 | 251 |
+  | biasa, dua percobaan | 64-69 | 175-179 | 256-265 |
+  | santai | 83 | 202 | 292 |
+
+- Uji: baru `preview/uji_kandang.js` (beli, upgrade, pindah di Lv8-9, simpan dan muat ulang); `uji_rute.js` (kandang ikut diperiksa) dan `uji_macet.js` bebas di Lv6-9; `uji_hiasan.js`, `uji_festival.js`, `uji_grafis.js`,
+  `uji_pakan.js` lulus. **Belum dicek di HP sungguhan.**
+- Ikut diperbaiki: pada gambar pertama semua orang bisa melompat mundur sampai 3 m (waktu negatif), sehingga pegawai kadang terjebak di balik peti.
+
+## Lencana "Powered by Netlify" (29 Des 2026)
+Terkunci di paket pemilik. Petunjuk "Geser layar untuk berjalan", kotak pesan `#holdUp`, tombol Lewati, dan lembar Grafis sekarang di atasnya (`--above-badge` di `style.css`) dan lebih kecil. Jangan sembunyikan lencananya lewat kode.
 
 ## Robot pegawai tersangkut dan pergi hampir kosong, DIPERBAIKI (28 Des 2026)
 Pemilik: "banyak robot pekerja yang nyangkut pada saat mengambil produk, jadi dia cuman ngambil dikit telur padahal di kandang telurnya masih banyak banget".

@@ -1,0 +1,174 @@
+{
+  "level": {
+    "6": {
+      "sapi": {
+        "titik": [
+          17.5,
+          8.5
+        ],
+        "pintu": "timur",
+        "petak": "utara"
+      },
+      "hiasan_pindah": {
+        "93": [
+          17,
+          13
+        ],
+        "96": [
+          14.5,
+          12.5
+        ]
+      }
+    },
+    "7": {
+      "sapi": {
+        "titik": [
+          17.5,
+          8.5
+        ],
+        "pintu": "timur",
+        "petak": "utara"
+      },
+      "hiasan_pindah": {
+        "98": [
+          17,
+          13
+        ],
+        "101": [
+          14.5,
+          12.5
+        ],
+        "109": [
+          0.5,
+          15
+        ],
+        "110": [
+          3,
+          15
+        ]
+      },
+      "ayam": {
+        "titik": [
+          -2,
+          16
+        ],
+        "petak": "barat"
+      }
+    },
+    "8": {
+      "sapi": {
+        "titik": [
+          25,
+          -4
+        ],
+        "pintu": "barat",
+        "petak": "selatan"
+      },
+      "ayam": {
+        "titik": [
+          -1.5,
+          21
+        ],
+        "petak": "barat"
+      },
+      "hiasan_pindah": {
+        "48": [
+          -5,
+          22
+        ],
+        "49": [
+          2.5,
+          23
+        ],
+        "50": [
+          3.5,
+          19.5
+        ],
+        "52": [
+          7.5,
+          23.5
+        ],
+        "53": [
+          1,
+          20
+        ],
+        "54": [
+          3,
+          25.5
+        ],
+        "60": [
+          -5.5,
+          23.5
+        ]
+      }
+    },
+    "9": {
+      "sapi": {
+        "titik": [
+          19,
+          10.5
+        ],
+        "pintu": "timur",
+        "petak": "selatan"
+      },
+      "ayam": {
+        "titik": [
+          -1.5,
+          21
+        ],
+        "petak": "barat"
+      },
+      "hiasan_pindah": {
+        "47": [
+          -1,
+          19.5
+        ],
+        "48": [
+          3,
+          19.5
+        ],
+        "49": [
+          -2.5,
+          27
+        ],
+        "51": [
+          3.5,
+          26.5
+        ],
+        "52": [
+          1,
+          20
+        ],
+        "53": [
+          1,
+          26.5
+        ],
+        "59": [
+          -4,
+          26.5
+        ],
+        "119": [
+          15,
+          14
+        ]
+      }
+    }
+  },
+  "pergeseran_kandang_lama": {
+    "6": {
+      "sapi": {
+        "delta_x": -3,
+        "delta_z": -4
+      }
+    },
+    "7": {
+      "sapi": {
+        "delta_x": -3,
+        "delta_z": -4
+      }
+    },
+    "8": {},
+    "9": {}
+  },
+  "catatan": "Pilihan B disetujui. x timur, z selatan, meter. Pergeseran kandang lama relatif terhadap posisi asli pada level terkait, berlaku untuk kandang, bangunan, pagar, conveyor, peti, dan petak ambil sebagai satu kesatuan. Lv8/9 tidak ada pergeseran tambahan."
+}

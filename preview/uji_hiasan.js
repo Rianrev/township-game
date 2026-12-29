@@ -23,8 +23,8 @@ const { chromium } = require('playwright');
   await buy([['farm', 1]], 2500); await buy([['field2', 6]]); await buy([['coop', 1], ['kasir', 1], ['lanes', 3], ['worker_field', 1], ['worker_coop', 1]]);
   await buy([['farm', 1]], 2500); await buy([['field2', 1]]); await buy([['cow', 1], ['worker_cow', 1], ['truck', 1], ['worker_truck', 1]]);
   await buy([['farm', 1]], 2500); await buy([['mill', 1], ['field2', 3]]); await buy([['worker_mill', 1], ['field2', 3]]);
-  await buy([['farm', 1]], 2500); await buy([['creamery', 1], ['worker_creamery', 1]]);
-  await buy([['farm', 1]], 2500); await buy([['bakery', 1], ['worker_bakery', 1]]);
+  await buy([['farm', 1]], 2500); await buy([['creamery', 1], ['worker_creamery', 1], ['cow2', 1]]);
+  await buy([['farm', 1]], 2500); await buy([['bakery', 1], ['worker_bakery', 1], ['coop2', 1]]);
   // who walks through a garden (feet inside a box), over 100 s of the game
   const walk = await p.evaluate(() => new Promise((done) => {
     const hit = {}; let n = 0; const t0 = performance.now();
