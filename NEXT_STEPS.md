@@ -1,11 +1,15 @@
 # Catatan untuk sesi berikutnya
 
-## BERIKUTNYA: kandang ayam dan sapi tambahan untuk pabrik (permintaan pemilik, 28 Des 2026, BELUM DIKERJAKAN)
-Pemilik: "di sesi baru saya mau menambahkan kandang ayam dan sapi agar mereka tidak rebutan untuk pabrik olahan". Sekarang satu kandang mengisi dua tujuan: telur ke meja telur dan ADON (dapur kue), susu
-ke meja susu dan OLAH (pabrik keju), dibagi `ahead`, `wantsPlant`, `CHEESE_SHARE`, `CAKE_SHARE`. Pahami dulu lalu tanyakan sebelum mengubah kode:
-- Dipasang di peta sekarang (`main`) atau di peta baru (`peta-baru`)? Letaknya berbeda, jadi ini menentukan tempat kandangnya.
-- Kandang kedua terpisah yang khusus pabrik (terbuka bersama Pabrik Keju dan Dapur Kue)? Upgradenya sendiri atau ikut kandang pertama? Nasib Pengantar Susu dan Pengantar Telur?
-- Sesudahnya wajib `preview/uji_main_penuh.js` (bahan bertambah, jadi harga keju dan kue perlu dihitung ulang), `uji_macet.js`, `uji_rak.js`.
+## BERIKUTNYA: kandang ayam dan sapi khusus pabrik, letaknya dirancang ChatGPT (tugas 27, 29 Des 2026, KODE GAME BELUM DIUBAH)
+Pemilik: "tambahkan kandang ayam dan sapi khusus pabrik olahan, letakan pada tempat yang masih kosong dekat pabrik, dan upgrade dari level 1 jangan mengikuti level kandang yang sudah ada". Dipasang di peta
+sekarang (`main`), bukan di peta baru. Lalu: "coba buat promptnya untuk chatgpt membuat letak untuk kandang baru", "dengan memperhatikan jarak dan besar kandang waktu sudah di upgrade juga".
+- Permintaannya `prompt_chatgpt/27_kandang_pabrik.md`, lampirannya `prompt_chatgpt/27_kandang/`, ZIP-nya `python3 prompt_chatgpt/buat_paket.py 27 <keluaran.zip>`. Tahap 1 memberi dua pilihan, pemilik yang memilih.
+  Datanya dari game: `preview/denah_usulan/zona_27.js` lalu `data_27.py`. Hasilnya diperiksa dengan `periksa_denah_27.py`; `draf_27.json` lolos (sapi pindah di Lv8 dan Lv9, ayam tidak pindah).
+- Ukuran dan level farm tiap tingkat kandang baru: `tingkat_27.json`. Bangunannya model yang sama tanpa diperbesar di Lv8-9. Sapi tingkat 4 butuh Farm Lv8 dan tingkat 5 Lv9 (kandang lama Lv7 dan Lv8), karena di Lv7 tidak muat.
+  Sapi dengan pintu timur perlu model yang dicerminkan (`home.scale`).
+- **Usul saya, BELUM DIJAWAB pemilik** (tanyakan sebelum mengubah kode): (1) kandang lama mengisi meja jual dulu, hanya sisanya saat meja penuh yang ke pabrik, supaya keju dan kue tidak turun saat kandang baru
+  masih kecil; (2) Pengantar Susu dan Pengantar Telur menjadi pegawai kandang baru, yang sudah dibeli tetap; (3) kandang baru tidak punya Pakan sendiri, harga keju dan kue tetap mengikuti Pakan yang ada.
+- Sesudah dipasang wajib `preview/uji_main_penuh.js` (bahan bertambah, jadi harga keju dan kue perlu dihitung ulang), `uji_macet.js`, `uji_rak.js`, `uji_rute.js`.
 
 ## Robot pegawai tersangkut dan pergi hampir kosong, DIPERBAIKI (28 Des 2026)
 Pemilik: "banyak robot pekerja yang nyangkut pada saat mengambil produk, jadi dia cuman ngambil dikit telur padahal di kandang telurnya masih banyak banget".

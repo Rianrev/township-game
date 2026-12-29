@@ -1,0 +1,86 @@
+{
+ "level": {
+  "6": {
+   "sapi": {
+    "titik": [
+     14.6,
+     -2.2
+    ],
+    "petak": "selatan",
+    "pintu": "timur"
+   }
+  },
+  "7": {
+   "sapi": {
+    "titik": [
+     14.6,
+     -2.2
+    ],
+    "petak": "selatan",
+    "pintu": "timur"
+   },
+   "ayam": {
+    "titik": [
+     1.2,
+     13.0
+    ],
+    "petak": "barat"
+   },
+   "hiasan_pindah": {
+    "109": null,
+    "111": null,
+    "113": null
+   }
+  },
+  "8": {
+   "sapi": {
+    "titik": [
+     24.8,
+     2.8
+    ],
+    "petak": "selatan",
+    "pintu": "barat"
+   },
+   "ayam": {
+    "titik": [
+     1.2,
+     13.0
+    ],
+    "petak": "barat"
+   },
+   "hiasan_pindah": {
+    "96": null,
+    "98": null,
+    "100": null,
+    "79": null,
+    "80": null,
+    "81": null,
+    "82": null
+   }
+  },
+  "9": {
+   "sapi": {
+    "titik": [
+     16.6,
+     10.4
+    ],
+    "petak": "utara",
+    "pintu": "timur"
+   },
+   "ayam": {
+    "titik": [
+     1.2,
+     13.0
+    ],
+    "petak": "barat"
+   },
+   "hiasan_pindah": {
+    "132": null,
+    "133": null,
+    "134": null,
+    "136": null,
+    "119": null
+   }
+  }
+ }
+}

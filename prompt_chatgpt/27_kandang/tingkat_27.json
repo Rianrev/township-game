@@ -1,0 +1,17 @@
+{
+ "catatan": "Tingkat upgrade kandang baru. pagar dan bangunan = [lebar x, dalam z] dalam meter game, tinggi = tinggi bangunan. farm = level farm paling rendah yang boleh membeli tingkat itu. Kandang baru selalu mulai dari tingkat 1.",
+ "ayam": [
+  { "tingkat": 1, "farm": 7, "muat": 10, "pagar": [3.8, 3.3], "bangunan": [2.13, 1.37], "tinggi": 1.54 },
+  { "tingkat": 2, "farm": 7, "muat": 25, "pagar": [4.4, 3.5], "bangunan": [2.73, 1.82], "tinggi": 1.78 },
+  { "tingkat": 3, "farm": 7, "muat": 50, "pagar": [5.0, 3.8], "bangunan": [3.02, 2.26], "tinggi": 3.19 },
+  { "tingkat": 4, "farm": 7, "muat": 100, "pagar": [5.8, 4.2], "bangunan": [4.16, 2.63], "tinggi": 3.46 },
+  { "tingkat": 5, "farm": 9, "muat": 250, "pagar": [6.6, 4.7], "bangunan": [5.68, 3.10], "tinggi": 3.46 }
+ ],
+ "sapi": [
+  { "tingkat": 1, "farm": 6, "muat": 5, "pagar": [5.0, 4.0], "bangunan": [2.13, 1.42], "tinggi": 1.37 },
+  { "tingkat": 2, "farm": 6, "muat": 12, "pagar": [5.4, 4.2], "bangunan": [2.79, 1.82], "tinggi": 1.81 },
+  { "tingkat": 3, "farm": 6, "muat": 25, "pagar": [5.8, 4.3], "bangunan": [3.12, 2.06], "tinggi": 2.33 },
+  { "tingkat": 4, "farm": 8, "muat": 50, "pagar": [6.2, 4.5], "bangunan": [4.00, 2.39], "tinggi": 3.02 },
+  { "tingkat": 5, "farm": 9, "muat": 100, "pagar": [7.6, 5.0], "bangunan": [5.38, 2.59], "tinggi": 3.17 }
+ ]
+}
