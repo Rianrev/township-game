@@ -402,7 +402,18 @@ const moreMoney = (kind, i) => (WORKER_LEVELS[i][2] || 0) * (kind === 'truck' ? 
 const workerBonus = (kind) => 1 + (levelOf('worker_' + kind) ? moreMoney(kind, workerLevel(kind)) : 0);
 const BROUGHT_BY = { rice: ['field'], beras: ['field', 'mill'], egg: ['coop'], milk: ['cow'], keju: ['creamery'], kue: ['bakery'] };
 // what changes from level a + 1 to b + 1, as [before, after] for the pads and the Papan Upgrade
+// how long a worker of level i stands loading (or unloading) a full load of `cap`: 3 s at level 1, every level 4% of that less, 0.84 s at level 19 (owner, 29 Dec 2026:
+// "agar tidak terlalu lama diam"; it was 3 s at every level). handling() = [items at once, s until the next ones]
+const loadTime = (cap, i) => 0.12 * Math.min(cap, 25) * (1 - 0.04 * i);
+function handling(cap, i) {
+  const T = loadTime(cap, i), n = Math.max(1, Math.ceil(cap * 0.12 / T - 1e-6));
+  return [n, T * n / cap];
+}
 function workerChange(kind, a, b) {
+  const [from, to] = workerGain(kind, a, b);
+  return [from, WORKER_JOBS[kind].load ? `${to} · ambil ${oneDecimal(loadTime(workerCap(kind, b), b))} dtk` : to];
+}
+function workerGain(kind, a, b) {
   const f = formOf(b), [v0, c0] = [WORKER_LEVELS[a][0], workerCap(kind, a)], [v1, c1] = [WORKER_LEVELS[b][0], workerCap(kind, b)];
   const more = (i) => { const m = moreMoney(kind, i); return `${kind === 'truck' ? 'hadiah' : 'harga jual'} ${m === 1 ? '2×' : `+${Math.round(100 * m)}%`}`; };
   if (f !== formOf(a)) return ['', `jadi ${formSpec(kind, f).name} · ${WORKER_LEVELS[b][2] ? more(b) : `muat ${workerUnits(kind, b) > workerCrew(kind) ? `${workerUnits(kind, b)} × ` : ''}${c1}`}`];
@@ -4668,6 +4679,7 @@ class Worker {
   // Pengantar Susu / Telur itself: carries twice as much, because in games played carelessly (preview/uji_nyata.js acak) it brought no more cheese than its price spent on
   // Upgrade Pegawai Sapi, with the milk crate 84% full and the vat empty
   get bag() { return workerCap(this.kind) * (this.brings ? 2 : 1); }
+  get hands() { return handling(this.stack.cap, workerLevel(this.kind)); }
   get brings() { return this.shared && this.idx % 2 === 1; }
   // Pengantar Telur / Pengantar Susu hired: one brings things to the shelf, the next one to the factory (by `idx`)
   get shared() { return !!this.extra && levelOf('crew_' + this.kind) > 0 && !this.odd; }
@@ -4763,19 +4775,21 @@ class Worker {
         const src = this.source(), spot = this.beside(this.pickSpot()); // the pick-up pad beside the crate / the pallet
         r = this.go(spot, dt, this.fly && this.lane, true);
         if (r.arrived || (!this.fly && this.pos.distanceTo(spot) < 0.3)) {
+          // (the one waiting has nothing yet: one that has begun to load goes on. It used to leave with 4 of 48 eggs and 69 in the crate: owner, 29 Dec 2026)
           // the shelf's worker and the factory's share the eggs / the milk: when they are scarce the one that is a bag ahead waits. The factory's
           // counts for 0.6: it gets about 60% (what it makes is worth three times as much; with half each the farm earned a fifth less at Farm Lv9)
           const more = this.brings ? -ahead[this.kind] : ahead[this.kind], other = this.brings ? stalls[this.job.type].table : this.extra?.hopper;
-          const split = this.shared && !barns[this.job.type + '2'], wait = split && src.count < src.cap / 2 && other.space > 0 && more >= Math.min(this.stack.cap, 40);
+          const split = this.shared && !barns[this.job.type + '2'], scarce = src.count < Math.min(src.cap / 2, this.stack.cap),
+            wait = split && scarce && !(this.stack.count + this.stack.incoming) && other.space > 0 && more >= Math.min(this.stack.cap, 40);
           const some = src.count - (this.form >= 3 ? kept(this.job.type, src) : 0);
           // robots and drones do not leave with a handful: they wait a moment for a decent load
           this.waited = some > 0 ? this.waited || 0 : (this.waited || 0) + dt;
           const few = this.form >= 3 && !wait && this.stack.count < Math.min(this.stack.cap / 2, LOAD_MIN) && this.waited < LOAD_WAIT;
           if ((some <= 0 || wait) && this.stack.count > 0 && !few) { this.waited = 0; this.setState('deliver'); }
           else if (!wait && some > 0 && this.timer <= 0) {
-            const n = transfer(src, this.stack, { dur: 0.25, arc: 0.8 }, Math.min(some, batch(this.stack.cap)));
+            const n = transfer(src, this.stack, { dur: 0.25, arc: 0.8 }, Math.min(some, this.hands[0]));
             if (split) ahead[this.kind] = clamp(ahead[this.kind] + (this.idx % 2 ? -n * 0.6 : n), -2 * this.stack.cap, 2 * this.stack.cap);
-            if (n) { this.timer = 0.12; sfx('pop'); }
+            if (n) { this.timer = this.hands[1]; sfx('pop'); }
           }
         }
       }
@@ -4791,8 +4805,8 @@ class Worker {
       if (this.fly ? r.arrived : this.pos.distanceTo(drop) < 0.35) {
         r.speed = 0;
         faceTowards(this.root, plant === mill ? -1 : 0, plant === mill ? 0 : -1, dt);
-        const moved = this.timer <= 0 && transfer(this.stack, dest, { dur: 0.3, arc: 0.9 }, batch(this.stack.cap));
-        if (moved) { this.timer = 0.1; sfx('drop'); }
+        const moved = this.timer <= 0 && transfer(this.stack, dest, { dur: 0.3, arc: 0.9 }, this.hands[0]);
+        if (moved) { this.timer = this.hands[1] * 0.83; sfx('drop'); }
         else if (this.timer <= 0 && !plant && dest.space <= 0 && this.stack.count && this.extra?.hopper.space > 0) {
           // the shelf filled up while unloading: the rest goes to OLAH / ADON
           this.path = this.fly ? [] : [...[...this.job.via].reverse(), ...this.extraVia]; this.toPlant = true; // (back the way it came first: straight on it ran into the gardens of Farm Lv9)
@@ -5112,7 +5126,7 @@ class TruckWorker extends Worker {
         const left = Math.min(st.space, this.missing(this.item) - carried);
         if (left > 0 && src?.count) {
           this.wait = 0;
-          if (this.timer <= 0 && transferType(src, st, this.item, { dur: 0.25, arc: 0.8 }, Math.min(left, batch(st.cap)))) { this.timer = 0.12; sfx('pop'); }
+          if (this.timer <= 0 && transferType(src, st, this.item, { dur: 0.25, arc: 0.8 }, Math.min(left, this.hands[0]))) { this.timer = this.hands[1]; sfx('pop'); }
         } else {
           this.wait += dt;
           if (left <= 0 || !src || this.wait > (carried ? 1 : 3)) {
@@ -5128,7 +5142,7 @@ class TruckWorker extends Worker {
       r = this.go(drop, dt, lane);
       if (r.arrived || (!this.fly && this.pos.distanceTo(drop) < 0.35)) {
         r.speed = 0; faceTowards(this.root, 1, this.fest ? -2 : -0.3, dt);
-        if (this.timer <= 0 && (this.fest ? festival.giveFrom(st, batch(st.cap)) : truck.load(st, batch(st.cap)))) { this.timer = 0.1; sfx('drop'); }
+        if (this.timer <= 0 && (this.fest ? festival.giveFrom(st, this.hands[0]) : truck.load(st, this.hands[0]))) { this.timer = this.hands[1] * 0.83; sfx('drop'); }
         else if (!carried) this.state = 'idle';
         else if (!st.incoming && !(this.fest ? festival.need(this.item) : truck.wants(st))) { this.route(this.item); this.state = 'return'; }
       }
@@ -5140,7 +5154,7 @@ class TruckWorker extends Worker {
         if (!carried) this.state = 'idle';
         else if (this.missing(this.item) && !st.incoming) { this.route(this.fest ? 'fest' : null); this.state = 'deliver'; }
         else if (!src) { while (st.count) scene.remove(st.takeTop()); } // padi after the mill opened: not sold any more
-        else if (this.timer <= 0 && transfer(st, src, { dur: 0.25, arc: 0.8 }, batch(st.cap))) this.timer = 0.12;
+        else if (this.timer <= 0 && transfer(st, src, { dur: 0.25, arc: 0.8 }, this.hands[0])) this.timer = this.hands[1];
       }
     }
     this.show(r, dt);

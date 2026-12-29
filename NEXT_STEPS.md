@@ -38,6 +38,13 @@ Terkunci di paket pemilik. Petunjuk "Geser layar untuk berjalan", kotak pesan `#
 Pemilik: "banyak robot pekerja yang nyangkut pada saat mengambil produk, jadi dia cuman ngambil dikit telur padahal di kandang telurnya masih banyak banget".
 - Tempat berdiri robot ke-3 jatuh di dalam pagar atau peti, jadi ia mendorong terus (sapi ke-3: selamanya). `standAt` mencari tempat kosong di sekitarnya.
 - Robot dan drone menyisakan 8 barang di peti (dulu 20; untuk pesanan truk tetap sampai 30, `kept`) dan menunggu sampai 3 detik untuk muatan 24 (`LOAD_MIN`, `LOAD_WAIT`).
+- **29 Des 2026, pemilik**: "kalau stoknya habis tidak apa-apa tidak maksimal, tapi kalau stoknya banyak kenapa tidak". Penyebab: selama Pengantar Telur / Susu sudah ada dan kandang pabriknya belum, giliran berbagi
+  (`wait` di `Worker.update`) memotong muatan di tengah jalan: Lv7, 15 dari 45 perjalanan membawa 4 dari 48 telur dan meninggalkan 69. Sekarang giliran hanya berlaku saat stok kurang dari satu muatan dan sebelum mulai mengisi.
+  Uji `preview/uji_muatan.js <farm> <level pegawai> [port] [1 = tanpa kandang pabrik]`: BURUK harus 0. Memaksa menunggu sampai penuh saat stok kosong dicoba dan TIDAK dipakai: barang per menit hampir sama.
+- **29 Des 2026, pemilik**: "setiap upgrade pegawai ditambahkan juga kecepatan ambil barang ... agar tidak terlalu lama diam". `loadTime`: muatan penuh 3 detik di Lv1, 1,9 di Lv10, 0,84 di Lv19 (dulu 3 di semua level),
+  menaruh ikut lebih cepat, juga Pegawai Truk. Tertulis "ambil X dtk" di Papan Upgrade. Lama bermain (`uji_main_penuh.js`) sedang diuji ulang; belum di `main` dan belum online.
+- **BELUM DIJAWAB pemilik**: Kecepatan Giling / Olah / Panggang hanya mempercepat mesin 5% per tingkat sampai tingkat 8 (`PLANT_PHYS`), selebihnya harga (+25% / +10% / +10%). Pilihan A (saran): ganti nama jadi
+  Mutu Beras / Keju / Kue dengan tulisan harga; B: mesin benar-benar lebih cepat, ekonomi dihitung ulang.
 - Uji baru `preview/uji_macet.js <farm> <level pegawai> [port]`: semua pegawai, bukan hanya yang pertama tiap jenis seperti `uji_rute.js`.
 - Hasil di peta ini: `uji_macet.js` 0% macet di Lv4-9; pemain bot biasa tamat menit 179 dan Rumah Mewah 256, santai 193 dan 277. Harga tidak diubah.
 - Peta baru tugas 26 TIDAK ikut: tetap di cabang `peta-baru`, dengan catatannya sendiri di sana. Pemilik (28 Des): "Untuk peta jangan dulu dimasukan ke main".
